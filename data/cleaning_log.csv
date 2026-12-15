@@ -1,0 +1,20 @@
+step,detail,rows_affected,rows_after
+1 Types,"Converted text, dates and prices to proper types",0,1456991
+1b Names,Removed ' APMC' suffix from market names,1339,1456991
+2 Period,Dropped records before 2003 (too sparse),19478,1437513
+3a Validate,Dropped records with modal price missing or <= 0,0,1437513
+3a Validate,Dropped prices below Rs 100 per quintal (per-kg entries),852,1436661
+3b Validate,min_price missing or <= 0 set to missing (modal kept),41274,1436661
+3b Validate,max_price missing or <= 0 set to missing (modal kept),41284,1436661
+3c Validate,Swapped min and max where min > max,0,1436661
+3d Validate,Flagged modal price outside min-max range (kept),0,1436661
+4a Duplicates,Dropped exact duplicate records,1,1436660
+4b Duplicates,Merged conflicting records into one (median price),25,1436635
+5a Categories,Removed 50 specialty varieties (different products),10227,1426408
+5b Categories,Merged rare varieties (<100 records) into 'Other',4084,1426408
+5c Categories,"Grades reduced from 10 labels to 3 (FAQ, Medium, Other)",0,1426408
+5d Duplicates,Merged conflicting records into one (median price),126,1426282
+6a Outliers,Removed entry errors (far from own market AND from statewide price),1766,1424516
+6b Outliers,Flagged extreme-but-plausible prices (kept),40248,1424516
+6c Outliers,Flagged market-years priced 2x above or below the state (kept),9731,1424516
+7 Missing,Filled weekly gaps of <= 8 weeks using 'Linear interpolation',13127,360288
