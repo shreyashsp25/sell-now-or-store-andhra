@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.team10.sellnoworstore.andhra'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.team10.sellnoworstore.andhra'
+        minSdk 24
+        targetSdk 34
+        versionCode 2
+        versionName '2.0'
+    }
+    signingConfigs {
+        // project signing key (student project): lets each new APK install over the previous one
+        release {
+            storeFile file('andhra-release.keystore')
+            storePassword 'andhra2026'
+            keyAlias 'andhra'
+            keyPassword 'andhra2026'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

@@ -8,3 +8,10 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# never commit database keys
+.streamlit/secrets.toml
+android/app/build/
+android/.gradle/
+desktop/node_modules/
+desktop/dist/

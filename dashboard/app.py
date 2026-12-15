@@ -27,6 +27,9 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 sys.path.insert(0, str(ROOT / "notebooks"))
 from apconfig import CROPS, CROP_GROUP, PERISHABLE, STORABLE  # noqa: E402  (one list of crops for notebooks and app)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import db  # noqa: E402  (accounts and database)
+import pages_account as acct  # noqa: E402  (login, records, price reports, profile, admin)
 H = np.array([4, 8, 12])
 MONTHS_STORED = H / 4.345
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -73,7 +76,8 @@ def storage_options(crop):
     return opts
 
 
-st.set_page_config(page_title="Sell Now or Store? | Andhra Pradesh Mandi Desk", page_icon="🌾", layout="wide")
+st.set_page_config(page_title="Sell Now or Store? | Andhra Pradesh Mandi Desk", page_icon="🌾", layout="wide",
+                   initial_sidebar_state="collapsed")
 
 # ------------------------------------------------------------------ look and feel
 FONTS = ("https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@400;600;800"
@@ -237,6 +241,52 @@ CSS = f"""
 .khata tr.hl td {{ background:rgba(224,165,38,.16); font-weight:700; }}
 .khata .note {{ font-family:'Kalam', 'Baloo Tammudu 2', cursive; color:#26408B; font-size:.95rem; margin-top:6px; }}
 
+/* ---------- crop inputs = small chalkboard on the page ---------- */
+.st-key-inputs {{ background-color:{BOARD}; border:9px solid #7A4E2D; border-radius:10px; padding:4px 18px 12px;
+  box-shadow: 0 0 0 3px #A06A3C, 0 8px 18px rgba(60,35,10,.25); margin:6px 0 10px;
+  background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px); background-size:5px 5px; }}
+.st-key-inputs p, .st-key-inputs label, .st-key-inputs span {{ color:#F4EFDF; }}
+.st-key-inputs label p {{ font-family:'Kalam', 'Baloo Tammudu 2', cursive !important; font-size:1.05rem; color:#F4EFDF; }}
+.st-key-inputs [data-baseweb="select"] > div, .st-key-inputs input,
+.st-key-inputs [data-testid="stNumberInput"] button {{
+  background:#2C4E3C !important; color:#F4EFDF !important; border-color:rgba(244,239,223,.35) !important; }}
+.st-key-inputs [data-baseweb="select"] > div div {{ background:transparent !important; }}
+.st-key-inputs [data-baseweb="select"] span {{ color:#F4EFDF !important; }}
+.st-key-inputs svg {{ fill:#F4EFDF; }}
+.st-key-inputs .chalk-h {{ margin-top:.3rem; }}
+
+/* ---------- menu + login ---------- */
+[data-testid="stSegmentedControl"] {{ margin:4px 0 6px; }}
+[data-testid="stSegmentedControl"] button p {{ font-family:'Rozha One', 'Baloo Tammudu 2', serif !important; font-size:1.02rem; }}
+.st-key-cookiejar, .st-key-cookiejar2 {{ display:none; }}
+.auth-note {{ text-align:center; margin:10px auto 14px; max-width:620px; font-size:1.05rem; color:{SOIL}; }}
+.auth-note span {{ display:block; font-family:'Baloo Tammudu 2', sans-serif; color:{LEAF}; font-weight:800; }}
+.stButton button, [data-testid="stFormSubmitButton"] button, [data-testid="stPopover"] button {{ min-height:44px; }}
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {{
+  .block-container {{ padding:.4rem .6rem 3rem !important; }}
+  .board {{ margin-top:6px; border-width:7px; }}
+  .board:before, .board:after {{ display:none; }}
+  .board-in {{ padding:8px 6px 10px; margin:5px; gap:4px; }}
+  .board-in > div:first-child, .board-in > div:last-child {{ display:none; }}
+  .board-top {{ font-size:.8rem; }} .board-top b {{ letter-spacing:2px; font-size:.72rem; }}
+  .board-title {{ font-size:2.15rem; }} .board-title span {{ font-size:1.5rem; }}
+  .board-kn {{ font-size:1.15rem; }} .board-sub {{ font-size:.85rem !important; }}
+  .led {{ margin:8px 0 10px; border-width:4px; }}
+  .led-tag {{ font-size:1.05rem; padding:2px 8px; }} .led-run {{ font-size:1.25rem; }}
+  .stTabs [data-baseweb="tab-list"], .stTabs [role="tablist"] {{ gap:5px; overflow-x:auto; flex-wrap:nowrap; }}
+  .stTabs [role="tab"] {{ padding:6px 10px !important; flex:0 0 auto; }}
+  .stTabs [role="tab"], .stTabs [role="tab"] * {{ font-size:.9rem; }}
+  .st-key-inputs {{ padding:2px 10px 8px; border-width:6px; }}
+  .rate {{ padding:12px 14px 10px; border-width:8px; }} .rate .p {{ font-size:2.4rem; }} .rate .m {{ font-size:1.05rem; }}
+  .plank {{ padding:4px 10px; margin:14px 0 6px; }} .plank .en {{ font-size:1.18rem; }} .plank .kn {{ font-size:.92rem; }}
+  .patti {{ padding:16px 12px 14px; }} .patti .ln {{ font-size:.9rem; }} .stamp {{ font-size:1.25rem; }}
+  .khata {{ padding:10px 10px 10px 30px; }} .khata:before {{ left:20px; }} .khata table {{ font-size:.82rem; }}
+  .stApp p, .stApp li {{ font-size:.97rem; }}
+  [data-testid="stSegmentedControl"] button p {{ font-size:.88rem; }}
+}}
+
 
 """
 
@@ -258,6 +308,11 @@ body {{ margin:0; font-family:'Mukta', 'Baloo Tammudu 2', 'Segoe UI', sans-serif
 .pos {{ color:#1F7A3A; }} .neg {{ color:{BRICK}; }}
 .scale-wrap {{ text-align:center; }}
 .verdict {{ font-family:'Rozha One', 'Baloo Tammudu 2', serif; font-size:1.3rem; margin-top:-6px; }}
+@media (max-width: 640px) {{
+  .sacks {{ overflow-x:auto; scroll-snap-type:x mandatory; gap:10px; padding-bottom:8px; }}
+  .sack-card {{ flex:0 0 74%; scroll-snap-align:center; }}
+  .verdict {{ font-size:1.05rem; }}
+}}
 """
 
 
@@ -293,7 +348,7 @@ def show_chart(fig):
     try:
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     except Exception:
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
 
 def style(fig, height=380, title=None):
@@ -664,13 +719,14 @@ def perishable_view(P, fc, place, when, crop, quintals, hist=None, after=None):
               plan the next picking and which mandi to send it to.</div></div>""")
     with b:
         forecast_chart(P, fc, when, crop, None, hist, after, breakeven=False)
+    return dict(recommendation="Perishable: price outlook only", expected_gain_rs=None,
+                forecast=forecast_summary(P, fc))
 
 
 def decision_view(P, fc, place, when, crop, quintals, params, hist=None, after=None):
     # fc = {h: {'mid','q10','q50','q90'}} forecast log price changes for 4, 8 and 12 weeks
     if crop in PERISHABLE:
-        perishable_view(P, fc, place, when, crop, quintals, hist, after)
-        return
+        return perishable_view(P, fc, place, when, crop, quintals, hist, after)
     sell_value = P * quintals
     # expected gain of each option, and 5,000 possible futures to get the odds
     point = with_sell(net_gain(np.array([P]), np.array([[fc[h]['mid'] for h in H]]), **params))[0]
@@ -746,6 +802,15 @@ def decision_view(P, fc, place, when, crop, quintals, params, hist=None, after=N
         forecast_chart(P, fc, when, crop, params, hist, after, breakeven=True)
         md(f'<p style="font-size:.9rem;color:{MUTED};margin-top:-8px">Storing pays only when the forecast is above '
            f'the break-even line.</p>')
+    return dict(recommendation=options[best], expected_gain_rs=round(float(point[best] * quintals), 2),
+                forecast=forecast_summary(P, fc))
+
+
+def forecast_summary(P, fc):
+    # what gets stored with a saved decision: expected price and 80% range for each horizon
+    return {f"{h}w": {"price": round(float(P * np.exp(fc[h]["mid"])), 1),
+                      "low": round(float(P * np.exp(fc[h]["q10"])), 1),
+                      "high": round(float(P * np.exp(fc[h]["q90"])), 1)} for h in H}
 
 
 # ------------------------------------------------------------------ page
@@ -779,142 +844,198 @@ for c, mkt, now, ch, wk in data["ticker"]:
 md(f'<div class="led"><div class="led-tag">MANDI DHARA</div>'
    f'<div class="led-run" style="padding-left:200px">{run}{run}</div></div>')
 
-# ------------------------------------------------------------------ sidebar: only 4 inputs
+# ------------------------------------------------------------------ the 4 inputs (on the page, so phones see them)
+def crop_inputs():
+    prof = st.session_state.get("sb_profile") or {}
+    fav = [c for c in (prof.get("main_crops") or []) if c in CROPS]
+    with st.container(key="inputs"):
+        md('<div class="chalk-h">Your crop <small>మీ పంట</small></div>')
+        c1, c2, c3, c4 = st.columns([1.3, 1.3, 0.8, 1.4])
+        with c1:
+            crop = st.selectbox("Crop", CROPS, index=CROPS.index(fav[0] if fav else "Dry Chillies"),
+                                format_func=lambda c: f"{EMOJI[CROP_GROUP[c]]} {c} · {TELUGU[c]}")
+        markets = pred[pred["commodity"] == crop]["market"].value_counts().index.tolist()
+        with c2:
+            market = st.selectbox("Your mandi", sorted(markets), index=sorted(markets).index(markets[0]))
+        with c3:
+            quintals = st.number_input("Quantity (quintals)", min_value=1, max_value=10000, value=50, step=5)
+        with c4:
+            if crop in PERISHABLE:
+                params, preset = dict(loss=0.0, rent=0.0, rate=0.0), "Perishable"
+                md(f'<div class="chalk-note" style="margin-top:6px">{crop} is <b>perishable</b>: it keeps for days, '
+                   f'not weeks, so the desk shows where the price may go instead of a store-or-sell verdict.</div>')
+            else:
+                options = storage_options(crop)
+                preset = st.selectbox("Storage type", [o for o in options if not o.startswith("No costs")])
+                p = options[preset]
+                params = dict(loss=p["loss"] / 100, rent=p["rent"], rate=p["rate"] / 100)
+                md(f'<div class="chalk-note">Loses <b>{p["loss"]:g}%</b> of the crop a month, costs '
+                   f'<b>Rs {p["rent"]:g}</b>/quintal a month, plus <b>{p["rate"]:g}%</b> interest a year.</div>')
+    return crop, market, quintals, params, preset
+
+
+def mandi_desk():
+    crop, market, quintals, params, preset = crop_inputs()
+    tab_farmer, tab_decide, tab_prices, tab_backtest = st.tabs(
+        ["🧑‍🌾  My crop today", "⚖️  Past weeks", "📈  Prices", "📒  Khata: back-test"])
+
+    # ------------------------------------------------------------------ tab 0: farmer enters today's details
+    with tab_farmer:
+        fm = farmer_models(crop)
+        md('<p>Tell the mandi desk about your crop. The forecast says where the price may be in 4, 8 and 12 weeks'
+           + (' and whether storing beats selling today, with the storage type you chose above.</p>' if crop not in PERISHABLE else '.</p>'))
+        dists = fm["codes"]
+        home = panel.loc[(panel["commodity"] == crop) & (panel["market"] == market), "district"]
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            district = st.selectbox("Your district", dists,
+                                    index=dists.index(home.iloc[0]) if len(home) and home.iloc[0] in dists else 0)
+        first_seen = fm["d"][district].dropna().index[0]
+        with c2:
+            when = st.date_input("Date", value=pd.Timestamp.today().date(), min_value=first_seen.date(),
+                                 max_value=pd.Timestamp("2027-12-31").date(),
+                                 help=f"Prices from {district} start in {first_seen:%B %Y}.")
+        _, normal, gap = farmer_forecast(fm, district, when, 1000.0)
+        with c3:
+            price = st.number_input("Today's mandi price (Rs per quintal)", min_value=100, max_value=100000,
+                                    value=int(round(normal, -1)), step=50, key=f"price-{crop}-{district}-{when}",
+                                    help="The modal price you were offered at the mandi today.")
+        fc, normal, gap = farmer_forecast(fm, district, when, float(price))
+        diff = 100 * (price / normal - 1)
+        last_seen = fm["d"][district].dropna().index[-1]
+        md(f'<div class="chalk-note" style="background:{BOARD};padding:10px 16px;border-radius:8px;border:6px solid #7A4E2D;'
+           f'font-size:1.02rem">A normal {crop.lower()} price in {district} at this time of year is about '
+           f'<b style="color:#F7D046">{inr(normal)}</b>. '
+           + ("Your price is about normal." if abs(diff) < 1 else
+              f'Your price is <b style="color:#F7D046">{abs(diff):.0f}% {"above" if diff > 0 else "below"}</b> normal.')
+           + (f' (The last {crop.lower()} price reported from {district} is from {last_seen:%B %Y}, so the normal level is '
+              f'carried forward {gap:.1f} years with the long-run price trend; treat it as a rough guide.)' if gap > 0.1 else '')
+           + '</div>')
+        dser = fm["d"][district].dropna()
+        w = pd.Timestamp(when)
+        summary = decision_view(float(price), fc, f"{district} district", w, crop, quintals, params,
+                                hist=dser.loc[w - pd.Timedelta(weeks=30):w] if w <= dser.index[-1] + pd.Timedelta(weeks=1) else None,
+                                after=dser.loc[w + pd.Timedelta(days=1):w + pd.Timedelta(weeks=12)])
+        if db.enabled() and db.user():
+            acct.save_decision_box(crop, district, when, price, quintals, preset, summary)
+        ck = fm["check"][12]
+        if ck["n"] >= 20:
+            better = ck["mae"] < ck["mae_seasonal"]
+            note = (f'Tested on {ck["n"]:,} district-weeks from {fm["cal_start"]:%b %Y} onwards (years it did not learn from), its '
+                    f'12-week error was {ck["mae"]:.2f} against {ck["mae_seasonal"]:.2f} for the seasonal average '
+                    f'({"better" if better else "not better"} than the season alone).')
+        else:
+            note = 'There were too few recent prices to test this forecast on later years, so treat it as a rough guide.'
+        md(f'<p style="font-size:.88rem;color:{MUTED}">How this forecast works: a model trained on Andhra Pradesh mandi prices '
+           f'learns how prices moved after weeks when they were above or below normal, at each time of year, in each district. '
+           f'{note} A forecast gives odds, not certainty.</p>')
+
+    # ------------------------------------------------------------------ tab 1: decision helper on real past weeks
+    with tab_decide:
+        rows = pred[(pred["commodity"] == crop) & (pred["market"] == market)].sort_values("week")
+        rows = rows.dropna(subset=["price_filled", "pred_12w_best", "q10_12w"])
+        if rows.empty:
+            st.warning("No forecasts for this market.")
+        else:
+            weeks = rows["week"].dt.date.tolist()
+            week = st.select_slider(f"Decision week (test period, {weeks[0]:%b %Y} to {weeks[-1]:%b %Y})",
+                                    options=weeks, value=weeks[-1])
+            row = rows[rows["week"].dt.date == week].iloc[0]
+            pm = panel[(panel["commodity"] == crop) & (panel["market"] == market)].set_index("week").sort_index()
+            w = row["week"]
+            fc = {h: dict(mid=row[f"pred_{h}w_best"], q10=row[f"q10_{h}w"], q50=row[f"q50_{h}w"], q90=row[f"q90_{h}w"]) for h in H}
+            decision_view(row["price_filled"], fc, f"{market} market yard", w, crop, quintals, params,
+                          hist=pm.loc[w - pd.Timedelta(weeks=30):w, "price_filled"],
+                          after=pm.loc[w + pd.Timedelta(days=1):w + pd.Timedelta(weeks=12), "price"].dropna())
+
+    # ------------------------------------------------------------------ tab 2: prices
+    with tab_prices:
+        pmk = panel[(panel["commodity"] == crop) & (panel["market"] == market)].sort_values("week")
+        plank(f"{crop} price at {market}", f"{TELUGU[crop]} ధర", "weekly modal price")
+        fig = go.Figure()
+        fig.add_trace(go.Scatter(x=pmk["week"], y=pmk["state_median"], name="Andhra Pradesh median", line=dict(color=MUTED, width=1)))
+        fig.add_trace(go.Scatter(x=pmk["week"], y=pmk["price_filled"], name=market, line=dict(color=crop_color(crop), width=1.8)))
+        fig.update_yaxes(title="Rs per quintal")
+        show_chart(style(fig, 400))
+
+        plank("Crop calendar", "పంట క్యాలెండర్", "price in each month vs the yearly average: green = cheap (harvest)")
+        s = mm[(mm["commodity"] == crop) & mm["full_year"] & (mm["year"] <= 2025)]
+        vals = (s[s["market"] == market].groupby("month")["seasonal_rel"].median().reindex(range(1, 13))
+                .fillna(s.groupby("month")["seasonal_rel"].median()) * 100)
+        colors = [LEAF if v < 100 else crop_color(crop) for v in vals]
+        fig = go.Figure(go.Barpolar(r=vals, theta=MONTH_NAMES, marker_color=colors, marker_line_color="#FFFBEF",
+                                    marker_line_width=2, hovertemplate="%{theta}: %{r:.0f}% of yearly average<extra></extra>"))
+        fig.update_layout(polar=dict(hole=0.3, bgcolor="rgba(255,251,239,.85)",
+                                     radialaxis=dict(range=[vals.min() - 8, vals.max() + 4], ticksuffix="%", tickfont=dict(size=10)),
+                                     angularaxis=dict(direction="clockwise", rotation=90)), showlegend=False)
+        show_chart(style(fig, 440))
+
+    # ------------------------------------------------------------------ tab 3: back-test as a khata
+    with tab_backtest:
+        if crop in PERISHABLE:
+            st.info(f"{crop} is perishable, so there is no storage back-test. Pick a storable crop (grains, pulses, oilseeds, "
+                    f"cotton, spices, jaggery, onion or potato) to see how the forecast rule did against storing by habit.")
+        else:
+            months = data["harvest"][crop]
+            md(f'<p>Every harvest-time decision ({", ".join(MONTH_NAMES[m - 1] for m in months)}) in the test period '
+               f'(from {data["cuts"][crop]:%b %Y}), replayed with your storage type. Gain over selling at harvest, in Rs per '
+               f'quintal: <span style="color:#1F7A3A;font-weight:700">green = profit</span>, '
+               f'<span style="color:{BRICK};font-weight:700">red = loss</span>.</p>')
+            e = pred[(pred["commodity"] == crop) & pred["week"].dt.month.isin(months) & pred["price"].notna()]
+            e = e.dropna(subset=[f"target_{h}w" for h in H] + [f"pred_{h}w_best" for h in H] + [f"q10_{h}w" for h in H]
+                         + [f"base_seasonal_{h}w" for h in H])
+            if len(e) < 5:
+                st.warning("Too few harvest-time decisions to replay for this crop.")
+            else:
+                res = simulate(e, **params)
+                summ = pd.DataFrame([{"Rule": r, "Mean gain (Rs/q)": g.mean(), "Worse than selling": (g < 0).mean(),
+                                      "Stored in": (c > 0).mean()} for r, (c, g) in res.items()])
+                fr = summ.set_index("Rule").loc["Forecast rule", "Mean gain (Rs/q)"]
+                khata(summ, f"{crop} khata · {len(e):,} decisions in {e['market'].nunique()} markets", "లెక్కల పుస్తకం",
+                      money_cols=["Mean gain (Rs/q)"], pct_cols=["Worse than selling", "Stored in"], highlight="Forecast rule",
+                      note=f"For your {quintals} quintals, the forecast rule averages {inr(fr * quintals, sign=True)} "
+                           f"per decision compared with selling at harvest.")
+
+
+# ------------------------------------------------------------------ login, menu and pages
+if db.enabled():
+    if db.user() is None:
+        acct.handle_email_link()
+    if db.user() is None:
+        acct.try_restore()
+    if db.user() is None:
+        acct.hash_to_query()
+        acct.login_page()
+        acct.cookie_sync()
+        st.stop()
+    with st.sidebar:
+        acct.account_sidebar()
+    if st.session_state.pop("_welcome", False):
+        st.toast("Welcome! Your account is ready. Fill in your profile so the desk opens on your crop.", icon="🌾")
+    if st.session_state.get("_must_set_password"):
+        acct.set_password_page()
+        acct.cookie_sync()
+        st.stop()
+    PAGES = ["🌾 Mandi desk", "📒 My records", "📣 Report a price", "👤 Profile"] + (["🛡️ Admin"] if db.is_admin() else [])
+    page = st.segmented_control("Menu", PAGES, default=PAGES[0], key="nav", label_visibility="collapsed") or PAGES[0]
+else:
+    page = "🌾 Mandi desk"
+
 with st.sidebar:
-    md('<div class="chalk-h">Your crop <small>మీ పంట</small></div>')
-    crop = st.selectbox("Crop", CROPS, index=CROPS.index("Dry Chillies"),
-                        format_func=lambda c: f"{EMOJI[CROP_GROUP[c]]} {c} · {TELUGU[c]}")
-    markets = pred[pred["commodity"] == crop]["market"].value_counts().index.tolist()
-    market = st.selectbox("Your mandi", sorted(markets), index=sorted(markets).index(markets[0]))
-    quintals = st.number_input("Quantity (quintals)", min_value=1, max_value=10000, value=50, step=5)
-    if crop in PERISHABLE:
-        params = dict(loss=0.0, rent=0.0, rate=0.0)
-        md(f'<div class="chalk-note" style="margin-top:10px">{crop} is <b>perishable</b>: it keeps for days, not weeks, '
-           f'so the desk shows where the price may go instead of a store-or-sell verdict.</div>')
-    else:
-        options = storage_options(crop)
-        preset = st.selectbox("Storage type", [o for o in options if not o.startswith("No costs")])
-        p = options[preset]
-        params = dict(loss=p["loss"] / 100, rent=p["rent"], rate=p["rate"] / 100)
-        md(f'<div class="chalk-note" style="margin-top:10px">This storage loses <b>{p["loss"]:g}%</b> of the crop a month, '
-           f'costs <b>Rs {p["rent"]:g}</b> per quintal a month, plus <b>{p["rate"]:g}%</b> interest a year.</div>')
     md('<div class="chalk-note" style="margin-top:18px;opacity:.85">FDS project · Amrita, Bengaluru<br>'
        'Janani Sree · Shreyash Shanmukh Piriya</div>')
 
-tab_farmer, tab_decide, tab_prices, tab_backtest = st.tabs(
-    ["🧑‍🌾  My crop today", "⚖️  Past weeks", "📈  Prices", "📒  Khata: back-test"])
+if page == "🌾 Mandi desk":
+    mandi_desk()
+elif page == "📒 My records":
+    acct.records_page()
+elif page == "📣 Report a price":
+    fav = [c for c in ((st.session_state.get("sb_profile") or {}).get("main_crops") or []) if c in CROPS]
+    acct.report_page(CROPS, TELUGU, panel, fav[0] if fav else "Paddy")
+elif page == "👤 Profile":
+    acct.profile_page(CROPS, TELUGU)
+elif page == "🛡️ Admin" and db.is_admin():
+    acct.admin_page(panel)
 
-# ------------------------------------------------------------------ tab 0: farmer enters today's details
-with tab_farmer:
-    fm = farmer_models(crop)
-    md('<p>Tell the mandi desk about your crop. The forecast says where the price may be in 4, 8 and 12 weeks'
-       + (' and whether storing beats selling today, with your storage type from the left.</p>' if crop not in PERISHABLE else '.</p>'))
-    dists = fm["codes"]
-    home = panel.loc[(panel["commodity"] == crop) & (panel["market"] == market), "district"]
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        district = st.selectbox("Your district", dists,
-                                index=dists.index(home.iloc[0]) if len(home) and home.iloc[0] in dists else 0)
-    first_seen = fm["d"][district].dropna().index[0]
-    with c2:
-        when = st.date_input("Date", value=pd.Timestamp.today().date(), min_value=first_seen.date(),
-                             max_value=pd.Timestamp("2027-12-31").date(),
-                             help=f"Prices from {district} start in {first_seen:%B %Y}.")
-    _, normal, gap = farmer_forecast(fm, district, when, 1000.0)
-    with c3:
-        price = st.number_input("Today's mandi price (Rs per quintal)", min_value=100, max_value=100000,
-                                value=int(round(normal, -1)), step=50, key=f"price-{crop}-{district}-{when}",
-                                help="The modal price you were offered at the mandi today.")
-    fc, normal, gap = farmer_forecast(fm, district, when, float(price))
-    diff = 100 * (price / normal - 1)
-    last_seen = fm["d"][district].dropna().index[-1]
-    md(f'<div class="chalk-note" style="background:{BOARD};padding:10px 16px;border-radius:8px;border:6px solid #7A4E2D;'
-       f'font-size:1.02rem">A normal {crop.lower()} price in {district} at this time of year is about '
-       f'<b style="color:#F7D046">{inr(normal)}</b>. '
-       + ("Your price is about normal." if abs(diff) < 1 else
-          f'Your price is <b style="color:#F7D046">{abs(diff):.0f}% {"above" if diff > 0 else "below"}</b> normal.')
-       + (f' (The last {crop.lower()} price reported from {district} is from {last_seen:%B %Y}, so the normal level is '
-          f'carried forward {gap:.1f} years with the long-run price trend; treat it as a rough guide.)' if gap > 0.1 else '')
-       + '</div>')
-    dser = fm["d"][district].dropna()
-    w = pd.Timestamp(when)
-    decision_view(float(price), fc, f"{district} district", w, crop, quintals, params,
-                  hist=dser.loc[w - pd.Timedelta(weeks=30):w] if w <= dser.index[-1] + pd.Timedelta(weeks=1) else None,
-                  after=dser.loc[w + pd.Timedelta(days=1):w + pd.Timedelta(weeks=12)])
-    ck = fm["check"][12]
-    if ck["n"] >= 20:
-        better = ck["mae"] < ck["mae_seasonal"]
-        note = (f'Tested on {ck["n"]:,} district-weeks from {fm["cal_start"]:%b %Y} onwards (years it did not learn from), its '
-                f'12-week error was {ck["mae"]:.2f} against {ck["mae_seasonal"]:.2f} for the seasonal average '
-                f'({"better" if better else "not better"} than the season alone).')
-    else:
-        note = 'There were too few recent prices to test this forecast on later years, so treat it as a rough guide.'
-    md(f'<p style="font-size:.88rem;color:{MUTED}">How this forecast works: a model trained on Andhra Pradesh mandi prices '
-       f'learns how prices moved after weeks when they were above or below normal, at each time of year, in each district. '
-       f'{note} A forecast gives odds, not certainty.</p>')
-
-# ------------------------------------------------------------------ tab 1: decision helper on real past weeks
-with tab_decide:
-    rows = pred[(pred["commodity"] == crop) & (pred["market"] == market)].sort_values("week")
-    rows = rows.dropna(subset=["price_filled", "pred_12w_best", "q10_12w"])
-    if rows.empty:
-        st.warning("No forecasts for this market.")
-    else:
-        weeks = rows["week"].dt.date.tolist()
-        week = st.select_slider(f"Decision week (test period, {weeks[0]:%b %Y} to {weeks[-1]:%b %Y})",
-                                options=weeks, value=weeks[-1])
-        row = rows[rows["week"].dt.date == week].iloc[0]
-        pm = panel[(panel["commodity"] == crop) & (panel["market"] == market)].set_index("week").sort_index()
-        w = row["week"]
-        fc = {h: dict(mid=row[f"pred_{h}w_best"], q10=row[f"q10_{h}w"], q50=row[f"q50_{h}w"], q90=row[f"q90_{h}w"]) for h in H}
-        decision_view(row["price_filled"], fc, f"{market} market yard", w, crop, quintals, params,
-                      hist=pm.loc[w - pd.Timedelta(weeks=30):w, "price_filled"],
-                      after=pm.loc[w + pd.Timedelta(days=1):w + pd.Timedelta(weeks=12), "price"].dropna())
-
-# ------------------------------------------------------------------ tab 2: prices
-with tab_prices:
-    pmk = panel[(panel["commodity"] == crop) & (panel["market"] == market)].sort_values("week")
-    plank(f"{crop} price at {market}", f"{TELUGU[crop]} ధర", "weekly modal price")
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=pmk["week"], y=pmk["state_median"], name="Andhra Pradesh median", line=dict(color=MUTED, width=1)))
-    fig.add_trace(go.Scatter(x=pmk["week"], y=pmk["price_filled"], name=market, line=dict(color=crop_color(crop), width=1.8)))
-    fig.update_yaxes(title="Rs per quintal")
-    show_chart(style(fig, 400))
-
-    plank("Crop calendar", "పంట క్యాలెండర్", "price in each month vs the yearly average: green = cheap (harvest)")
-    s = mm[(mm["commodity"] == crop) & mm["full_year"] & (mm["year"] <= 2025)]
-    vals = (s[s["market"] == market].groupby("month")["seasonal_rel"].median().reindex(range(1, 13))
-            .fillna(s.groupby("month")["seasonal_rel"].median()) * 100)
-    colors = [LEAF if v < 100 else crop_color(crop) for v in vals]
-    fig = go.Figure(go.Barpolar(r=vals, theta=MONTH_NAMES, marker_color=colors, marker_line_color="#FFFBEF",
-                                marker_line_width=2, hovertemplate="%{theta}: %{r:.0f}% of yearly average<extra></extra>"))
-    fig.update_layout(polar=dict(hole=0.3, bgcolor="rgba(255,251,239,.85)",
-                                 radialaxis=dict(range=[vals.min() - 8, vals.max() + 4], ticksuffix="%", tickfont=dict(size=10)),
-                                 angularaxis=dict(direction="clockwise", rotation=90)), showlegend=False)
-    show_chart(style(fig, 440))
-
-# ------------------------------------------------------------------ tab 3: back-test as a khata
-with tab_backtest:
-    if crop in PERISHABLE:
-        st.info(f"{crop} is perishable, so there is no storage back-test. Pick a storable crop (grains, pulses, oilseeds, "
-                f"cotton, spices, jaggery, onion or potato) to see how the forecast rule did against storing by habit.")
-    else:
-        months = data["harvest"][crop]
-        md(f'<p>Every harvest-time decision ({", ".join(MONTH_NAMES[m - 1] for m in months)}) in the test period '
-           f'(from {data["cuts"][crop]:%b %Y}), replayed with your storage type. Gain over selling at harvest, in Rs per '
-           f'quintal: <span style="color:#1F7A3A;font-weight:700">green = profit</span>, '
-           f'<span style="color:{BRICK};font-weight:700">red = loss</span>.</p>')
-        e = pred[(pred["commodity"] == crop) & pred["week"].dt.month.isin(months) & pred["price"].notna()]
-        e = e.dropna(subset=[f"target_{h}w" for h in H] + [f"pred_{h}w_best" for h in H] + [f"q10_{h}w" for h in H]
-                     + [f"base_seasonal_{h}w" for h in H])
-        if len(e) < 5:
-            st.warning("Too few harvest-time decisions to replay for this crop.")
-        else:
-            res = simulate(e, **params)
-            summ = pd.DataFrame([{"Rule": r, "Mean gain (Rs/q)": g.mean(), "Worse than selling": (g < 0).mean(),
-                                  "Stored in": (c > 0).mean()} for r, (c, g) in res.items()])
-            fr = summ.set_index("Rule").loc["Forecast rule", "Mean gain (Rs/q)"]
-            khata(summ, f"{crop} khata · {len(e):,} decisions in {e['market'].nunique()} markets", "లెక్కల పుస్తకం",
-                  money_cols=["Mean gain (Rs/q)"], pct_cols=["Worse than selling", "Stored in"], highlight="Forecast rule",
-                  note=f"For your {quintals} quintals, the forecast rule averages {inr(fr * quintals, sign=True)} "
-                       f"per decision compared with selling at harvest.")
+if db.enabled():
+    acct.cookie_sync()

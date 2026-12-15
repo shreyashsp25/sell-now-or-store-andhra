@@ -58,21 +58,69 @@ about 16,000 a year after. Models learn mainly from the well-reported years and 
   **Rs 383 per quintal** more than selling at harvest for onion. For pulses and groundnut, the ML model earned
   **Rs 37-151 per quintal** even though it was not the most accurate forecast: **accuracy is not the same as value**.
 
-## Dashboard
+## The app
+
+**Live:** https://sell-now-or-store-andhra.streamlit.app · **Android / Mac / Windows apps:** see the repository's Releases.
 
 A Streamlit app in a mandi style (signboard, LED price board, chalkboard rate card, tarazu, jute sacks, patti receipt,
-khata ledger), with Telugu labels. A farmer picks a crop, district, date, price and storage type, and gets 4-, 8- and
-12-week forecasts with a sell-or-store verdict. Perishable crops get a price outlook instead of a storage verdict.
+khata ledger), with Telugu labels, laid out for phones first. A farmer picks a crop, mandi, quantity and storage type,
+then a district, date and today's price, and gets 4-, 8- and 12-week forecasts with a sell-or-store verdict.
+Perishable crops get a price outlook instead of a storage verdict.
+
+Farmers sign in with email and password (Supabase Auth). The app then has five pages:
+
+| Page | What it does |
+|---|---|
+| 🌾 Mandi desk | Forecast and verdict; **💾 Save this decision** stores it with the forecast |
+| 📒 My records | Saved decisions, the price the crop was really sold at, CSV download; own price reports and their status |
+| 📣 Report a price | Send today's mandi price (checked against the usual price); see prices other farmers reported (approved only) |
+| 👤 Profile | Name, phone, district, village, main crops (the desk opens on the first one), farm size, password, feedback |
+| 🛡️ Admin | Only for admins: counts, approve or reject price reports, farmers and roles, all decisions, feedback, activity |
+
+### Database (Supabase, Postgres)
+
+`supabase/schema.sql` creates everything. Tables: `profiles` (made automatically at sign-up), `saved_decisions`,
+`price_reports`, `feedback`, `app_events`, and the view `admin_overview`. Row level security on every table:
+a farmer can only read and change their own rows, sees other farmers' price reports only after an admin approves them,
+cannot approve reports or make himself admin; admins can read everything. Anonymous visitors can read nothing.
+These rules were tested against the live database (14 checks, all passed).
+
+### Set up your own copy
+
+1. Create a free Supabase project, open **SQL Editor**, paste `supabase/schema.sql` and run it.
+2. **Authentication → Sign In / Providers:** turn off *Confirm email* (farmers are signed in straight away), minimum
+   password length 8. **URL Configuration:** Site URL = your Streamlit app address (used by password-reset links).
+3. In Streamlit Cloud, **App settings → Secrets** (or locally in `.streamlit/secrets.toml`, which git ignores):
+   ```toml
+   [supabase]
+   url = "https://YOUR-PROJECT.supabase.co"
+   anon_key = "YOUR anon public key (Project Settings → API Keys → Legacy)"
+   app_url = "https://YOUR-APP.streamlit.app"
+   ```
+4. Sign up in the app, then make yourself admin in the SQL Editor:
+   `update public.profiles set role = 'admin' where email = 'you@example.com';`
+
+Without secrets the app still runs, as the plain forecast desk without accounts.
 
 ```bash
 pip install -r requirements.txt
 streamlit run dashboard/app.py
 ```
 
+### Phone and laptop apps
+
+`android/` (WebView app, keeps the login) and `desktop/` (Electron) open the live app. Pushing a change to either
+folder makes GitHub Actions build `MandiDeskAP.apk`, a Mac `.dmg` and a Windows `.exe` and publish them as a Release.
+The APK is signed with the project key in `android/app/andhra-release.keystore`, so new versions install over old ones.
+
 ## Folder structure
 
 ```
-├── dashboard/app.py                  Streamlit app
+├── dashboard/app.py                  Streamlit app (forecast desk, menu, phone layout)
+├── dashboard/pages_account.py        Login, My records, Report a price, Profile, Admin pages
+├── dashboard/db.py                   Supabase connection: accounts and tables
+├── supabase/schema.sql               Database tables, security rules, admin view
+├── android/  desktop/                Phone and laptop apps; .github/workflows/build-apps.yml builds them
 ├── data/                             Raw Andhra Pradesh data, cleaned data and all results
 ├── models/                           Best ML model and 80% interval models per crop and horizon (joblib)
 ├── notebooks/01 ... 06               The six notebooks, run in order

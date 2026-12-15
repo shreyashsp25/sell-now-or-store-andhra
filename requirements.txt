@@ -8,4 +8,5 @@ pyarrow
 joblib
 matplotlib
 plotly
-streamlit
+streamlit==1.68.0
+supabase==2.34.2
