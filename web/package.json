@@ -1,0 +1,46 @@
+{
+  "name": "mandi-desk-ap",
+  "private": true,
+  "version": "3.0.0",
+  "description": "Sell Now or Store? Andhra Pradesh mandi desk: price forecasts and sell-or-store advice for farmers",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "typecheck": "tsc -b --noEmit",
+    "cap:sync": "npm run build && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "^9.0.0",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/network": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
+    "@fontsource/baloo-tammudu-2": "^5.3.1",
+    "@fontsource/courier-prime": "^5.3.1",
+    "@fontsource/kalam": "^5.3.1",
+    "@fontsource/mukta": "^5.3.1",
+    "@fontsource/noto-sans-telugu": "^5.3.1",
+    "@fontsource/rozha-one": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

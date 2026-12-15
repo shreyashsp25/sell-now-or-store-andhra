@@ -1,0 +1,166 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { supabase, errKey } from "../lib/supabase";
+import { useAuth } from "../lib/auth";
+import { useT, type Key } from "../lib/i18n";
+import { inr, dayLabel, csv, download, mobileOf, validPin } from "../lib/format";
+import { Button, Card, Input, Notice, Select, Spinner, Stat } from "../components/ui";
+
+type Row = Record<string, any>;
+type Tab = "pricesTold" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
+const TABS: Tab[] = ["pricesTold", "farmers", "savedAdvice", "feedbackN", "activity"];
+
+export default function Admin() {
+  const { t } = useT();
+  const { isAdmin, session } = useAuth();
+  const [tab, setTab] = useState<Tab>("pricesTold");
+  const [ov, setOv] = useState<Row | null>(null);
+  const [feed, setFeed] = useState<Row | null>(null);
+  const [profiles, setProfiles] = useState<Row[]>([]);
+  const [err, setErr] = useState<Key | null>(null);
+  const load = useCallback(async () => {
+    const [a, b, c] = await Promise.all([supabase.from("admin_overview").select("*").maybeSingle(), supabase.rpc("price_feed_status"),
+      supabase.from("profiles").select("*").order("created_at", { ascending: false }).limit(5000)]);
+    if (a.error) return setErr(errKey(a.error));
+    setOv(a.data); setFeed(b.data ?? null); setProfiles(c.data ?? []);
+  }, []);
+  useEffect(() => { if (isAdmin) load(); }, [isAdmin, load]);
+  const who = useMemo(() => Object.fromEntries(profiles.map((p) => [p.id, `${p.full_name ?? ""} ${mobileOf(p.email) ?? p.email ?? ""}`.trim()])), [profiles]);
+  if (!isAdmin) return <Notice kind="err">{t("adminOnly")}</Notice>;
+  if (err) return <Notice kind="err">{t(err)}</Notice>;
+  if (!ov) return <Spinner />;
+  return (
+    <div className="stack">
+      <Card title={t("adminTitle")}>
+        <div className="stats">
+          <Stat label={t("farmers")} value={ov.users} /><Stat label={t("newWeek")} value={ov.new_users_7d} />
+          <Stat label={t("activeWeek")} value={ov.active_users_7d} /><Stat label={t("savedAdvice")} value={ov.saved_decisions} />
+          <Stat label={t("pricesTold")} value={ov.price_reports} /><Stat label={t("toCheck")} value={ov.pending_reports} tone={ov.pending_reports ? "neg" : undefined} />
+          <Stat label={t("feedbackN")} value={ov.feedback} />
+        </div>
+        {feed && <Notice kind={feed.last_error ? "warn" : "ok"}>{t("livePricesStatus", { day: feed.latest_day ?? "–",
+          week: Number(feed.rows_last_7_days).toLocaleString("en-IN"), total: Number(feed.rows_total).toLocaleString("en-IN") })}
+          {feed.last_error ? ` · ⚠ ${feed.last_error}` : ""}</Notice>}
+      </Card>
+      <div className="seg wide scroll">{TABS.map((x) => <button key={x} className={tab === x ? "on" : ""} onClick={() => setTab(x)}>{t(x)}</button>)}</div>
+      {tab === "pricesTold" && <Reports who={who} onChange={load} />}
+      {tab === "farmers" && <Farmers rows={profiles} me={session!.user.id} onChange={load} />}
+      {tab === "savedAdvice" && <Simple table="saved_decisions" title="savedAdvice" who={who} cols={["created_at", "crop", "district", "decision_date", "price_rs_q", "quantity_q", "recommendation", "expected_gain_rs", "outcome_price_rs_q"]} />}
+      {tab === "feedbackN" && <Simple table="feedback" title="feedbackN" who={who} cols={["created_at", "rating", "message"]} />}
+      {tab === "activity" && <Activity />}
+    </div>
+  );
+}
+
+function Reports({ who, onChange }: { who: Record<string, string>; onChange: () => void }) {
+  const { t, lang } = useT();
+  const [status, setStatus] = useState("pending");
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [msg, setMsg] = useState<Key | null>(null);
+  const load = useCallback(async () => {
+    let q = supabase.from("price_reports").select("*").order("created_at", { ascending: false }).limit(2000);
+    if (status !== "all") q = q.eq("status", status);
+    const { data, error } = await q; if (error) setMsg(errKey(error)); setRows(data ?? []);
+  }, [status]);
+  useEffect(() => { setRows(null); load(); }, [load]);
+  const review = async (ids: number[], s: string) => {
+    const me = (await supabase.auth.getUser()).data.user?.id;
+    const { error } = await supabase.from("price_reports").update({ status: s, reviewed_by: me, reviewed_at: new Date().toISOString() }).in("id", ids);
+    if (error) setMsg(errKey(error)); else { load(); onChange(); }
+  };
+  const names: Record<string, Key> = { pending: "waiting", approved: "approved", rejected: "rejected", all: "all" };
+  return (
+    <Card title={t("pricesTold")} right={<Select value={status} onChange={(e) => setStatus(e.target.value)}>
+      {Object.entries(names).map(([s, k]) => <option key={s} value={s}>{t(k)}</option>)}</Select>}>
+      {msg && <Notice kind="err">{t(msg)}</Notice>}
+      {rows === null ? <Spinner /> : rows.length === 0 ? <p className="muted">{t("nothingHere")}</p> : (
+        <>
+          {status === "pending" && <Button variant="ghost" onClick={() => review(rows.map((r) => r.id), "approved")}>✅ {t("approveAll", { n: rows.length })}</Button>}
+          <ul className="list">{rows.map((r) => (
+            <li key={r.id} className="item"><div className="item-h static">
+              <div className="grow"><b>{r.crop}</b> · {r.market} <span className="muted">({r.district})</span>
+                <div className="muted small">{dayLabel(r.report_date, lang)} · {who[r.user_id] ?? "?"}</div></div>
+              <div className="right"><b>{inr(r.price_rs_q)}</b><div className="small">{t(names[r.status] ?? "waiting")}</div>
+                <div className="row-btns tight">
+                  {r.status !== "approved" && <button className="link pos" onClick={() => review([r.id], "approved")}>{t("approve")}</button>}
+                  {r.status !== "rejected" && <button className="link neg" onClick={() => review([r.id], "rejected")}>{t("reject")}</button>}
+                </div></div>
+            </div></li>))}</ul>
+        </>
+      )}
+    </Card>
+  );
+}
+
+function Farmers({ rows, me, onChange }: { rows: Row[]; me: string; onChange: () => void }) {
+  const { t, lang } = useT();
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [pinFor, setPinFor] = useState<string | null>(null);
+  const [pin, setPin] = useState("");
+  const setRole = async (id: string, role: string) => {
+    const { error } = await supabase.from("profiles").update({ role }).eq("id", id);
+    if (error) setMsg({ kind: "err", text: t(errKey(error)) }); else onChange();
+  };
+  const savePin = async (p: Row) => {
+    if (!validPin(pin)) return setMsg({ kind: "err", text: t("errPin") });
+    const { error } = await supabase.rpc("admin_set_pin", { target: p.id, new_pin: pin });
+    if (error) return setMsg({ kind: "err", text: t(errKey(error)) });
+    setMsg({ kind: "ok", text: t("pinSetFor", { who: p.full_name ?? mobileOf(p.email) ?? "" }) }); setPinFor(null); setPin("");
+  };
+  const out = rows.map((p) => ({ name: p.full_name, mobile: mobileOf(p.email) ?? p.phone, district: p.district, village: p.village,
+    crops: (p.main_crops ?? []).join(" "), acres: p.farm_acres, role: p.role, joined: String(p.created_at).slice(0, 10) }));
+  return (
+    <Card title={`${t("farmers")} (${rows.length})`} right={<Button variant="plain" onClick={() => download("farmers.csv", csv(out))}>⬇ {t("download")}</Button>}>
+      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+      <ul className="list">{rows.map((p) => (
+        <li key={p.id} className="item"><div className="item-h static">
+          <div className="grow"><b>{p.full_name ?? "—"}</b> <span className="muted small">📱 {mobileOf(p.email) ?? p.email}</span>
+            <div className="muted small">{[p.district, p.village, (p.main_crops ?? []).join(", ")].filter(Boolean).join(" · ")}</div>
+            <div className="muted tiny">{dayLabel(String(p.created_at).slice(0, 10), lang)}</div>
+            {pinFor === p.id && <div className="row-btns"><Input value={pin} inputMode="numeric" maxLength={6} placeholder="123456" className="pin"
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label={t("newPin")} />
+              <Button onClick={() => savePin(p)}>{t("setPin")}</Button></div>}
+          </div>
+          <div className="right"><span className="pill">{p.role === "admin" ? t("admin") : t("farmers")}</span>
+            <div><button className="link small" onClick={() => { setPinFor(pinFor === p.id ? null : p.id); setPin(""); }}>🔑 {t("setPin")}</button></div>
+            {p.id !== me && <div><button className="link small" onClick={() => setRole(p.id, p.role === "admin" ? "farmer" : "admin")}>
+              {p.role === "admin" ? t("makeFarmer") : t("makeAdmin")}</button></div>}</div>
+        </div></li>))}</ul>
+    </Card>
+  );
+}
+
+function Simple({ table, title, cols, who }: { table: string; title: Key; cols: string[]; who: Record<string, string> }) {
+  const { t } = useT();
+  const [rows, setRows] = useState<Row[] | null>(null);
+  useEffect(() => { supabase.from(table).select("*").order("created_at", { ascending: false }).limit(2000).then(({ data }) => setRows(data ?? [])); }, [table]);
+  if (!rows) return <Spinner />;
+  const out = rows.map((r) => ({ farmer: who[r.user_id] ?? "", ...Object.fromEntries(cols.map((c) => [c, c === "created_at" ? String(r[c]).slice(0, 16).replace("T", " ") : r[c]])) }));
+  return (
+    <Card title={`${t(title)} (${rows.length})`} right={<Button variant="plain" onClick={() => download(`${table}.csv`, csv(out))}>⬇ {t("download")}</Button>}>
+      {rows.length === 0 ? <p className="muted">{t("nothingHere")}</p> : (
+        <div className="table-wrap"><table className="tbl"><thead><tr>{Object.keys(out[0]).map((c) => <th key={c}>{c.replace(/_/g, " ")}</th>)}</tr></thead>
+          <tbody>{out.map((r, i) => <tr key={i}>{Object.values(r).map((v, j) => <td key={j}>{v == null ? "" : String(v)}</td>)}</tr>)}</tbody></table></div>
+      )}
+    </Card>
+  );
+}
+
+function Activity() {
+  const { t } = useT();
+  const [rows, setRows] = useState<Row[] | null>(null);
+  useEffect(() => { supabase.from("app_events").select("event,created_at").order("created_at", { ascending: false }).limit(3000).then(({ data }) => setRows(data ?? [])); }, []);
+  if (!rows) return <Spinner />;
+  const days = new Map<string, Record<string, number>>();
+  rows.forEach((r) => { const d = String(r.created_at).slice(0, 10); const m = days.get(d) ?? {}; m[r.event] = (m[r.event] ?? 0) + 1; days.set(d, m); });
+  const list = [...days.entries()].slice(0, 30);
+  const max = Math.max(1, ...list.map(([, m]) => Object.values(m).reduce((a, b) => a + b, 0)));
+  return (
+    <Card title={t("activity")}>
+      {list.length === 0 ? <p className="muted">{t("nothingHere")}</p> : <div className="bars">{list.map(([d, m]) => {
+        const n = Object.values(m).reduce((a, b) => a + b, 0);
+        return <div key={d} className="bar-row"><span className="tiny">{d.slice(5)}</span><div className="bar"><i style={{ width: `${(100 * n) / max}%` }} /></div>
+          <span className="tiny">{n} <span className="muted">({Object.entries(m).map(([k, v]) => `${k.replace("_", " ")} ${v}`).join(", ")})</span></span></div>;
+      })}</div>}
+    </Card>
+  );
+}

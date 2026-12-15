@@ -1,0 +1,52 @@
+// Model data made each day by pipeline/build_models.py. Inside the Android app the files are bundled (works
+// offline); when online, the app checks the published copy and uses it if it is newer (daily retraining).
+import type { CropDoc } from "./forecast";
+
+export interface CropMeta { name: string; slug: string; te: string; group: string; perishable: boolean;
+  storage_type: string | null; districts: string[]; data_through: string; live_weeks: number }
+export interface Index { generated_at: string; horizons: number[]; storage_sets: Record<string, Record<string, [number, number, number]>>;
+  district_te: Record<string, string>; new_to_old: Record<string, string>; market_district: Record<string, string>; markets_by_district: Record<string, string[]>; crops: CropMeta[] }
+
+const LOCAL = "./data/";
+const REMOTE = (import.meta.env.VITE_DATA_URL as string | undefined) ?? "";
+let base: Promise<string> | null = null;
+let index: Promise<Index> | null = null;
+const crops = new Map<string, Promise<CropDoc>>();
+
+async function getJson<T>(url: string, timeoutMs = 10000): Promise<T> {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, cache: "no-cache" });
+    if (!r.ok) throw new Error(`${r.status} ${url}`);
+    return (await r.json()) as T;
+  } finally { clearTimeout(t); }
+}
+
+function pickBase(): Promise<string> {
+  base ??= (async () => {
+    if (!REMOTE || location.href.startsWith(REMOTE.replace(/data\/?$/, ""))) return LOCAL;
+    try {
+      const [loc, rem] = await Promise.all([getJson<Index>(LOCAL + "index.json"), getJson<Index>(REMOTE + "index.json", 6000)]);
+      return rem.generated_at > loc.generated_at ? REMOTE : LOCAL;
+    } catch { return LOCAL; }
+  })();
+  return base;
+}
+
+export function loadIndex(): Promise<Index> {
+  index ??= pickBase().then((b) => getJson<Index>(b + "index.json")).catch(() => getJson<Index>(LOCAL + "index.json"));
+  return index;
+}
+
+export function loadCrop(slug: string): Promise<CropDoc> {
+  if (!crops.has(slug)) {
+    const p = pickBase().then((b) => getJson<CropDoc>(`${b}crops/${slug}.json`, 30000))
+      .catch(() => getJson<CropDoc>(`${LOCAL}crops/${slug}.json`, 30000));
+    p.catch(() => crops.delete(slug));
+    crops.set(slug, p);
+  }
+  return crops.get(slug)!;
+}
+
+export const normKey = (s: string) => s.trim().toLowerCase().replace(/\s+apmc$/, "").replace(/[^a-z0-9]/g, "");

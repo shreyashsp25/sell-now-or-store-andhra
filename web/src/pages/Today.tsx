@@ -1,0 +1,289 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { loadCrop, loadIndex, normKey, type Index } from "../lib/data";
+import { breakEven, decide, districtSeries, farmerForecast, HORIZONS, receipt, type CropDoc, type Horizon, type Forecast, type Storage } from "../lib/forecast";
+import { latestIn, livePrices, type LivePrice } from "../lib/live";
+import { useSelection } from "../lib/selection";
+import { useT, type Key } from "../lib/i18n";
+import { logEvent, useAuth } from "../lib/auth";
+import { supabase, errKey, configured } from "../lib/supabase";
+import { inr, dayLabel, todayIso } from "../lib/format";
+import { Button, Card, Field, Input, Notice, Select, Spinner } from "../components/ui";
+import { CropPicker, Listen, Stepper, StoragePicker } from "../components/Pickers";
+import Chart from "../components/Chart";
+import { LedTicker, Sack, Signboard, Tarazu } from "../components/Art";
+import { CROP_ICON } from "../lib/crops";
+
+const DAY = 86400000;
+const NO_COSTS = "No costs (price effect only)";
+
+export function storageOptions(idx: Index, kind: string | null): Record<string, [number, number, number]> {
+  return { ...(idx.storage_sets[kind ?? "Durable"] ?? idx.storage_sets.Durable), [NO_COSTS]: [0, 0, 0] };
+}
+
+export default function Today() {
+  const { t, lang } = useT();
+  const { profile, session } = useAuth();
+  const [sel, setSel] = useSelection();
+  const [idx, setIdx] = useState<Index | null>(null);
+  const [doc, setDoc] = useState<CropDoc | null>(null);
+  const [err, setErr] = useState<Key | null>(null);
+  const [live, setLive] = useState<LivePrice[]>([]);
+  const [date, setDate] = useState(todayIso());
+  const [price, setPrice] = useState("");
+  const [edited, setEdited] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [details, setDetails] = useState(false);
+
+  useEffect(() => { loadIndex().then(setIdx).catch(() => setErr("errLoadCrop")); }, []);
+  const favs = profile?.main_crops ?? [];
+  const crop = useMemo(() => {
+    if (!idx) return null;
+    const fav = favs.find((c) => idx.crops.some((x) => x.name === c));
+    return idx.crops.find((c) => c.name === sel.crop) ?? idx.crops.find((c) => c.name === fav) ?? idx.crops.find((c) => c.name === "Paddy")!;
+  }, [idx, sel.crop, favs.join()]);
+
+  useEffect(() => {
+    if (!crop || !idx) return;
+    let current = true;                                  // ignore late answers for a crop no longer shown
+    setDoc(null); setLive([]); setErr(null); setPrice(""); setEdited(false);
+    loadCrop(crop.slug).then((d) => {
+      if (!current) return;
+      setDoc(d);
+      livePrices(crop.name, idx, d).then((l) => { if (current) setLive(l); });
+    }).catch(() => { if (current) setErr("errLoadCrop"); });
+    return () => { current = false; };
+  }, [crop, idx]);
+
+  const district = useMemo(() => {
+    if (!doc || !idx) return null;
+    if (sel.district && doc.codes.includes(sel.district)) return sel.district;
+    const mine = profile?.district ? idx.new_to_old[normKey(profile.district)] : undefined;
+    if (mine && doc.codes.includes(mine)) return mine;
+    return doc.codes.reduce((a, d) => (districtSeries(doc, d).length > districtSeries(doc, a).length ? d : a), doc.codes[0]);
+  }, [doc, idx, sel.district, profile]);
+
+  const options = useMemo(() => (idx && crop ? storageOptions(idx, crop.storage_type) : {}), [idx, crop]);
+  const storageName = sel.storage && options[sel.storage] ? sel.storage : Object.keys(options)[0];
+  const st: Storage = options[storageName] ? { loss: options[storageName][0] / 100, rent: options[storageName][1], rate: options[storageName][2] / 100 } : { loss: 0, rent: 0, rate: 0 };
+  const qty = sel.qty && sel.qty > 0 ? sel.qty : 50;
+  const isToday = date === todayIso();
+  const nearToday = Math.abs(Date.parse(date) - Date.parse(todayIso())) <= 3 * DAY;
+  const liveHere = district && nearToday ? latestIn(live, district) : null;
+
+  const base = useMemo(() => {
+    if (!doc || !district) return null;
+    try { return farmerForecast(doc, district, date, 1000); } catch { return null; }
+  }, [doc, district, date]);
+  const autoPrice = liveHere ? Math.round(liveHere.price / 10) * 10 : base ? Math.round(base.normal / 10) * 10 : 0;
+  const priceKey = `${crop?.name}|${district}|${date}`;
+  const [priceFor, setPriceFor] = useState("");
+  useEffect(() => { if (!edited && autoPrice) { setPrice(String(autoPrice)); setPriceFor(priceKey); } }, [autoPrice, edited, priceKey]);
+  useEffect(() => { setEdited(false); setEditing(false); }, [crop?.name, district, date]);
+
+  const P = Number(price);
+  const valid = P >= 100 && P <= 100000 && (edited || priceFor === priceKey);
+  const f = useMemo(() => (doc && district && valid ? farmerForecast(doc, district, date, P) : null), [doc, district, date, P, valid]);
+  const d = f && crop && !crop.perishable ? decide(P, f, st) : null;
+
+  if (err) return <Notice kind="err">{t(err)} <button className="link" onClick={() => location.reload()}>{t("retry")}</button></Notice>;
+  if (!idx || !crop) return <Spinner label={t("loading")} />;
+  const cropName = lang === "te" ? crop.te : crop.name;
+  const distName = (x: string) => (lang === "te" && idx.district_te[x] ? idx.district_te[x] : x);
+
+  // the advice in one sentence (also read aloud)
+  let headline = "", sentence = "";
+  if (d) {
+    const sell = d.best.label === "sell";
+    headline = sell ? t("sellNow") : t("storeFor", { h: d.best.label });
+    sentence = sell ? t("sellReason") : `${t("storeReason", { gain: inr(d.best.gainPerQ * qty) })} ${t("chanceWords", { n: Math.round((d.best.chance ?? 0) * 10) })}`;
+  }
+
+  return (
+    <div className="stack">
+      <Signboard />
+      <LedTicker />
+      <Card className="inputs chalk">
+        <h2 className="chalk-h">{t("yourCrop")}</h2>
+        <CropPicker crops={idx.crops} value={crop.name} favourites={favs} onChange={(c) => setSel({ crop: c, district: undefined })} />
+        <Field label={t("yourDistrict")}>
+          <Select value={district ?? ""} onChange={(e) => setSel({ district: e.target.value })} disabled={!doc}>
+            {(doc?.codes ?? []).map((x) => <option key={x} value={x}>{distName(x)}</option>)}
+          </Select>
+        </Field>
+        <div className="lbl lbl-light">{t("howMuch")}</div>
+        <Stepper value={qty} onChange={(v) => setSel({ qty: v })} unit={t("quintals")} />
+        {!crop.perishable && <>
+          <div className="lbl lbl-light">{t("whereStore")}</div>
+          <StoragePicker options={options} value={storageName} onChange={(s) => setSel({ storage: s })} />
+        </>}
+      </Card>
+
+      {!doc || !district ? <Spinner label={t("loading")} /> : (
+        <>
+          <Card>
+            <div className="price-big">
+              <div className="muted small">{t("todayPrice")}{!isToday && ` · ${dayLabel(date, lang)}`}</div>
+              <div className="pb-v">{valid ? inr(P) : "–"} <small>{t("perQuintal")}</small></div>
+              {!edited && liveHere && <div className="live-line"><span className="dot" /> {t("priceFromMandi", { date: dayLabel(liveHere.date, lang, false), market: liveHere.market })}</div>}
+              {!edited && !liveHere && <div className="muted small">{t("priceUsual")}</div>}
+            </div>
+            {!editing ? (
+              <div className="row-btns"><Button variant="ghost" onClick={() => setEditing(true)}>✏️ {t("editPrice")}</Button></div>
+            ) : (
+              <div className="grid2">
+                <Field label={t("yourPrice")} error={price && !valid ? t("errPrice") : null}>
+                  <Input type="number" inputMode="numeric" value={price} autoFocus onChange={(e) => { setPrice(e.target.value); setEdited(true); }} />
+                </Field>
+                <Field label={t("date")}>
+                  <Input type="date" value={date} max="2027-12-31" min={doc.series_start} onChange={(e) => e.target.value && setDate(e.target.value)} />
+                </Field>
+              </div>
+            )}
+            {f && f.gap > 0.25 && <p className="muted small">{t("oldData", { district: distName(district), months: Math.round(f.gap * 12) })}</p>}
+          </Card>
+
+          {d && f && (
+            <section className="patti verdict-patti" aria-live="polite">
+              <div className="hd"><div className="kn">{t("answer")}</div><div className="s">{cropName} · {qty} {t("quintals")} · {dayLabel(date, lang)}</div></div>
+              <Tarazu sell={P * qty} store={P * qty + d.bestStore.gainPerQ * qty} sellLabel={t("sellNow")} storeLabel={`${t("storeWord")} · ${t("weeksN", { h: d.bestStore.label })}`} />
+              <div className={`stamp ${d.best.label === "sell" ? "sell" : "go"}`}>{headline}</div>
+              <p className="verdict-p">{sentence}</p>
+              {d.best.label !== "sell" && <Chance n={Math.round((d.best.chance ?? 0) * 10)} crop={crop.name} />}
+              <Listen text={`${headline}. ${sentence}`} />
+            </section>
+          )}
+
+          {f && crop.perishable && (
+            <Card title={t("outlookTitle")} sub={t("perishableNote", { crop: cropName })}>
+              <div className="rows">{HORIZONS.map((h) => {
+                const m = Math.expm1(f.fc[h].mid);
+                return (<div className="row" key={h}><span><b>{t("inWeeks", { h })}</b></span>
+                  <b className={m > 0.02 ? "pos" : m < -0.02 ? "neg" : ""}>{inr(P * Math.exp(f.fc[h].mid))} {m > 0.02 ? "▲" : m < -0.02 ? "▼" : "•"}</b>
+                  <span className="muted small">{m > 0.02 ? t("mayRise") : m < -0.02 ? t("mayFall") : t("mayStay")} · {t("between", { a: inr(P * Math.exp(f.fc[h].q10)), b: inr(P * Math.exp(f.fc[h].q90)) })}</span></div>);
+              })}</div>
+              <Listen text={HORIZONS.map((h) => `${t("inWeeks", { h })}: ${inr(P * Math.exp(f.fc[h].mid))}`).join(". ")} />
+            </Card>
+          )}
+
+          {f && session && <SaveDecision crop={crop.name} district={district} date={date} P={P} qty={qty}
+            storage={crop.perishable ? "Perishable" : storageName}
+            recommendation={d ? (d.best.label === "sell" ? "Sell now" : `Store ${d.best.label} weeks`) : "Perishable: price outlook only"}
+            gain={d ? Math.round(d.best.gainPerQ * qty * 100) / 100 : null}
+            forecast={f ? Object.fromEntries(HORIZONS.map((h) => [`${h}w`, { price: Math.round(P * Math.exp(f.fc[h].mid)), low: Math.round(P * Math.exp(f.fc[h].q10)), high: Math.round(P * Math.exp(f.fc[h].q90)) }])) : {}} />}
+
+          {f && (
+            <button type="button" className="btn btn-ghost details-btn" onClick={() => setDetails(!details)} aria-expanded={details}>
+              {details ? "▲ " + t("hideDetails") : "▼ " + t("showDetails")}
+            </button>
+          )}
+          {f && details && <Details crop={crop.name} doc={doc} district={district} date={date} P={P} qty={qty} f={f} st={st} d={d} live={nearToday ? live : []} perishable={crop.perishable} storage={storageName} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** 10 crop pictures: bright ones are the cases where storing pays. */
+function Chance({ n, crop }: { n: number; crop: string }) {
+  return <div className="chance" aria-hidden>{Array.from({ length: 10 }, (_, i) => <span key={i} className={i < n ? "on" : ""}>{CROP_ICON[crop] ?? "●"}</span>)}</div>;
+}
+
+function Details({ crop, doc, district, date, P, qty, f, st, d, live, perishable, storage }: { crop: string; doc: CropDoc; district: string; date: string; P: number; qty: number; f: Forecast; st: Storage;
+  d: ReturnType<typeof decide> | null; live: LivePrice[]; perishable: boolean; storage: string }) {
+  const { t, lang } = useT();
+  const t0 = Date.parse(date);
+  const c = doc.check["12"];
+  return (
+    <>
+      {d && (
+        <Card title={t("threeWays")}>
+          <div className="opts">{d.options.slice(1).map((o) => (
+            <div key={String(o.label)} className={`opt ${o === d.best ? "best" : ""}`}>
+              {o === d.best && <span className="tag">{t("best")}</span>}
+              <Sack weeks={o.label as number} keep={(1 - st.loss) ** ((o.label as number) / 4.345)}
+                    label={t("cropLeft", { p: Math.round(100 * (1 - st.loss) ** ((o.label as number) / 4.345)) })} />
+              <div className="opt-h">{t("weeksN", { h: o.label })}</div>
+              <div className="small muted">{t("priceChange")}</div>
+              <div className={`big ${o.mid >= 0 ? "pos" : "neg"}`}>{o.mid >= 0 ? "▲" : "▼"} {Math.abs(Math.round(o.mid * 100))}%</div>
+              <div className="small muted">{t("moneyVsNow")}</div>
+              <div className={`mid-v ${o.gainPerQ >= 0 ? "pos" : "neg"}`}>{inr(o.gainPerQ * qty, true)}</div>
+              <Chance n={Math.round((o.chance ?? 0) * 10)} crop={crop} />
+            </div>))}</div>
+        </Card>
+      )}
+      {d && <Bill P={P} qty={qty} h={d.bestStore.label as Horizon} f={f} st={st} />}
+      <Card title={t("chartTitle")}>
+        <Chart
+          labels={{ past: t("chartPast"), live: t("chartLive"), range: t("chartRange"), be: t("chartBreakEven") }} lang={lang}
+          history={districtSeries(doc, district).filter(([tt]) => tt >= t0 - 104 * 7 * DAY && tt <= t0)}
+          live={live.filter((x) => x.oldDistrict === district).map((x) => [Date.parse(x.date), x.modal] as [number, number])}
+          fan={[{ t: t0, low: P, mid: P, high: P }, ...HORIZONS.map((h) => ({ t: t0 + h * 7 * DAY, low: P * Math.exp(f.fc[h].q10), mid: P * Math.exp(f.fc[h].mid), high: P * Math.exp(f.fc[h].q90) }))]}
+          breakEven={perishable ? [] : [[t0, P], ...HORIZONS.map((h) => [t0 + h * 7 * DAY, P * Math.exp(breakEven(P, h, st))] as [number, number])]}
+        />
+      </Card>
+      <Card title={t("reliable")}>
+        <p className="small">{t("reliableText", { better: c.mae != null && c.mae_seasonal != null && c.mae < c.mae_seasonal ? t("better") : t("notBetter"),
+          cov: c.coverage != null ? Math.round(c.coverage * 10) : 8, date: dayLabel(doc.data_through, lang) })}</p>
+        {!perishable && <Backtest doc={doc} storage={storage} />}
+      </Card>
+    </>
+  );
+}
+
+function Backtest({ doc, storage }: { doc: CropDoc; storage: string }) {
+  const { lang } = useT();
+  const rows = doc.backtest.filter((r) => r.scenario === storage && ["Sell at harvest", "Always store 12 weeks", "Forecast rule"].includes(r.rule));
+  if (!rows.length) return null;
+  const name: Record<string, [string, string]> = { "Sell at harvest": ["Always sell at harvest", "కోత వెంటనే అమ్మితే"],
+    "Always store 12 weeks": ["Always store 12 weeks", "ఎప్పుడూ 12 వారాలు నిల్వ చేస్తే"], "Forecast rule": ["Follow this advice", "ఈ సలహా పాటిస్తే"] };
+  return (
+    <div className="bt">
+      <div className="small muted">{lang === "te" ? "గత సంవత్సరాల్లో, క్వింటాల్‌కు సగటు లాభం:" : "In past years, average extra money per quintal:"}</div>
+      {rows.map((r) => (
+        <div key={r.rule} className={`bt-row ${r.rule === "Forecast rule" ? "hl" : ""}`}>
+          <span>{name[r.rule][lang === "te" ? 1 : 0]}</span>
+          <b className={r["mean gain Rs/q"] > 0.5 ? "pos" : r["mean gain Rs/q"] < -0.5 ? "neg" : ""}>{inr(r["mean gain Rs/q"], true)}</b>
+        </div>))}
+    </div>
+  );
+}
+
+function Bill({ P, qty, h, f, st }: { P: number; qty: number; h: Horizon; f: Forecast; st: Storage }) {
+  const { t } = useT();
+  const r = receipt(P, qty, f.fc[h], h, st);
+  return (
+    <Card className="patti" title={t("bill")}>
+      <div className="ln tot"><span>{t("billSellNow")}</span><i /><b>{inr(r.sellNow)}</b></div>
+      <div className="sec">{t("billStore", { h })}</div>
+      <div className="ln"><span>{t("billRate")}</span><i /><b>{inr(r.rate)}</b></div>
+      <div className="ln neg"><span>{t("billLeft")}</span><i /><b>{r.left.toFixed(1)}</b></div>
+      <div className="ln neg"><span>{t("billCosts")}</span><i /><b>{inr(-r.costs)}</b></div>
+      <div className="ln tot"><span>{t("billNet")}</span><i /><b>{inr(r.net)}</b></div>
+      <div className={`ln tot ${r.diff < 0 ? "neg" : "pos"}`}><span>{t("billDiff")}</span><i /><b>{inr(r.diff, true)}</b></div>
+    </Card>
+  );
+}
+
+function SaveDecision(p: { crop: string; district: string; date: string; P: number; qty: number; storage: string; recommendation: string; gain: number | null; forecast: Record<string, unknown> }) {
+  const { t } = useT();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  useEffect(() => setMsg(null), [p.crop, p.district, p.date, p.P, p.qty, p.storage]);
+  if (!configured) return null;
+  const save = async () => {
+    setBusy(true); setMsg(null);
+    const { error } = await supabase.from("saved_decisions").insert({
+      crop: p.crop, district: p.district, decision_date: p.date, price_rs_q: p.P, quantity_q: p.qty, storage_type: p.storage,
+      recommendation: p.recommendation, expected_gain_rs: p.gain, forecast: p.forecast });
+    setBusy(false);
+    if (error) setMsg({ kind: "err", text: t(errKey(error)) });
+    else { setMsg({ kind: "ok", text: t("saved") }); logEvent("save_decision", { crop: p.crop }); }
+  };
+  return (
+    <div>
+      <Button onClick={save} busy={busy}>💾 {t("saveDecision")}</Button>
+      {msg && <Notice kind={msg.kind}>{msg.text} {msg.kind === "ok" && <Link to="/records">→ {t("records")}</Link>}</Notice>}
+    </div>
+  );
+}

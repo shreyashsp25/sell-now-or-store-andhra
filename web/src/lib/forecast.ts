@@ -1,0 +1,141 @@
+// Farmer forecast and the sell-or-store decision. A line-by-line port of dashboard/app.py
+// (farmer_forecast, net_gain); unit tests check it against reference numbers written by the Python pipeline.
+import { predict, type ExportedModel } from "./trees";
+
+export const HORIZONS = [4, 8, 12] as const;
+export type Horizon = (typeof HORIZONS)[number];
+const MONTHS = (h: number) => h / 4.345;          // weeks -> months of storage
+const DAY = 86_400_000;
+
+export interface BacktestRow {
+  rule: string; scenario: string;
+  "mean gain Rs/q": number; "mean gain % of price": number; "chance of doing worse than selling %": number;
+  "worst 5% (Rs/q)": number; "stored in % of events": number; "share of perfect-foresight gain %": number;
+}
+export interface CropDoc {
+  crop: string; te: string; group: string; perishable: boolean; storage_type: string | null;
+  harvest_months: number[]; cut: string; codes: string[]; growth: number;
+  adj: Record<string, number>;
+  check: Record<string, { n: number; mae: number | null; mae_seasonal: number | null; coverage: number | null }>;
+  series_start: string; series: Record<string, (number | null)[]>; season: Record<string, (number | null)[]>;
+  calendar: { state: (number | null)[]; district: Record<string, (number | null)[]> };
+  backtest: BacktestRow[]; models: Record<string, Record<string, ExportedModel>>;
+  data_through: string; live_weeks: number;
+}
+
+export interface Band { mid: number; q10: number; q50: number; q90: number }   // log price changes
+export interface Forecast { fc: Record<Horizon, Band>; normal: number; gap: number; ref: number }
+
+const utc = (iso: string) => Date.parse(iso + "T00:00:00Z");
+export const isoDay = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+/** ISO week number (1-53) of a UTC day, like pandas' isocalendar().week. */
+export function isoWeek(t: number): number {
+  const d = new Date(t);
+  const day = (d.getUTCDay() + 6) % 7;                 // Monday = 0
+  const thursday = t - day * DAY + 3 * DAY;
+  const firstThursday = Date.UTC(new Date(thursday).getUTCFullYear(), 0, 4);
+  const fday = (new Date(firstThursday).getUTCDay() + 6) % 7;
+  return 1 + Math.round((thursday - (firstThursday - fday * DAY + 3 * DAY)) / (7 * DAY));
+}
+
+export function median(xs: number[]): number {
+  const s = [...xs].sort((a, b) => a - b);
+  const n = s.length, m = n >> 1;
+  return n % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+/** Weekly series of one district as [time, price] pairs (missing weeks skipped). */
+export function districtSeries(doc: CropDoc, district: string): [number, number][] {
+  const start = utc(doc.series_start);
+  const out: [number, number][] = [];
+  (doc.series[district] ?? []).forEach((v, i) => { if (v != null) out.push([start + i * 7 * DAY, v]); });
+  return out;
+}
+
+/** Forecast of the log price change in 4, 8 and 12 weeks, for a farmer's price on a date. */
+export function farmerForecast(doc: CropDoc, district: string, dateIso: string, price: number): Forecast {
+  const when = utc(dateIso);
+  const s = districtSeries(doc, district);
+  if (!s.length) throw new Error(`No prices for ${district}`);
+  const past = s.filter(([t]) => t <= when);
+  let ref: number, gap: number;
+  if (past.length) {                                   // normal level: median of the last 52 reported weeks
+    ref = median(past.slice(-52).map(([, v]) => v));
+    gap = Math.max((when - past[past.length - 1][0]) / DAY, 0) / 365.25;
+  } else {                                             // before the first price: first year, carried back
+    ref = median(s.slice(0, 52).map(([, v]) => v));
+    gap = (when - s[0][0]) / DAY / 365.25;
+  }
+  ref *= Math.exp(doc.growth * gap);
+  const woy = Math.min(isoWeek(when), 52);
+  const seas = doc.season[district]?.[woy - 1];
+  const normal = ref * Math.exp(seas == null ? 0 : seas);
+  const x = [Math.log(price / ref), Math.sin((2 * Math.PI * woy) / 52), Math.cos((2 * Math.PI * woy) / 52),
+             doc.codes.indexOf(district)];
+  const fc = {} as Record<Horizon, Band>;
+  for (const h of HORIZONS) {
+    const m = doc.models[String(h)];
+    const [q10, q50, q90] = [predict(m["0.1"], x), predict(m["0.5"], x), predict(m["0.9"], x)].sort((a, b) => a - b);
+    const a = doc.adj[String(h)] ?? 0;
+    fc[h] = { mid: q50, q10: q10 - a, q50, q90: q90 + a };
+  }
+  return { fc, normal, gap: Math.max(gap, 0), ref };
+}
+
+// ------------------------------------------------------------------ decision (same economics as Notebook 6)
+export interface Storage { loss: number; rent: number; rate: number }   // fractions per month, Rs/q/month, per year
+
+/** Net gain per quintal of storing h weeks instead of selling now, for a log price change. */
+export function netGain(price: number, logChange: number, h: number, st: Storage): number {
+  const m = MONTHS(h);
+  const keep = (1 - st.loss) ** m;
+  return price * Math.exp(logChange) * keep - st.rent * m - (price * st.rate * h) / 52 - price;
+}
+
+/** Price change (log) at which storing h weeks just pays for itself. */
+export function breakEven(price: number, h: number, st: Storage): number {
+  const m = MONTHS(h);
+  const keep = (1 - st.loss) ** m;
+  return Math.log((price + st.rent * m + (price * st.rate * h) / 52) / (price * keep));
+}
+
+/** Chance that the change beats a threshold, from the 10/50/90% forecast (piecewise-linear quantiles
+ *  between the 0.5% and 99.5% levels: the same distribution the dashboard samples from). */
+export function chanceAbove(b: Band, threshold: number): number {
+  let [q10, q50, q90] = [b.q10, b.q50, b.q90].sort((x, y) => x - y);
+  const shift = b.mid - q50;
+  q10 += shift; q90 += shift; q50 = b.mid;
+  const Q = (u: number) => (u < 0.5 ? q50 - ((0.5 - u) / 0.4) * (q50 - q10) : q50 + ((u - 0.5) / 0.4) * (q90 - q50));
+  const lo = 0.005, hi = 0.995;
+  if (threshold <= Q(lo)) return 1;
+  if (threshold >= Q(hi)) return 0;
+  let a = lo, z = hi;                                  // Q is increasing: bisection for Q(u) = threshold
+  for (let i = 0; i < 60; i++) { const m = (a + z) / 2; if (Q(m) < threshold) a = m; else z = m; }
+  return 1 - (a - lo) / (hi - lo);
+}
+
+export interface Option { label: "sell" | Horizon; gainPerQ: number; chance: number | null; mid: number; low: number; high: number }
+export interface Decision { options: Option[]; best: Option; bestStore: Option }
+
+export function decide(price: number, f: Forecast, st: Storage): Decision {
+  const options: Option[] = [{ label: "sell", gainPerQ: 0, chance: null, mid: 0, low: 0, high: 0 }];
+  for (const h of HORIZONS) {
+    const b = f.fc[h];
+    options.push({ label: h, gainPerQ: netGain(price, b.mid, h, st), chance: chanceAbove(b, breakEven(price, h, st)),
+                   mid: Math.expm1(b.mid), low: Math.expm1(b.q10), high: Math.expm1(b.q90) });
+  }
+  const best = options.reduce((a, o) => (o.gainPerQ > a.gainPerQ ? o : a), options[0]);
+  const bestStore = options.slice(1).reduce((a, o) => (o.gainPerQ > a.gainPerQ ? o : a));
+  return { options, best, bestStore };
+}
+
+/** Receipt numbers for storing h weeks. */
+export function receipt(price: number, qty: number, b: Band, h: number, st: Storage) {
+  const m = MONTHS(h);
+  const rate = price * Math.exp(b.mid);
+  const left = qty * (1 - st.loss) ** m;
+  const costs = st.rent * m * qty + ((price * st.rate * h) / 52) * qty;
+  const net = rate * left - costs;
+  return { rate, left, costs, net, sellNow: price * qty, diff: net - price * qty };
+}

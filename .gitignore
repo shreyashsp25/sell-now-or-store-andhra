@@ -15,3 +15,15 @@ android/app/build/
 android/.gradle/
 desktop/node_modules/
 desktop/dist/
+
+# farmer app: generated or private
+web/node_modules/
+web/dist/
+web/.env.local
+web/public/data/
+web/src/lib/__fixtures__/forecasts.json
+web/android/app/build/
+web/android/.gradle/
+*.jks
+*.keystore
+upload-key.env

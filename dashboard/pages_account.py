@@ -535,6 +535,16 @@ def admin_page(panel):
                                            ("Feedback", "feedback")]):
         col.metric(lab, f"{ov.get(key, 0):,}")
     email_of = dict(zip(profiles["id"], profiles["email"])) if len(profiles) else {}
+    try:
+        fs = db.price_feed_status() or {}
+    except Exception:
+        fs = {}
+    if fs:
+        st.info(f"🟢 **Live mandi prices:** latest day {fs.get('latest_day') or '-'} · "
+                f"{fs.get('rows_last_7_days', 0):,} prices in the last 7 days · {fs.get('rows_total', 0):,} in all · "
+                f"backfill {fs.get('backfill_done', 0)}/{fs.get('backfill_total', 0)} days · "
+                f"fetched twice a day (13:00 and 19:00)"
+                + (f" · last error: {fs['last_error']}" if fs.get("last_error") else ""))
 
     t1, t2, t3, t4, t5 = st.tabs(["📣 Price reports", "🧑‍🌾 Farmers", "💾 Decisions", "💬 Feedback", "📊 Activity"])
     with t1:

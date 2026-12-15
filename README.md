@@ -58,69 +58,65 @@ about 16,000 a year after. Models learn mainly from the well-reported years and 
   **Rs 383 per quintal** more than selling at harvest for onion. For pulses and groundnut, the ML model earned
   **Rs 37-151 per quintal** even though it was not the most accurate forecast: **accuracy is not the same as value**.
 
-## The app
+## The farmer app: Mandi Desk AP
 
-**Live:** https://sell-now-or-store-andhra.streamlit.app · **Android / Mac / Windows apps:** see the repository's Releases.
+**Web:** https://shreyashsp25.github.io/sell-now-or-store-andhra/ · **Android:** GitHub Releases (`MandiDeskAP.apk`; `MandiDeskAP-play-store.aab` for Google Play,
+see [PLAY_STORE.md](PLAY_STORE.md)) · works on laptops too (open the web link in Chrome or Edge → *Install app*).
 
-A Streamlit app in a mandi style (signboard, LED price board, chalkboard rate card, tarazu, jute sacks, patti receipt,
-khata ledger), with Telugu labels, laid out for phones first. A farmer picks a crop, mandi, quantity and storage type,
-then a district, date and today's price, and gets 4-, 8- and 12-week forecasts with a sell-or-store verdict.
-Perishable crops get a price outlook instead of a storage verdict.
+Made for Andhra Pradesh farmers: **every word in Telugu or English** (chosen on the first screen), login with **mobile number + 6-digit PIN**
+(no email, no SMS cost), crops picked by picture, quantity with big − / + buttons, and **one clear answer** ("ఇప్పుడే అమ్మండి" /
+"8 వారాలు నిల్వ చేయండి") with the extra money and the chance it pays, which can be **read aloud**. The mandi look of the research
+dashboard is kept: painted signboard, LED price board, chalkboard, tarazu, jute sacks, patti and khata.
 
-Farmers sign in with email and password (Supabase Auth). The app then has five pages:
-
-| Page | What it does |
+| Tab | What it does |
 |---|---|
-| 🌾 Mandi desk | Forecast and verdict; **💾 Save this decision** stores it with the forecast |
-| 📒 My records | Saved decisions, the price the crop was really sold at, CSV download; own price reports and their status |
-| 📣 Report a price | Send today's mandi price (checked against the usual price); see prices other farmers reported (approved only) |
-| 👤 Profile | Name, phone, district, village, main crops (the desk opens on the first one), farm size, password, feedback |
-| 🛡️ Admin | Only for admins: counts, approve or reject price reports, farmers and roles, all decisions, feedback, activity |
+| నేడు · Today | Crop, district, quantity, storage → today's live mandi price → the advice, the balance scale, details on demand |
+| ధరలు · Prices | Latest mandi prices across Andhra Pradesh, price history, best months to sell |
+| నా జాబితా · My list | Saved advice and what the farmer finally sold for; prices they reported |
+| ధర చెప్పండి · Tell price | Report today's mandi price (checked by an admin); prices reported by other farmers |
+| నేను · Me | Language, details, crops, PIN, feedback, privacy policy, **delete account** |
+| Admin | (admins only) counts, approve price reports, farmers and roles, set a new PIN, saved advice, feedback, activity, live-price status |
 
-### Database (Supabase, Postgres)
-
-`supabase/schema.sql` creates everything. Tables: `profiles` (made automatically at sign-up), `saved_decisions`,
-`price_reports`, `feedback`, `app_events`, and the view `admin_overview`. Row level security on every table:
-a farmer can only read and change their own rows, sees other farmers' price reports only after an admin approves them,
-cannot approve reports or make himself admin; admins can read everything. Anonymous visitors can read nothing.
-These rules were tested against the live database (14 checks, all passed).
-
-### Set up your own copy
-
-1. Create a free Supabase project, open **SQL Editor**, paste `supabase/schema.sql` and run it.
-2. **Authentication → Sign In / Providers:** turn off *Confirm email* (farmers are signed in straight away), minimum
-   password length 8. **URL Configuration:** Site URL = your Streamlit app address (used by password-reset links).
-3. In Streamlit Cloud, **App settings → Secrets** (or locally in `.streamlit/secrets.toml`, which git ignores):
-   ```toml
-   [supabase]
-   url = "https://YOUR-PROJECT.supabase.co"
-   anon_key = "YOUR anon public key (Project Settings → API Keys → Legacy)"
-   app_url = "https://YOUR-APP.streamlit.app"
-   ```
-4. Sign up in the app, then make yourself admin in the SQL Editor:
-   `update public.profiles set role = 'admin' where email = 'you@example.com';`
-
-Without secrets the app still runs, as the plain forecast desk without accounts.
-
-```bash
-pip install -r requirements.txt
-streamlit run dashboard/app.py
+### How it is built
 ```
+ data.gov.in (Agmarknet) ──twice a day──▶ Supabase (Postgres, Mumbai): live prices, accounts, saved data, row level security
+                                                 │
+ GitHub Actions, every day 20:30 IST ◀───────────┘
+   pipeline/build_models.py: retrain the 25 crop models on stored + live prices, export the trees as JSON,
+   check the export equals scikit-learn exactly, write reference forecasts
+   web/: unit tests (phone forecast = Python forecast, 160 cases, < 1e-9), type check, build ─▶ GitHub Pages (web app + models)
+   on app changes: Capacitor Android build ─▶ signed .aab + .apk ─▶ GitHub Release
+ Phone app: React + TypeScript, forecasts run on the phone (works offline), new models downloaded when online
+```
+- `web/` – the app (React 19, TypeScript, Vite, Capacitor 9, PWA). `npm run dev` · `npx vitest run` · `npx vite build`.
+  Settings at build time: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_APP_URL`, `VITE_DATA_URL` (GitHub secrets in CI).
+- `pipeline/build_models.py` – daily retraining and export (needs `SUPABASE_URL`, `SUPABASE_ANON_KEY` for live prices).
+- `supabase/*.sql` – run in this order in the SQL Editor: `schema.sql`, `live_prices.sql` (put your data.gov.in key in it),
+  `account_deletion.sql`, `phone_pin.sql`. Auth settings: confirm email **off**, minimum password length **6**.
+- Android signing: the private upload key is a GitHub secret (`MANDI_KEYSTORE_B64`, `MANDI_KEYSTORE_PASSWORD`, `MANDI_KEY_ALIAS`,
+  `MANDI_KEY_PASSWORD`) and is never in the repository.
+- Tested: 26 end-to-end checks on the real database (sign-up to account deletion, both languages), 102 layout checks
+  (every screen, both languages, 360/390/412 px phones: no overlapping or cut-off text), a rapid crop-switching check.
 
-### Phone and laptop apps
-
-`android/` (WebView app, keeps the login) and `desktop/` (Electron) open the live app. Pushing a change to either
-folder makes GitHub Actions build `MandiDeskAP.apk`, a Mac `.dmg` and a Windows `.exe` and publish them as a Release.
-The APK is signed with the project key in `android/app/andhra-release.keystore`, so new versions install over old ones.
+### Research dashboard (Streamlit)
+The original analysis dashboard (`dashboard/app.py`, https://sell-now-or-store-andhra.streamlit.app) stays for the project and viva:
+back-tests, past weeks and the full notebook results, with email accounts.
 
 ## Folder structure
 
 ```
-├── dashboard/app.py                  Streamlit app (forecast desk, menu, phone layout)
+├── web/                              Farmer app (React + TypeScript + Capacitor Android)
+├── pipeline/build_models.py          Daily retraining and model export for the app
+├── play-store/  PLAY_STORE.md         Google Play graphics and step-by-step publishing guide
+├── dashboard/app.py                  Research dashboard (Streamlit)
 ├── dashboard/pages_account.py        Login, My records, Report a price, Profile, Admin pages
 ├── dashboard/db.py                   Supabase connection: accounts and tables
+├── dashboard/live.py                 Live Agmarknet prices: reading and matching to the models' districts
 ├── supabase/schema.sql               Database tables, security rules, admin view
-├── android/  desktop/                Phone and laptop apps; .github/workflows/build-apps.yml builds them
+├── supabase/live_prices.sql          Live price table and the twice-daily fetch from data.gov.in
+├── supabase/account_deletion.sql     Farmers delete their own account (Play policy)
+├── supabase/phone_pin.sql            Mobile + PIN login support (admin can set a new PIN)
+├── .github/workflows/app.yml         Daily retrain + tests + web deploy + signed Android build
 ├── data/                             Raw Andhra Pradesh data, cleaned data and all results
 ├── models/                           Best ML model and 80% interval models per crop and horizon (joblib)
 ├── notebooks/01 ... 06               The six notebooks, run in order

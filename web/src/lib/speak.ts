@@ -1,0 +1,31 @@
+// Reads text aloud: the phone's own voice in the Android app, or the browser's voice on the web.
+import { Capacitor } from "@capacitor/core";
+
+export async function canSpeak(lang: "en" | "te"): Promise<boolean> {
+  try {
+    if (Capacitor.isNativePlatform()) {
+      const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
+      const { languages } = await TextToSpeech.getSupportedLanguages();
+      return languages.some((l) => l.toLowerCase().startsWith(lang === "te" ? "te" : "en"));
+    }
+    if (!("speechSynthesis" in window)) return false;
+    const voices = speechSynthesis.getVoices();
+    return lang === "en" || voices.length === 0 || voices.some((v) => v.lang.toLowerCase().startsWith("te"));
+  } catch { return false; }
+}
+
+export async function speak(text: string, lang: "en" | "te") {
+  const code = lang === "te" ? "te-IN" : "en-IN";
+  if (Capacitor.isNativePlatform()) {
+    const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
+    await TextToSpeech.stop().catch(() => undefined);
+    await TextToSpeech.speak({ text, lang: code, rate: 0.9, pitch: 1.0, volume: 1.0 });
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = code; u.rate = 0.9;
+  const v = speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(lang === "te" ? "te" : "en-in"));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}

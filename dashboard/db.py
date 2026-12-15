@@ -260,6 +260,11 @@ def admin_overview():
     return rows[0] if rows else {}
 
 
+def price_feed_status():
+    _ensure_session()
+    return client().rpc("price_feed_status").execute().data
+
+
 def all_profiles():
     return _t("profiles").select("*").order("created_at", desc=True).limit(5000).execute().data
 

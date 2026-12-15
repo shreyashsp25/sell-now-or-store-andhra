@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { farmerForecast, isoWeek, decide, chanceAbove, netGain, breakEven, type CropDoc } from "./forecast";
+
+const root = join(__dirname, "..", "..");
+const fixtures: any[] = JSON.parse(readFileSync(join(__dirname, "__fixtures__", "forecasts.json"), "utf8"));
+const docs = new Map<string, CropDoc>();
+const doc = (slug: string) => {
+  if (!docs.has(slug)) docs.set(slug, JSON.parse(readFileSync(join(root, "public", "data", "crops", `${slug}.json`), "utf8")));
+  return docs.get(slug)!;
+};
+
+describe("farmer forecast matches the Python reference", () => {
+  it(`all ${fixtures.length} reference cases`, () => {
+    let worst = 0;
+    for (const f of fixtures) {
+      const r = farmerForecast(doc(f.crop), f.district, f.date, f.price);
+      worst = Math.max(worst, Math.abs(r.normal / f.normal - 1), Math.abs(r.gap - f.gap));
+      for (const h of ["4", "8", "12"] as const)
+        for (const k of ["mid", "q10", "q50", "q90"] as const)
+          worst = Math.max(worst, Math.abs((r.fc as any)[h][k] - f.fc[h][k]));
+    }
+    expect(worst).toBeLessThan(1e-9);
+  });
+});
+
+describe("dates", () => {
+  it("ISO week numbers", () => {
+    const cases: [string, number][] = [["2026-01-01", 1], ["2025-12-29", 1], ["2027-01-01", 53], ["2026-12-16", 51],
+      ["2021-01-03", 53], ["2024-12-30", 1], ["2020-06-15", 25]];
+    for (const [d, w] of cases) expect(isoWeek(Date.parse(d + "T00:00:00Z"))).toBe(w);
+  });
+});
+
+describe("decision maths", () => {
+  const st = { loss: 0.015, rent: 10, rate: 0.07 };
+  it("break-even change gives zero gain", () => {
+    for (const h of [4, 8, 12]) expect(Math.abs(netGain(2000, breakEven(2000, h, st), h, st))).toBeLessThan(1e-9);
+  });
+  it("chance is the probability above the threshold", () => {
+    const b = { mid: 0.05, q10: -0.05, q50: 0.05, q90: 0.15 };
+    expect(chanceAbove(b, 0.05)).toBeCloseTo(0.5, 6);
+    expect(chanceAbove(b, -0.05)).toBeCloseTo(1 - (0.1 - 0.005) / 0.99, 6);
+    expect(chanceAbove(b, 1)).toBe(0);
+    expect(chanceAbove(b, -1)).toBe(1);
+  });
+  it("chooses selling when every storage option loses", () => {
+    const flat = { mid: 0, q10: -0.1, q50: 0, q90: 0.1 };
+    const d = decide(2000, { fc: { 4: flat, 8: flat, 12: flat }, normal: 2000, gap: 0, ref: 2000 }, st);
+    expect(d.best.label).toBe("sell");
+  });
+});

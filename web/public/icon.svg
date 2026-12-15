@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1F4D36"/>
+  <circle cx="256" cy="256" r="196" fill="#245A3F"/>
+  <!-- tarazu (balance scale) -->
+  <rect x="246" y="118" width="20" height="250" rx="8" fill="#F6F1E4"/>
+  <rect x="176" y="366" width="160" height="26" rx="12" fill="#F6F1E4"/>
+  <circle cx="256" cy="120" r="20" fill="#E0A526"/>
+  <path d="M120 168 L392 148" stroke="#F6F1E4" stroke-width="16" stroke-linecap="round"/>
+  <path d="M120 168 L84 262 M120 168 L156 262" stroke="#F6F1E4" stroke-width="6"/>
+  <path d="M392 148 L356 242 M392 148 L428 242" stroke="#F6F1E4" stroke-width="6"/>
+  <path d="M70 262 H170 a50 34 0 0 1 -100 0 z" fill="#E0A526"/>
+  <path d="M342 242 H442 a50 34 0 0 1 -100 0 z" fill="#E0A526"/>
+  <!-- grain on one pan, coins on the other -->
+  <ellipse cx="98" cy="252" rx="10" ry="16" fill="#FFF3D6" transform="rotate(-20 98 252)"/>
+  <ellipse cx="120" cy="246" rx="10" ry="16" fill="#FFF3D6"/>
+  <ellipse cx="142" cy="252" rx="10" ry="16" fill="#FFF3D6" transform="rotate(20 142 252)"/>
+  <ellipse cx="392" cy="236" rx="30" ry="9" fill="#FFF3D6"/>
+  <ellipse cx="392" cy="226" rx="30" ry="9" fill="#FFF3D6"/>
+</svg>

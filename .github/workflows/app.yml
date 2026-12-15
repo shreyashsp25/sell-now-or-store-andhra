@@ -1,0 +1,131 @@
+name: Mandi Desk app
+
+# Daily: retrain the forecast on the newest mandi prices and publish the web app (the phone app downloads the new models).
+# On changes to the app: also build the Android app (signed .aab for Google Play, .apk for direct install).
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "pipeline/**", "data/**", "notebooks/apconfig.py", ".github/workflows/app.yml"]
+  schedule:
+    - cron: "0 15 * * *"            # 20:30 IST, after Supabase's 19:00 price fetch
+  workflow_dispatch:
+    inputs:
+      android:
+        description: "Build the Android app too"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: mandi-desk
+  cancel-in-progress: false
+
+jobs:
+  models:
+    name: Retrain models
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy pandas pyarrow scikit-learn==1.9.1
+      - name: Train and export (checks the export matches scikit-learn exactly)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: python pipeline/build_models.py --out web/public/data --fixtures web/src/lib/__fixtures__/forecasts.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-data
+          path: |
+            web/public/data
+            web/src/lib/__fixtures__/forecasts.json
+
+  web:
+    name: Test and build web app
+    needs: models
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: model-data, path: web }
+      - name: Put files in place
+        run: |
+          mkdir -p web/public/data web/src/lib/__fixtures__
+          if [ -d web/web ]; then cp -r web/web/public/data/. web/public/data/; cp web/web/src/lib/__fixtures__/forecasts.json web/src/lib/__fixtures__/; rm -rf web/web; fi
+          ls web/public/data | head
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json }
+      - working-directory: web
+        run: npm ci
+      - name: Unit tests (phone forecast = Python forecast)
+        working-directory: web
+        run: npx vitest run
+      - name: Type check and build
+        working-directory: web
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          VITE_APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          VITE_DATA_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/
+        run: npx tsc --noEmit -p tsconfig.json && npx vite build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: web/dist }
+      - uses: actions/upload-artifact@v4
+        with: { name: web-dist, path: web/dist }
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: web
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
+
+  android:
+    name: Build Android app
+    needs: web
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.android)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web-dist, path: web/dist }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json }
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+      - working-directory: web
+        run: npm ci && npx cap sync android
+      - name: Signed release (.aab for Google Play, .apk for direct install)
+        working-directory: web/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          MANDI_KEYSTORE_PASSWORD: ${{ secrets.MANDI_KEYSTORE_PASSWORD }}
+          MANDI_KEY_ALIAS: ${{ secrets.MANDI_KEY_ALIAS }}
+          MANDI_KEY_PASSWORD: ${{ secrets.MANDI_KEY_PASSWORD }}
+        run: |
+          echo "${{ secrets.MANDI_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          export MANDI_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
+          ./gradlew --no-daemon bundleRelease assembleRelease
+          rm -f "$RUNNER_TEMP/upload.jks"
+          mkdir -p ../../out
+          cp app/build/outputs/bundle/release/app-release.aab ../../out/MandiDeskAP-play-store.aab
+          cp app/build/outputs/apk/release/app-release.apk ../../out/MandiDeskAP.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-v3.${{ github.run_number }}
+          name: Mandi Desk AP 3.${{ github.run_number }}
+          body: |
+            **Mandi Desk AP** · Telugu and English · mobile number + PIN login · live mandi prices · models retrained daily.
+            - **MandiDeskAP.apk**: install directly on an Android phone (allow "install unknown apps").
+            - **MandiDeskAP-play-store.aab**: upload this to Google Play Console.
+            - Web app: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          files: out/*

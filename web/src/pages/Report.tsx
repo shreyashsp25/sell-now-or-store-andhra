@@ -1,0 +1,102 @@
+import { useEffect, useMemo, useState } from "react";
+import { loadCrop, loadIndex, type Index } from "../lib/data";
+import { districtSeries, median, type CropDoc } from "../lib/forecast";
+import { supabase, errKey } from "../lib/supabase";
+import { logEvent } from "../lib/auth";
+import { useSelection } from "../lib/selection";
+import { useT, type Key } from "../lib/i18n";
+import { CROP_ICON } from "../lib/crops";
+import { inr, dayLabel, todayIso } from "../lib/format";
+import { Button, Card, Field, Input, Notice, Select, Spinner } from "../components/ui";
+import { CropPicker } from "../components/Pickers";
+
+interface Approved { crop: string; district: string; market: string; report_date: string; price_rs_q: number }
+
+export default function Report() {
+  const { t, lang } = useT();
+  const [sel] = useSelection();
+  const [idx, setIdx] = useState<Index | null>(null);
+  const [crop, setCrop] = useState(sel.crop ?? "Paddy");
+  const [doc, setDoc] = useState<CropDoc | null>(null);
+  const [district, setDistrict] = useState(sel.district ?? "");
+  const [market, setMarket] = useState("");
+  const [date, setDate] = useState(todayIso());
+  const [price, setPrice] = useState("");
+  const [sure, setSure] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; key: Key } | null>(null);
+  const [approved, setApproved] = useState<Approved[] | null>(null);
+
+  async function loadApproved() {
+    const since = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+    const { data } = await supabase.from("price_reports").select("crop,district,market,report_date,price_rs_q")
+      .eq("status", "approved").gte("report_date", since).order("report_date", { ascending: false }).limit(300);
+    setApproved((data as Approved[]) ?? []);
+  }
+  useEffect(() => { loadIndex().then(setIdx); loadApproved(); }, []);
+  const meta = idx?.crops.find((c) => c.name === crop);
+  useEffect(() => {
+    if (!meta) return;
+    let current = true; setDoc(null);
+    loadCrop(meta.slug).then((d) => { if (current) setDoc(d); }).catch(() => { if (current) setDoc(null); });
+    return () => { current = false; };
+  }, [meta?.slug]);
+  const districts = useMemo(() => (idx ? Object.keys(idx.markets_by_district).sort() : []), [idx]);
+  const marketNames = useMemo(() => (idx && district ? idx.markets_by_district[district] ?? [] : []), [idx, district]);
+  const usual = useMemo(() => {
+    if (!doc) return null;
+    const v = doc.codes.flatMap((d) => districtSeries(doc, d).slice(-52).map(([, p]) => p));
+    return v.length ? median(v) : null;
+  }, [doc]);
+  const P = Number(price);
+  const unusual = usual != null && P > 0 && (P < usual / 3 || P > usual * 3);
+  const distName = (x: string) => (lang === "te" && idx?.district_te[x] ? idx.district_te[x] : x);
+
+  async function send() {
+    setMsg(null);
+    if (!(P >= 100 && P <= 100000)) return setMsg({ kind: "err", key: "errPrice" });
+    if (!district || !market.trim()) return setMsg({ kind: "err", key: "needMarket" });
+    if (unusual && !sure) return setMsg({ kind: "err", key: "errPrice" });
+    setBusy(true);
+    const { error } = await supabase.from("price_reports").insert({ crop, district, market: market.trim(), report_date: date, price_rs_q: P });
+    setBusy(false);
+    if (error) return setMsg({ kind: "err", key: errKey(error) });
+    logEvent("price_report", { crop });
+    setMsg({ kind: "ok", key: "sentThanks" }); setPrice(""); setSure(false);
+  }
+  if (!idx) return <Spinner label={t("loading")} />;
+  return (
+    <div className="stack">
+      <Card title={t("tellTitle")} sub={t("tellSub")}>
+        <CropPicker crops={idx.crops} value={crop} onChange={setCrop} />
+        <div className="grid2">
+          <Field label={t("district")}><Select value={district} onChange={(e) => { setDistrict(e.target.value); setMarket(""); }}>
+            <option value="">{t("choose")}</option>{districts.map((d) => <option key={d} value={d}>{distName(d)}</option>)}</Select></Field>
+          <Field label={t("market")} hint={t("marketHint")}>
+            {marketNames.length > 0 ? (
+              <Select value={market} onChange={(e) => setMarket(e.target.value)}><option value="">{t("choose")}</option>
+                {marketNames.map((m) => <option key={m}>{m}</option>)}</Select>
+            ) : <Input value={market} maxLength={80} onChange={(e) => setMarket(e.target.value)} />}
+          </Field>
+          <Field label={t("priceQ")} hint={usual ? t("usualNow", { p: inr(usual) }) : undefined}>
+            <Input type="number" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="2400" /></Field>
+          <Field label={t("date")}><Input type="date" value={date} max={todayIso()} min={new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10)}
+            onChange={(e) => setDate(e.target.value)} /></Field>
+        </div>
+        {unusual && <label className="check"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
+          <span>{t("unusual", { p: inr(P) })}</span></label>}
+        <Button onClick={send} busy={busy}>📣 {t("send")}</Button>
+        {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
+      </Card>
+      <Card title={t("othersTold")} sub={t("last30")}>
+        {approved === null ? <Spinner /> : approved.length === 0 ? <p className="muted">{t("noneOthers")}</p> : (
+          <ul className="list">{approved.map((a, i) => (
+            <li key={i} className="item price-row"><span className="crop-ic" aria-hidden>{CROP_ICON[a.crop] ?? "🌱"}</span>
+              <div className="grow"><b>{lang === "te" ? idx.crops.find((c) => c.name === a.crop)?.te ?? a.crop : a.crop}</b> · {a.market}
+                <div className="muted tiny">{distName(a.district)} · {dayLabel(a.report_date, lang, false)}</div></div>
+              <div className="right"><b className="pr">{inr(a.price_rs_q)}</b></div></li>))}</ul>
+        )}
+      </Card>
+    </div>
+  );
+}

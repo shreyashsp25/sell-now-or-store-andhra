@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mandi Desk AP</string>
+    <string name="title_activity_main">Mandi Desk AP</string>
+    <string name="package_name">com.team10.sellnoworstore.andhra</string>
+    <string name="custom_url_scheme">com.team10.sellnoworstore.andhra</string>
+</resources>

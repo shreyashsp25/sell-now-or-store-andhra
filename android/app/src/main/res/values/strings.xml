@@ -1,4 +1,0 @@
-<resources>
-    <!-- The online mandi desk this app opens. Change it here if your Streamlit link is different. -->
-    <string name="app_url">https://sell-now-or-store-andhra.streamlit.app</string>
-</resources>

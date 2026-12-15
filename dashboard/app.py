@@ -30,6 +30,7 @@ from apconfig import CROPS, CROP_GROUP, PERISHABLE, STORABLE  # noqa: E402  (one
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import db  # noqa: E402  (accounts and database)
 import pages_account as acct  # noqa: E402  (login, records, price reports, profile, admin)
+import live  # noqa: E402  (live Agmarknet prices from Supabase)
 H = np.array([4, 8, 12])
 MONTHS_STORED = H / 4.345
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -584,10 +585,21 @@ def khata(df, title, kn, money_cols=(), pct_cols=(), highlight=None, note=""):
 FARMER_X = ["dev", "sin", "cos", "dcode"]
 
 
-def district_table(crop):
+def district_table(crop, live_w=None):
     panel = load()[0]["panel"]
-    return (panel[panel["commodity"] == crop].groupby(["week", "district"])["price_filled"]
-            .median().unstack().sort_index())
+    d = (panel[panel["commodity"] == crop].groupby(["week", "district"])["price_filled"]
+         .median().unstack().sort_index())
+    if live_w is not None and len(live_w):
+        lv = live_w.groupby(["week", "old_district"])["price"].median().unstack()
+        lv = lv[[c for c in lv.columns if c in d.columns]]
+        lv = lv[lv.index > d.index.max()]                 # stored data first, live prices after it
+        if len(lv):
+            d = pd.concat([d, lv]).sort_index()
+            full = pd.date_range(d.index.min(), d.index.max(), freq="W-MON")
+            d = d.reindex(full)
+            recent = d.index > full[-1] - pd.Timedelta(weeks=len(lv) + 8)
+            d.loc[recent] = d.loc[recent].interpolate(limit=4, limit_area="inside")   # short gaps only, as in Notebook 2
+    return d
 
 
 def farmer_frame(d):
@@ -607,9 +619,11 @@ def farmer_frame(d):
     return f
 
 
-@st.cache_resource(show_spinner="Training the farmer forecast for this crop (first time only, a few seconds)...")
-def farmer_models(crop):
-    d = district_table(crop)
+@st.cache_resource(show_spinner="Training the forecast on the latest prices for this crop (a few seconds)...",
+                   max_entries=60)
+def farmer_models(crop, live_stamp="", _live_w=None):
+    # live_stamp changes when new live prices arrive, so the model is retrained on them
+    d = district_table(crop, _live_w)
     f = farmer_frame(d)
     cal_start = load()[0]["cuts"][crop]
     leaf = int(np.clip(len(f) // 40, 20, 200))
@@ -836,13 +850,59 @@ if data is None:
 
 pred, panel, mm = data["pred"], data["panel"], data["mm"]
 
-# LED price board (Mandi dhara): last reported price of each crop in its busiest mandi
-run = ""
+# ------------------------------------------------------------------ live prices (Agmarknet, fetched by Supabase twice a day)
+MARKET_DISTRICT = {live.norm(m): d for m, d in panel.groupby("market")["district"].first().items()}
+live_wk, live_dy, live_err = live.load_live(MARKET_DISTRICT, str(panel["week"].max().date()),
+                                            str((live._config() or ("",))[0]))
+LIVE_ON = not live_wk.empty or not live_dy.empty
+
+
+def live_for(crop):
+    """Cleaned live weekly prices of one crop, and a stamp that changes when new prices arrive."""
+    w = live.clean_against(live_wk, panel, crop) if not live_wk.empty else live_wk
+    return w, (str(w["last_day"].max().date()) if len(w) else "")
+
+
+def latest_live(crop, district=None, market=None, days=14):
+    """Latest live modal price for a crop (optionally in one old district or market): (price, date, market) or None."""
+    if live_dy.empty:
+        return None
+    x = live_dy[live_dy["crop"] == crop]
+    w, _ = live_for(crop)
+    if len(w):
+        lo, hi = w["price"].min() * 0.7, w["price"].max() * 1.4
+        x = x[(x["modal_price"] >= lo) & (x["modal_price"] <= hi)]
+    if district is not None:
+        x = x[x["old_district"] == district]
+    if market is not None:
+        x = x[x["market_key"] == live.norm(market)]
+    x = x[x["arrival_date"] >= pd.Timestamp.today().normalize() - pd.Timedelta(days=days)]
+    if x.empty:
+        return None
+    day = x["arrival_date"].max()
+    x = x[x["arrival_date"] == day]
+    top = x["market"].value_counts().index[0]
+    return float(x["modal_price"].median()), day, top
+
+
+# LED price board (Mandi dhara): latest live price of each crop in its busiest mandi, else the last stored price
+run, n_live = "", 0
 for c, mkt, now, ch, wk in data["ticker"]:
+    lv = latest_live(c, days=21)
+    if lv is not None:
+        w, _ = live_for(c)
+        price_now, day, mk = lv
+        x = live_dy[(live_dy["crop"] == c) & (live_dy["arrival_date"] == day)]
+        before = w[(w["market_key"] == live.norm(mk)) & (w["week"] <= day - pd.Timedelta(weeks=4))]
+        ch = 100 * (price_now / before.sort_values("week")["price"].iloc[-1] - 1) if len(before) else 0.0
+        mkt, now, label = re.sub(r"\s+APMC$", "", mk), price_now, f"{day:%d %b}"
+        n_live += 1
+    else:
+        label = f"{wk:%b %Y}"
     cls, arrow = ("up", "▲") if ch >= 0 else ("dn", "▼")
-    run += f'<span>{c.upper()} · {mkt.upper()} {inr(now)} <b class="{cls}">{arrow} {abs(ch):.1f}%</b> <small>({wk:%b %Y})</small></span>'
-md(f'<div class="led"><div class="led-tag">MANDI DHARA</div>'
-   f'<div class="led-run" style="padding-left:200px">{run}{run}</div></div>')
+    run += f'<span>{c.upper()} · {mkt.upper()} {inr(now)} <b class="{cls}">{arrow} {abs(ch):.1f}%</b> <small>({label})</small></span>'
+md(f'<div class="led"><div class="led-tag">{"MANDI DHARA · LIVE" if n_live else "MANDI DHARA"}</div>'
+   f'<div class="led-run" style="padding-left:260px">{run}{run}</div></div>')
 
 # ------------------------------------------------------------------ the 4 inputs (on the page, so phones see them)
 def crop_inputs():
@@ -881,7 +941,8 @@ def mandi_desk():
 
     # ------------------------------------------------------------------ tab 0: farmer enters today's details
     with tab_farmer:
-        fm = farmer_models(crop)
+        live_w, stamp = live_for(crop)
+        fm = farmer_models(crop, stamp, live_w)
         md('<p>Tell the mandi desk about your crop. The forecast says where the price may be in 4, 8 and 12 weeks'
            + (' and whether storing beats selling today, with the storage type you chose above.</p>' if crop not in PERISHABLE else '.</p>'))
         dists = fm["codes"]
@@ -896,10 +957,20 @@ def mandi_desk():
                                  max_value=pd.Timestamp("2027-12-31").date(),
                                  help=f"Prices from {district} start in {first_seen:%B %Y}.")
         _, normal, gap = farmer_forecast(fm, district, when, 1000.0)
+        lv = latest_live(crop, district=district) if abs((pd.Timestamp(when) - pd.Timestamp.today().normalize()).days) <= 3 else None
+        start_price = int(round(lv[0], -1)) if lv else int(round(normal, -1))
         with c3:
             price = st.number_input("Today's mandi price (Rs per quintal)", min_value=100, max_value=100000,
-                                    value=int(round(normal, -1)), step=50, key=f"price-{crop}-{district}-{when}",
-                                    help="The modal price you were offered at the mandi today.")
+                                    value=min(max(start_price, 100), 100000), step=50,
+                                    key=f"price-{crop}-{district}-{when}-{lv[1]:%Y%m%d}" if lv else f"price-{crop}-{district}-{when}",
+                                    help="Filled in with the latest Agmarknet price from your district when there is one. "
+                                         "Change it to the price you were offered.")
+        if lv:
+            md(f'<p style="font-size:.9rem;margin:-6px 0 6px">🟢 <b>Live:</b> latest Agmarknet price in {district} is '
+               f'<b>{inr(lv[0])}</b>/q ({re.sub(r"\s+APMC$", "", lv[2])}, {lv[1]:%d %b %Y}). Prices update twice a day.</p>')
+        elif LIVE_ON and abs((pd.Timestamp(when) - pd.Timestamp.today().normalize()).days) <= 3:
+            md(f'<p style="font-size:.9rem;margin:-6px 0 6px;color:{MUTED}">No {crop.lower()} price from {district} in the '
+               f'last 2 weeks on Agmarknet, so the box starts at the usual price. Type the price you were offered.</p>')
         fc, normal, gap = farmer_forecast(fm, district, when, float(price))
         diff = 100 * (price / normal - 1)
         last_seen = fm["d"][district].dropna().index[-1]
@@ -955,6 +1026,15 @@ def mandi_desk():
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=pmk["week"], y=pmk["state_median"], name="Andhra Pradesh median", line=dict(color=MUTED, width=1)))
         fig.add_trace(go.Scatter(x=pmk["week"], y=pmk["price_filled"], name=market, line=dict(color=crop_color(crop), width=1.8)))
+        lw, _ = live_for(crop)
+        if len(lw):
+            lm = lw[lw["market_key"] == live.norm(market)].groupby("week")["price"].median()
+            ls = lw.groupby("week")["price"].median()
+            if len(lm):
+                fig.add_trace(go.Scatter(x=lm.index, y=lm.values, name=f"{market} · live", mode="lines+markers",
+                                         line=dict(color=crop_color(crop), width=2.2, dash="dot"), marker=dict(size=5)))
+            fig.add_trace(go.Scatter(x=ls.index, y=ls.values, name="Andhra Pradesh median · live",
+                                     line=dict(color=MUTED, width=1, dash="dot")))
         fig.update_yaxes(title="Rs per quintal")
         show_chart(style(fig, 400))
 
