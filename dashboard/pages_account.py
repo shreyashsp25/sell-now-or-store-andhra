@@ -159,31 +159,39 @@ def hash_to_query():
     1. Email links put the login tokens after '#', which the server cannot see: move them to '?' and reload.
     2. Some hosts (Streamlit Cloud) do not pass cookies to the app: if this browser has a saved login,
        hand it to the app once as ?rt=... (the token is used at once and replaced, so it is then worthless)."""
+    page_js = r"""
+      (function () {
+        var w = window;
+        var h = w.location.hash || "";
+        if (h.indexOf("access_token=") > -1 || h.indexOf("error_description=") > -1) {
+          w.location.replace(w.location.pathname + "?" + h.slice(1));
+          return;
+        }
+        if (/[?&]rt=/.test(w.location.search)) return;
+        var m = document.cookie.match(/(?:^|; )%s=([^;]+)/);
+        if (!m) return;
+        var tok = decodeURIComponent(m[1]);
+        try { if (w.sessionStorage.getItem("snos_tried") === tok) return; w.sessionStorage.setItem("snos_tried", tok); }
+        catch (e) { return; }
+        w.location.replace(w.location.pathname + "?rt=" + encodeURIComponent(tok));
+      })();""" % COOKIE
+    # this frame is sandboxed and may not reload the page itself, so it places the script into the page
     js = """
     <script>
     (function () {
-      function go(w) {
+      var code = %s;
+      function plant(w) {
         try {
-          var h = w.location.hash || "";
-          if (h.indexOf("access_token=") > -1 || h.indexOf("error_description=") > -1) {
-            w.location.replace(w.location.pathname + "?" + h.slice(1));
-            return true;
-          }
-          if (w.location.search.indexOf("rt=") > -1) return true;
-          var m = w.document.cookie.match(/(?:^|; )%s=([^;]+)/);
-          if (m) {
-            var tok = decodeURIComponent(m[1]);
-            if (w.sessionStorage.getItem("snos_tried") === tok) return true;   // tried this one already
-            w.sessionStorage.setItem("snos_tried", tok);
-            w.location.replace(w.location.pathname + "?rt=" + encodeURIComponent(tok));
-            return true;
-          }
-        } catch (e) {}
-        return false;
+          var d = w.document;
+          if (d.getElementById("snos-bridge")) return true;
+          var s = d.createElement("script"); s.id = "snos-bridge"; s.text = code;
+          d.head.appendChild(s);
+          return true;
+        } catch (e) { return false; }
       }
-      go(window.top) || go(window.parent);
+      plant(window.top) || plant(window.parent);
     })();
-    </script>""" % COOKIE
+    </script>""" % json.dumps(page_js)
     if hasattr(st, "iframe"):
         with st.container(key="cookiejar2"):
             st.iframe(js, height=1)
