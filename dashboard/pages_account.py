@@ -155,23 +155,35 @@ def login_page():
 
 
 def hash_to_query():
-    """Email links put the login tokens after '#', which the server cannot see. Move them to '?' and reload."""
+    """Runs in the browser on the login page.
+    1. Email links put the login tokens after '#', which the server cannot see: move them to '?' and reload.
+    2. Some hosts (Streamlit Cloud) do not pass cookies to the app: if this browser has a saved login,
+       hand it to the app once as ?rt=... (the token is used at once and replaced, so it is then worthless)."""
     js = """
     <script>
     (function () {
-      function fix(w) {
+      function go(w) {
         try {
           var h = w.location.hash || "";
           if (h.indexOf("access_token=") > -1 || h.indexOf("error_description=") > -1) {
             w.location.replace(w.location.pathname + "?" + h.slice(1));
             return true;
           }
+          if (w.location.search.indexOf("rt=") > -1) return true;
+          var m = w.document.cookie.match(/(?:^|; )%s=([^;]+)/);
+          if (m) {
+            var tok = decodeURIComponent(m[1]);
+            if (w.sessionStorage.getItem("snos_tried") === tok) return true;   // tried this one already
+            w.sessionStorage.setItem("snos_tried", tok);
+            w.location.replace(w.location.pathname + "?rt=" + encodeURIComponent(tok));
+            return true;
+          }
         } catch (e) {}
         return false;
       }
-      fix(window.top) || fix(window.parent);
+      go(window.top) || go(window.parent);
     })();
-    </script>"""
+    </script>""" % COOKIE
     if hasattr(st, "iframe"):
         with st.container(key="cookiejar2"):
             st.iframe(js, height=1)
@@ -182,6 +194,14 @@ def hash_to_query():
 def handle_email_link():
     """Sign in from a password-reset link (?access_token=...&type=recovery). Returns True if handled."""
     q = st.query_params
+    if "rt" in q:
+        tok = q.get("rt")
+        st.query_params.clear()
+        st.session_state._restore_tried = True
+        if db.restore(tok):
+            return True
+        st.session_state._cookie_written = "stale"         # old login: cookie_sync clears it
+        return False
     if "error_description" in q:
         msg = q.get("error_description", "").replace("+", " ")
         st.query_params.clear()
