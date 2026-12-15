@@ -1,0 +1,10 @@
+# Downloaded raw files (rebuilt by extract_andhra.py)
+*.download
+
+# Junk
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
