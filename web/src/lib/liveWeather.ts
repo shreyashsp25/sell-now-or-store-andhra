@@ -19,14 +19,30 @@ export function sky(code: number): Sky {
   return "clear";
 }
 
-const cache = new Map<string, { at: number; w: LiveWeather }>();
-const FRESH = 15 * 60 * 1000;
+// remembered on the phone too, so reopening the app does not ask the weather server again (it has a free daily limit)
+const FRESH = 15 * 60 * 1000, KEEP = 3 * 60 * 60 * 1000;
+const KEY = "liveWeather";
+type Saved = Record<string, { at: number; w: LiveWeather }>;
+const load = (): Saved => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
+const cache = new Map<string, { at: number; w: LiveWeather }>(Object.entries(load()));
+function remember(district: string, w: LiveWeather) {
+  cache.set(district, { at: Date.now(), w });
+  try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(cache))); } catch { /* storage full or blocked */ }
+}
+let busyUntil = 0;                                        // the server said "too many requests": wait before asking again
+
+/** The last reading for the district if it is under 3 hours old (shown with its own time when a new one cannot be had). */
+export function lastWeather(district: string): LiveWeather | null {
+  const hit = cache.get(district);
+  return hit && Date.now() - hit.at < KEEP ? hit.w : null;
+}
 
 async function once(district: string, timeoutMs: number): Promise<LiveWeather | null> {
   const c = COORDS[district];
   if (!c) return null;
   const hit = cache.get(district);
   if (hit && Date.now() - hit.at < FRESH) return hit.w;
+  if (Date.now() < busyUntil) return null;
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${c[0]}&longitude=${c[1]}`
     + "&current=temperature_2m,relative_humidity_2m,precipitation,weather_code"
     + "&daily=precipitation_sum,temperature_2m_max,precipitation_probability_max&forecast_days=1&timezone=Asia%2FKolkata";
@@ -34,13 +50,14 @@ async function once(district: string, timeoutMs: number): Promise<LiveWeather | 
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     const r = await fetch(url, { signal: ctl.signal });
+    if (r.status === 429) { busyUntil = Date.now() + 10 * 60 * 1000; return null; }
     if (!r.ok) return null;
     const j = await r.json();
     const cur = j.current, d = j.daily;
     if (!cur || typeof cur.temperature_2m !== "number") return null;
     const w: LiveWeather = { time: String(cur.time), t: cur.temperature_2m, rh: cur.relative_humidity_2m, rain: cur.precipitation ?? 0, code: cur.weather_code ?? 0,
       todayRain: d?.precipitation_sum?.[0] ?? 0, todayMax: d?.temperature_2m_max?.[0] ?? cur.temperature_2m, rainChance: d?.precipitation_probability_max?.[0] ?? 0 };
-    cache.set(district, { at: Date.now(), w });
+    remember(district, w);
     return w;
   } catch { return null; } finally { clearTimeout(timer); }
 }
@@ -51,6 +68,7 @@ export async function liveWeather(district: string): Promise<LiveWeather | null>
     if (wait) await new Promise((r) => setTimeout(r, wait));
     const w = await once(district, timeout);
     if (w) return w;
+    if (Date.now() < busyUntil) return null;                // server busy: do not keep asking
     if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
   }
   return null;
