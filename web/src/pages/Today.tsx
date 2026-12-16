@@ -191,6 +191,7 @@ export default function Today() {
         </>}
       </Card>
 
+      <Link to="/ask" className="ask-entry">🎤 {t("askOpen")} <span className="muted small">{t("askSub")}</span></Link>
       <AlertHits cropName={(c) => (lang === "te" ? idx.crops.find((x) => x.name === c)?.te ?? c : c)} />
       {district && idx.weather?.districts?.[district] && <WeatherStrip w={idx.weather.districts[district]} place={distName(district)} district={district} durable={!crop.perishable && !pricesOnly} />}
 

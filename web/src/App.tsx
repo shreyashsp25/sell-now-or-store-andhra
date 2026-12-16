@@ -1,4 +1,5 @@
 import Calc from "./pages/Calc";
+import Ask from "./pages/Ask";
 import { HashRouter, Navigate, Route, Routes, Link } from "react-router-dom";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { I18nProvider, useT } from "./lib/i18n";
@@ -41,6 +42,7 @@ function Gate() {
           <Route index element={<Today />} />
           <Route path="prices" element={<Prices />} />
           <Route path="calc" element={<Calc />} />
+          <Route path="ask" element={<Ask />} />
           <Route path="records" element={<Records />} />
           <Route path="report" element={<Report />} />
           <Route path="profile" element={<Profile />} />

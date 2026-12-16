@@ -457,3 +457,28 @@ html[lang="te"] .login-top { font-family: var(--font-te); }
 .bm b { display: block; line-height: 1.7; }
 .bm .tiny { display: block; line-height: 1.75; margin-top: 2px; }
 .mv-row .tiny { line-height: 1.75; }
+/* recent chart + district board */
+.rc-svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+.rc-grid { stroke: #0001; } .rc-ax { font-size: 10px; fill: #777; }
+.rc-all { fill: none; stroke: #9a9a9a; stroke-width: 2; stroke-dasharray: 4 3; }
+.rc-here { fill: none; stroke: #1b7a3a; stroke-width: 2.5; } .rc-dot { fill: #1b7a3a; }
+.rc-key { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; line-height: 1.7; margin: 6px 0; }
+.rc-key i { display: inline-block; width: 16px; height: 3px; margin-right: 6px; vertical-align: middle; }
+.k-here { background: #1b7a3a; } .k-all { background: #9a9a9a; }
+.db { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 6px; }
+.db li { display: grid; grid-template-columns: 7.5em 1fr auto; align-items: center; gap: 8px; line-height: 1.7; padding: 2px 4px; border-radius: 8px; }
+.db li.mine { background: #c79a2b22; font-weight: 600; }
+.db-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.db-bar { height: 10px; background: #0000000d; border-radius: 6px; overflow: hidden; }
+.db-bar i { display: block; height: 100%; border-radius: 6px; } .db-bar i.hi { background: #1b7a3a; } .db-bar i.lo { background: #c79a2b; }
+.db-v { text-align: right; white-space: nowrap; } .db-v small { display: block; font-size: 11px; line-height: 1.5; }
+.db-v b { display: block; line-height: 1.7; } .db-v small { margin-top: 4px; }
+/* ask */
+.ask-form { display: flex; gap: 8px; align-items: stretch; }
+.ask-form .inp { flex: 1; min-width: 0; }
+.ask-form .mic { min-width: 48px; padding: 0 10px; } .ask-form .mic.on { background: #b3261e; color: #fff; }
+.ask-text { font-size: 1.1rem; line-height: 1.75; margin: 6px 0 12px; }
+.ask-ex { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.ask-ex .chip { line-height: 1.6; text-align: left; }
+.ask-entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 2px solid #c79a2b66; font-weight: 700; text-decoration: none; color: inherit; line-height: 1.6; }
+.ask-entry .muted { font-weight: 400; }

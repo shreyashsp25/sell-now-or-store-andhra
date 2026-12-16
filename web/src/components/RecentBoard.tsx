@@ -1,0 +1,70 @@
+// Recent mandi prices: daily line (this district vs all Andhra) for 7 / 30 / 45 days, and each district's price this week.
+import { useMemo, useState } from "react";
+import { useT } from "../lib/i18n";
+import { inr, dayLabel } from "../lib/format";
+import { dailySeries } from "../lib/market";
+import { median } from "../lib/forecast";
+import type { LivePrice } from "../lib/live";
+import { Card } from "./ui";
+
+const W = 330, H = 170, PAD = { l: 44, r: 8, t: 10, b: 24 };
+
+export function RecentChart({ live, district, place }: { live: LivePrice[]; district: string; place: string }) {
+  const { t, lang } = useT();
+  const [days, setDays] = useState(30);
+  const last = live.reduce((a, r) => (r.date > a ? r.date : a), "");
+  const from = last ? new Date(Date.parse(last) - (days - 1) * 86400000).toISOString().slice(0, 10) : "";
+  const rows = live.filter((r) => r.date >= from);
+  const here = useMemo(() => dailySeries(rows.filter((r) => r.oldDistrict === district)), [rows, district]); // eslint-disable-line react-hooks/exhaustive-deps
+  const all = useMemo(() => dailySeries(rows), [rows]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!last || all.length < 2) return null;
+  const vals = [...here, ...all].map((p) => p[1]);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi - lo < hi * 0.04) { lo -= hi * 0.02; hi += hi * 0.02; }
+  const t0 = Date.parse(from), t1 = Date.parse(last);
+  const x = (d: string) => PAD.l + ((Date.parse(d) - t0) / Math.max(1, t1 - t0)) * (W - PAD.l - PAD.r);
+  const y = (v: number) => PAD.t + (1 - (v - lo) / (hi - lo)) * (H - PAD.t - PAD.b);
+  const path = (s: [string, number][]) => s.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join("");
+  const ticks = [lo, (lo + hi) / 2, hi];
+  return (
+    <Card title={t("rcTitle")} sub={t("rcSub")}>
+      <div className="seg wide">{[7, 30, 45].map((d) => <button key={d} className={days === d ? "on" : ""} onClick={() => setDays(d)}>{t("rcDays", { n: d })}</button>)}</div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="rc-svg" role="img" aria-label={t("rcTitle")}>
+        {ticks.map((v, i) => <g key={i}><line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} className="rc-grid" /><text x={PAD.l - 4} y={y(v) + 4} className="rc-ax" textAnchor="end">{Math.round(v)}</text></g>)}
+        <text x={PAD.l} y={H - 6} className="rc-ax">{dayLabel(from, lang, false)}</text>
+        <text x={W - PAD.r} y={H - 6} className="rc-ax" textAnchor="end">{dayLabel(last, lang, false)}</text>
+        <path d={path(all)} className="rc-all" />
+        {here.length > 1 && <path d={path(here)} className="rc-here" />}
+        {here.length === 1 && <circle cx={x(here[0][0])} cy={y(here[0][1])} r={4} className="rc-dot" />}
+      </svg>
+      <div className="rc-key"><span><i className="k-here" />{place}{here.length ? `: ${inr(here[here.length - 1][1])}` : ` (${t("rcNoHere")})`}</span><span><i className="k-all" />{t("rcAll")}: {inr(all[all.length - 1][1])}</span></div>
+      <p className="muted tiny">{t("rcNote")}</p>
+    </Card>
+  );
+}
+
+export function DistrictBoard({ live, district, distName }: { live: LivePrice[]; district: string; distName: (d: string) => string }) {
+  const { t } = useT();
+  const last = live.reduce((a, r) => (r.date > a ? r.date : a), "");
+  const from = last ? new Date(Date.parse(last) - 6 * 86400000).toISOString().slice(0, 10) : "";
+  const by = new Map<string, number[]>();
+  live.filter((r) => r.oldDistrict && r.date >= from).forEach((r) => (by.get(r.oldDistrict!) ?? by.set(r.oldDistrict!, []).get(r.oldDistrict!)!).push(r.modal));
+  const list = [...by.entries()].map(([d, v]) => ({ d, p: median(v), n: v.length })).sort((a, b) => b.p - a.p);
+  if (list.length < 2) return null;
+  const state = median(live.filter((r) => r.date >= from).map((r) => r.modal));
+  const max = list[0].p;
+  return (
+    <Card title={t("dbTitle")} sub={t("dbSub", { p: inr(state) })}>
+      <ul className="db">{list.map((x) => {
+        const diff = ((x.p - state) / state) * 100;
+        return (
+          <li key={x.d} className={x.d === district ? "mine" : ""}>
+            <span className="db-n">{distName(x.d)}</span>
+            <span className="db-bar"><i className={diff >= 0 ? "hi" : "lo"} style={{ width: `${Math.max(8, (x.p / max) * 100)}%` }} /></span>
+            <span className="db-v"><b>{inr(x.p)}</b><small className={diff >= 0 ? "pos" : "neg"}>{diff >= 0 ? "+" : "−"}{Math.abs(diff).toFixed(0)}%</small></span>
+          </li>);
+      })}</ul>
+      <p className="muted tiny">{t("dbNote")}</p>
+    </Card>
+  );
+}

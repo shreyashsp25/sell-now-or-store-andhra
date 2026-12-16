@@ -196,6 +196,7 @@ def train(panel, crop, cut, live_w):
         base = pd.Series([seas.get((dd, w), np.nan) for dd, w in zip(cal["district"], cal["woy"])]).fillna(early[f"t{h}"].median())
         check[h] = dict(n=int(len(y)), mae=float(np.mean(np.abs(mid - y))) if len(y) else None,
                         mae_seasonal=float(np.mean(np.abs(base.to_numpy() - y))) if len(y) else None,
+                        mae_nochange=float(np.mean(np.abs(y))) if len(y) else None,
                         coverage=float(np.mean((y >= lo - adj[h]) & (y <= hi + adj[h]))) if len(y) else None)
         cal_rows[h] = pd.DataFrame({"week": cal["week"].to_numpy(), "district": cal["district"].to_numpy(), "P": cal["P"].to_numpy(),
                                     "y": y, "mid": mid, "q10": lo - adj[h], "q90": hi + adj[h]})
@@ -340,6 +341,15 @@ def r6(x):
 # ------------------------------------------------------------------ tiers for crops beyond the 25
 MIN_ACTIVE_WEEKS, ACTIVE_WINDOW = 6, 16     # a district is shown when it had live prices in 6 of the last 16 weeks
 PRICES_WINDOW = 8                           # a prices-only crop is listed when it was sold in the last 8 weeks
+
+
+def beats_no_change(check, margin=1.05):
+    """False when the model's error on unseen years is more than 5% worse than simply 'the price stays the same'
+    (see data/model_comparison.csv). Such crops keep their advice but are marked 'less sure' (tier caution)."""
+    ok = [c for c in check.values() if c.get("mae") is not None and c.get("mae_nochange") is not None and c["n"] >= 30]
+    if not ok:
+        return True
+    return float(np.mean([c["mae"] for c in ok])) <= margin * float(np.mean([c["mae_nochange"] for c in ok]))
 
 
 def passes_test(check):
@@ -517,6 +527,8 @@ def main():
             e = extra.loc[crop]
             recent_weeks = int(e["weeks_since_2018"]) + live_weeks
             tier = "full" if (e["years"] >= 12 and e["weeks"] >= 500 and recent_weeks >= 150) else "caution"
+        if not beats_no_change(fm["check"]):
+            tier = "caution"
 
         # export + exactness check against scikit-learn on the training rows
         models = {}

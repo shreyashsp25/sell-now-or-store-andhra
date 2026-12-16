@@ -10,6 +10,7 @@ import { Card, Field, Select, Spinner, Notice } from "../components/ui";
 import { CropPicker } from "../components/Pickers";
 import Chart from "../components/Chart";
 import { VarietyCard } from "../components/VarietyCard";
+import { DistrictBoard, RecentChart } from "../components/RecentBoard";
 import { catalogFor, loadVarietyCatalog, onlyVariety, varietyKey, varietyPrices, UNNAMED_KEY } from "../lib/varieties";
 
 const ageDays = (iso: string) => Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 86400000));
@@ -29,7 +30,7 @@ export default function Prices() {
     if (!crop || !idx) return;
     let current = true;
     setDoc(null); setLive(null);
-    loadCrop(crop.slug).then((d) => { if (!current) return; setDoc(d); livePrices(crop.name, idx, d, 30).then((l) => { if (current) setLive(l); }); })
+    loadCrop(crop.slug).then((d) => { if (!current) return; setDoc(d); livePrices(crop.name, idx, d, 45).then((l) => { if (current) setLive(l); }); })
       .catch(() => { if (current) setErr(true); });
     return () => { current = false; };
   }, [crop?.slug, idx]);
@@ -81,6 +82,10 @@ export default function Prices() {
             </li>))}</ul>
         )}
       </Card>
+      {live && district && live.length > 0 && (() => {
+        const lv = vSel && vSel.price != null ? onlyVariety(live, crop.name, vKey, defs) : live;
+        return <><RecentChart live={lv} district={district} place={distName(district)} /><DistrictBoard live={lv} district={district} distName={distName} /></>;
+      })()}
       {doc && district && (
         <Card title={t("priceHistory")} sub={`${lang === "te" ? crop.te : crop.name} · ${distName(district)}`}>
           <div className="seg wide">{ranges.map(([l, w]) => <button key={w} className={range === w ? "on" : ""} onClick={() => setRange(w)}>{l}</button>)}</div>

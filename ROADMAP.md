@@ -1,6 +1,6 @@
 # Mandi Desk AP: status against the "Market Intelligence Platform" specification
 
-Updated 17 Dec 2026. Honest status: **Done** = live and tested; **Partly** = a working first version; **Pending** = not built yet (reason given).
+Updated 17 Dec 2026 (batch 2). Honest status: **Done** = live and tested; **Partly** = a working first version; **Pending** = not built yet (reason given).
 
 | # | Area | Status | What exists / what is missing |
 |---|---|---|---|
@@ -15,13 +15,13 @@ Updated 17 Dec 2026. Honest status: **Done** = live and tested; **Partly** = a w
 | 9, 13 | Price factors / ML features | Partly | Used now: price history, seasonality, district, MSP, weather (storage), arrivals not yet. Policies, futures, fuel, festivals: Pending (data sources to be verified). |
 | 10 | Quality parameters | Pending | Needs lot-level quality + price data to value quality honestly. |
 | 11 | Data sources | Partly | Agmarknet (both data.gov.in feeds, daily, 2026 + history), Open-Meteo weather, CWC/CIPHET/NABCONS research. eNAM: no public feed. IMD/APEDA/NCDEX: Pending. |
-| 12, 14 | ML forecasting | Partly | HistGradientBoosting quantile models (crop × district), walk-forward backtest, safer-decision backtest, daily retraining. CatBoost/LightGBM comparison, 1–30 day horizons, per-variety models: Pending (per-variety history only since Apr 2026). |
+| 12, 14 | ML forecasting | Partly | HistGradientBoosting quantile models (crop × district), daily retraining. **Compared on unseen years with XGBoost, LightGBM, CatBoost, Random Forest, SARIMAX, seasonal guess and no-change** (`pipeline/compare_models.py`, `MODELS.md`): the current model has the lowest average error, so it stays; crops where it does not beat "no change" are marked less sure. Prophet, LSTM, TFT, GNN: not tested (reasons in MODELS.md). 1–30 day horizons, per-variety models: Pending (per-variety history only since Apr 2026). |
 | 15 | "Why did the price change?" | Partly | Observation-based card on Today: week change here vs the rest of Andhra, more/fewer mandis reporting, variety/grade mix changed, usual seasonal move, below MSP, rain alert. Labelled "not proof of the cause". SHAP explanations of the model: Pending (after the CatBoost comparison). |
-| 16 | Dashboard | Partly | Today + Prices tabs: price, min–max, history chart, nearby mandis, MSP, weather, forecasts with ranges. Change since the last report / in a week / in a month (in the farmer's unit), report age shown. Arrival quantities (not in the public feeds), multi-variety charts: Pending. |
+| 16 | Dashboard | Partly | Today + Prices tabs: price, min–max, history chart, nearby mandis, MSP, weather, forecasts with ranges. Change since the last report / in a week / in a month (in the farmer's unit), report age shown. Arrival quantities (not in the public feeds), multi-variety charts: Pending. Prices tab: daily line for 7/30/45 days (district vs all Andhra) and each district's price this week vs Andhra. |
 | 17 | Best mandi after costs | **Done** (first version) | Mandis ranked by price minus trip cost: farmer types vehicle hire per km, shared over the load; distance between district centres × 1.3 (shown). Distance inside a district taken as 0; loading/waiting not included (said on screen). |
 | 18 | Sell now or hold | **Done** | 4/8/12-week options, storage loss + rent + interest, break-even, chance, safer rule. |
 | 19 | Price alerts | Partly | Set in any unit (kept per quintal), above/below, per crop and variety; saved to the account (`price_alerts`, own rows only) or on the phone for guests; checked each time the app opens, with a phone notification if allowed. Alerts while the app is closed need push notifications (FCM): Pending. |
-| 20 | AI assistant (RAG, voice) | Pending | Needs an LLM service and keys. Voice read-out exists (Listen). |
+| 20 | Assistant | Partly | "Ask a question" screen: typed or spoken (browser speech, Telugu/English) questions on crop price by district, price and quantity conversions, bag totals, MSP; sell/store and best-mandi questions open the screens that work them out. Answers only from app data; says when it cannot answer. A free-form AI chat (LLM + RAG) needs an AI service and keys: Pending. |
 | 21 | Image quality | Pending | No labelled dataset. |
 | 22–23 | Database / admin | Partly | Supabase: prices, varieties, storage rents, reports, admin approvals, price alerts; admin "Suspicious prices" tab (reports over 2.5× or under 0.4× the 30-day median of the same crop + variety). Unit/packaging tables: Pending. |
 | 24 | Reliability | **Done** | RLS, no keys in code, offline cache, stale warnings, retries, daily health check. |

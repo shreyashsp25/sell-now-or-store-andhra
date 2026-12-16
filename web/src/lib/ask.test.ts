@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { convertQty, convertRate, parse } from "./ask";
+import type { Index } from "./data";
+const idx = { crops: [{ name: "Paddy", te: "వరి" }, { name: "Groundnut", te: "వేరుశనగ" }, { name: "Groundnut Kernels", te: "వేరుశనగ పప్పు" }, { name: "Dry Chillies", te: "ఎండు మిర్చి" }],
+  district_te: { Guntur: "గుంటూరు", Kurnool: "కర్నూలు", Chittor: "చిత్తూరు" }, new_to_old: { Palnadu: "Guntur" } } as unknown as Index;
+describe("ask", () => {
+  it("price of a crop in a district, both languages", () => {
+    expect(parse("what is paddy price in Kurnool?", idx)).toEqual({ kind: "price", crop: "Paddy", district: "Kurnool" });
+    expect(parse("గుంటూరులో వరి ధర ఎంత", idx)).toEqual({ kind: "price", crop: "Paddy", district: "Guntur" });
+    expect(parse("mirchi rate palnadu", idx)).toMatchObject({ kind: "price", crop: "Dry Chillies", district: "Guntur" });
+    expect(parse("groundnut kernels price", idx)).toMatchObject({ crop: "Groundnut Kernels" });
+  });
+  it("price and quantity conversions", () => {
+    expect(parse("2400 per quintal in kg", idx)).toMatchObject({ kind: "convert", value: 2400, from: "quintal", to: "kg", price: true });
+    expect(parse("₹30 per kg in quintal", idx)).toMatchObject({ kind: "convert", value: 30, from: "kg", to: "quintal", price: true });
+    expect(parse("5 tonnes in quintals", idx)).toMatchObject({ kind: "convert", value: 5, from: "tonne", to: "quintal", price: false });
+    expect(convertRate(2400, "quintal", "kg", null)).toBe(24);
+    expect(convertRate(2400, "quintal", "bag", 80)).toBe(1920);
+    expect(convertRate(2400, "quintal", "bag", null)).toBeNull();          // never assume a bag weight
+    expect(convertQty(5, "tonne", "quintal", null)).toBe(50);
+  });
+  it("bags, MSP, sell, unknown", () => {
+    expect(parse("25 bags of 80 kg", idx)).toMatchObject({ kind: "bags", count: 25, bagKg: 80 });
+    expect(parse("80 కిలోల 25 బస్తాలు", idx)).toMatchObject({ kind: "bags" });
+    expect(parse("msp of paddy", idx)).toEqual({ kind: "msp", crop: "Paddy" });
+    expect(parse("should I sell or store groundnut", idx)).toEqual({ kind: "sell", crop: "Groundnut" });
+    expect(parse("what is the weather", idx)).toEqual({ kind: "unknown", why: "notUnderstood" });
+    expect(parse("msp", idx)).toEqual({ kind: "unknown", why: "noCrop" });
+  });
+});
