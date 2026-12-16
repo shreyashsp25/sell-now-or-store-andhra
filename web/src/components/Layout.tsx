@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { Notice } from "./ui";
@@ -13,6 +13,16 @@ const tabs = [
 ] as const;
 
 export default function Layout() {
+  // keep the page's bottom space equal to the real tab bar height (it grows with bigger letters or Telugu text)
+  const barRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const set = () => document.documentElement.style.setProperty("--tabbar-h", `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    const ro = new ResizeObserver(set); ro.observe(el); set();
+    return () => ro.disconnect();
+  }, []);
+
   const { t, lang, setLang } = useT();
   const { isAdmin } = useAuth();
   const [online, setOnline] = useState(navigator.onLine);
@@ -30,7 +40,7 @@ export default function Layout() {
       </header>
       {!online && <div className="offline"><Notice kind="warn">{t("offline")}</Notice></div>}
       <main className="content"><Outlet /></main>
-      <nav className="tabbar" aria-label="Main">
+      <nav className="tabbar" aria-label="Main" ref={barRef}>
         {items.map((it) => (
           <NavLink key={it.to} to={it.to} end={it.to === "/"} className={({ isActive }) => `tab ${isActive ? "on" : ""}`}>
             <svg viewBox="0 0 24 24" aria-hidden><path d={it.icon} /></svg><span>{t(it.key)}</span>

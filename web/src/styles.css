@@ -36,7 +36,7 @@ html[lang="te"] .brand b { font-family: var(--font-te); font-weight: 800; }
 .brand small { display: block; font-size: .72rem; opacity: .85; }
 .lang { border: 2px solid rgba(247,208,70,.7); background: rgba(0,0,0,.15); color: #FFF6D6; border-radius: 999px; padding: 6px 14px;
   font: inherit; font-family: var(--font-te); font-weight: 700; font-size: .95rem; cursor: pointer; min-height: 40px; }
-.content { flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 12px 12px calc(96px + var(--safe-b)); }
+.content { flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 12px 12px calc(var(--tabbar-h, 96px) + 24px + var(--safe-b)); }
 .public .content { padding-bottom: 40px; }
 .offline { max-width: 860px; margin: 8px auto 0; padding: 0 12px; width: 100%; }
 .tabbar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: flex; justify-content: space-around; gap: 4px;
@@ -311,3 +311,23 @@ html[lang="te"] .tile-tag { line-height: 1.6; }
 /* crops with prices only, and the "less sure" note */
 .caution-note { border-left: 4px solid var(--gold); }
 .best-mandi { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+
+/* bigger letters (Me → Letter size) */
+html.big-text { font-size: 115%; } html.big-text body { font-size: 19.5px; }
+/* first-time guide, MSP, useful buttons, money choice */
+.guide-steps { list-style: none; padding: 0; margin: 4px 0 12px; display: flex; flex-direction: column; gap: 10px; }
+.guide-steps li { display: flex; gap: 12px; align-items: center; line-height: 1.5; }
+html[lang="te"] .guide-steps li { line-height: 1.7; }
+.guide-ic { font-size: 1.8rem; width: 2.4rem; text-align: center; flex: none; line-height: 1.3; }
+.msp-card .msp-v { font-family: var(--chalk); font-weight: 700; font-size: 2rem; color: var(--soil); line-height: 1.35; }
+.msp-card.below { border-left: 5px solid var(--leaf); }
+.useful { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+.useful .btn { min-height: 44px; padding: 6px 14px; width: auto; }
+html[lang="te"] .useful .small { line-height: 1.7; }
+.money button { line-height: 1.35; }
+html[lang="te"] .money button { line-height: 1.6; }
+.bt-safe { line-height: 1.6; }
+
+/* money choice: 2 x 2 so long Telugu words never overflow */
+.seg.money { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+.seg.money button { white-space: normal; overflow-wrap: anywhere; padding: 8px 6px; }

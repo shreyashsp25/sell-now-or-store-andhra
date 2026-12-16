@@ -45,6 +45,27 @@ describe("decision maths", () => {
     expect(chanceAbove(b, 1)).toBe(0);
     expect(chanceAbove(b, -1)).toBe(1);
   });
+  const fc = (mid: number, w = 0.1) => ({ mid, q10: mid - w, q50: mid, q90: mid + w });
+  const F = (b4: ReturnType<typeof fc>, b8: ReturnType<typeof fc>, b12: ReturnType<typeof fc>) => ({ fc: { 4: b4, 8: b8, 12: b12 }, normal: 2000, gap: 0, ref: 2000 });
+  const cheap = { loss: 0, rent: 0, rate: 0 };
+  it("stores when the gain is worth it and likely", () => {
+    const d = decide(2000, F(fc(0.05, 0.02), fc(0.08, 0.03), fc(0.10, 0.04)), cheap);
+    expect(d.why).toBe("store"); expect(d.best.label).toBe(12);
+  });
+  it("sells when the gain is too small (under 1% of value)", () => {
+    const d = decide(2000, F(fc(0.004, 0.001), fc(0.005, 0.001), fc(0.006, 0.001)), cheap);
+    expect(d.why).toBe("noGain"); expect(d.best.label).toBe("sell");
+  });
+  it("sells when storing pays in fewer than 6 of 10 cases", () => {
+    const d = decide(2000, F(fc(0.02, 0.3), fc(0.03, 0.4), fc(0.04, 0.5)), cheap);
+    expect(d.best.gainPerQ).toBe(0); expect(d.why).toBe("risky");
+  });
+  it("respects when the farmer needs the money", () => {
+    const f = F(fc(0.001, 0.001), fc(0.08, 0.03), fc(0.10, 0.04));
+    expect(decide(2000, f, cheap, 4).why).toBe("needMoney");
+    expect(decide(2000, f, cheap, 0).why).toBe("needMoney");
+    expect(decide(2000, f, cheap, 8).best.label).toBe(8);
+  });
   it("chooses selling when every storage option loses", () => {
     const flat = { mid: 0, q10: -0.1, q50: 0, q90: 0.1 };
     const d = decide(2000, { fc: { 4: flat, 8: flat, 12: flat }, normal: 2000, gap: 0, ref: 2000 }, st);

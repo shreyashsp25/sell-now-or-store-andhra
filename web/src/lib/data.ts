@@ -8,7 +8,7 @@ export type Tier = "full" | "caution" | "prices";
 export interface CropMeta { name: string; slug: string; te: string; group: string; perishable: boolean; tier: Tier; icon: string;
   storage_type: string | null; districts: string[]; data_through: string; live_weeks: number }
 export interface Index { generated_at: string; horizons: number[]; storage_sets: Record<string, Record<string, [number, number, number]>>;
-  district_te: Record<string, string>; new_to_old: Record<string, string>; market_district: Record<string, string>; markets_by_district: Record<string, string[]>; crops: CropMeta[] }
+  district_te: Record<string, string>; msp?: Record<string, { from: string; to: string; season: string; msp: number; note: string }[]>; new_to_old: Record<string, string>; market_district: Record<string, string>; markets_by_district: Record<string, string[]>; crops: CropMeta[] }
 
 const LOCAL = "./data/";
 const REMOTE = (import.meta.env.VITE_DATA_URL as string | undefined) ?? "";
@@ -55,3 +55,8 @@ export function loadCrop(slug: string): Promise<CropDoc> {
 }
 
 export const normKey = (s: string) => s.trim().toLowerCase().replace(/\s+apmc$/, "").replace(/[^a-z0-9]/g, "");
+
+/** MSP of a crop on a date (the season that covers it), or null. */
+export function mspOn(idx: Index, crop: string, dateIso: string) {
+  return (idx.msp?.[crop] ?? []).find((m) => m.from <= dateIso && dateIso <= m.to) ?? null;
+}

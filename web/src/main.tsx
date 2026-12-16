@@ -25,6 +25,7 @@ const ready = configured ? supabase.auth.getSession().catch(() => null) : Promis
 ready.finally(() => {
   if (location.hash.includes("access_token=") || location.hash.includes("error_description="))
     history.replaceState(null, "", location.pathname + location.search + "#/");
+  if (localStorage.getItem("textSize") === "big") document.documentElement.classList.add("big-text");
   createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
   setupNative();
 });

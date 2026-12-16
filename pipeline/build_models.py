@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT / "notebooks"))
 sys.path.insert(0, str(ROOT / "pipeline"))
 from apconfig import CROPS  # noqa: E402
 from produce import PRODUCE  # noqa: E402
+import msp as MSPS  # noqa: E402
 
 CROP_GROUP = {c: v[1] for c, v in PRODUCE.items()}
 PERISHABLE = [c for c, v in PRODUCE.items() if v[2]]
@@ -114,6 +115,31 @@ def fetch_live(panel_last):
     return w
 
 
+def fetch_reports(since):
+    """Prices told by farmers in the app and approved by an admin (weekly medians; no names). They fill weeks and
+    mandis the government feed misses. Same filters as the feed apply afterwards (0.3-3.5x the crop's usual price)."""
+    url, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_ANON_KEY", "")
+    if not url or not key:
+        return pd.DataFrame()
+    import urllib.request
+    try:
+        req = urllib.request.Request(f"{url}/rest/v1/rpc/farmer_reports_weekly", data=json.dumps({"since": since}).encode(),
+                                     headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+        rows = json.load(urllib.request.urlopen(req, timeout=60))
+    except Exception as e:  # noqa: BLE001  (older database without the function: carry on without reports)
+        print("Farmer reports unavailable:", str(e)[:120])
+        return pd.DataFrame()
+    r = pd.DataFrame(rows)
+    if r.empty:
+        return r
+    r["week"] = pd.to_datetime(r["week"])
+    r["last_day"] = pd.to_datetime(r["last_day"])
+    r["price"] = r["price"].astype(float)
+    r["market_key"] = r["market"].map(norm)
+    r["old_district"] = r["district"]          # the app stores the model district already
+    return r[["crop", "district", "market", "week", "price", "n_reports", "last_day", "market_key", "old_district"]]
+
+
 # ------------------------------------------------------------------ training (same recipe as dashboard/app.py)
 def district_table(panel, crop, live_w):
     d = (panel[panel["commodity"] == crop].groupby(["week", "district"])["price_filled"]
@@ -158,7 +184,7 @@ def train(panel, crop, cut, live_w):
                                              max_leaf_nodes=7, min_samples_leaf=leaf, categorical_features=[3],
                                              random_state=0).fit(rows[FARMER_X], rows[f"t{h}"])
 
-    models, adj, check = {}, {}, {}
+    models, adj, check, cal_rows = {}, {}, {}, {}
     for h in H:
         rows = f.dropna(subset=[f"t{h}"])
         early, cal = rows[rows["week"] < cut], rows[rows["week"] >= cut]
@@ -171,11 +197,59 @@ def train(panel, crop, cut, live_w):
         check[h] = dict(n=int(len(y)), mae=float(np.mean(np.abs(mid - y))) if len(y) else None,
                         mae_seasonal=float(np.mean(np.abs(base.to_numpy() - y))) if len(y) else None,
                         coverage=float(np.mean((y >= lo - adj[h]) & (y <= hi + adj[h]))) if len(y) else None)
+        cal_rows[h] = pd.DataFrame({"week": cal["week"].to_numpy(), "district": cal["district"].to_numpy(), "P": cal["P"].to_numpy(),
+                                    "y": y, "mid": mid, "q10": lo - adj[h], "q90": hi + adj[h]})
         models[h] = {q: fit(rows, h, q) for q in QS}
     yearly = np.log(d.median(axis=1)).groupby(d.index.year).median().dropna()
     growth = float(np.polyfit(yearly.index, yearly.values, 1)[0]) if len(yearly) >= 3 else 0.0
     season = f.groupby(["district", "woy"])["dev"].median()
-    return dict(models=models, adj=adj, d=d, growth=growth, season=season, codes=list(d.columns), check=check, f=f)
+    return dict(models=models, adj=adj, d=d, growth=growth, season=season, codes=list(d.columns), check=check, f=f, cal=cal_rows)
+
+
+# ------------------------------------------------------------------ the app's sell-or-store rule, tested on unseen years
+MIN_GAIN_SHARE, MIN_CHANCE = 0.01, 0.6        # same constants as web/src/lib/forecast.ts
+
+
+def chance_above(q10, q50, q90, thr):
+    """Vectorised version of forecast.ts chanceAbove (piecewise-linear quantiles between the 0.5% and 99.5% levels)."""
+    q = np.sort(np.stack([q10, q50, q90]), axis=0)
+    a, m, b = q
+    u = np.linspace(0.005, 0.995, 4001)[:, None]
+    Q = np.where(u < 0.5, m - (0.5 - u) / 0.4 * (m - a), m + (u - 0.5) / 0.4 * (b - m))
+    return (Q > thr).mean(axis=0)
+
+
+def backtest_safe(fm, harvest, cost):
+    """Decisions at harvest time in years after the cut (never used for training): what the app's rule would have
+    earned, versus selling at harvest. Costs: the crop's main storage setting."""
+    loss, rent, rate = cost[0] / 100, cost[1], cost[2] / 100
+    frames = []
+    for h in H:
+        c = fm["cal"][h]
+        frames.append(c.set_index(["week", "district"]).add_suffix(f"_{h}"))
+    ev = pd.concat(frames, axis=1, join="inner").reset_index()
+    ev = ev[ev["week"].dt.month.isin(harvest)]
+    if len(ev) < 20:
+        return None
+    P = ev[f"P_{H[0]}"].to_numpy()
+    G, C, R = [], [], []
+    for h in H:
+        m = h / 4.345
+        net = lambda lc: P * np.exp(lc) * (1 - loss) ** m - rent * m - P * rate * h / 52 - P
+        be = np.log((P + rent * m + P * rate * h / 52) / (P * (1 - loss) ** m))
+        G.append(net(ev[f"mid_{h}"].to_numpy()))
+        C.append(chance_above(ev[f"q10_{h}"].to_numpy(), ev[f"mid_{h}"].to_numpy(), ev[f"q90_{h}"].to_numpy(), be))
+        R.append(net(ev[f"y_{h}"].to_numpy()))
+    G, C, R = np.array(G), np.array(C), np.array(R)
+    k = G.argmax(axis=0)
+    i = np.arange(len(P))
+    store = (G[k, i] >= MIN_GAIN_SHARE * P) & (C[k, i] >= MIN_CHANCE)
+    got = np.where(store, R[k, i], 0.0)
+    return {"events": int(len(P)), "seasons": int(ev["week"].dt.year.nunique()),
+            "from": int(ev["week"].dt.year.min()), "to": int(ev["week"].dt.year.max()),
+            "stored_pct": float(100 * store.mean()), "lost_pct": float(100 * (got < 0).mean()),
+            "gain_rs_q": float(got.mean()), "gain_pct": float(100 * np.mean(got / P)),
+            "worst5_rs_q": float(np.quantile(got, 0.05))}
 
 
 # ------------------------------------------------------------------ export of the trees
@@ -342,6 +416,10 @@ def main():
         miss = live["old_district"].isna()
         live.loc[miss, "old_district"] = live.loc[miss, "district"].map(lambda d: NEW_TO_OLD.get(norm(d)))
         live = live.dropna(subset=["old_district"])
+    reports = fetch_reports(str(pd.read_parquet(DATA / "weekly_panel.parquet", columns=["week"])["week"].max().date()))
+    if len(reports):
+        live = pd.concat([live, reports], ignore_index=True) if len(live) else reports
+        print(f"Approved farmer price reports used: {len(reports):,} market-weeks")
     print(f"Live weekly rows used: {len(live):,}")
     now = live["week"].max() if len(live) else pd.Timestamp.now().normalize()
 
@@ -352,7 +430,7 @@ def main():
              "storage_sets": STORAGE_SETS, "district_te": DISTRICT_TE, "new_to_old": NEW_TO_OLD,
              "market_district": market_district,
              "markets_by_district": {d: sorted(g["market"].unique().tolist()) for d, g in panel.groupby("district")},
-             "crops": []}
+             "msp": MSPS.as_json(), "crops": []}
     worst = 0.0
     fixtures = []
     demoted = []
@@ -423,6 +501,13 @@ def main():
         kind = stor.loc[crop, "storage_type"] if crop in stor.index else None
         harvest = [int(m) for m in str(stor.loc[crop, "harvest_months"]).split()] if crop in stor.index else []
         bt = sims[sims["crop"] == crop].drop(columns=["crop"]).round(2)
+        safe = None
+        if kind is not None and harvest:
+            main = stor.loc[crop, "main_scenario"] if "main_scenario" in stor.columns and pd.notna(stor.loc[crop, "main_scenario"]) else None
+            main = main if main in STORAGE_SETS[kind] else next(iter(STORAGE_SETS[kind]))
+            safe = backtest_safe(fm, harvest, STORAGE_SETS[kind][main])
+            if safe:
+                safe["storage"] = main
         doc = {
             "crop": crop, "te": TELUGU[crop], "group": CROP_GROUP[crop], "perishable": crop in PERISHABLE,
             "tier": tier, "icon": ICON[crop], "active": active,
@@ -431,7 +516,9 @@ def main():
             "check": {str(h): fm["check"][h] for h in H},
             "series_start": str(start.date()), "series": series, "season": season,
             "calendar": {"state": [None if pd.isna(v) else float(v) for v in cal_state], "district": cal_dist},
-            "backtest": bt.to_dict(orient="records"), "models": models,
+            "backtest": bt.to_dict(orient="records"), "safe_backtest": safe, "models": models,
+            # storage advice only where following it did not lose money on average in years the model never saw
+            "store_ok": bool(safe is None or safe["gain_rs_q"] >= 0),
             "data_through": str(pd.DataFrame(series, index=d.index).dropna(how="all").index.max().date()),
             "live_weeks": live_weeks,
         }

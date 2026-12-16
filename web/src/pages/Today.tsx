@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { loadCrop, loadIndex, normKey, type Index } from "../lib/data";
+import { loadCrop, loadIndex, mspOn, normKey, type Index } from "../lib/data";
 import { activeDistricts, breakEven, decide, districtSeries, farmerForecast, HORIZONS, receipt, type CropDoc, type Horizon, type Forecast, type Storage } from "../lib/forecast";
 import { latestIn, livePrices, type LivePrice } from "../lib/live";
 import { useSelection } from "../lib/selection";
@@ -86,7 +86,10 @@ export default function Today() {
   const P = Number(price);
   const valid = P >= 100 && P <= 100000 && (edited || priceFor === priceKey);
   const f = useMemo(() => (doc && district && valid && !pricesOnly ? farmerForecast(doc, district, date, P) : null), [doc, district, date, P, valid, pricesOnly]);
-  const d = f && crop && !crop.perishable ? decide(P, f, st) : null;
+  const moneyWeeks = sel.moneyWeeks ?? 12;
+  const d0 = f && crop && !crop.perishable ? decide(P, f, st, moneyWeeks) : null;
+  // crops where following the advice lost money on average in unseen years: advise selling (store_ok from the pipeline)
+  const d = d0 && doc?.store_ok === false && d0.why === "store" ? { ...d0, best: d0.options[0], why: "pastLoss" as const } : d0;
 
   if (err) return <Notice kind="err">{t(err)} <button className="link" onClick={() => location.reload()}>{t("retry")}</button></Notice>;
   if (!idx || !crop) return <Spinner label={t("loading")} />;
@@ -98,12 +101,18 @@ export default function Today() {
   if (d) {
     const sell = d.best.label === "sell";
     headline = sell ? t("sellNow") : t("storeFor", { h: d.best.label });
-    sentence = sell ? t("sellReason") : `${t("storeReason", { gain: inr(d.best.gainPerQ * qty) })} ${t("chanceWords", { n: Math.round((d.best.chance ?? 0) * 10) })}`;
+    const n = Math.round((d.bestStore.chance ?? 0) * 10);
+    sentence = d.why === "store" ? `${t("storeReason", { gain: inr(d.best.gainPerQ * qty) })} ${t("chanceWords", { n: Math.round((d.best.chance ?? 0) * 10) })}`
+      : d.why === "risky" ? t("reasonRisky", { n })
+      : d.why === "needMoney" ? t("reasonNeedMoney", { h: d.bestStore.label, gain: inr(d.bestStore.gainPerQ * qty) })
+      : d.why === "pastLoss" ? t("reasonPastLoss", { crop: cropName })
+      : t("sellReason");
   }
 
   return (
     <div className="stack">
       <Signboard />
+      <FirstTimeGuide />
       <LedTicker />
       <Card className="inputs chalk">
         <h2 className="chalk-h">{t("yourCrop")}</h2>
@@ -120,11 +129,17 @@ export default function Today() {
         {!crop.perishable && !pricesOnly && <>
           <div className="lbl lbl-light">{t("whereStore")}</div>
           <StoragePicker options={options} value={storageName} onChange={(s) => setSel({ storage: s })} />
+          <div className="lbl lbl-light">{t("moneyWhen")}</div>
+          <div className="seg wide money" role="radiogroup" aria-label={t("moneyWhen")}>
+            {([0, 4, 8, 12] as const).map((w) => (
+              <button type="button" key={w} role="radio" aria-checked={moneyWeeks === w} className={moneyWeeks === w ? "on" : ""}
+                      onClick={() => setSel({ moneyWeeks: w })}>{t(`money${w}` as Key)}</button>))}
+          </div>
         </>}
       </Card>
 
       {!doc || !district ? <Spinner label={t("loading")} /> : pricesOnly ? (
-        <PricesOnly cropName={cropName} live={live} district={district} distName={distName} />
+        <PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={live} district={district} distName={distName} />
       ) : (
         <>
           <Card>
@@ -133,7 +148,9 @@ export default function Today() {
               <div className="pb-v">{valid ? inr(P) : "–"} <small>{t("perQuintal")}</small></div>
               {!edited && liveHere && <div className="live-line"><span className="dot" /> {t("priceFromMandi", { date: dayLabel(liveHere.date, lang, false), market: liveHere.market })}</div>}
               {!edited && !liveHere && <div className="muted small">{t("priceUsual")}</div>}
+              {valid && <Listen text={t("priceSay", { price: inr(P) }) + (!edited && liveHere ? ` ${t("priceFromMandi", { date: dayLabel(liveHere.date, lang, false), market: liveHere.market })}` : "")} />}
             </div>
+            {valid && nearToday && <BetterNearby live={live} district={district} P={P} />}
             {!editing ? (
               <div className="row-btns"><Button variant="ghost" onClick={() => setEditing(true)}>✏️ {t("editPrice")}</Button></div>
             ) : (
@@ -152,13 +169,16 @@ export default function Today() {
           {d && f && (
             <section className="patti verdict-patti" aria-live="polite">
               <div className="hd"><div className="kn">{t("answer")}</div><div className="s">{cropName} · {qty} {t("quintals")} · {dayLabel(date, lang)}</div></div>
-              <Tarazu sell={P * qty} store={P * qty + d.bestStore.gainPerQ * qty} sellLabel={t("sellNow")} storeLabel={`${t("storeWord")} · ${t("weeksN", { h: d.bestStore.label })}`} />
+              {(d.why === "store" || d.bestStore.gainPerQ <= 0) && (
+                <Tarazu sell={P * qty} store={P * qty + d.bestStore.gainPerQ * qty} sellLabel={t("sellNow")} storeLabel={`${t("storeWord")} · ${t("weeksN", { h: d.bestStore.label })}`} />)}
               <div className={`stamp ${d.best.label === "sell" ? "sell" : "go"}`}>{headline}</div>
               <p className="verdict-p">{sentence}</p>
               {d.best.label !== "sell" && <Chance n={Math.round((d.best.chance ?? 0) * 10)} crop={crop.name} />}
               <Listen text={`${headline}. ${sentence}`} />
+              <Useful crop={crop.name} advice={d.why} />
             </section>
           )}
+          {valid && <MspCard idx={idx} crop={crop.name} cropName={cropName} date={date} P={P} />}
           {f && doc.tier === "caution" && <Notice kind="warn">{t("lessSure", { crop: cropName })}</Notice>}
 
           {f && crop.perishable && (
@@ -194,7 +214,7 @@ export default function Today() {
 const showVariety = (v: string) => Boolean(v) && !/^(other|local|faq)$/i.test(v.trim());
 
 /** Crops without enough past prices: today's prices at each mandi (highest first, the farmer's district on top). */
-function PricesOnly({ cropName, live, district, distName }: { cropName: string; live: LivePrice[]; district: string; distName: (x: string) => string }) {
+function PricesOnly({ idx, crop, cropName, live, district, distName }: { idx: Index; crop: string; cropName: string; live: LivePrice[]; district: string; distName: (x: string) => string }) {
   const { t, lang } = useT();
   const latestDay = live.length ? live.reduce((a, x) => (x.date > a ? x.date : a), live[0].date) : null;
   const weekAgo = latestDay ? new Date(Date.parse(latestDay) - 7 * DAY).toISOString().slice(0, 10) : "";
@@ -216,6 +236,7 @@ function PricesOnly({ cropName, live, district, distName }: { cropName: string; 
         ) : <p className="muted">{t("noPriceHere", { crop: cropName })}</p>}
         <Listen text={best ? `${text} ${t("highestMandi")}: ${best.market}, ${inr(best.modal)}` : text} />
       </Card>
+      {best && idx && <MspCard idx={idx} crop={crop} cropName={cropName} date={best.date} P={best.modal} />}
       {rows.length > 0 && (
         <Card title={t("mandiPrices")} sub={t("updatedTwice")}>
           <ul className="list">{rows.slice(0, 12).map((x) => (
@@ -227,6 +248,67 @@ function PricesOnly({ cropName, live, district, distName }: { cropName: string; 
         </Card>
       )}
     </>
+  );
+}
+
+/** Shown once, on the first visit: three steps with pictures, read aloud on request. */
+function FirstTimeGuide() {
+  const { t } = useT();
+  const [seen, setSeen] = useState(() => localStorage.getItem("guideSeen") === "1");
+  if (seen) return null;
+  const steps: [string, Key][] = [["🌾", "guide1"], ["₹", "guide2"], ["⚖️", "guide3"]];
+  return (
+    <Card className="guide" title={t("guideTitle")}>
+      <ol className="guide-steps">{steps.map(([ic, k], i) => <li key={k}><span className="guide-ic" aria-hidden>{ic}</span><span><b>{i + 1}.</b> {t(k)}</span></li>)}</ol>
+      <Listen text={steps.map(([, k]) => t(k)).join(" ")} />
+      <Button onClick={() => { localStorage.setItem("guideSeen", "1"); setSeen(true); }}>✔ {t("gotIt")}</Button>
+    </Card>
+  );
+}
+
+/** Government support price for the crop on this date, compared with the price. */
+function MspCard({ idx, crop, cropName, date, P }: { idx: Index; crop: string; cropName: string; date: string; P: number }) {
+  const { t } = useT();
+  const m = mspOn(idx, crop, date);
+  if (!m) return null;
+  const diff = P - m.msp;
+  const text = `${t("mspValue", { season: m.season, msp: inr(m.msp) })}. ${diff < 0 ? t("mspBelow", { diff: inr(-diff), crop: cropName }) : t("mspAbove", { diff: inr(diff) })}${crop.startsWith("Paddy") ? " " + t("mspPaddy") : ""}`;
+  return (
+    <Card className={`msp-card ${diff < 0 ? "below" : ""}`} title={`🏛️ ${t("mspTitle")}`}>
+      <div className="msp-v">{inr(m.msp)} <small>{t("perQuintal")}</small></div>
+      <div className="muted small">{m.season}{m.note ? ` · ${m.note}` : ""}</div>
+      <p className="small">{diff < 0 ? t("mspBelow", { diff: inr(-diff), crop: cropName }) : t("mspAbove", { diff: inr(diff) })}</p>
+      {crop.startsWith("Paddy") && <p className="small"><b>📞 {t("mspPaddy")}</b></p>}
+      <Listen text={text} />
+    </Card>
+  );
+}
+
+/** A mandi in the same district that paid clearly more this week (2% or more). */
+function BetterNearby({ live, district, P }: { live: LivePrice[]; district: string; P: number }) {
+  const { t } = useT();
+  const latestDay = live.length ? live.reduce((a, x) => (x.date > a ? x.date : a), live[0].date) : null;
+  if (!latestDay) return null;
+  const weekAgo = new Date(Date.parse(latestDay) - 7 * DAY).toISOString().slice(0, 10);
+  const byMarket = new Map<string, LivePrice>();
+  live.filter((x) => x.oldDistrict === district && x.date >= weekAgo).forEach((x) => { const o = byMarket.get(x.market); if (!o || x.date > o.date) byMarket.set(x.market, x); });
+  const best = [...byMarket.values()].sort((a, b) => b.modal - a.modal)[0];
+  if (!best || best.modal < P * 1.02) return null;
+  return <Notice kind="ok">📍 {t("bestNearby", { market: best.market, price: inr(best.modal), diff: inr(best.modal - P) })}</Notice>;
+}
+
+/** Two big buttons: was the advice useful? (counted in the Admin page) */
+function Useful({ crop, advice }: { crop: string; advice: string }) {
+  const { t } = useT();
+  const [done, setDone] = useState(false);
+  useEffect(() => setDone(false), [crop, advice]);
+  if (done) return <p className="small muted center">{t("feedbackThanks")}</p>;
+  const send = (useful: boolean) => { logEvent(useful ? "useful_yes" : "useful_no", { crop, advice }); setDone(true); };
+  return (
+    <div className="useful"><span className="small">{t("useful")}</span>
+      <button type="button" className="btn btn-ghost" onClick={() => send(true)}>👍 {t("yes")}</button>
+      <button type="button" className="btn btn-ghost" onClick={() => send(false)}>👎 {t("no")}</button>
+    </div>
   );
 }
 
@@ -271,7 +353,10 @@ function Details({ crop, doc, district, date, P, qty, f, st, d, live, perishable
       <Card title={t("reliable")}>
         <p className="small">{t("reliableText", { better: c.mae != null && c.mae_seasonal != null && c.mae < c.mae_seasonal ? t("better") : t("notBetter"),
           cov: c.coverage != null ? Math.round(c.coverage * 10) : 8, date: dayLabel(doc.data_through, lang) })}</p>
-        {!perishable && <Backtest doc={doc} storage={storage} />}
+        {!perishable && doc.safe_backtest ? (
+          <p className="small bt-safe">{t("trustBacktest", { from: doc.safe_backtest.from, to: doc.safe_backtest.to,
+            stored: Math.round(doc.safe_backtest.stored_pct), lost: Math.round(doc.safe_backtest.lost_pct), gain: inr(doc.safe_backtest.gain_rs_q, true) })}</p>
+        ) : !perishable && <Backtest doc={doc} storage={storage} />}
       </Card>
     </>
   );

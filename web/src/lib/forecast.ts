@@ -22,6 +22,10 @@ export interface CropDoc {
   backtest: BacktestRow[]; models: Record<string, Record<string, ExportedModel>>;
   data_through: string; live_weeks: number;
   tier?: "full" | "caution" | "prices"; icon?: string;
+  /** the app's own rule tested on years the model never saw (storable crops) */
+  safe_backtest?: { events: number; seasons: number; from: number; to: number; stored_pct: number; lost_pct: number;
+                    gain_rs_q: number; gain_pct: number; worst5_rs_q: number; storage: string } | null;
+  store_ok?: boolean;         // false: storing lost money on average in those years, so the app advises selling
   active?: string[];          // districts with recent prices, shown in the district list (default: all codes)
 }
 
@@ -121,18 +125,34 @@ export function chanceAbove(b: Band, threshold: number): number {
 }
 
 export interface Option { label: "sell" | Horizon; gainPerQ: number; chance: number | null; mid: number; low: number; high: number }
-export interface Decision { options: Option[]; best: Option; bestStore: Option }
+/** Why the advice is what it is: store, or sell because storing gains nothing / is too risky / the money is needed sooner. */
+export type Why = "store" | "noGain" | "risky" | "needMoney" | "pastLoss";
+export interface Decision { options: Option[]; best: Option; bestStore: Option; why: Why }
 
-export function decide(price: number, f: Forecast, st: Storage): Decision {
+/** Safer rule (tested on unseen years, pipeline/build_models.py backtest_safe): store only when the expected gain is
+ *  at least 1% of the crop's value AND it pays in at least 6 of 10 cases. Same average gain as "store whenever the
+ *  expected gain is positive", but farmers lose money about a third as often. */
+export const MIN_GAIN_SHARE = 0.01;
+export const MIN_CHANCE = 0.6;
+
+export function decide(price: number, f: Forecast, st: Storage, maxWeeks = 12): Decision {
   const options: Option[] = [{ label: "sell", gainPerQ: 0, chance: null, mid: 0, low: 0, high: 0 }];
   for (const h of HORIZONS) {
     const b = f.fc[h];
     options.push({ label: h, gainPerQ: netGain(price, b.mid, h, st), chance: chanceAbove(b, breakEven(price, h, st)),
                    mid: Math.expm1(b.mid), low: Math.expm1(b.q10), high: Math.expm1(b.q90) });
   }
-  const best = options.reduce((a, o) => (o.gainPerQ > a.gainPerQ ? o : a), options[0]);
-  const bestStore = options.slice(1).reduce((a, o) => (o.gainPerQ > a.gainPerQ ? o : a));
-  return { options, best, bestStore };
+  const stores = options.slice(1);
+  const bestStore = stores.reduce((a, o) => (o.gainPerQ > a.gainPerQ ? o : a));
+  const allowed = stores.filter((o) => (o.label as number) <= maxWeeks);
+  const pick = allowed.length ? allowed.reduce((a, o) => (o.gainPerQ > a.gainPerQ ? o : a)) : null;
+  let why: Why;
+  if (!pick) why = bestStore.gainPerQ >= MIN_GAIN_SHARE * price && (bestStore.chance ?? 0) >= MIN_CHANCE ? "needMoney" : "noGain";
+  else if (pick.gainPerQ < MIN_GAIN_SHARE * price) why = bestStore !== pick && bestStore.gainPerQ >= MIN_GAIN_SHARE * price && (bestStore.chance ?? 0) >= MIN_CHANCE ? "needMoney" : "noGain";
+  else if ((pick.chance ?? 0) < MIN_CHANCE) why = "risky";
+  else why = "store";
+  const best = why === "store" ? pick! : options[0];
+  return { options, best, bestStore, why };
 }
 
 /** Receipt numbers for storing h weeks. */

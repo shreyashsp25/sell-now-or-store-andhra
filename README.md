@@ -82,6 +82,25 @@ Crops beyond the 25 are cleaned by [`pipeline/extra_crops.py`](pipeline/extra_cr
 by step (checked: it reproduces the notebooks' weekly panel, monthly table and cut weeks exactly for the 25 crops).
 Districts are offered only if their last price is under 2 years old.
 
+**Safer advice.** The app advises storing only when the expected gain is at least 1% of the crop's value **and** storing
+pays in at least 6 of 10 cases. Tested on years the model never saw (all storable crops): the same average gain as
+"store whenever the expected gain is positive" (+0.37% vs +0.39% of value), but farmers lose money in **5.5% of cases instead
+of 14.2%**, and the worst 5% of outcomes halve (−3.3% vs −7.4%). The test reruns every day; where following the advice still
+lost money on average (now: black gram, red gram, cotton, jowar, castor, groundnut kernels) the app advises selling and says why.
+A forecast with recent price momentum was also tried: 0.6% lower error on average, too small to be worth it, so not used.
+
+**Beyond the forecast.** The farmer also sees: the government **MSP** for the crop and season (and, when the mandi pays less,
+where to sell at MSP: Rythu Seva Kendram; paddy helpline 1967) from [`pipeline/msp.py`](pipeline/msp.py); a **better-paying
+mandi** in their district this week; and **"When do you need the money?"** (this week / 1 / 2 / 3 months), which limits how
+long the advice may store. Approved farmer price reports are added to the model data, so farmers fill mandis and weeks
+the government feed misses. (The 2018–2025 thinning of Agmarknet reporting is in the government's own records: the
+data.gov.in history API returns exactly the same counts as our data, so it cannot be filled from there.)
+
+**For farmers who read little:** 🔊 on the price, advice, MSP and prices-only screens; a first-visit guide; 👍/👎 "was this
+useful?" (counted in Admin); bigger letters (Me → Letter size). A field-test kit for trying the app with farmers:
+[FIELD_TEST.md](FIELD_TEST.md). Looking after the app: [MAINTENANCE.md](MAINTENANCE.md), with a **daily health check**
+(feed, retrain, app online, MSP table) that opens a GitHub issue and e-mails the owner when something needs a person.
+
 | Tab | What it does |
 |---|---|
 | నేడు · Today | Crop, district, quantity, storage → today's live mandi price → the advice, the balance scale, details on demand |
@@ -133,6 +152,11 @@ back-tests, past weeks and the full notebook results, with email accounts.
 ├── supabase/account_deletion.sql     Farmers delete their own account (Play policy)
 ├── supabase/phone_pin.sql            Mobile + PIN login support (admin can set a new PIN)
 ├── supabase/all_crops.sql            Crop names for every mandi commodity (tags live prices)
+├── supabase/health_and_reports.sql   Feed health for the daily check; approved farmer reports for the models
+├── pipeline/msp.py                   Government MSPs by season (update yearly)
+├── pipeline/health_check.py          Daily health check (.github/workflows/health.yml)
+├── pipeline/make_crops_sql.py        Regenerates supabase/all_crops.sql from produce.py
+├── MAINTENANCE.md  FIELD_TEST.md      Looking after the app; testing it with farmers
 ├── .github/workflows/app.yml         Daily retrain + tests + web deploy + signed Android build
 ├── data/                             Raw Andhra Pradesh data, cleaned data and all results
 ├── models/                           Best ML model and 80% interval models per crop and horizon (joblib)

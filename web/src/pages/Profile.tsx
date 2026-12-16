@@ -13,6 +13,8 @@ type Msg = { kind: "ok" | "err"; key: Key } | null;
 
 export default function Profile() {
   const { t, lang, setLang } = useT();
+  const [big, setBigState] = useState(() => localStorage.getItem("textSize") === "big");
+  const setBig = (b: boolean) => { localStorage.setItem("textSize", b ? "big" : "normal"); document.documentElement.classList.toggle("big-text", b); setBigState(b); };
   const { profile, session, reloadProfile, signOut } = useAuth();
   const [idx, setIdx] = useState<Index | null>(null);
   const [f, setF] = useState({ full_name: "", phone: "", district: "", village: "", farm_acres: "", main_crops: [] as string[] });
@@ -42,6 +44,12 @@ export default function Profile() {
         <div className="lang-big">
           <button className={lang === "te" ? "on" : ""} onClick={() => setLang("te")}>తెలుగు</button>
           <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>English</button>
+        </div>
+      </Card>
+      <Card title={t("textSize")}>
+        <div className="seg wide">
+          <button className={!big ? "on" : ""} onClick={() => setBig(false)}>{t("normalText")}</button>
+          <button className={big ? "on" : ""} onClick={() => setBig(true)}><b>అ A</b> {t("bigText")}</button>
         </div>
       </Card>
       <Card title={t("myDetails")} sub={mobileOf(session?.user.email) ? `📱 +91 ${mobileOf(session?.user.email)}` : session?.user.email}>

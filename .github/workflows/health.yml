@@ -1,0 +1,43 @@
+name: Daily health check
+
+# Every morning: is the price feed arriving, did the retrain publish, is the app online, is the MSP table current?
+# On a problem the run fails (GitHub e-mails the owner) and an issue labelled "health" is opened or updated with
+# what to fix (see MAINTENANCE.md). When everything is healthy again the issue is closed automatically.
+# Calling Supabase every day also keeps the free project from pausing for inactivity.
+on:
+  schedule:
+    - cron: "47 3 * * *"          # 09:17 IST, after the 07:00 price fetch
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Check feed, retrain, app and MSP table
+        id: health
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: python pipeline/health_check.py
+      - name: Open or update the health issue
+        if: failure()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh label create health --color B60205 --description "Daily health check" 2>/dev/null || true
+          n=$(gh issue list --label health --state open --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file health_report.md
+          else gh issue create --title "Mandi Desk needs attention" --label health --body-file health_report.md; fi
+      - name: Close the health issue when healthy again
+        if: success()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for n in $(gh issue list --label health --state open --json number --jq '.[].number' 2>/dev/null || true); do
+            gh issue close "$n" --comment "Healthy again: $(date -u +%F)"; done
