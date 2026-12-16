@@ -482,3 +482,5 @@ html[lang="te"] .login-top { font-family: var(--font-te); }
 .ask-ex .chip { line-height: 1.6; text-align: left; }
 .ask-entry { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 2px solid #c79a2b66; font-weight: 700; text-decoration: none; color: inherit; line-height: 1.6; }
 .ask-entry .muted { font-weight: 400; }
+.unit-told { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.unit-told .chip { line-height: 1.6; }

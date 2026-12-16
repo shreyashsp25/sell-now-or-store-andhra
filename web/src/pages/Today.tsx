@@ -224,7 +224,7 @@ export default function Today() {
             </div>
             {valid && unitOk && (
               <div className="equiv">
-                <UnitPicker crop={crop.name} value={uc} onChange={setUnit} />
+                <UnitPicker crop={crop.name} value={uc} onChange={setUnit} district={district} />
                 <div className="equiv-list" aria-label={t("unitEquiv")}>
                   {(["kg", "quintal", "tonne"] as const).filter((u) => u !== uc.u).map((u) => (
                     <span key={u}>{inr(rupees(convertPrice(P, mkUnit("quintal"), mkUnit(u))!))} / {unitLabel({ u }, lang)}</span>))}

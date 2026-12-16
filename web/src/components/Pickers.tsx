@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { cropMatches } from "../lib/translit";
 import { useT, storageLabel, groupLabel } from "../lib/i18n";
 import { cropIcon, STORAGE_ICON } from "../lib/crops";
 import { canSpeak, isNative, openVoiceInstall, platform, speak } from "../lib/speak";
@@ -23,7 +24,7 @@ export function CropPicker({ crops, value, onChange, favourites = [] }: { crops:
     </button>
   );
   const needle = q.trim().toLowerCase();
-  const shown = needle ? crops.filter((c) => c.name.toLowerCase().includes(needle) || c.te.includes(q.trim())) : crops;
+  const shown = needle ? crops.filter((c) => cropMatches(q, c.name, c.te)) : crops;
   const mine = shown.filter((c) => favourites.includes(c.name));
   const groups = GROUP_ORDER.map((g) => [g, shown.filter((c) => c.group === g && !mine.includes(c))] as const)
     .concat([["Other", shown.filter((c) => !GROUP_ORDER.includes(c.group) && !mine.includes(c))] as const])

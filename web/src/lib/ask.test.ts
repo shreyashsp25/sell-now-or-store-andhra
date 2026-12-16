@@ -9,6 +9,7 @@ describe("ask", () => {
     expect(parse("గుంటూరులో వరి ధర ఎంత", idx)).toEqual({ kind: "price", crop: "Paddy", district: "Guntur" });
     expect(parse("mirchi rate palnadu", idx)).toMatchObject({ kind: "price", crop: "Dry Chillies", district: "Guntur" });
     expect(parse("groundnut kernels price", idx)).toMatchObject({ crop: "Groundnut Kernels" });
+    expect(parse("verusenaga dhara kurnool", idx)).toMatchObject({ kind: "price", crop: "Groundnut", district: "Kurnool" });
   });
   it("price and quantity conversions", () => {
     expect(parse("2400 per quintal in kg", idx)).toMatchObject({ kind: "convert", value: 2400, from: "quintal", to: "kg", price: true });

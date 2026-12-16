@@ -184,6 +184,8 @@ Today shows the weather **right now** in the district (asked live from Open-Mete
 - **Why did the price change?**: things seen in the reports, each labelled as an observation and not a proven cause: the same move across Andhra or only here, more or fewer mandis reporting, a different variety/grade mix, the usual seasonal move, below MSP, rain.
 - **Best mandi after transport**: the farmer types the vehicle hire per km; mandis are ranked by price minus the trip cost shared over the load. Distances are between district centres × 1.3, shown on screen.
 - **Price alerts**: above/below a price in any unit, saved to the account (or the phone for guests) and checked when the app opens.
+- **Bag sizes at mandis**: farmers tell how many kg go in a bag/crate/box at their mandi; after admin approval and 2 farmers agreeing, the size appears as a one-tap choice (`supabase/unit_reports.sql`).
+- **Ask a question**: typed or spoken, Telugu or English (also Telugu in English letters); answers from the app's data only.
 - **Admin, Suspicious prices**: reports over 2.5× or under 0.4× the 30-day median of the same crop and variety (`supabase/price_alerts.sql`).
 
 ## Folder structure

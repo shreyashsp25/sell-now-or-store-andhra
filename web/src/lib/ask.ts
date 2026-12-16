@@ -2,6 +2,7 @@
 // It understands: price of a crop (in a district), price conversions between units, bag totals, MSP, and points
 // "sell or store" / "which mandi" questions to the screens that work them out. Anything else: says it can't answer.
 import type { Index } from "./data";
+import { ROMAN } from "./translit";
 
 type U = "kg" | "quintal" | "tonne" | "bag";
 export type Intent =
@@ -49,8 +50,9 @@ export function findCrop(q: string, idx: Index): string | null {
     .concat([["groundnut", "Groundnut"], ["chilli", "Dry Chillies"], ["chillies", "Dry Chillies"], ["mirchi", "Dry Chillies"], ["మిర్చి", "Dry Chillies"],
       ["rice", "Rice"], ["vari", "Paddy"], ["paddy", "Paddy"], ["dhan", "Paddy"], ["cotton", "Cotton"], ["patti", "Cotton"], ["onion", "Onion"], ["ఉల్లి", "Onion"],
       ["tomato", "Tomato"], ["టమోటా", "Tomato"], ["turmeric", "Turmeric"], ["pasupu", "Turmeric"], ["maize", "Maize"], ["corn", "Maize"], ["మొక్కజొన్నలు", "Maize"]])
+    .concat(Object.entries(ROMAN).flatMap(([c, rs]) => rs.filter(() => idx.crops.some((x) => x.name === c)).map((r) => [r, c] as [string, string])))
     .sort((a, b) => b[0].length - a[0].length);                       // longest first: "groundnut kernels" before "groundnut"
-  for (const [w, c] of names) if (w && q.includes(w)) return c;
+  for (const [w, c] of names) if (w && (/^[a-z ()]+$/.test(w) ? new RegExp(`(^|[^a-z])${w.replace(/[()]/g, "\\$&")}(?![a-z])`).test(q) : q.includes(w))) return c;
   return null;
 }
 export function findDistrict(q: string, idx: Index): string | null {

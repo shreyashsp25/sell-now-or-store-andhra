@@ -98,6 +98,7 @@ function ReportInner() {
         {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
       </Card>
       <RentForm idx={idx} />
+      <UnitForm idx={idx} />
       <Card title={t("othersTold")} sub={t("last30")}>
         {approved === null ? <Spinner /> : approved.length === 0 ? <p className="muted">{t("noneOthers")}</p> : (
           <ul className="list">{approved.map((a, i) => (
@@ -156,6 +157,56 @@ function RentForm({ idx }: { idx: Index }) {
           <Field label={t("rentPlace")}><Input value={place} maxLength={80} onChange={(e) => setPlace(e.target.value)} /></Field>
           <Field label={t("rentYourLabel")} hint={t("rentHint")}>
             <Input type="number" inputMode="numeric" value={rent} onChange={(e) => setRent(e.target.value)} placeholder="40" /></Field>
+        </div>
+        <Button onClick={send} busy={busy}>📣 {t("send")}</Button>
+        {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
+      </Card>
+    </div>
+  );
+}
+
+/** "Tell the bag size at your mandi": checked by an admin, then offered to others once 2 farmers agree. */
+function UnitForm({ idx }: { idx: Index }) {
+  const { t, lang } = useT();
+  const [sel] = useSelection();
+  const loc = useLocation();
+  const ref = useRef<HTMLDivElement>(null);
+  const [crop, setCrop] = useState(sel.crop ?? "Paddy");
+  const [district, setDistrict] = useState(sel.district ?? "");
+  const [market, setMarket] = useState("");
+  const [unit, setUnit] = useState("bag");
+  const [kg, setKg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; key: Key } | null>(null);
+  const districts = useMemo(() => Object.keys(idx.markets_by_district).sort(), [idx]);
+  const markets = district ? idx.markets_by_district[district] ?? [] : [];
+  const distName = (x: string) => (lang === "te" && idx.district_te[x] ? idx.district_te[x] : x);
+  useEffect(() => { if (loc.search.includes("unit=1")) ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [loc.search]);
+  const K = Number(kg);
+  async function send() {
+    setMsg(null);
+    if (!district) return setMsg({ kind: "err", key: "needDistrict" });
+    if (!(K > 0 && K <= 500)) return setMsg({ kind: "err", key: "unitKgErr" });
+    setBusy(true);
+    const { error } = await supabase.from("unit_reports").insert({ crop, district, market: market || null, unit, net_kg: K });
+    setBusy(false);
+    if (error) return setMsg({ kind: "err", key: errKey(error) });
+    logEvent("unit_report", { crop, unit });
+    setMsg({ kind: "ok", key: "sentThanks" }); setKg("");
+  }
+  return (
+    <div ref={ref} id="unit">
+      <Card title={t("unitFormTitle")} sub={t("unitFormSub")}>
+        <CropPicker crops={idx.crops} value={crop} favourites={[]} onChange={setCrop} />
+        <div className="grid2">
+          <Field label={t("rentDistrict")}><Select value={district} onChange={(e) => { setDistrict(e.target.value); setMarket(""); }}>
+            <option value="">{t("choose")}</option>{districts.map((d) => <option key={d} value={d}>{distName(d)}</option>)}</Select></Field>
+          <Field label={t("unitMarket")}><Select value={market} onChange={(e) => setMarket(e.target.value)} disabled={!district}>
+            <option value="">{t("unitAnyMarket")}</option>{markets.map((m) => <option key={m} value={m}>{m}</option>)}</Select></Field>
+          <Field label={t("unitWhat")}><Select value={unit} onChange={(e) => setUnit(e.target.value)}>
+            {(["bag", "crate", "box"] as const).map((u) => <option key={u} value={u}>{t(`unit_${u}` as Key)}</option>)}</Select></Field>
+          <Field label={t("unitNetKg")} hint={t("unitNetKgHint")}>
+            <Input type="number" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value)} placeholder="75" /></Field>
         </div>
         <Button onClick={send} busy={busy}>📣 {t("send")}</Button>
         {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
