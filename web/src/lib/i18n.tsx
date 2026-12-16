@@ -185,7 +185,7 @@ const T = {
   signOut: ["Sign out", "లాగ్ అవుట్"], deleteAccount: ["Delete my account", "నా ఖాతా తొలగించండి"],
   deleteWarn: ["This deletes your account and everything you saved, forever. Type DELETE to confirm.", "ఇది మీ ఖాతాను, మీరు సేవ్ చేసినవన్నీ శాశ్వతంగా తొలగిస్తుంది. నిర్ధారించడానికి DELETE అని టైప్ చేయండి."],
   deletePermanently: ["Delete forever", "శాశ్వతంగా తొలగించు"], deletedOk: ["Your account and all your data are deleted.", "మీ ఖాతా, మీ డేటా అంతా తొలగించబడింది."],
-  about: ["Made by Janani Sree and Shreyash Shanmukh Piriya (Amrita Vishwa Vidyapeetham, Bengaluru)", "జనని శ్రీ, శ్రేయష్ షణ్ముఖ్ పిరియ (అమృత విశ్వ విద్యాపీఠం, బెంగళూరు) తయారు చేశారు"],
+  about: ["Made by Janani Sree M and Shreyash Shanmukh Piriya (Amrita Vishwa Vidyapeetham, Bengaluru)", "జనని శ్రీ ఎం, శ్రేయష్ షణ్ముఖ్ పిరియ (అమృత విశ్వ విద్యాపీఠం, బెంగళూరు) తయారు చేశారు"],
   // admin
   adminTitle: ["Admin", "అడ్మిన్"], farmers: ["Farmers", "రైతులు"], newWeek: ["New this week", "ఈ వారం కొత్తవారు"],
   activeWeek: ["Active this week", "ఈ వారం వాడినవారు"], savedAdvice: ["Saved advice", "సేవ్ చేసిన సలహాలు"],

@@ -23,7 +23,7 @@ export function LanguageChoice() {
   );
 }
 
-const CONTACT = (import.meta.env.VITE_CONTACT as string | undefined) ?? "piriyayash@gmail.com";
+import { CONTACT } from "./Privacy";
 
 /** Forgot PIN: big Call and WhatsApp buttons to the helper an admin set; otherwise who to ask. */
 function PinHelp({ mobile }: { mobile: string }) {

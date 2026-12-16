@@ -118,7 +118,8 @@ jobs:
         run: |
           echo "${{ secrets.MANDI_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
           export MANDI_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
-          ./gradlew --no-daemon bundleRelease assembleRelease
+          # retry once: Maven/Gradle downloads sometimes fail for a moment (HTTP 429 or a timeout)
+          ./gradlew --no-daemon bundleRelease assembleRelease || { sleep 60; ./gradlew --no-daemon bundleRelease assembleRelease; }
           rm -f "$RUNNER_TEMP/upload.jks"
           mkdir -p ../../out
           cp app/build/outputs/bundle/release/app-release.aab ../../out/MandiDeskAP-play-store.aab

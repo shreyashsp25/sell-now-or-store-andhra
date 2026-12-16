@@ -50,7 +50,7 @@ Made by students of Amrita Vishwa Vidyapeetham, Bengaluru.
 **Graphics** (in `play-store/`): app icon `icon-512.png`, feature graphic `feature-graphic.png` (1024×500),
 phone screenshots `screenshot-*.png` (1080×1920, Telugu and English).
 
-**Category:** Business · **Tags:** agriculture, prices · **Contact email:** piriyayash@gmail.com
+**Category:** Business · **Tags:** agriculture, prices · **Contact email:** piriyayash@gmail.com (Play Console takes one address; the second contact is reachjananisree@gmail.com, also listed in the privacy policy) · **Developers:** Janani Sree M and Shreyash Shanmukh Piriya
 **Privacy policy URL:** https://shreyashsp25.github.io/sell-now-or-store-andhra/privacy.html
 
 ## 4. App content (Policy → App content)

@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { useT } from "../lib/i18n";
 
-export const CONTACT = (import.meta.env.VITE_CONTACT as string | undefined) ?? "piriyayash@gmail.com";
+export const CONTACTS = [(import.meta.env.VITE_CONTACT as string | undefined) ?? "piriyayash@gmail.com", "reachjananisree@gmail.com"];
+export const CONTACT = CONTACTS.join(" / ");
 export const UPDATED = "16 December 2026";
 
 export default function Privacy() {
@@ -15,7 +16,7 @@ export default function Privacy() {
         <h1>గోప్యతా విధానం</h1>
         <p className="muted">మండి డెస్క్ AP (“అమ్మాలా లేదా నిల్వా?”) · చివరిగా మార్చింది: 16 డిసెంబర్ 2026</p>
         <p>మండి డెస్క్ AP ఉచిత యాప్. ఆంధ్రప్రదేశ్ రైతులు పంటను ఇప్పుడే అమ్మాలా, నిల్వ చేయాలా అని నిర్ణయించడానికి సహాయం చేస్తుంది.
-          దీనిని శ్రేయష్ షణ్ముఖ్ పిరియ, జనని శ్రీ (అమృత విశ్వ విద్యాపీఠం, బెంగళూరు విద్యార్థులు) తయారు చేశారు.</p>
+          దీనిని శ్రేయష్ షణ్ముఖ్ పిరియ, జనని శ్రీ ఎం (అమృత విశ్వ విద్యాపీఠం, బెంగళూరు విద్యార్థులు) తయారు చేశారు.</p>
         <h2>మేము ఏమి సేకరిస్తాం</h2>
         <ul>
           <li><b>ఖాతా:</b> మీ మొబైల్ నంబర్, మీ పిన్ (పిన్ రహస్యంగా, మార్చలేని రూపంలో మాత్రమే నిల్వ అవుతుంది).</li>
@@ -40,12 +41,12 @@ export default function Privacy() {
         <h2>సలహా గురించి</h2>
         <p>అంచనాలు గత మండి ధరల నుండి వస్తాయి. ఇవి అవకాశాలు మాత్రమే, హామీ కాదు. మీ నిర్ణయం మీదే.</p>
         <h2>సంప్రదించండి</h2>
-        <p><a href={`mailto:${CONTACT}`}>{CONTACT}</a></p>
+        <ul className="emails">{CONTACTS.map((c) => <li key={c}><a href={`mailto:${c}`}>{c}</a></li>)}</ul>
       </> : <>
         <h1>Privacy policy</h1>
         <p className="muted">Mandi Desk AP (“Sell Now or Store?”) · last updated {UPDATED}</p>
         <p>Mandi Desk AP is a free app that helps Andhra Pradesh farmers decide whether to sell a crop now or store it. It was made by
-          Shreyash Shanmukh Piriya and Janani Sree, students of Amrita Vishwa Vidyapeetham, Bengaluru.</p>
+          Shreyash Shanmukh Piriya and Janani Sree M, students of Amrita Vishwa Vidyapeetham, Bengaluru.</p>
         <h2>What we collect</h2>
         <ul>
           <li><b>Account:</b> your mobile number and your PIN (the PIN is stored only as a secure one-way hash).</li>
@@ -70,7 +71,7 @@ export default function Privacy() {
         <h2>About the advice</h2>
         <p>Forecasts come from past mandi prices. They show chances, not promises. The decision is yours.</p>
         <h2>Contact</h2>
-        <p><a href={`mailto:${CONTACT}`}>{CONTACT}</a></p>
+        <ul className="emails">{CONTACTS.map((c) => <li key={c}><a href={`mailto:${c}`}>{c}</a></li>)}</ul>
       </>}
     </article>
   );

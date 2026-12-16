@@ -3,7 +3,9 @@
 **Forecasting mandi prices for 25 crops in Andhra Pradesh, and testing in rupees whether a forecast helps a farmer decide when to sell.**
 
 Foundations of Data Science project, Amrita Vishwa Vidyapeetham, Bengaluru
-Janani Sree (BL.SC.U4CSE24227) · Shreyash Shanmukh Piriya (BL.SC.U4CSE24037)
+Janani Sree M (BL.SC.U4CSE24227) · Shreyash Shanmukh Piriya (BL.SC.U4CSE24037)
+
+**Team:** Janani Sree M — GitHub [@xjanani1907](https://github.com/xjanani1907), reachjananisree@gmail.com · Shreyash Shanmukh Piriya — GitHub [@shreyashsp25](https://github.com/shreyashsp25), piriyayash@gmail.com
 
 ---
 

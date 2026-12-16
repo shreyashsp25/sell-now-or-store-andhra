@@ -13,6 +13,7 @@ The app runs by itself. Every day, without anyone doing anything:
 **You only act when GitHub e-mails you** (a failed run, or an issue labelled `health`). The issue says what is wrong;
 find the matching heading below. The issue closes itself when the next check is healthy.
 
+Maintainers: Janani Sree M (GitHub `xjanani1907`, reachjananisree@gmail.com) and Shreyash Shanmukh Piriya (GitHub `shreyashsp25`, piriyayash@gmail.com).
 Accounts needed: GitHub `shreyashsp25` (repository), Supabase (project `ynokxkmmuxvthlmzjtql`, org "shreyashsp25's Org"),
 data.gov.in (API key), Google Play Console (if published).
 

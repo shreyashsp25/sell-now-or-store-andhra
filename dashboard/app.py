@@ -1103,7 +1103,7 @@ else:
 
 with st.sidebar:
     md('<div class="chalk-note" style="margin-top:18px;opacity:.85">FDS project · Amrita, Bengaluru<br>'
-       'Janani Sree · Shreyash Shanmukh Piriya</div>')
+       'Janani Sree M · Shreyash Shanmukh Piriya</div>')
 
 if page == "🌾 Mandi desk":
     mandi_desk()

@@ -341,3 +341,6 @@ html[lang="te"] .pin-help { line-height: 1.7; }
 .voice-help { background: #FFF8E6; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 10px; padding: 10px 12px; text-align: left; width: 100%; line-height: 1.5; color: var(--text); }
 html[lang="te"] .voice-help { line-height: 1.7; }
 .voice-help .btn { margin-top: 6px; }
+/* long e-mail addresses wrap instead of running off a small screen */
+.notice, .pin-help, .doc a, .card a[href^="mailto:"] { overflow-wrap: anywhere; }
+.emails { list-style: none; padding: 0; margin: 6px 0; } .emails li { margin: 8px 0; line-height: 1.6; overflow-wrap: anywhere; }

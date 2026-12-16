@@ -3,7 +3,7 @@ import { useAuth } from "../lib/auth";
 import { useT } from "../lib/i18n";
 import Auth from "./Auth";
 import { DeleteAccountBox } from "./Profile";
-import { CONTACT } from "./Privacy";
+import { CONTACTS } from "./Privacy";
 import { mobileOf } from "../lib/format";
 
 export default function DeleteAccount() {
@@ -22,7 +22,8 @@ export default function DeleteAccount() {
           {te ? "మీ ఖాతా (మొబైల్ నంబర్, పిన్), మీ వివరాలు, సేవ్ చేసిన సలహాలు, మీరు చెప్పిన ధరలు, అభిప్రాయాలు, వాడకం వివరాలు. ఏమీ ఉంచము."
               : "your account (mobile number and PIN), your details, saved advice, prices you reported, feedback and usage records. Nothing is kept."}</p>
         <p>{te ? "లాగిన్ అవ్వలేకపోతే, మీ మొబైల్ నంబర్‌తో ఇక్కడ ఇమెయిల్ చేయండి; 7 రోజుల్లో తొలగిస్తాం: " : "If you cannot log in, email us your mobile number and we will delete the account within 7 days: "}
-          <a href={`mailto:${CONTACT}?subject=Delete%20my%20Mandi%20Desk%20account`}>{CONTACT}</a></p>
+        </p>
+        <ul className="emails">{CONTACTS.map((c) => <li key={c}><a href={`mailto:${c}?subject=Delete%20my%20Mandi%20Desk%20account`}>{c}</a></li>)}</ul>
       </article>
       {session ? <div className="card"><p>📱 {mobileOf(session.user.email) ?? session.user.email}</p><DeleteAccountBox /></div> : <Auth />}
     </div>
