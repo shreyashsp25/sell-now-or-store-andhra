@@ -81,6 +81,12 @@ Every push to `main` builds a signed `MandiDeskAP-play-store.aab` (GitHub → Re
 *Production → Create new release*. The version code goes up by itself. The upload key lives only in the GitHub
 secrets and in the backup you were given — **keep that backup safe; without it Google must reset the key.**
 
+## Storage rents and weather
+
+- **Rents told by farmers** wait in **Admin → Rents told**. Approve only believable rents (₹ per quintal per month; a 50 kg bag at ₹20 a month = ₹40/q). Three or more approved in a district change the advice there from the next daily build.
+- **Weather**: the daily build asks Open-Meteo (free, no key) for the 16-day forecast. If it fails, the app uses the 2015–2024 normals in `data/weather_normals.json` and still works. To refresh the normals (once every few years): `python pipeline/weather.py --normals`.
+- **New research numbers** (losses, CWC tariff): edit `pipeline/storage_science.py`; the sources are listed at the top of the file.
+
 ## Yearly checklist (every October)
 
 - [ ] New MSP seasons added (`pipeline/msp.py`)

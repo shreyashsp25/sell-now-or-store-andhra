@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase, errKey } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
-import { useT, type Key } from "../lib/i18n";
+import { useT, storageLabel, type Key } from "../lib/i18n";
 import { inr, dayLabel, csv, download, mobileOf, validPin } from "../lib/format";
 import { Button, Card, Field, Input, Notice, Select, Spinner, Stat } from "../components/ui";
 import { loadSupport, saveSupport, digits10 } from "../lib/support";
 
 type Row = Record<string, any>;
-type Tab = "pricesTold" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
-const TABS: Tab[] = ["pricesTold", "farmers", "savedAdvice", "feedbackN", "activity"];
+type Tab = "pricesTold" | "rentsTold" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
+const TABS: Tab[] = ["pricesTold", "rentsTold", "farmers", "savedAdvice", "feedbackN", "activity"];
 
 export default function Admin() {
   const { t } = useT();
@@ -45,6 +45,7 @@ export default function Admin() {
       <HelpContact />
       <div className="seg wide scroll">{TABS.map((x) => <button key={x} className={tab === x ? "on" : ""} onClick={() => setTab(x)}>{t(x)}</button>)}</div>
       {tab === "pricesTold" && <Reports who={who} onChange={load} />}
+      {tab === "rentsTold" && <Reports who={who} onChange={load} table="storage_rents" />}
       {tab === "farmers" && <Farmers rows={profiles} me={session!.user.id} onChange={load} />}
       {tab === "savedAdvice" && <Simple table="saved_decisions" title="savedAdvice" who={who} cols={["created_at", "crop", "district", "decision_date", "price_rs_q", "quantity_q", "recommendation", "expected_gain_rs", "outcome_price_rs_q"]} />}
       {tab === "feedbackN" && <Simple table="feedback" title="feedbackN" who={who} cols={["created_at", "rating", "message"]} />}
@@ -53,25 +54,26 @@ export default function Admin() {
   );
 }
 
-function Reports({ who, onChange }: { who: Record<string, string>; onChange: () => void }) {
+function Reports({ who, onChange, table = "price_reports" }: { who: Record<string, string>; onChange: () => void; table?: "price_reports" | "storage_rents" }) {
+  const rentRows = table === "storage_rents";
   const { t, lang } = useT();
   const [status, setStatus] = useState("pending");
   const [rows, setRows] = useState<Row[] | null>(null);
   const [msg, setMsg] = useState<Key | null>(null);
   const load = useCallback(async () => {
-    let q = supabase.from("price_reports").select("*").order("created_at", { ascending: false }).limit(2000);
+    let q = supabase.from(table).select("*").order("created_at", { ascending: false }).limit(2000);
     if (status !== "all") q = q.eq("status", status);
     const { data, error } = await q; if (error) setMsg(errKey(error)); setRows(data ?? []);
-  }, [status]);
+  }, [status, table]);
   useEffect(() => { setRows(null); load(); }, [load]);
   const review = async (ids: number[], s: string) => {
     const me = (await supabase.auth.getUser()).data.user?.id;
-    const { error } = await supabase.from("price_reports").update({ status: s, reviewed_by: me, reviewed_at: new Date().toISOString() }).in("id", ids);
+    const { error } = await supabase.from(table).update({ status: s, reviewed_by: me, reviewed_at: new Date().toISOString() }).in("id", ids);
     if (error) setMsg(errKey(error)); else { load(); onChange(); }
   };
   const names: Record<string, Key> = { pending: "waiting", approved: "approved", rejected: "rejected", all: "all" };
   return (
-    <Card title={t("pricesTold")} right={<Select value={status} onChange={(e) => setStatus(e.target.value)}>
+    <Card title={t(rentRows ? "rentsTold" : "pricesTold")} sub={rentRows ? t("rentsToldSub") : undefined} right={<Select value={status} onChange={(e) => setStatus(e.target.value)}>
       {Object.entries(names).map(([s, k]) => <option key={s} value={s}>{t(k)}</option>)}</Select>}>
       {msg && <Notice kind="err">{t(msg)}</Notice>}
       {rows === null ? <Spinner /> : rows.length === 0 ? <p className="muted">{t("nothingHere")}</p> : (
@@ -79,9 +81,14 @@ function Reports({ who, onChange }: { who: Record<string, string>; onChange: () 
           {status === "pending" && <Button variant="ghost" onClick={() => review(rows.map((r) => r.id), "approved")}>✅ {t("approveAll", { n: rows.length })}</Button>}
           <ul className="list">{rows.map((r) => (
             <li key={r.id} className="item"><div className="item-h static">
-              <div className="grow"><b>{r.crop}</b> · {r.market} <span className="muted">({r.district})</span>
-                <div className="muted small">{dayLabel(r.report_date, lang)} · {who[r.user_id] ?? "?"}</div></div>
-              <div className="right"><b>{inr(r.price_rs_q)}</b><div className="small">{t(names[r.status] ?? "waiting")}</div>
+              {rentRows ? (
+                <div className="grow"><b>{storageLabel(t, r.option)}</b> · {r.place ?? ""} <span className="muted">({r.district})</span>
+                  <div className="muted small">{dayLabel(String(r.created_at).slice(0, 10), lang)} · {who[r.user_id] ?? "?"}{r.note ? ` · ${r.note}` : ""}</div></div>
+              ) : (
+                <div className="grow"><b>{r.crop}</b> · {r.market} <span className="muted">({r.district})</span>
+                  <div className="muted small">{dayLabel(r.report_date, lang)} · {who[r.user_id] ?? "?"}</div></div>
+              )}
+              <div className="right"><b>{inr(rentRows ? r.rent_rs_q : r.price_rs_q)}{rentRows && <small> {t("perQMonth")}</small>}</b><div className="small">{t(names[r.status] ?? "waiting")}</div>
                 <div className="row-btns tight">
                   {r.status !== "approved" && <button className="link pos" onClick={() => review([r.id], "approved")}>{t("approve")}</button>}
                   {r.status !== "rejected" && <button className="link neg" onClick={() => review([r.id], "rejected")}>{t("reject")}</button>}

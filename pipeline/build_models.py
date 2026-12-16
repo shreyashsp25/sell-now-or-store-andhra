@@ -34,6 +34,8 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 from apconfig import CROPS  # noqa: E402
 from produce import PRODUCE  # noqa: E402
 import msp as MSPS  # noqa: E402
+import storage_science as SS  # noqa: E402
+import weather as WX  # noqa: E402
 
 CROP_GROUP = {c: v[1] for c, v in PRODUCE.items()}
 PERISHABLE = [c for c, v in PRODUCE.items() if v[2]]
@@ -50,12 +52,10 @@ DISTRICT_TE = {"Anantapur": "అనంతపురం", "Chittor": "చిత్
                "Prakasam": "ప్రకాశం", "Srikakulam": "శ్రీకాకుళం", "Vijayanagaram": "విజయనగరం",
                "Visakhapatnam": "విశాఖపట్నం", "West Godavari": "పశ్చిమ గోదావరి"}
 # storage presets: loss % per month, rent Rs/q/month, interest % per year (same as Notebook 6)
-STORAGE_SETS = {
-    "Durable": {"Home storage in bags": [1.5, 0.0, 7.0], "Warehouse": [0.5, 10.0, 7.0], "Poor home storage": [3.0, 0.0, 7.0]},
-    "Dry chillies": {"Cold storage": [0.5, 60.0, 7.0], "Farm storage": [3.0, 0.0, 7.0]},
-    "Onion": {"Farm ventilated storage": [10.0, 5.0, 7.0], "Well-managed storage": [5.0, 15.0, 7.0], "Cold storage": [1.25, 50.0, 7.0]},
-    "Potato": {"Cold storage": [1.0, 30.0, 7.0], "Farm heap": [6.0, 0.0, 7.0]},
-}
+# Storage costs come from pipeline/storage_science.py (sources there). This old-format table ([loss %/month,
+# rent Rs/q/month, interest %/yr]) stays in index.json for app versions installed before crop-specific costs.
+STORAGE_SETS = {kind: {o: list(v[:3]) for o, v in SS.options_for(kind, crop).items()}
+                for kind, crop in (("Durable", "Paddy"), ("Dry chillies", "Dry Chillies"), ("Onion", "Onion"), ("Potato", "Potato"))}
 NEW_TO_OLD = {
     "srikakulam": "Srikakulam", "parvathipurammanyam": "Vijayanagaram", "vizianagaram": "Vijayanagaram",
     "vijayanagaram": "Vijayanagaram", "allurisitharamaraju": "Visakhapatnam", "visakhapatnam": "Visakhapatnam",
@@ -385,6 +385,41 @@ def live_only_doc(crop, lw, now):
     }
 
 
+def storage_doc(kind, crop):
+    if kind is None:
+        return None
+    return {o: {"loss": v[0], "rent": v[1], "rate": v[2], "weather": v[3], "loss_src": v[4], "rent_src": v[5]}
+            for o, v in SS.options_for(kind, crop).items()}
+
+
+def fetch_rents():
+    """Storage rents told by farmers and approved by an admin: median per district, storage kind and option (>= 3 reports)."""
+    url, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_ANON_KEY", "")
+    if not url or not key:
+        return {}
+    import urllib.request
+    try:
+        req = urllib.request.Request(f"{url}/rest/v1/rpc/storage_rents_local", data=b"{}",
+                                     headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+        rows = json.load(urllib.request.urlopen(req, timeout=60))
+    except Exception as e:  # noqa: BLE001
+        print("Local storage rents unavailable:", str(e)[:120])
+        return {}
+    out = {}
+    for r in rows:
+        if r["n"] >= 3:
+            out.setdefault(r["district"], {}).setdefault(r["kind"], {})[r["option"]] = {"rent": round(float(r["rent"]), 1), "n": r["n"]}
+    return out
+
+
+def weather_now():
+    """Daily weather per district and storage-loss multipliers (weather.py). Never fails."""
+    test = os.environ.get("WEATHER_FORECAST_FILE")
+    if test:                                        # local testing without internet access to Open-Meteo
+        return WX.build(json.loads(WX.NORMALS.read_text()), json.loads(Path(test).read_text()))
+    return WX.today_weather()
+
+
 # ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser()
@@ -430,7 +465,7 @@ def main():
              "storage_sets": STORAGE_SETS, "district_te": DISTRICT_TE, "new_to_old": NEW_TO_OLD,
              "market_district": market_district,
              "markets_by_district": {d: sorted(g["market"].unique().tolist()) for d, g in panel.groupby("district")},
-             "msp": MSPS.as_json(), "crops": []}
+             "msp": MSPS.as_json(), "weather": weather_now(), "local_rents": fetch_rents(), "crops": []}
     worst = 0.0
     fixtures = []
     demoted = []
@@ -504,8 +539,9 @@ def main():
         safe = None
         if kind is not None and harvest:
             main = stor.loc[crop, "main_scenario"] if "main_scenario" in stor.columns and pd.notna(stor.loc[crop, "main_scenario"]) else None
-            main = main if main in STORAGE_SETS[kind] else next(iter(STORAGE_SETS[kind]))
-            safe = backtest_safe(fm, harvest, STORAGE_SETS[kind][main])
+            opts = SS.options_for(kind, crop)
+            main = main if main in opts else next(iter(opts))
+            safe = backtest_safe(fm, harvest, opts[main][:3])
             if safe:
                 safe["storage"] = main
         doc = {
@@ -517,6 +553,8 @@ def main():
             "series_start": str(start.date()), "series": series, "season": season,
             "calendar": {"state": [None if pd.isna(v) else float(v) for v in cal_state], "district": cal_dist},
             "backtest": bt.to_dict(orient="records"), "safe_backtest": safe, "models": models,
+            # research-based storage options for this crop: loss %/month (average weather), rent, interest, weather kind, sources
+            "storage": storage_doc(kind, crop),
             # storage advice only where following it did not lose money on average in years the model never saw
             "store_ok": bool(safe is None or safe["gain_rs_q"] >= 0),
             "data_through": str(pd.DataFrame(series, index=d.index).dropna(how="all").index.max().date()),

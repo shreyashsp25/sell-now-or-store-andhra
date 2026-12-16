@@ -14,6 +14,8 @@ import Chart from "../components/Chart";
 import { LedTicker, Sack, Signboard, Tarazu } from "../components/Art";
 import { cropIcon } from "../lib/crops";
 import { IosInstallHint } from "../components/IosInstallHint";
+import { ownKey, ownRents, setOwnRent, storageFor, type StorageInfo } from "../lib/storage";
+import type { DistrictWeather } from "../lib/data";
 
 const DAY = 86400000;
 const NO_COSTS = "No costs (price effect only)";
@@ -67,7 +69,13 @@ export default function Today() {
 
   const options = useMemo(() => (idx && crop ? storageOptions(idx, crop.storage_type) : {}), [idx, crop]);
   const storageName = sel.storage && options[sel.storage] ? sel.storage : Object.keys(options)[0];
-  const st: Storage = options[storageName] ? { loss: options[storageName][0] / 100, rent: options[storageName][1], rate: options[storageName][2] / 100 } : { loss: 0, rent: 0, rate: 0 };
+  const [own, setOwn] = useState(ownRents);
+  useEffect(() => { const on = () => setOwn(ownRents()); addEventListener("ownrents", on); return () => removeEventListener("ownrents", on); }, []);
+  const noCosts = storageName === NO_COSTS;
+  const info: StorageInfo | null = useMemo(() => (idx && crop && options[storageName] && !noCosts
+    ? storageFor(idx, doc, crop.storage_type, district, storageName, options[storageName], own[ownKey(crop.storage_type, storageName)]) : null),
+    [idx, crop, doc, district, storageName, options, own, noCosts]);
+  const st: Storage = info ? info.st : { loss: 0, rent: 0, rate: 0 };
   const qty = sel.qty && sel.qty > 0 ? sel.qty : 50;
   const isToday = date === todayIso();
   const nearToday = Math.abs(Date.parse(date) - Date.parse(todayIso())) <= 3 * DAY;
@@ -140,6 +148,8 @@ export default function Today() {
         </>}
       </Card>
 
+      {district && idx.weather?.districts?.[district] && <WeatherStrip w={idx.weather.districts[district]} place={distName(district)} durable={!crop.perishable && !pricesOnly} />}
+
       {!doc || !district ? <Spinner label={t("loading")} /> : pricesOnly ? (
         <PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={live} district={district} distName={distName} />
       ) : (
@@ -180,6 +190,7 @@ export default function Today() {
               <Useful crop={crop.name} advice={d.why} />
             </section>
           )}
+          {d && info && <StorageCard info={info} kind={crop.storage_type} option={storageName} place={distName(district)} />}
           {valid && <MspCard idx={idx} crop={crop.name} cropName={cropName} date={date} P={P} />}
           {f && doc.tier === "caution" && <Notice kind="warn">{t("lessSure", { crop: cropName })}</Notice>}
 
@@ -210,6 +221,72 @@ export default function Today() {
         </>
       )}
     </div>
+  );
+}
+
+/** This week's weather in the district and what it means for stored crops (Open-Meteo forecast, CC BY 4.0). */
+function WeatherStrip({ w, place, durable }: { w: DistrictWeather; place: string; durable: boolean }) {
+  const { t } = useT();
+  const k = w.week;
+  const alerts = w.alerts.filter((a) => ["rain", "humid", "heat"].includes(a));
+  const text = `${t("wxWeek", { place })}: ${t("wxLine", { t: Math.round(k.t), rh: Math.round(k.rh), rain: Math.round(k.rain_mm) })}.`
+    + (durable ? " " + alerts.map((a) => t(`wxAlert_${a}` as Key)).join(" ") : "");
+  return (
+    <section className={`wx ${alerts.length ? "wx-warn" : ""}`} aria-label={t("wxTitle")}>
+      <div className="wx-row">
+        <span className="wx-ic" aria-hidden>{k.rain_mm >= 20 ? "🌧️" : k.rh >= 80 ? "💧" : k.tmax >= 38 ? "🔥" : "⛅"}</span>
+        <div>
+          <b>{t("wxWeek", { place })}</b>
+          <div className="small">{t("wxLine", { t: Math.round(k.t), rh: Math.round(k.rh), rain: Math.round(k.rain_mm) })}</div>
+        </div>
+      </div>
+      {durable && alerts.map((a) => <p key={a} className="wx-alert">⚠️ {t(`wxAlert_${a}` as Key)}</p>)}
+      <div className="muted tiny">{t("wxSource")}</div>
+      <Listen text={text} />
+    </section>
+  );
+}
+
+/** Where the storage numbers come from: loss this season (weather), rent (farmers of the district, official, or yours). */
+function StorageCard({ info, kind, option, place }: { info: StorageInfo; kind: string | null; option: string; place: string }) {
+  const { t } = useT();
+  const [edit, setEdit] = useState(false);
+  const [v, setV] = useState("");
+  const key = ownKey(kind, option);
+  const m = info.st.lossByH?.[12];
+  const lossNow = ((m ?? info.st.loss) * 100);
+  const usual = info.st.loss * 100;
+  const fmt = (x: number) => (x < 1 ? x.toFixed(2) : x.toFixed(1)).replace(/\.?0+$/, "");
+  const rentLine = info.rentFrom === "yours" ? t("rentYours") : info.rentFrom === "farmers" ? t("rentFarmers", { n: info.farmers, place })
+    : info.rentFrom === "official" ? t("rentOfficial") : info.rentFrom === "none" ? t("rentNone") : t("rentEstimate");
+  const n = Number(v);
+  const ok = v !== "" && n >= 0 && n <= 1000;
+  return (
+    <Card title={t("storeCostTitle")}>
+      <div className="rows">
+        <div className="row"><span>{t("lossThisSeason")}</span><b>{fmt(lossNow)}% {t("aMonth")}</b>
+          <span className="muted small">{m !== undefined && Math.abs(lossNow - usual) / Math.max(usual, 0.01) > 0.1
+            ? t(lossNow > usual ? "lossHigher" : "lossLower", { usual: fmt(usual), place }) : t("lossUsual")}</span></div>
+        <div className="row"><span>{t("rentWord")}</span><b>{inr(info.st.rent)} {t("perQMonth")}</b><span className="muted small">{rentLine}</span></div>
+      </div>
+      {!edit ? (
+        <div className="row-btns">
+          <Button variant="ghost" onClick={() => { setEdit(true); setV(info.rentFrom === "yours" ? String(info.st.rent) : ""); }}>✏️ {t("rentMine")}</Button>
+          {info.rentFrom === "yours" && <Button variant="ghost" onClick={() => setOwnRent(key, null)}>{t("rentReset")}</Button>}
+        </div>
+      ) : (
+        <div className="grid2">
+          <Field label={t("rentYourLabel")} error={v !== "" && !ok ? t("rentErr") : null}>
+            <Input type="number" inputMode="numeric" value={v} autoFocus onChange={(e) => setV(e.target.value)} />
+          </Field>
+          <div className="row-btns">
+            <Button disabled={!ok} onClick={() => { setOwnRent(key, n); setEdit(false); }}>{t("save")}</Button>
+            <Button variant="ghost" onClick={() => setEdit(false)}>{t("cancel")}</Button>
+          </div>
+        </div>
+      )}
+      <p className="muted tiny">{t("rentTell")} <Link to="/report?rent=1">{t("rentTellLink")}</Link></p>
+    </Card>
   );
 }
 

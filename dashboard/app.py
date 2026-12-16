@@ -55,24 +55,15 @@ def crop_color(crop):
     return GROUP_COLOR[CROP_GROUP[crop]]
 
 
-# storage presets: the same scenarios as Notebook 6 (loss % per month, rent Rs/q/month, interest % per year)
-STORAGE_SETS = {
-    "Durable": {"Home storage in bags": dict(loss=1.5, rent=0.0, rate=7.0),
-                "Warehouse": dict(loss=0.5, rent=10.0, rate=7.0),
-                "Poor home storage": dict(loss=3.0, rent=0.0, rate=7.0)},
-    "Dry chillies": {"Cold storage": dict(loss=0.5, rent=60.0, rate=7.0),
-                     "Farm storage": dict(loss=3.0, rent=0.0, rate=7.0)},
-    "Onion": {"Farm ventilated storage": dict(loss=10.0, rent=5.0, rate=7.0),
-              "Well-managed storage": dict(loss=5.0, rent=15.0, rate=7.0),
-              "Cold storage": dict(loss=1.25, rent=50.0, rate=7.0)},
-    "Potato": {"Cold storage": dict(loss=1.0, rent=30.0, rate=7.0),
-               "Farm heap": dict(loss=6.0, rent=0.0, rate=7.0)},
-}
+# storage costs from research (pipeline/storage_science.py: CIPHET/NABCONS losses, CWC and Guntur cold-store rents),
+# the same numbers as the phone app; the app also changes the loss with each district's weather
+sys.path.insert(0, str(ROOT / "pipeline"))
+import storage_science as SS  # noqa: E402
 
 
 def storage_options(crop):
     kind = {"Dry Chillies": "Dry chillies", "Onion": "Onion", "Potato": "Potato"}.get(crop, "Durable")
-    opts = dict(STORAGE_SETS[kind])
+    opts = {o: dict(loss=v[0], rent=v[1], rate=v[2]) for o, v in SS.options_for(kind, crop).items()}
     opts["No costs (price effect only)"] = dict(loss=0.0, rent=0.0, rate=0.0)
     return opts
 

@@ -8,7 +8,9 @@ import { useT, type Key } from "../lib/i18n";
 import { cropIcon } from "../lib/crops";
 import { inr, dayLabel, todayIso } from "../lib/format";
 import { Button, Card, Field, Input, Notice, Select, Spinner } from "../components/ui";
-import { CropPicker } from "../components/Pickers";
+import { CropPicker, StoragePicker } from "../components/Pickers";
+import { useLocation } from "react-router-dom";
+import { useRef } from "react";
 
 interface Approved { crop: string; district: string; market: string; report_date: string; price_rs_q: number }
 
@@ -88,6 +90,7 @@ export default function Report() {
         <Button onClick={send} busy={busy}>📣 {t("send")}</Button>
         {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
       </Card>
+      <RentForm idx={idx} />
       <Card title={t("othersTold")} sub={t("last30")}>
         {approved === null ? <Spinner /> : approved.length === 0 ? <p className="muted">{t("noneOthers")}</p> : (
           <ul className="list">{approved.map((a, i) => (
@@ -96,6 +99,59 @@ export default function Report() {
                 <div className="muted tiny">{distName(a.district)} · {dayLabel(a.report_date, lang, false)}</div></div>
               <div className="right"><b className="pr">{inr(a.price_rs_q)}</b></div></li>))}</ul>
         )}
+      </Card>
+    </div>
+  );
+}
+
+/** Tell what a warehouse / cold store near you charges. After an admin checks it, the district's rent in the advice
+ *  becomes the middle of what farmers told (3 or more reports), instead of the official or estimated rent. */
+function RentForm({ idx }: { idx: Index }) {
+  const { t, lang } = useT();
+  const [sel] = useSelection();
+  const loc = useLocation();
+  const ref = useRef<HTMLDivElement>(null);
+  const kinds = Object.keys(idx.storage_sets);
+  const [kind, setKind] = useState(idx.crops.find((c) => c.name === sel.crop)?.storage_type ?? "Durable");
+  const opts = idx.storage_sets[kind] ?? idx.storage_sets.Durable;
+  const paid = Object.fromEntries(Object.entries(opts).filter(([, v]) => v[1] > 0));
+  const [option, setOption] = useState("");
+  const opt = option && paid[option] ? option : Object.keys(paid)[0] ?? "";
+  const [district, setDistrict] = useState(sel.district ?? "");
+  const [place, setPlace] = useState("");
+  const [rent, setRent] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; key: Key } | null>(null);
+  const districts = useMemo(() => Object.keys(idx.markets_by_district).sort(), [idx]);
+  const distName = (x: string) => (lang === "te" && idx.district_te[x] ? idx.district_te[x] : x);
+  useEffect(() => { if (loc.search.includes("rent=1")) ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [loc.search]);
+  const R = Number(rent);
+  async function send() {
+    setMsg(null);
+    if (!district) return setMsg({ kind: "err", key: "needDistrict" });
+    if (rent === "" || !(R >= 0 && R <= 1000)) return setMsg({ kind: "err", key: "rentErr" });
+    setBusy(true);
+    const { error } = await supabase.from("storage_rents").insert({ district, kind, option: opt, place: place.trim() || null, rent_rs_q: R });
+    setBusy(false);
+    if (error) return setMsg({ kind: "err", key: errKey(error) });
+    logEvent("rent_report", { kind });
+    setMsg({ kind: "ok", key: "sentThanks" }); setRent(""); setPlace("");
+  }
+  return (
+    <div ref={ref} id="rent">
+      <Card title={t("rentFormTitle")} sub={t("rentFormSub")}>
+        <Field label={t("rentKind")}><Select value={kind} onChange={(e) => { setKind(e.target.value); setOption(""); }}>
+          {kinds.map((k) => <option key={k} value={k}>{t(`kind:${k}` as Key)}</option>)}</Select></Field>
+        <StoragePicker options={paid} value={opt} onChange={setOption} />
+        <div className="grid2">
+          <Field label={t("rentDistrict")}><Select value={district} onChange={(e) => setDistrict(e.target.value)}>
+            <option value="">{t("choose")}</option>{districts.map((d) => <option key={d} value={d}>{distName(d)}</option>)}</Select></Field>
+          <Field label={t("rentPlace")}><Input value={place} maxLength={80} onChange={(e) => setPlace(e.target.value)} /></Field>
+          <Field label={t("rentYourLabel")} hint={t("rentHint")}>
+            <Input type="number" inputMode="numeric" value={rent} onChange={(e) => setRent(e.target.value)} placeholder="40" /></Field>
+        </div>
+        <Button onClick={send} busy={busy}>📣 {t("send")}</Button>
+        {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
       </Card>
     </div>
   );

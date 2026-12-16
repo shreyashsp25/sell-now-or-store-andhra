@@ -21,6 +21,7 @@ export interface CropDoc {
   calendar: { state: (number | null)[]; district: Record<string, (number | null)[]> };
   backtest: BacktestRow[]; models: Record<string, Record<string, ExportedModel>>;
   data_through: string; live_weeks: number;
+  storage?: Record<string, StorageOption> | null;
   tier?: "full" | "caution" | "prices"; icon?: string;
   /** the app's own rule tested on years the model never saw (storable crops) */
   safe_backtest?: { events: number; seasons: number; from: number; to: number; stored_pct: number; lost_pct: number;
@@ -30,6 +31,10 @@ export interface CropDoc {
 }
 
 /** Districts to offer for a crop: those with recent prices. */
+/** A storage option of the crop, from research (pipeline/storage_science.py): loss % a month in an average Andhra
+ *  season, rent Rs/q/month, interest % a year, how weather changes the loss, and where the numbers come from. */
+export interface StorageOption { loss: number; rent: number; rate: number; weather: string; loss_src: string; rent_src: string }
+
 export const activeDistricts = (doc: CropDoc) => (doc.active && doc.active.length ? doc.active : doc.codes);
 
 export interface Band { mid: number; q10: number; q50: number; q90: number }   // log price changes
@@ -93,19 +98,22 @@ export function farmerForecast(doc: CropDoc, district: string, dateIso: string, 
 }
 
 // ------------------------------------------------------------------ decision (same economics as Notebook 6)
-export interface Storage { loss: number; rent: number; rate: number }   // fractions per month, Rs/q/month, per year
+/** loss: fraction lost per month, rent: Rs per quintal per month, rate: interest per year. lossByH: the monthly loss
+ *  for each horizon after this season's weather in the district (lib/storage.ts); without it, loss is used. */
+export interface Storage { loss: number; rent: number; rate: number; lossByH?: Partial<Record<number, number>> }
+export const lossAt = (st: Storage, h: number) => st.lossByH?.[h] ?? st.loss;
 
 /** Net gain per quintal of storing h weeks instead of selling now, for a log price change. */
 export function netGain(price: number, logChange: number, h: number, st: Storage): number {
   const m = MONTHS(h);
-  const keep = (1 - st.loss) ** m;
+  const keep = (1 - lossAt(st, h)) ** m;
   return price * Math.exp(logChange) * keep - st.rent * m - (price * st.rate * h) / 52 - price;
 }
 
 /** Price change (log) at which storing h weeks just pays for itself. */
 export function breakEven(price: number, h: number, st: Storage): number {
   const m = MONTHS(h);
-  const keep = (1 - st.loss) ** m;
+  const keep = (1 - lossAt(st, h)) ** m;
   return Math.log((price + st.rent * m + (price * st.rate * h) / 52) / (price * keep));
 }
 
@@ -159,7 +167,7 @@ export function decide(price: number, f: Forecast, st: Storage, maxWeeks = 12): 
 export function receipt(price: number, qty: number, b: Band, h: number, st: Storage) {
   const m = MONTHS(h);
   const rate = price * Math.exp(b.mid);
-  const left = qty * (1 - st.loss) ** m;
+  const left = qty * (1 - lossAt(st, h)) ** m;
   const costs = st.rent * m * qty + ((price * st.rate * h) / 52) * qty;
   const net = rate * left - costs;
   return { rate, left, costs, net, sellNow: price * qty, diff: net - price * qty };

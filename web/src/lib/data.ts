@@ -8,7 +8,11 @@ export type Tier = "full" | "caution" | "prices";
 export interface CropMeta { name: string; slug: string; te: string; group: string; perishable: boolean; tier: Tier; icon: string;
   storage_type: string | null; districts: string[]; data_through: string; live_weeks: number }
 export interface Index { generated_at: string; horizons: number[]; storage_sets: Record<string, Record<string, [number, number, number]>>;
-  district_te: Record<string, string>; msp?: Record<string, { from: string; to: string; season: string; msp: number; note: string }[]>; new_to_old: Record<string, string>; market_district: Record<string, string>; markets_by_district: Record<string, string[]>; crops: CropMeta[] }
+  district_te: Record<string, string>; msp?: Record<string, { from: string; to: string; season: string; msp: number; note: string }[]>; new_to_old: Record<string, string>; market_district: Record<string, string>; markets_by_district: Record<string, string[]>; crops: CropMeta[];
+  weather?: Weather; local_rents?: Record<string, Record<string, Record<string, { rent: number; n: number }>>> }
+export interface DistrictWeather { week: { t: number; rh: number; rain_mm: number; rain_days: number; tmax: number }; usual_t: number; usual_rh: number;
+  alerts: string[]; mult: Record<string, Record<string, number>> }
+export interface Weather { source: string; updated: string; forecast: boolean; districts: Record<string, DistrictWeather> }
 
 const LOCAL = "./data/";
 const REMOTE = (import.meta.env.VITE_DATA_URL as string | undefined) ?? "";

@@ -151,6 +151,19 @@ useful?" (counted in Admin); bigger letters (Me → Letter size). A field-test k
 The original analysis dashboard (`dashboard/app.py`, https://sell-now-or-store-andhra.streamlit.app) stays for the project and viva:
 back-tests, past weeks and the full notebook results, with email accounts.
 
+### Storage costs: research, weather and local rents
+
+Storage loss and rent are no longer fixed guesses. For each crop, district and storage choice the app uses:
+
+| Part | Where it comes from |
+|---|---|
+| Loss in storage (average season) | Farm and godown storage surveys: ICAR-CIPHET 2015 (cereals, pulses, oilseeds), ICAR-DOGR / NHRDF (onion), NABCONS 2022 (`pipeline/storage_science.py`) |
+| Loss this season | Changed by the district's weather: Open-Meteo 16-day forecast + 2015–2024 normals for 13 districts (`pipeline/weather.py`, updated in the daily build). Hot, damp weather raises losses (insects grow fastest at 25–32 °C, mould above ~65–70 % air moisture; FAO); cold stores are not affected |
+| Rent | CWC warehouse tariff (≈ ₹10/q/month), Guntur chilli cold stores (≈ ₹40/q/month); replaced by the **median rent told by farmers of the district** once 3 or more admin-approved reports exist (`supabase/storage_rents.sql`), or by the farmer's own rent ("My rent is different") |
+| Interest | 7 % a year (Kisan Credit Card crop loan) |
+
+Today shows the week's weather with storage warnings (heavy rain, damp air, heat) and a "Storage costs here" card that says where each number comes from. Farmers tell rents in **Tell price → Tell a storage rent**; admins approve them in **Admin → Rents told**. Weather data: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
+
 ## Folder structure
 
 ```

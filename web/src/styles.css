@@ -350,3 +350,13 @@ html[lang="te"] .voice-help { line-height: 1.7; }
 html[lang="te"] .ios-hint { line-height: 1.7; }
 .ios-hint > span:first-child { font-size: 1.4rem; line-height: 1.2; } .ios-hint > span:nth-child(2) { flex: 1; }
 .ios-hint .link { font-size: 1.1rem; padding: 0 4px; min-height: 32px; }
+
+/* weather strip */
+.wx { background: var(--card, #fff); border: 1px solid #cfe3f3; border-left: 6px solid #3b8fd4; border-radius: 14px; padding: 10px 14px; display: grid; gap: 6px; }
+.wx.wx-warn { border-left-color: #d9822b; background: #fff8ef; border-color: #f1d3ad; }
+.wx-row { display: flex; gap: 10px; align-items: center; }
+.wx-ic { font-size: 1.8em; line-height: 1; }
+.wx-alert { margin: 0; font-weight: 600; color: #8a4b10; }
+.wx-row b { display: block; line-height: 1.6; }
+.wx-row .small { line-height: 1.6; margin-top: 2px; }
+.wx p, .wx .tiny { line-height: 1.6; }
