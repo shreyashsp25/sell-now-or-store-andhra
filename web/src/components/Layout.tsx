@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { Notice } from "./ui";
-import { GuestBar } from "./JoinCard";
+import { LoginButton } from "./JoinCard";
 
 const tabs = [
   { to: "/", key: "today", icon: "M12 3l8 6v12h-5v-7H9v7H4V9z" },
@@ -37,9 +37,11 @@ export default function Layout() {
     <div className="shell">
       <header className="appbar">
         <div className="brand"><img src="./icon.svg" alt="" width={30} height={30} /><div><b>{t("appName")}</b><small>{t("appSub")}</small></div></div>
-        <button className="lang" onClick={() => setLang(lang === "en" ? "te" : "en")} aria-label="Change language">{lang === "en" ? "తెలుగు" : "English"}</button>
+        <div className="appbar-right">
+          <button className={`lang ${lang === "en" ? "te-text" : ""}`} onClick={() => setLang(lang === "en" ? "te" : "en")} aria-label="Change language">{lang === "en" ? "తెలుగు" : "English"}</button>
+          <LoginButton />
+        </div>
       </header>
-      <GuestBar />
       {!online && <div className="offline"><Notice kind="warn">{t("offline")}</Notice></div>}
       <main className="content"><Outlet /></main>
       <nav className="tabbar" aria-label="Main" ref={barRef}>

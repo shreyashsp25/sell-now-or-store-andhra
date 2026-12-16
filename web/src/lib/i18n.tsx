@@ -94,11 +94,9 @@ const T = {
   saveDecision: ["Save this advice", "ఈ సలహాను సేవ్ చేయండి"], saved: ["Saved in My list", "నా జాబితాలో సేవ్ అయింది"],
   note: ["Note", "గమనిక"],
   // guest (try first)
-  tryFirst: ["Try the app first (no account needed)", "ముందు యాప్ వాడి చూడండి (ఖాతా అవసరం లేదు)"],
-  tryFirstSub: ["See today's advice, mandi prices, MSP and weather for your crop. Nothing is saved. Make a free account later if you like it.", "మీ పంటకు ఈ రోజు సలహా, మండి ధరలు, MSP, వాతావరణం చూడండి. ఏదీ సేవ్ కాదు. నచ్చితే తర్వాత ఉచిత ఖాతా తెరవండి."],
-  orAccount: ["or use an account", "లేదా ఖాతాతో"],
-  guestBar: ["You are trying the app. Nothing is saved.", "మీరు యాప్‌ను ప్రయత్నిస్తున్నారు. ఏదీ సేవ్ కాదు."],
   guestsWeek: ["Tried without account (7 days)", "ఖాతా లేకుండా ప్రయత్నించినవారు (7 రోజులు)"],
+  loginTop: ["Login", "లాగిన్"],
+  backToApp: ["Back to the app (no account)", "ఖాతా లేకుండా యాప్‌కు తిరిగి"],
   joinCreate: ["Create free account", "ఉచిత ఖాతా తెరవండి"],
   joinLogin: ["I have an account", "నాకు ఖాతా ఉంది"],
   joinWhySave: ["To save this advice and check later if it was right, create a free account.", "ఈ సలహాను సేవ్ చేసి, తర్వాత అది సరైనదో చూడాలంటే ఉచిత ఖాతా తెరవండి."],

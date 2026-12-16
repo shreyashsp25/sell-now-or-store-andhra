@@ -10,10 +10,9 @@ export interface Profile {
 interface AuthState {
   ready: boolean; session: Session | null; profile: Profile | null; isAdmin: boolean; recovering: boolean;
   reloadProfile: () => Promise<void>; signOut: () => Promise<void>; clearRecovery: () => void;
-  /** Trying the app without an account: everything that needs no saving works; nothing is stored on the server. */
-  guest: boolean; startGuest: () => void; endGuest: (mode?: "in" | "up") => void;
+  /** Not signed in: the app opens anyway (landing page) and everything that needs no saving works; nothing is stored. */
+  guest: boolean; authMode: (mode?: "in" | "up") => void;
 }
-const GUEST = "guest";
 let guestNow = false;
 const Ctx = createContext<AuthState>(null!);
 
@@ -22,8 +21,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [recovering, setRecovering] = useState(() => sessionStorage.getItem("recovery") === "1");
-  const [guest, setGuest] = useState(() => { try { return localStorage.getItem(GUEST) === "1"; } catch { return false; } });
-  guestNow = guest && !session;
+  guestNow = ready && !session;
+  useEffect(() => {                                     // count each device's first visit without an account, once
+    if (!ready || session) return;
+    try { if (localStorage.getItem("guestCounted") === "1") return; localStorage.setItem("guestCounted", "1"); } catch { return; }
+    logGuest("guest_start");
+  }, [ready, session]);
 
   const loadProfile = useCallback(async (s: Session | null) => {
     if (!s) { setProfile(null); return; }
@@ -41,16 +44,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === "PASSWORD_RECOVERY") setRecovering(true);
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED" || event === "PASSWORD_RECOVERY")
         setTimeout(() => loadProfile(s), 0);
-      if (event === "SIGNED_IN") { supabase.from("app_events").insert({ event: "sign_in" }).then(() => undefined); try { localStorage.removeItem(GUEST); } catch { /* ignore */ } setGuest(false); }
+      if (event === "SIGNED_IN") supabase.from("app_events").insert({ event: "sign_in" }).then(() => undefined);
     });
     return () => sub.subscription.unsubscribe();
   }, [loadProfile]);
 
   const value: AuthState = {
     ready, session, profile, isAdmin: profile?.role === "admin", recovering,
-    guest: guest && !session,
-    startGuest: () => { try { localStorage.setItem(GUEST, "1"); } catch { /* private mode: guest for this visit */ } setGuest(true); logGuest("guest_start"); },
-    endGuest: (mode = "up") => { try { localStorage.removeItem(GUEST); sessionStorage.setItem("authMode", mode); } catch { /* ignore */ } setGuest(false); },
+    guest: !session,
+    authMode: (mode = "in") => { try { sessionStorage.setItem("authMode", mode); } catch { /* ignore */ } },
     reloadProfile: () => loadProfile(session),
     signOut: async () => { await supabase.auth.signOut(); setProfile(null); },
     clearRecovery: () => { sessionStorage.removeItem("recovery"); setRecovering(false); },

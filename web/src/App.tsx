@@ -34,7 +34,8 @@ function Gate() {
     <Routes>
       <Route path="/privacy" element={<Public><Privacy /></Public>} />
       <Route path="/delete-account" element={<Public><DeleteAccount /></Public>} />
-      {!session && !guest ? <Route path="*" element={<Auth />} /> : (
+      <Route path="/login" element={session ? <Navigate to="/" replace /> : <Auth />} />
+      {(
         <Route element={<Layout />}>
           <Route index element={<Today />} />
           <Route path="prices" element={<Prices />} />
