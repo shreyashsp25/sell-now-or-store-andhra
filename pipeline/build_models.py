@@ -356,6 +356,7 @@ def main():
               flush=True)
     (out / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     if fixtures and args.fixtures:
+        Path(args.fixtures).parent.mkdir(parents=True, exist_ok=True)
         Path(args.fixtures).write_text(json.dumps(fixtures, indent=0))
         print(f"Wrote {len(fixtures)} reference forecasts to {args.fixtures}")
     print(f"Export exact: largest difference from scikit-learn = {worst:.2e}")
