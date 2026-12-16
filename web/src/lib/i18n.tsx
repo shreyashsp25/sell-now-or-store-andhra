@@ -37,7 +37,7 @@ const T = {
   errLoginPin: ["Wrong mobile number or PIN.", "మొబైల్ నంబర్ లేదా పిన్ తప్పు."],
   errExistsMobile: ["This mobile number already has an account. Please log in.", "ఈ నంబర్‌కు ఇప్పటికే ఖాతా ఉంది. లాగిన్ అవ్వండి."],
   forgotPin: ["Forgot PIN?", "పిన్ మర్చిపోయారా?"],
-  forgotPinText: ["Ask the Mandi Desk team to set a new PIN for you: {contact}. Tell them your mobile number.", "కొత్త పిన్ కోసం మండి డెస్క్ టీమ్‌ను అడగండి: {contact}. మీ మొబైల్ నంబర్ చెప్పండి."],
+  forgotPinText: ["Ask the person who gave you this app, or the Mandi Desk team ({contact}), to set a new PIN. Tell them your mobile number.", "ఈ యాప్ ఇచ్చిన వారిని, లేదా మండి డెస్క్ టీమ్‌ను ({contact}) కొత్త పిన్ పెట్టమని అడగండి. మీ మొబైల్ నంబర్ చెప్పండి."],
   setPin: ["Set new PIN", "కొత్త పిన్ పెట్టు"], pinSetFor: ["New PIN set for {who}. Tell them the PIN.", "{who} కు కొత్త పిన్ పెట్టాం. వారికి పిన్ చెప్పండి."],
   loginWith: ["Log in with your mobile number", "మీ మొబైల్ నంబర్‌తో లాగిన్ అవ్వండి"],
   // errors
@@ -121,6 +121,21 @@ const T = {
   guide3: ["We tell you: sell now, or store and sell later. Tap 🔊 to hear it.", "ఇప్పుడే అమ్మాలా, నిల్వ చేసి తర్వాత అమ్మాలా చెబుతాం. వినడానికి 🔊 నొక్కండి."],
   gotIt: ["OK, got it", "సరే, అర్థమైంది"],
   textSize: ["Letter size", "అక్షరాల పరిమాణం"], normalText: ["Normal", "సాధారణం"], bigText: ["Bigger", "పెద్దవి"],
+  // help when a PIN is forgotten
+  pinHelpTitle: ["Get a new PIN", "కొత్త పిన్ పొందండి"],
+  pinHelpText: ["Call or WhatsApp {name}. Tell them your mobile number. They will set a new PIN and tell you.", "{name} కి ఫోన్ లేదా వాట్సాప్ చేయండి. మీ మొబైల్ నంబర్ చెప్పండి. వారు కొత్త పిన్ పెట్టి మీకు చెబుతారు."],
+  callBtn: ["Call", "ఫోన్ చేయండి"], whatsappBtn: ["WhatsApp", "వాట్సాప్"],
+  waMsg: ["Mandi Desk: please set a new PIN for my mobile number {mobile}.", "మండి డెస్క్: నా మొబైల్ నంబర్ {mobile} కి కొత్త పిన్ పెట్టండి."],
+  helpForFarmers: ["Help for farmers", "రైతులకు సహాయం"],
+  helpForFarmersHint: ["Shown on the sign-in screen under “Forgot PIN?”. Use a number that someone answers.", "లాగిన్ స్క్రీన్‌లో ‘పిన్ మర్చిపోయారా?’ కింద చూపిస్తాం. ఎవరైనా ఎత్తే నంబర్ ఇవ్వండి."],
+  helperName: ["Name to show (e.g. Mandi Desk team)", "చూపించే పేరు (ఉదా: మండి డెస్క్ టీమ్)"], helperPhone: ["Phone number", "ఫోన్ నంబర్"],
+  helperWa: ["WhatsApp number (if different)", "వాట్సాప్ నంబర్ (వేరైతే)"],
+  // voice
+  noVoiceTitle: ["Your phone has no {language} voice yet", "మీ ఫోన్‌లో ఇంకా {language} గొంతు లేదు"],
+  noVoiceText: ["To hear the advice, install the voice once: open Settings, search “Text-to-speech”, open the settings of Google's speech engine, tap “Install voice data” and choose {language}. (Phones differ a little.) Then tap 🔊 again.", "సలహా వినడానికి ఒక్కసారి గొంతు ఇన్‌స్టాల్ చేయండి: సెట్టింగ్స్ తెరిచి “Text-to-speech” అని వెతకండి, Google స్పీచ్ ఇంజిన్ సెట్టింగ్స్ తెరవండి, “Install voice data” నొక్కి {language} ఎంచుకోండి. (ఫోన్‌ను బట్టి కొంచెం మారవచ్చు.) తర్వాత మళ్ళీ 🔊 నొక్కండి."],
+  openVoice: ["Install the voice", "గొంతు ఇన్‌స్టాల్ చేయండి"], langTe: ["Telugu", "తెలుగు"], langEn: ["English", "ఇంగ్లీష్"],
+  // travel to a better mandi
+  travelNote: ["For your {qty} quintals that is about {total} more, before travel cost. Count the lorry or auto cost before you go.", "మీ {qty} క్వింటాళ్లకు ప్రయాణ ఖర్చుకు ముందు సుమారు {total} ఎక్కువ. వెళ్ళే ముందు లారీ లేదా ఆటో ఖర్చు లెక్క వేసుకోండి."],
   // crops beyond the first 25
   searchCrop: ["Find your crop", "మీ పంట వెతకండి"], noCropMatch: ["No crop with that name.", "ఆ పేరుతో పంట లేదు."],
   pricesOnlyTag: ["Prices only", "ధరలు మాత్రమే"],

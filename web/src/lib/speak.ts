@@ -29,3 +29,13 @@ export async function speak(text: string, lang: "en" | "te") {
   if (v) u.voice = v;
   speechSynthesis.speak(u);
 }
+
+export const isNative = () => Capacitor.isNativePlatform();
+
+/** Android: opens the phone's screen for installing text-to-speech voices. */
+export async function openVoiceInstall() {
+  try {
+    const { TextToSpeech } = await import("@capacitor-community/text-to-speech");
+    await TextToSpeech.openInstall();
+  } catch { /* nothing to open on this phone */ }
+}

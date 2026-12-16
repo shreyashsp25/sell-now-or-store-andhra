@@ -331,3 +331,13 @@ html[lang="te"] .money button { line-height: 1.6; }
 /* money choice: 2 x 2 so long Telugu words never overflow */
 .seg.money { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
 .seg.money button { white-space: normal; overflow-wrap: anywhere; padding: 8px 6px; }
+
+/* forgot PIN help and voice help */
+.pin-help { background: #FFF8E6; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 12px; line-height: 1.5; }
+html[lang="te"] .pin-help { line-height: 1.7; }
+.pin-help .row-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.pin-help .btn { text-decoration: none; text-align: center; display: flex; align-items: center; justify-content: center; }
+.listen-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.voice-help { background: #FFF8E6; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 10px; padding: 10px 12px; text-align: left; width: 100%; line-height: 1.5; color: var(--text); }
+html[lang="te"] .voice-help { line-height: 1.7; }
+.voice-help .btn { margin-top: 6px; }

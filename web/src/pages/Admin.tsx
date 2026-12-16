@@ -3,7 +3,8 @@ import { supabase, errKey } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { useT, type Key } from "../lib/i18n";
 import { inr, dayLabel, csv, download, mobileOf, validPin } from "../lib/format";
-import { Button, Card, Input, Notice, Select, Spinner, Stat } from "../components/ui";
+import { Button, Card, Field, Input, Notice, Select, Spinner, Stat } from "../components/ui";
+import { loadSupport, saveSupport, digits10 } from "../lib/support";
 
 type Row = Record<string, any>;
 type Tab = "pricesTold" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
@@ -41,6 +42,7 @@ export default function Admin() {
           week: Number(feed.rows_last_7_days).toLocaleString("en-IN"), total: Number(feed.rows_total).toLocaleString("en-IN") })}
           {feed.last_error ? ` · ⚠ ${feed.last_error}` : ""}</Notice>}
       </Card>
+      <HelpContact />
       <div className="seg wide scroll">{TABS.map((x) => <button key={x} className={tab === x ? "on" : ""} onClick={() => setTab(x)}>{t(x)}</button>)}</div>
       {tab === "pricesTold" && <Reports who={who} onChange={load} />}
       {tab === "farmers" && <Farmers rows={profiles} me={session!.user.id} onChange={load} />}
@@ -161,6 +163,34 @@ function Activity() {
         return <div key={d} className="bar-row"><span className="tiny">{d.slice(5)}</span><div className="bar"><i style={{ width: `${(100 * n) / max}%` }} /></div>
           <span className="tiny">{n} <span className="muted">({Object.entries(m).map(([k, v]) => `${k.replace("_", " ")} ${v}`).join(", ")})</span></span></div>;
       })}</div>}
+    </Card>
+  );
+}
+
+/** The phone number farmers see under "Forgot PIN?" on the sign-in screen. */
+function HelpContact() {
+  const { t } = useT();
+  const [v, setV] = useState({ name: "", phone: "", whatsapp: "" });
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  useEffect(() => { loadSupport().then((s) => s && setV(s)); }, []);
+  const save = async () => {
+    setMsg(null);
+    if (digits10(v.phone).length !== 10 || (v.whatsapp && digits10(v.whatsapp).length !== 10)) return setMsg({ kind: "err", text: t("errMobile") });
+    setBusy(true);
+    const { error } = await saveSupport(v);
+    setBusy(false);
+    setMsg(error ? { kind: "err", text: t(errKey(error)) } : { kind: "ok", text: t("savedOk") });
+  };
+  return (
+    <Card title={`☎️ ${t("helpForFarmers")}`} sub={t("helpForFarmersHint")}>
+      <Field label={t("helperName")}><Input value={v.name} maxLength={60} onChange={(e) => setV({ ...v, name: e.target.value })} /></Field>
+      <div className="grid2">
+        <Field label={t("helperPhone")}><Input type="tel" inputMode="numeric" value={v.phone} maxLength={14} onChange={(e) => setV({ ...v, phone: e.target.value })} /></Field>
+        <Field label={t("helperWa")}><Input type="tel" inputMode="numeric" value={v.whatsapp} maxLength={14} onChange={(e) => setV({ ...v, whatsapp: e.target.value })} /></Field>
+      </div>
+      <Button onClick={save} busy={busy}>{t("save")}</Button>
+      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
     </Card>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useT, storageLabel, groupLabel } from "../lib/i18n";
 import { cropIcon, STORAGE_ICON } from "../lib/crops";
-import { canSpeak, speak } from "../lib/speak";
+import { canSpeak, isNative, openVoiceInstall, speak } from "../lib/speak";
 import type { CropMeta } from "../lib/data";
 
 /** Crop chooser with pictures: shows the chosen crop; tap "Change" to see all crops as big tiles, in groups
@@ -77,11 +77,27 @@ export function StoragePicker({ options, value, onChange }: { options: Record<st
   );
 }
 
-/** "Listen" button: reads the advice aloud when the phone has a voice for the language. */
+/** "Listen" button: reads the advice aloud. If the phone has no voice for the language, the button stays and explains
+ *  how to install it (farmers who cannot read depend on it), with a button that opens the voice install screen on Android. */
 export function Listen({ text }: { text: string }) {
   const { t, lang } = useT();
-  const [ok, setOk] = useState(false);
-  useEffect(() => { canSpeak(lang).then(setOk); }, [lang]);
-  if (!ok) return null;
-  return <button type="button" className="listen" onClick={() => speak(text, lang).catch(() => setOk(false))}>🔊 {t("listen")}</button>;
+  const [help, setHelp] = useState(false);
+  useEffect(() => setHelp(false), [lang]);
+  const language = t(lang === "te" ? "langTe" : "langEn");
+  const tap = async () => {
+    if (await canSpeak(lang)) { setHelp(false); speak(text, lang).catch(() => setHelp(true)); }
+    else setHelp(true);
+  };
+  return (
+    <div className="listen-wrap">
+      <button type="button" className="listen" onClick={tap}>🔊 {t("listen")}</button>
+      {help && (
+        <div className="voice-help" role="status">
+          <b>{t("noVoiceTitle", { language })}</b>
+          <p className="small">{t("noVoiceText", { language })}</p>
+          {isNative() && <button type="button" className="btn btn-ghost" onClick={() => openVoiceInstall()}>⬇️ {t("openVoice")}</button>}
+        </div>
+      )}
+    </div>
+  );
 }

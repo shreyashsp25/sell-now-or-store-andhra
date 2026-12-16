@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase, errKey } from "../lib/supabase";
 import { useT, type Key } from "../lib/i18n";
 import { cleanMobile, loginId, validMobile, validPin } from "../lib/format";
-import { Button, Field, Input, Notice, PhoneInput, Select } from "../components/ui";
+import { Button, Field, Input, Notice, PhoneInput, Select, Spinner } from "../components/ui";
+import { loadSupport, type Support } from "../lib/support";
 import { AP_DISTRICTS } from "./districts";
 
 
@@ -23,6 +24,29 @@ export function LanguageChoice() {
 }
 
 const CONTACT = (import.meta.env.VITE_CONTACT as string | undefined) ?? "piriyayash@gmail.com";
+
+/** Forgot PIN: big Call and WhatsApp buttons to the helper an admin set; otherwise who to ask. */
+function PinHelp({ mobile }: { mobile: string }) {
+  const { t } = useT();
+  const [sup, setSup] = useState<Support | null | undefined>(undefined);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { loadSupport().then(setSup); }, []);
+  useEffect(() => { if (sup !== undefined) box.current?.scrollIntoView?.({ behavior: "smooth", block: "center" }); }, [sup]);
+  if (sup === undefined) return <Spinner />;
+  if (!sup) return <div ref={box}><Notice kind="info">{t("forgotPinText", { contact: CONTACT })}</Notice></div>;
+  const m = cleanMobile(mobile);
+  const text = encodeURIComponent(t("waMsg", { mobile: validMobile(m) ? m : "__________" }));
+  return (
+    <div className="pin-help" ref={box}>
+      <b>{t("pinHelpTitle")}</b>
+      <p className="small">{t("pinHelpText", { name: sup.name })}</p>
+      <div className="row-btns">
+        <a className="btn btn-primary" href={`tel:+91${sup.phone}`}>📞 {t("callBtn")}</a>
+        <a className="btn btn-ghost" href={`https://wa.me/91${sup.whatsapp}?text=${text}`} target="_blank" rel="noopener noreferrer">💬 {t("whatsappBtn")}</a>
+      </div>
+    </div>
+  );
+}
 
 export default function Auth() {
   const { t, lang, setLang } = useT();
@@ -94,7 +118,7 @@ export default function Auth() {
           <button type="button" className="link" onClick={() => setForgot(!forgot)}>{t("forgotPin")}</button>
           <Link to="/privacy">{t("privacy")}</Link>
         </div>
-        {forgot && <Notice kind="info">{t("forgotPinText", { contact: CONTACT })}</Notice>}
+        {forgot && <PinHelp mobile={f.mobile} />}
       </form>
     </div>
   );

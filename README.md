@@ -96,7 +96,11 @@ long the advice may store. Approved farmer price reports are added to the model 
 the government feed misses. (The 2018–2025 thinning of Agmarknet reporting is in the government's own records: the
 data.gov.in history API returns exactly the same counts as our data, so it cannot be filled from there.)
 
-**For farmers who read little:** 🔊 on the price, advice, MSP and prices-only screens; a first-visit guide; 👍/👎 "was this
+**For farmers who read little:** 🔊 on the price, advice, MSP and prices-only screens (if the phone has no Telugu voice,
+the button explains how to install it and, in the Android app, opens the install screen); "Forgot PIN?" shows big **Call**
+and **WhatsApp** buttons to the helper number an admin sets (Admin → Help for farmers), with the farmer's mobile number
+already in the WhatsApp message; a better-paying mandi is shown only for a clear gap (2% and ₹50/q) with the total for
+the farmer's quantity and a reminder to count the travel cost; a first-visit guide; 👍/👎 "was this
 useful?" (counted in Admin); bigger letters (Me → Letter size). A field-test kit for trying the app with farmers:
 [FIELD_TEST.md](FIELD_TEST.md). Looking after the app: [MAINTENANCE.md](MAINTENANCE.md), with a **daily health check**
 (feed, retrain, app online, MSP table) that opens a GitHub issue and e-mails the owner when something needs a person.
@@ -153,6 +157,7 @@ back-tests, past weeks and the full notebook results, with email accounts.
 ├── supabase/phone_pin.sql            Mobile + PIN login support (admin can set a new PIN)
 ├── supabase/all_crops.sql            Crop names for every mandi commodity (tags live prices)
 ├── supabase/health_and_reports.sql   Feed health for the daily check; approved farmer reports for the models
+├── supabase/support_contact.sql      Helper phone/WhatsApp shown under "Forgot PIN?" (set in Admin)
 ├── pipeline/msp.py                   Government MSPs by season (update yearly)
 ├── pipeline/health_check.py          Daily health check (.github/workflows/health.yml)
 ├── pipeline/make_crops_sql.py        Regenerates supabase/all_crops.sql from produce.py

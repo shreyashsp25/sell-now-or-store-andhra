@@ -150,7 +150,7 @@ export default function Today() {
               {!edited && !liveHere && <div className="muted small">{t("priceUsual")}</div>}
               {valid && <Listen text={t("priceSay", { price: inr(P) }) + (!edited && liveHere ? ` ${t("priceFromMandi", { date: dayLabel(liveHere.date, lang, false), market: liveHere.market })}` : "")} />}
             </div>
-            {valid && nearToday && <BetterNearby live={live} district={district} P={P} />}
+            {valid && nearToday && <BetterNearby live={live} district={district} P={P} qty={qty} />}
             {!editing ? (
               <div className="row-btns"><Button variant="ghost" onClick={() => setEditing(true)}>✏️ {t("editPrice")}</Button></div>
             ) : (
@@ -285,7 +285,7 @@ function MspCard({ idx, crop, cropName, date, P }: { idx: Index; crop: string; c
 }
 
 /** A mandi in the same district that paid clearly more this week (2% or more). */
-function BetterNearby({ live, district, P }: { live: LivePrice[]; district: string; P: number }) {
+function BetterNearby({ live, district, P, qty }: { live: LivePrice[]; district: string; P: number; qty: number }) {
   const { t } = useT();
   const latestDay = live.length ? live.reduce((a, x) => (x.date > a ? x.date : a), live[0].date) : null;
   if (!latestDay) return null;
@@ -293,8 +293,12 @@ function BetterNearby({ live, district, P }: { live: LivePrice[]; district: stri
   const byMarket = new Map<string, LivePrice>();
   live.filter((x) => x.oldDistrict === district && x.date >= weekAgo).forEach((x) => { const o = byMarket.get(x.market); if (!o || x.date > o.date) byMarket.set(x.market, x); });
   const best = [...byMarket.values()].sort((a, b) => b.modal - a.modal)[0];
-  if (!best || best.modal < P * 1.02) return null;
-  return <Notice kind="ok">📍 {t("bestNearby", { market: best.market, price: inr(best.modal), diff: inr(best.modal - P) })}</Notice>;
+  // only a clear difference: 2% and at least Rs 50 per quintal (small gaps are eaten by the trip)
+  if (!best || best.modal < P * 1.02 || best.modal - P < 50) return null;
+  return (
+    <Notice kind="ok">📍 {t("bestNearby", { market: best.market, price: inr(best.modal), diff: inr(best.modal - P) })}{" "}
+      {t("travelNote", { qty, total: inr((best.modal - P) * qty) })}</Notice>
+  );
 }
 
 /** Two big buttons: was the advice useful? (counted in the Admin page) */

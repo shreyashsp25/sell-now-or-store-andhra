@@ -18,6 +18,12 @@ data.gov.in (API key), Google Play Console (if published).
 
 ---
 
+## A farmer forgot the PIN
+
+On the sign-in screen, "Forgot PIN?" shows Call and WhatsApp buttons to the helper set in **Admin → Help for farmers**
+(set this once, to a number someone answers). When the farmer calls: Admin → Farmers → find the mobile number →
+**Set new PIN** → tell the farmer the new 6-digit PIN.
+
 ## Prices stopped ("No new mandi prices since …")
 
 1. Open Supabase → SQL editor and run `select public.feed_health();`
