@@ -267,10 +267,10 @@ function StorageCard({ info, kind, option, place }: { info: StorageInfo; kind: s
   const [edit, setEdit] = useState(false);
   const [v, setV] = useState("");
   const key = ownKey(kind, option);
-  const m = info.st.lossByH?.[12];
-  const lossNow = ((m ?? info.st.loss) * 100);
+  const m = info.mult ?? undefined;                                   // this season's weather only (12 weeks)
   const usual = info.st.loss * 100;
-  const fmt = (x: number) => (x < 1 ? x.toFixed(2) : x.toFixed(1)).replace(/\.?0+$/, "");
+  const lossNow = usual * (m ?? 1);
+  const fmt = (x: number) => (x < 0.1 ? x.toFixed(3) : x < 1 ? x.toFixed(2) : x.toFixed(1)).replace(/\.?0+$/, "");
   const rentLine = info.rentFrom === "yours" ? t("rentYours") : info.rentFrom === "farmers" ? t("rentFarmers", { n: info.farmers, place })
     : info.rentFrom === "official" ? t("rentOfficial") : info.rentFrom === "none" ? t("rentNone") : t("rentEstimate");
   const n = Number(v);
@@ -281,6 +281,7 @@ function StorageCard({ info, kind, option, place }: { info: StorageInfo; kind: s
         <div className="row"><span>{t("lossThisSeason")}</span><b>{fmt(lossNow)}% {t("aMonth")}</b>
           <span className="muted small">{m !== undefined && Math.abs(lossNow - usual) / Math.max(usual, 0.01) > 0.1
             ? t(lossNow > usual ? "lossHigher" : "lossLower", { usual: fmt(usual), place }) : t("lossUsual")}</span></div>
+        {info.growth12 > 1.25 && <p className="muted small grow-note">{t("lossGrows", { x: info.growth12.toFixed(1) })}</p>}
         <div className="row"><span>{t("rentWord")}</span><b>{inr(info.st.rent)} {t("perQMonth")}</b><span className="muted small">{rentLine}</span></div>
       </div>
       {!edit ? (

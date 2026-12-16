@@ -154,3 +154,27 @@ if __name__ == "__main__":
     w = today_weather()
     for k, v in w["districts"].items():
         print(f"{k:14s} {v['week']} alerts={v['alerts']} durable12={v['mult']['durable']['12']} onion12={v['mult']['onion']['12']}")
+
+
+_SEASON_CACHE = {}
+
+
+def seasonal_mult(normals, kind, district, start, h):
+    """Loss multiplier for storing h weeks from date `start` in an average year (10-year normals), relative to the
+    all-year Andhra average. Used by the backtest, where the real forecast of those past days is not known."""
+    key = (kind, district, start.strftime("%m-%d"), h)
+    if key in _SEASON_CACHE:
+        return _SEASON_CACHE[key]
+    f = KINDS[kind]
+    if (kind, "avg") not in _SEASON_CACHE:
+        vals = [f(v[0], v[1]) for n in normals["districts"].values() for v in n.values()]
+        _SEASON_CACHE[(kind, "avg")] = sum(vals) / len(vals)
+    avg = _SEASON_CACHE[(kind, "avg")]
+    if district not in normals["districts"]:
+        vals = [seasonal_mult(normals, kind, d, start, h) for d in normals["districts"]]
+        out = sum(vals) / len(vals)
+    else:
+        days = [_normal(normals, district, start + timedelta(days=i)) for i in range(7 * h)]
+        out = sum(f(t, rh) for t, rh, _ in days) / len(days) / avg
+    _SEASON_CACHE[key] = out
+    return out

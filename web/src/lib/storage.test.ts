@@ -24,6 +24,11 @@ describe("storage costs", () => {
     const own = storageFor(idx, doc, "Durable", "Guntur", "Warehouse", [0, 0, 0], 25);
     expect(own.st.rent).toBe(25); expect(own.rentFrom).toBe("yours");
   });
+  it("adds how pest damage grows with storage time", () => {
+    const d2 = { storage: { "Home storage in bags": { loss: 0.2, rent: 0, rate: 7, weather: "pulse", loss_src: "CIPHET+NABCONS", rent_src: "none", growth: { "4": 1, "8": 1.35, "12": 1.7 } } } } as unknown as CropDoc;
+    const noWx = storageFor({} as Index, d2, "Durable", "Guntur", "Home storage in bags", [0, 0, 0]);
+    expect(noWx.st.lossByH![4]).toBeCloseTo(0.002); expect(noWx.st.lossByH![12]).toBeCloseTo(0.0034);
+  });
   it("falls back to the old numbers without weather or crop storage data", () => {
     const i = storageFor({} as Index, null, null, "Guntur", "Warehouse", [0.5, 10, 7]);
     expect(i.st).toEqual({ loss: 0.005, rent: 10, rate: 0.07 }); expect(i.mult).toBeNull();

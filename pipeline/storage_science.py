@@ -27,58 +27,118 @@ SOURCES
          Rs 122-124 per bag per season charged by Guntur cold stores (Springer SN Appl. Sci. 2025).
 [KCC]    Crop loan interest 7% a year (Kisan Credit Card rate before prompt-repayment incentive).
 
+[NABCONS] NABCONS (2022) Study to determine post-harvest losses of agri-produces in India (for MoFPI), national
+         tables 6.1-6.3 and 6.6: % lost in FARM-LEVEL STORAGE and in GODOWNS per crop (paddy 0.40 / 0.06, maize
+         0.17 / 0.003, bajra 0.31 / 0.13, sorghum 0.23 / 0.05, pigeon pea 0.52 / 0.12, chickpea 0.21 / 0.23,
+         green gram 0.36 / 0.02, black gram 0.51 / 0.03, groundnut 0.08 / 0.05, sunflower 0.05 / 0.02,
+         cottonseed 0.07 / 0.01, mustard 0.07 / 0.05, soybean 0.78 / 0.11, chilli 0.93 / 0.08, turmeric 0.06 / 0.49,
+         coriander 0.06 / 0.00, cashew 0.02 / 0.00). Farm storage lasted "a few days to a few months".
+[PEST]   Pulse beetles (bruchids) multiply inside the seed and damage grows fast with storage time (e.g. 9% weight
+         loss in cowpea in 90 days under infestation; Plant Archives 2025); weevils in cereals more slowly; oilseeds,
+         cashew and jaggery suffer mostly from damp (mould, aflatoxin, moisture uptake; jaggery is hygroscopic and
+         spoils in monsoon humidity: PMC10076478, Sugar Tech); spices from cigarette beetle and mould.
+
 ASSUMPTIONS (ours, stated in the app's "How we count" note):
-- Survey season losses are spread over 4 months of typical farm storage, with a floor of 0.25% a month for
-  moisture shrink and handling that the surveys do not count.
+- Each crop's monthly loss in home storage = the average of the CIPHET (2015) and NABCONS (2022) farm-storage
+  figures, spread over 3 months (the surveys: "a few days to a few months"). No minimum is added.
+- Warehouse: the average of the two surveys' godown figures, spread over 3 months.
+- Damage grows with storage time for living pests: per crop group a factor for 4 / 8 / 12 weeks (CLASSES).
+- How much heat and damp matter differs by crop group (exponents in CLASSES); the shape of the effect is FAO's.
+- Crops not in the surveys (castor, ajwain, tamarind, jaggery) use similar crops and are marked "estimate".
+- "Poor home storage" (not covered, no pest control) = 3 x home storage: an estimate.
 - Rents not covered by a source above (onion, potato stores) are estimates, marked "estimate", and replaced by
   the median of farmers' approved reports in a district as soon as there are at least 3.
 """
 
 INTEREST = 7.0                     # [KCC]
-SURVEY_MONTHS = 4.0                # assumption: typical farm storage period behind the survey percentages
-FLOOR = 0.25                       # assumption: % per month moisture shrink / handling not in the surveys
+SURVEY_MONTHS = 3.0                # assumption: "a few days to a few months" of farm storage behind the survey figures
 
-# % lost in farm storage over the season [CIPHET 2015]
-FARM_SEASON_LOSS = {
-    "Paddy": 0.39, "Rice": 0.39, "Paddy (Fine)": 0.39, "Maize": 0.21, "Jowar": 0.24, "Bajra": 0.38,
-    "Red Gram": 1.02, "Bengal Gram": 0.41, "Black Gram": 0.62, "Green Gram": 0.41,
-    "Groundnut": 0.09, "Groundnut Kernels": 0.09, "Sunflower": 0.04, "Cotton": 0.04,
+# crop group: (heat exponent, damp exponent, damage growth for 4/8/12 weeks of storage)  [PEST, FAO-I, FAO-M]
+CLASSES = {
+    "cereal":  (1.0, 1.0, {4: 1.0, 8: 1.15, 12: 1.3}),    # weevils, grain moths, mould
+    "pulse":   (1.3, 0.8, {4: 1.0, 8: 1.35, 12: 1.7}),    # bruchids: fast-multiplying, heat-driven
+    "oilseed": (0.6, 1.5, {4: 1.0, 8: 1.1, 12: 1.2}),     # few insects; damp -> mould/aflatoxin, heat -> rancid
+    "spice":   (1.0, 1.3, {4: 1.0, 8: 1.2, 12: 1.4}),     # cigarette beetle + mould
+    "nut":     (0.5, 1.2, {4: 1.0, 8: 1.05, 12: 1.1}),    # raw cashew: mostly mould
+    "sugar":   (0.3, 2.0, {4: 1.0, 8: 1.1, 12: 1.2}),     # jaggery: takes up moisture in damp weather
 }
-GODOWN_MONTHLY = 0.05              # [CIPHET] godown losses 0.00-0.10% per season -> ~0.05%/month
+
+# crop: (group, CIPHET farm %, NABCONS farm %, CIPHET godown %, NABCONS godown %, source note)
+# None = not in that survey. Figures are % lost over the farm storage period.
+CROPS = {
+    "Paddy":             ("cereal", 0.39, 0.40, 0.07, 0.06, None),
+    "Rice":              ("cereal", 0.39, 0.40, 0.07, 0.06, "paddy figures"),
+    "Maize":             ("cereal", 0.21, 0.17, 0.04, 0.003, None),
+    "Jowar":             ("cereal", 0.24, 0.23, 0.08, 0.05, None),
+    "Bajra":             ("cereal", 0.38, 0.31, 0.02, 0.13, None),
+    "Red Gram":          ("pulse", 1.02, 0.52, 0.10, 0.12, None),
+    "Bengal Gram":       ("pulse", 0.41, 0.21, 0.04, 0.23, None),
+    "Black Gram":        ("pulse", 0.62, 0.51, 0.04, 0.03, None),
+    "Green Gram":        ("pulse", 0.41, 0.36, 0.00, 0.02, None),
+    "Groundnut":         ("oilseed", 0.09, 0.08, 0.06, 0.05, None),
+    "Groundnut Kernels": ("oilseed", 0.09, 0.08, 0.06, 0.05, "groundnut figures"),
+    "Sunflower":         ("oilseed", 0.04, 0.05, None, 0.02, None),
+    "Cotton":            ("oilseed", 0.04, 0.07, 0.01, 0.01, "cottonseed figures"),
+    "Castor Seed":       ("oilseed", None, 0.07, None, 0.05, "estimate: median of the surveyed oilseeds"),
+    "Dry Chillies":      ("spice", None, 0.93, None, 0.08, None),
+    "Turmeric":          ("spice", None, 0.06, None, 0.49, None),
+    "Ajwain":            ("spice", None, 0.06, None, 0.00, "estimate: coriander (seed spice) figures"),
+    "Tamarind":          ("spice", None, 0.06, None, 0.08, "estimate: median of the surveyed spices"),
+    "Cashew":            ("nut", None, 0.02, None, 0.00, None),
+    "Jaggery":           ("sugar", None, None, None, None, "estimate: no survey figures"),
+}
+JAGGERY_HOME = 0.5                 # % a month, estimate (no survey; hygroscopic, spoils in monsoon humidity)
 
 
-def home_loss(crop):
-    """% per month for home storage in bags, average weather."""
-    season = FARM_SEASON_LOSS.get(crop)
-    if season is None:
-        return 0.5                 # crops not in the surveys: assumption, shown as "estimate"
-    return round(max(FLOOR, season / SURVEY_MONTHS), 3)
+def _mean(*xs):
+    v = [x for x in xs if x is not None]
+    return sum(v) / len(v) if v else None
 
 
-# option -> (loss %/month, rent Rs/q/month, interest %/yr, weather kind, loss source, rent source)
+def crop_info(crop):
+    """(group, home loss %/month, warehouse loss %/month, loss source)."""
+    c = CROPS.get(crop)
+    if c is None:
+        return "cereal", 0.5, 0.03, "estimate"
+    group, cf, nf, cg, ng, note = c
+    farm, god = _mean(cf, nf), _mean(cg, ng)
+    home = round(farm / SURVEY_MONTHS, 3) if farm is not None else JAGGERY_HOME
+    ware = round(god / SURVEY_MONTHS, 3) if god is not None else round(home / 5, 3)
+    src = "estimate" if (note or "").startswith("estimate") else "CIPHET+NABCONS" if cf is not None else "NABCONS"
+    return group, home, ware, src
+
+
+def growth_for(crop):
+    return CLASSES[crop_info(crop)[0]][2]
+
+
+# option -> (loss %/month, rent Rs/q/month, interest %/yr, weather kind, loss source, rent source, growth 4/8/12 weeks)
 def options_for(kind, crop):
+    flat = {4: 1.0, 8: 1.0, 12: 1.0}
     if kind == "Durable":
+        group, home, ware, src = crop_info(crop)
+        g = CLASSES[group][2]
         return {
-            "Home storage in bags": (home_loss(crop), 0.0, INTEREST, "durable",
-                                     "CIPHET" if crop in FARM_SEASON_LOSS else "estimate", "none"),
-            "Warehouse": (GODOWN_MONTHLY, 10.0, INTEREST, "warehouse", "CIPHET", "CWC"),
-            "Poor home storage": (round(3 * home_loss(crop), 3), 0.0, INTEREST, "durable", "estimate", "none"),
+            "Home storage in bags": (home, 0.0, INTEREST, group, src, "none", g),
+            "Warehouse": (ware, 10.0, INTEREST, "warehouse", src, "CWC", flat),
+            "Poor home storage": (round(3 * home, 3), 0.0, INTEREST, group, "estimate", "none", g),
         }
     if kind == "Dry chillies":
+        group, home, ware, src = crop_info("Dry Chillies")
         return {
-            "Cold storage": (0.2, 40.0, INTEREST, "controlled", "estimate", "CHILLI"),
-            "Farm storage": (1.0, 0.0, INTEREST, "durable", "estimate", "none"),
+            "Cold storage": (ware, 40.0, INTEREST, "controlled", "NABCONS", "CHILLI", flat),
+            "Farm storage": (home, 0.0, INTEREST, "spice", "NABCONS", "none", CLASSES["spice"][2]),
         }
     if kind == "Onion":
         return {
-            "Farm ventilated storage": (10.0, 5.0, INTEREST, "onion", "DOGR", "estimate"),
-            "Well-managed storage": (5.66, 15.0, INTEREST, "onion_managed", "NHRDF", "estimate"),
-            "Cold storage": (1.25, 50.0, INTEREST, "controlled", "DOGR", "estimate"),
+            "Farm ventilated storage": (10.0, 5.0, INTEREST, "onion", "DOGR", "estimate", flat),
+            "Well-managed storage": (5.66, 15.0, INTEREST, "onion_managed", "NHRDF", "estimate", flat),
+            "Cold storage": (1.25, 50.0, INTEREST, "controlled", "DOGR", "estimate", flat),
         }
     if kind == "Potato":
         return {
-            "Cold storage": (1.0, 30.0, INTEREST, "controlled", "estimate", "estimate"),
-            "Farm heap": (6.0, 0.0, INTEREST, "onion", "estimate", "none"),
+            "Cold storage": (1.0, 30.0, INTEREST, "controlled", "estimate", "estimate", flat),
+            "Farm heap": (6.0, 0.0, INTEREST, "onion", "estimate", "none", flat),
         }
     return {}
 
@@ -101,8 +161,18 @@ def m_onion(t, rh):
     return rot * dry * cool
 
 
+def _group_kind(a, b):
+    """Heat and damp effects of m_durable, each raised to the crop group's exponent."""
+    def f(t, rh):
+        f_t = 0.25 if t < 14 else min(2.0, max(0.25, 2 ** ((t - 27.0) / 10.0)))
+        f_rh = 1.0 if rh <= 65 else min(2.5, 1.0 + (rh - 65.0) / 20.0 * 1.5)
+        return (f_t ** a) * (f_rh ** b)
+    return f
+
+
 KINDS = {
     "durable": m_durable,
+    **{g: _group_kind(a, b) for g, (a, b, _) in CLASSES.items()},
     "warehouse": lambda t, rh: 1.0 + 0.5 * (m_durable(t, rh) - 1.0),        # fumigated, raised floors: half the effect
     "onion": m_onion,
     "onion_managed": lambda t, rh: 1.0 + 0.5 * (m_onion(t, rh) - 1.0),

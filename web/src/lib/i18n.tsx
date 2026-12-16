@@ -129,6 +129,7 @@ const T = {
   aMonth: ["a month", "నెలకు"],
   lossHigher: ["more than usual ({usual}%): damp or hot weather in {place}", "మామూలు కంటే ఎక్కువ ({usual}%): {place}లో తేమ లేదా వేడి"],
   lossLower: ["less than usual ({usual}%): cool, dry weather in {place}", "మామూలు కంటే తక్కువ ({usual}%): {place}లో చల్లని, పొడి వాతావరణం"],
+  lossGrows: ["Pest damage grows the longer it is stored: by 3 months the monthly loss is about {x} times higher.", "ఎక్కువ రోజులు నిల్వ చేస్తే పురుగుల నష్టం పెరుగుతుంది: 3 నెలలకు నెలవారీ నష్టం సుమారు {x} రెట్లు అవుతుంది."],
   lossUsual: ["about usual for this season", "ఈ కాలానికి మామూలుగానే"],
   rentWord: ["Rent", "అద్దె"],
   perQMonth: ["per quintal a month", "క్వింటాల్‌కు నెలకు"],

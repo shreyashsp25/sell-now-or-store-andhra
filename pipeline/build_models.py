@@ -221,8 +221,10 @@ def chance_above(q10, q50, q90, thr):
 
 def backtest_safe(fm, harvest, cost):
     """Decisions at harvest time in years after the cut (never used for training): what the app's rule would have
-    earned, versus selling at harvest. Costs: the crop's main storage setting."""
+    earned, versus selling at harvest. Costs: the crop's main storage setting, with the loss changed by the season's
+    normal weather in each district (weather.seasonal_mult) and by how damage grows with storage time."""
     loss, rent, rate = cost[0] / 100, cost[1], cost[2] / 100
+    wkind, growth = (cost[3], cost[6]) if len(cost) > 6 else (None, {h: 1.0 for h in H})
     frames = []
     for h in H:
         c = fm["cal"][h]
@@ -232,11 +234,17 @@ def backtest_safe(fm, harvest, cost):
     if len(ev) < 20:
         return None
     P = ev[f"P_{H[0]}"].to_numpy()
+    normals = json.loads(WX.NORMALS.read_text()) if wkind else None
     G, C, R = [], [], []
     for h in H:
         m = h / 4.345
-        net = lambda lc: P * np.exp(lc) * (1 - loss) ** m - rent * m - P * rate * h / 52 - P
-        be = np.log((P + rent * m + P * rate * h / 52) / (P * (1 - loss) ** m))
+        if wkind:
+            wm = np.array([WX.seasonal_mult(normals, wkind, d, w.date(), h) for d, w in zip(ev["district"], ev["week"])])
+        else:
+            wm = 1.0
+        lh = np.minimum(0.5, loss * wm * growth[h])
+        net = lambda lc, lh=lh: P * np.exp(lc) * (1 - lh) ** m - rent * m - P * rate * h / 52 - P
+        be = np.log((P + rent * m + P * rate * h / 52) / (P * (1 - lh) ** m))
         G.append(net(ev[f"mid_{h}"].to_numpy()))
         C.append(chance_above(ev[f"q10_{h}"].to_numpy(), ev[f"mid_{h}"].to_numpy(), ev[f"q90_{h}"].to_numpy(), be))
         R.append(net(ev[f"y_{h}"].to_numpy()))
@@ -388,7 +396,8 @@ def live_only_doc(crop, lw, now):
 def storage_doc(kind, crop):
     if kind is None:
         return None
-    return {o: {"loss": v[0], "rent": v[1], "rate": v[2], "weather": v[3], "loss_src": v[4], "rent_src": v[5]}
+    return {o: {"loss": v[0], "rent": v[1], "rate": v[2], "weather": v[3], "loss_src": v[4], "rent_src": v[5],
+                "growth": {str(k): g for k, g in v[6].items()}}
             for o, v in SS.options_for(kind, crop).items()}
 
 
@@ -541,7 +550,7 @@ def main():
             main = stor.loc[crop, "main_scenario"] if "main_scenario" in stor.columns and pd.notna(stor.loc[crop, "main_scenario"]) else None
             opts = SS.options_for(kind, crop)
             main = main if main in opts else next(iter(opts))
-            safe = backtest_safe(fm, harvest, opts[main][:3])
+            safe = backtest_safe(fm, harvest, opts[main])
             if safe:
                 safe["storage"] = main
         doc = {

@@ -161,8 +161,10 @@ Storage loss and rent are no longer fixed guesses. For each crop, district and s
 
 | Part | Where it comes from |
 |---|---|
-| Loss in storage (average season) | Farm and godown storage surveys: ICAR-CIPHET 2015 (cereals, pulses, oilseeds), ICAR-DOGR / NHRDF (onion), NABCONS 2022 (`pipeline/storage_science.py`) |
-| Loss this season | Changed by the district's weather: Open-Meteo 16-day forecast + 2015–2024 normals for 13 districts (`pipeline/weather.py`, updated in the daily build). Hot, damp weather raises losses (insects grow fastest at 25–32 °C, mould above ~65–70 % air moisture; FAO); cold stores are not affected |
+| Loss in storage (average season) | **Each crop its own figure**: the average of the two national surveys of farm-storage and godown losses, ICAR-CIPHET 2015 and NABCONS 2022 (e.g. paddy 0.13 %/month, red gram 0.26, black gram 0.19, groundnut 0.03, dry chillies 0.31), spread over 3 months of storage; onion from ICAR-DOGR / NHRDF. Crops missing from the surveys (castor, ajwain, tamarind, jaggery) use similar crops and are marked "estimate" (`pipeline/storage_science.py`) |
+| Longer storage | Pest damage grows with time, by crop group: pulses (bruchids) ×1.7 by 12 weeks, spices ×1.4, cereals ×1.3, oilseeds and jaggery ×1.2, cashew ×1.1 |
+| Crop-group weather sensitivity | Pulses react most to heat, oilseeds, cashew and jaggery to damp, cereals and spices to both |
+| Loss this season | Changed by the district's weather: Open-Meteo 16-day forecast + 2015–2024 normals for 13 districts (`pipeline/weather.py`, updated in the daily build). Hot, damp weather raises losses (insects grow fastest at 25–32 °C, mould above ~65–70 % air moisture; FAO); cold stores are not affected. The safer-advice backtest also uses each district's normal weather for the season |
 | Rent | CWC warehouse tariff (≈ ₹10/q/month), Guntur chilli cold stores (≈ ₹40/q/month); replaced by the **median rent told by farmers of the district** once 3 or more admin-approved reports exist (`supabase/storage_rents.sql`), or by the farmer's own rent ("My rent is different") |
 | Interest | 7 % a year (Kisan Credit Card crop loan) |
 

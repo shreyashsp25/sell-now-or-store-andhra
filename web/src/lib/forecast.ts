@@ -33,7 +33,7 @@ export interface CropDoc {
 /** Districts to offer for a crop: those with recent prices. */
 /** A storage option of the crop, from research (pipeline/storage_science.py): loss % a month in an average Andhra
  *  season, rent Rs/q/month, interest % a year, how weather changes the loss, and where the numbers come from. */
-export interface StorageOption { loss: number; rent: number; rate: number; weather: string; loss_src: string; rent_src: string }
+export interface StorageOption { loss: number; rent: number; rate: number; weather: string; loss_src: string; rent_src: string; growth?: Record<string, number> }
 
 export const activeDistricts = (doc: CropDoc) => (doc.active && doc.active.length ? doc.active : doc.codes);
 

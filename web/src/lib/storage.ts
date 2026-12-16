@@ -6,7 +6,7 @@ import type { CropDoc, Storage } from "./forecast";
 import { HORIZONS } from "./forecast";
 
 export type RentFrom = "yours" | "farmers" | "official" | "estimate" | "none";
-export interface StorageInfo { st: Storage; rentFrom: RentFrom; farmers: number; lossSrc: string; mult: number | null; weather: DistrictWeather | null }
+export interface StorageInfo { st: Storage; rentFrom: RentFrom; farmers: number; lossSrc: string; mult: number | null; growth12: number; weather: DistrictWeather | null }
 
 const OFFICIAL = new Set(["CWC", "CHILLI"]);         // published rates (CWC tariff, Guntur chilli cold stores)
 
@@ -34,8 +34,10 @@ export function storageFor(idx: Index, doc: CropDoc | null, kind: string | null,
   if (own !== undefined && own >= 0) { rent = own; rentFrom = "yours"; }
   const weather = district ? idx.weather?.districts?.[district] ?? null : null;
   const m = weather && o ? weather.mult[o.weather] : undefined;
+  // loss for each horizon: research rate x this season's weather in the district x how pest damage grows with time
+  const g = o?.growth;
   const lossByH: Partial<Record<number, number>> = {};
-  if (m) for (const h of HORIZONS) lossByH[h] = Math.min(0.5, (lossPct / 100) * (m[String(h)] ?? 1));
-  const st: Storage = { loss: lossPct / 100, rent, rate: ratePct / 100, ...(m ? { lossByH } : {}) };
-  return { st, rentFrom, farmers, lossSrc: o?.loss_src ?? "estimate", mult: m ? m["12"] ?? null : null, weather };
+  if (m || g) for (const h of HORIZONS) lossByH[h] = Math.min(0.5, (lossPct / 100) * (m?.[String(h)] ?? 1) * (g?.[String(h)] ?? 1));
+  const st: Storage = { loss: lossPct / 100, rent, rate: ratePct / 100, ...(m || g ? { lossByH } : {}) };
+  return { st, rentFrom, farmers, lossSrc: o?.loss_src ?? "estimate", mult: m ? m["12"] ?? null : null, growth12: g?.["12"] ?? 1, weather };
 }
