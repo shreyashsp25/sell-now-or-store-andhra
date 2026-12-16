@@ -24,7 +24,7 @@ function Public({ children }: { children: React.ReactNode }) {
 }
 
 function Gate() {
-  const { ready, session, recovering, clearRecovery } = useAuth();
+  const { ready, session, recovering, clearRecovery, guest } = useAuth();
   const { chosen } = useT();
   if (!configured) return <div className="content"><Notice kind="err">The app is not connected to its database. · యాప్ డేటాబేస్‌కు కనెక్ట్ కాలేదు.</Notice></div>;
   if (!ready) return <Spinner />;
@@ -34,14 +34,14 @@ function Gate() {
     <Routes>
       <Route path="/privacy" element={<Public><Privacy /></Public>} />
       <Route path="/delete-account" element={<Public><DeleteAccount /></Public>} />
-      {!session ? <Route path="*" element={<Auth />} /> : (
+      {!session && !guest ? <Route path="*" element={<Auth />} /> : (
         <Route element={<Layout />}>
           <Route index element={<Today />} />
           <Route path="prices" element={<Prices />} />
           <Route path="records" element={<Records />} />
           <Route path="report" element={<Report />} />
           <Route path="profile" element={<Profile />} />
-          <Route path="admin" element={<Admin />} />
+          <Route path="admin" element={guest ? <Navigate to="/" replace /> : <Admin />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       )}

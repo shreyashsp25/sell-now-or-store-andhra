@@ -1,3 +1,5 @@
+import { useAuth } from "../lib/auth";
+import { JoinCard } from "../components/JoinCard";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase, errKey } from "../lib/supabase";
@@ -21,6 +23,12 @@ export function adviceText(rec: string, t: (k: Key, v?: Record<string, string | 
 }
 
 export default function Records() {
+  const { guest } = useAuth();
+  if (guest) return <div className="stack"><JoinCard why="joinWhyList" /></div>;
+  return <RecordsInner />;
+}
+
+function RecordsInner() {
   const { t, lang } = useT();
   const [idx, setIdx] = useState<Index | null>(null);
   const [dec, setDec] = useState<Decision[] | null>(null);

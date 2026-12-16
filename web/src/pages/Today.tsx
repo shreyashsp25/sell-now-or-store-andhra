@@ -14,6 +14,7 @@ import Chart from "../components/Chart";
 import { LedTicker, Sack, Signboard, Tarazu } from "../components/Art";
 import { cropIcon } from "../lib/crops";
 import { IosInstallHint } from "../components/IosInstallHint";
+import { JoinCard } from "../components/JoinCard";
 import { ownKey, ownRents, setOwnRent, storageFor, type StorageInfo } from "../lib/storage";
 import type { DistrictWeather } from "../lib/data";
 
@@ -26,7 +27,7 @@ export function storageOptions(idx: Index, kind: string | null): Record<string, 
 
 export default function Today() {
   const { t, lang } = useT();
-  const { profile, session } = useAuth();
+  const { profile, session, guest } = useAuth();
   const [sel, setSel] = useSelection();
   const [idx, setIdx] = useState<Index | null>(null);
   const [doc, setDoc] = useState<CropDoc | null>(null);
@@ -212,6 +213,7 @@ export default function Today() {
             gain={d ? Math.round(d.best.gainPerQ * qty * 100) / 100 : null}
             forecast={f ? Object.fromEntries(HORIZONS.map((h) => [`${h}w`, { price: Math.round(P * Math.exp(f.fc[h].mid)), low: Math.round(P * Math.exp(f.fc[h].q10)), high: Math.round(P * Math.exp(f.fc[h].q90)) }])) : {}} />}
 
+          {f && guest && <JoinCard why="joinWhySave" compact />}
           {f && (
             <button type="button" className="btn btn-ghost details-btn" onClick={() => setDetails(!details)} aria-expanded={details}>
               {details ? "▲ " + t("hideDetails") : "▼ " + t("showDetails")}

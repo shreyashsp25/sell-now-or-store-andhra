@@ -360,3 +360,14 @@ html[lang="te"] .ios-hint { line-height: 1.7; }
 .wx-row b { display: block; line-height: 1.6; }
 .wx-row .small { line-height: 1.6; margin-top: 2px; }
 .wx p, .wx .tiny { line-height: 1.6; }
+
+/* try first (guest) */
+.try-card { display: grid; gap: 8px; text-align: center; }
+.try-btn { font-size: 1.1em; padding: 14px 16px; white-space: normal; line-height: 1.4; }
+.try-card p { margin: 0; line-height: 1.6; }
+.or-line { display: flex; align-items: center; gap: 10px; color: #8a7a60; margin: 4px 0; }
+.or-line::before, .or-line::after { content: ""; flex: 1; border-top: 1px solid #d8ccb4; }
+.guest-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: center; padding: 8px 12px; background: #fff3d6; border-bottom: 1px solid #ecd59c; font-size: .92em; line-height: 1.6; text-align: center; }
+.join-card { border: 2px dashed #c9a24a; }
+.join-why { margin: 0 0 6px; font-weight: 600; line-height: 1.6; }
+.join-list { margin: 0 0 8px; padding-left: 20px; line-height: 1.7; }

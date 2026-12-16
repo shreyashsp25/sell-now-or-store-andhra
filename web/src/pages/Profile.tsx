@@ -1,3 +1,4 @@
+import { JoinCard } from "../components/JoinCard";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase, errKey } from "../lib/supabase";
@@ -15,7 +16,7 @@ export default function Profile() {
   const { t, lang, setLang } = useT();
   const [big, setBigState] = useState(() => localStorage.getItem("textSize") === "big");
   const setBig = (b: boolean) => { localStorage.setItem("textSize", b ? "big" : "normal"); document.documentElement.classList.toggle("big-text", b); setBigState(b); };
-  const { profile, session, reloadProfile, signOut } = useAuth();
+  const { profile, session, reloadProfile, signOut, guest } = useAuth();
   const [idx, setIdx] = useState<Index | null>(null);
   const [f, setF] = useState({ full_name: "", phone: "", district: "", village: "", farm_acres: "", main_crops: [] as string[] });
   const [msg, setMsg] = useState<Msg>(null);
@@ -52,6 +53,10 @@ export default function Profile() {
           <button className={big ? "on" : ""} onClick={() => setBig(true)}><b>అ A</b> {t("bigText")}</button>
         </div>
       </Card>
+      {guest ? <>
+        <JoinCard why="joinWhyProfile" />
+        <Card><div className="row-btns"><Link className="btn btn-plain" to="/privacy">{t("privacy")}</Link></div></Card>
+      </> : <>
       <Card title={t("myDetails")} sub={mobileOf(session?.user.email) ? `📱 +91 ${mobileOf(session?.user.email)}` : session?.user.email}>
         <div className="grid2">
           <Field label={t("fullName")}><Input value={f.full_name} maxLength={80} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></Field>
@@ -78,6 +83,7 @@ export default function Profile() {
         </div>
         <DeleteAccountBox />
       </Card>
+      </>}
       <p className="muted tiny center">Mandi Desk AP 3.0 · {t("about")}</p>
     </div>
   );

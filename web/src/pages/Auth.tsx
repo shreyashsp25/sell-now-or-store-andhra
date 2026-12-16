@@ -1,3 +1,4 @@
+import { useAuth } from "../lib/auth";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase, errKey } from "../lib/supabase";
@@ -52,7 +53,8 @@ function PinHelp({ mobile }: { mobile: string }) {
 export default function Auth() {
   const { t, lang, setLang } = useT();
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const { startGuest } = useAuth();
+  const [mode, setMode] = useState<"in" | "up">(() => { const m = sessionStorage.getItem("authMode"); sessionStorage.removeItem("authMode"); return m === "up" ? "up" : "in"; });
   const [f, setF] = useState({ mobile: "", pin: "", name: "", district: "", agree: false });
   const [show, setShow] = useState(false);
   const [forgot, setForgot] = useState(false);
@@ -94,6 +96,11 @@ export default function Auth() {
         <p>{t("tagline")}</p>
       </div>
       <IosInstallHint />
+      <section className="card try-card">
+        <button type="button" className="btn btn-primary try-btn" onClick={() => { startGuest(); navigate("/", { replace: true }); }}>👀 {t("tryFirst")}</button>
+        <p className="small">{t("tryFirstSub")}</p>
+      </section>
+      <div className="or-line"><span>{t("orAccount")}</span></div>
       <form className="card auth-card" onSubmit={submit} noValidate>
         <div className="seg wide" role="tablist">
           <button type="button" role="tab" aria-selected={mode === "in"} className={mode === "in" ? "on" : ""} onClick={() => go("in")}>{t("signIn")}</button>

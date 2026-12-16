@@ -151,6 +151,10 @@ useful?" (counted in Admin); bigger letters (Me → Letter size). A field-test k
 The original analysis dashboard (`dashboard/app.py`, https://sell-now-or-store-andhra.streamlit.app) stays for the project and viva:
 back-tests, past weeks and the full notebook results, with email accounts.
 
+### Try first, no account needed
+
+On the first screen a farmer can tap **"Try the app first (no account needed)"**. As a guest they get today's advice, mandi prices, MSP, weather, storage costs and details for every crop, and nothing is stored on the server (only a daily count of guest visits, with no personal data: `supabase/guest_counts.sql`). Saving advice, "My list" and telling prices or rents ask them to create a free account. Their crop, district and storage choices carry over when they join.
+
 ### Storage costs: research, weather and local rents
 
 Storage loss and rent are no longer fixed guesses. For each crop, district and storage choice the app uses:

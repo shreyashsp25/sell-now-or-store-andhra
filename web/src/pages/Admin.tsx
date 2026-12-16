@@ -17,12 +17,16 @@ export default function Admin() {
   const [ov, setOv] = useState<Row | null>(null);
   const [feed, setFeed] = useState<Row | null>(null);
   const [profiles, setProfiles] = useState<Row[]>([]);
+  const [guests, setGuests] = useState<number | null>(null);
   const [err, setErr] = useState<Key | null>(null);
   const load = useCallback(async () => {
     const [a, b, c] = await Promise.all([supabase.from("admin_overview").select("*").maybeSingle(), supabase.rpc("price_feed_status"),
       supabase.from("profiles").select("*").order("created_at", { ascending: false }).limit(5000)]);
     if (a.error) return setErr(errKey(a.error));
     setOv(a.data); setFeed(b.data ?? null); setProfiles(c.data ?? []);
+    const since = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+    const g = await supabase.from("guest_counts").select("n").gte("day", since);
+    setGuests(g.error ? null : (g.data ?? []).reduce((x: number, r: Row) => x + Number(r.n), 0));
   }, []);
   useEffect(() => { if (isAdmin) load(); }, [isAdmin, load]);
   const who = useMemo(() => Object.fromEntries(profiles.map((p) => [p.id, `${p.full_name ?? ""} ${mobileOf(p.email) ?? p.email ?? ""}`.trim()])), [profiles]);
@@ -37,6 +41,7 @@ export default function Admin() {
           <Stat label={t("activeWeek")} value={ov.active_users_7d} /><Stat label={t("savedAdvice")} value={ov.saved_decisions} />
           <Stat label={t("pricesTold")} value={ov.price_reports} /><Stat label={t("toCheck")} value={ov.pending_reports} tone={ov.pending_reports ? "neg" : undefined} />
           <Stat label={t("feedbackN")} value={ov.feedback} />
+          {guests !== null && <Stat label={t("guestsWeek")} value={guests} />}
         </div>
         {feed && <Notice kind={feed.last_error ? "warn" : "ok"}>{t("livePricesStatus", { day: feed.latest_day ?? "–",
           week: Number(feed.rows_last_7_days).toLocaleString("en-IN"), total: Number(feed.rows_total).toLocaleString("en-IN") })}

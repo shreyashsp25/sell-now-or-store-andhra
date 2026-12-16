@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { loadCrop, loadIndex, type Index } from "../lib/data";
 import { districtSeries, median, type CropDoc } from "../lib/forecast";
 import { supabase, errKey } from "../lib/supabase";
-import { logEvent } from "../lib/auth";
+import { logEvent, useAuth } from "../lib/auth";
+import { JoinCard } from "../components/JoinCard";
 import { useSelection } from "../lib/selection";
 import { useT, type Key } from "../lib/i18n";
 import { cropIcon } from "../lib/crops";
@@ -15,6 +16,12 @@ import { useRef } from "react";
 interface Approved { crop: string; district: string; market: string; report_date: string; price_rs_q: number }
 
 export default function Report() {
+  const { guest } = useAuth();
+  if (guest) return <div className="stack"><JoinCard why="joinWhyReport" /></div>;
+  return <ReportInner />;
+}
+
+function ReportInner() {
   const { t, lang } = useT();
   const [sel] = useSelection();
   const [idx, setIdx] = useState<Index | null>(null);
