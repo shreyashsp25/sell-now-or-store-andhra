@@ -3,7 +3,8 @@ name: Daily health check
 # Every morning: is the price feed arriving, did the retrain publish, is the app online, is the MSP table current?
 # On a problem the run fails (GitHub e-mails the owner) and an issue labelled "health" is opened or updated with
 # what to fix (see MAINTENANCE.md). When everything is healthy again the issue is closed automatically.
-# Calling Supabase every day also keeps the free project from pausing for inactivity.
+# Calling Supabase every day also keeps the free project from pausing for inactivity, and the first step keeps
+# GitHub from switching the scheduled jobs off (it does that after 60 days without a commit in a public repository).
 on:
   schedule:
     - cron: "47 3 * * *"          # 09:17 IST, after the 07:00 price fetch
@@ -12,11 +13,18 @@ on:
 permissions:
   contents: read
   issues: write
+  actions: write          # to keep the scheduled workflows switched on
 
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - name: Keep the daily jobs switched on (GitHub's 60-day rule)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for wf in app.yml health.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable" && echo "$wf: on"
+          done
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }

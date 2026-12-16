@@ -10,6 +10,10 @@ The app runs by itself. Every day, without anyone doing anything:
 | 09:17 | **Health check**: feed, retrain, app, MSP table | GitHub Actions `Daily health check` |
 | 20:30 | Retrain all models, test, publish the web app | GitHub Actions `Mandi Desk app` |
 
+GitHub switches off scheduled workflows after 60 days without a commit in a public repository; the health check
+re-enables both workflows every morning, so this does not happen. If GitHub ever e-mails "scheduled workflows will be
+disabled", open *Actions → Daily health check → Run workflow* once.
+
 **You only act when GitHub e-mails you** (a failed run, or an issue labelled `health`). The issue says what is wrong;
 find the matching heading below. The issue closes itself when the next check is healthy.
 
