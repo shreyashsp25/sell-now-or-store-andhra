@@ -22,7 +22,7 @@ export function sky(code: number): Sky {
 const cache = new Map<string, { at: number; w: LiveWeather }>();
 const FRESH = 15 * 60 * 1000;
 
-export async function liveWeather(district: string, timeoutMs = 6000): Promise<LiveWeather | null> {
+async function once(district: string, timeoutMs: number): Promise<LiveWeather | null> {
   const c = COORDS[district];
   if (!c) return null;
   const hit = cache.get(district);
@@ -43,4 +43,15 @@ export async function liveWeather(district: string, timeoutMs = 6000): Promise<L
     cache.set(district, { at: Date.now(), w });
     return w;
   } catch { return null; } finally { clearTimeout(timer); }
+}
+
+/** Asks up to 3 times (slow mobile networks, a busy weather server) before giving up. */
+export async function liveWeather(district: string): Promise<LiveWeather | null> {
+  for (const [wait, timeout] of [[0, 10000], [3000, 12000], [8000, 15000]] as const) {
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+    const w = await once(district, timeout);
+    if (w) return w;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+  }
+  return null;
 }

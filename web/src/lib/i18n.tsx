@@ -113,6 +113,8 @@ const T = {
   wxRainChance: ["rain chance today {p}%", "ఈ రోజు వర్షం అవకాశం {p}%"],
   wxUpdated: ["now, at {at}", "ఇప్పుడు, {at}కి"],
   wxNowOffline: ["Live weather needs internet. This week's forecast is below.", "ప్రస్తుత వాతావరణానికి ఇంటర్నెట్ కావాలి. ఈ వారం అంచనా కింద ఉంది."],
+  wxNowLoading: ["Getting the weather now…", "ప్రస్తుత వాతావరణం తెస్తున్నాం…"],
+  wxNowFailed: ["Live weather is not available right now. This week's forecast is below.", "ప్రస్తుత వాతావరణం ఇప్పుడు అందుబాటులో లేదు. ఈ వారం అంచనా కింద ఉంది."],
   wxWeekShort: ["This week", "ఈ వారం"],
   sky_clear: ["Clear sky", "ఆకాశం నిర్మలంగా"], sky_cloudy: ["Cloudy", "మేఘావృతం"], sky_fog: ["Fog", "పొగమంచు"],
   sky_drizzle: ["Light rain", "చిరుజల్లులు"], sky_rain: ["Raining", "వర్షం పడుతోంది"], sky_storm: ["Thunderstorm", "ఉరుములతో వర్షం"],

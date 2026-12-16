@@ -231,12 +231,14 @@ export default function Today() {
 function WeatherStrip({ w, place, district, durable }: { w: DistrictWeather; place: string; district: string; durable: boolean }) {
   const { t } = useT();
   const [now, setNow] = useState<LiveWeather | null>(null);
+  const [tried, setTried] = useState(false);
   useEffect(() => {
-    let on = true; setNow(null);
-    const get = () => liveWeather(district).then((x) => { if (on && x) setNow(x); });
+    let on = true; setNow(null); setTried(false);
+    const get = () => liveWeather(district).then((x) => { if (!on) return; if (x) setNow(x); setTried(true); });
     get();
     const timer = setInterval(get, 15 * 60 * 1000);                 // keep it fresh while the screen stays open
-    return () => { on = false; clearInterval(timer); };
+    addEventListener("online", get);                                // back online: ask again
+    return () => { on = false; clearInterval(timer); removeEventListener("online", get); };
   }, [district]);
   const k = w.week;
   const alerts = w.alerts.filter((a) => ["rain", "humid", "heat"].includes(a));
@@ -250,7 +252,7 @@ function WeatherStrip({ w, place, district, durable }: { w: DistrictWeather; pla
     <section className={`wx ${alerts.length ? "wx-warn" : ""}`} aria-label={t("wxTitle")}>
       <b>{t("wxNowTitle", { place })}</b>
       {now ? <div className="wx-now"><span className="wx-temp">{Math.round(now.t)}°C</span><span className="small">{nowLine}<br /><span className="muted tiny">{t("wxUpdated", { at })}</span></span></div>
-        : <div className="small muted">{t("wxNowOffline")}</div>}
+        : <div className="small muted">{!tried ? t("wxNowLoading") : navigator.onLine ? t("wxNowFailed") : t("wxNowOffline")}</div>}
       <div className="small"><b>{t("wxWeekShort")}:</b> {weekLine}</div>
       {durable && alerts.map((a) => <p key={a} className="wx-alert">{t(`wxAlert_${a}` as Key)}</p>)}
       <div className="muted tiny">{t("wxSource")}</div>
