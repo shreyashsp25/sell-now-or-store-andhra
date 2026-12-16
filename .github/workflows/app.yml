@@ -97,7 +97,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: web-dist, path: web/dist }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: "21" }
+        with:
+          distribution: temurin
+          java-version: "21"
+          # keep Gradle's downloads between builds: Maven Central often answers GitHub's machines with
+          # "429 Too Many Requests", and a cache means most builds download (almost) nothing
+          cache: gradle
+          cache-dependency-path: |
+            web/android/**/*.gradle*
+            web/android/**/gradle-wrapper.properties
       - uses: actions/setup-node@v4
         with: { node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json }
       - name: Android SDK 37 (uses the SDK already on the runner)
@@ -118,8 +126,13 @@ jobs:
         run: |
           echo "${{ secrets.MANDI_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
           export MANDI_KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
-          # retry once: Maven/Gradle downloads sometimes fail for a moment (HTTP 429 or a timeout)
-          ./gradlew --no-daemon bundleRelease assembleRelease || { sleep 60; ./gradlew --no-daemon bundleRelease assembleRelease; }
+          # up to 3 tries, waiting longer each time: downloads sometimes fail for a while (HTTP 429 or a timeout)
+          for wait in 0 90 240; do
+            sleep $wait
+            if ./gradlew --no-daemon bundleRelease assembleRelease; then built=1; break; fi
+            echo "Gradle failed, trying again in a moment"
+          done
+          [ -n "$built" ] || { rm -f "$RUNNER_TEMP/upload.jks"; exit 1; }
           rm -f "$RUNNER_TEMP/upload.jks"
           mkdir -p ../../out
           cp app/build/outputs/bundle/release/app-release.aab ../../out/MandiDeskAP-play-store.aab
