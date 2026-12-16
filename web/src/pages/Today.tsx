@@ -22,8 +22,10 @@ import { liveWeather, sky, type LiveWeather } from "../lib/liveWeather";
 const DAY = 86400000;
 const NO_COSTS = "No costs (price effect only)";
 
-export function storageOptions(idx: Index, kind: string | null): Record<string, [number, number, number]> {
-  return { ...(idx.storage_sets[kind ?? "Durable"] ?? idx.storage_sets.Durable), [NO_COSTS]: [0, 0, 0] };
+/** Storage choices for the crop: its own research numbers when the crop file has them (older data: the shared table). */
+export function storageOptions(idx: Index, kind: string | null, doc?: CropDoc | null): Record<string, [number, number, number]> {
+  const own = doc?.storage ? Object.fromEntries(Object.entries(doc.storage).map(([o, v]) => [o, [v.loss, v.rent, v.rate] as [number, number, number]])) : null;
+  return { ...(own ?? idx.storage_sets[kind ?? "Durable"] ?? idx.storage_sets.Durable), [NO_COSTS]: [0, 0, 0] };
 }
 
 export default function Today() {
@@ -69,7 +71,7 @@ export default function Today() {
     return shown.reduce((a, d) => (districtSeries(doc, d).length > districtSeries(doc, a).length ? d : a), shown[0]);
   }, [doc, idx, sel.district, profile]);
 
-  const options = useMemo(() => (idx && crop ? storageOptions(idx, crop.storage_type) : {}), [idx, crop]);
+  const options = useMemo(() => (idx && crop ? storageOptions(idx, crop.storage_type, doc?.crop === crop.name ? doc : null) : {}), [idx, crop, doc]);
   const storageName = sel.storage && options[sel.storage] ? sel.storage : Object.keys(options)[0];
   const [own, setOwn] = useState(ownRents);
   useEffect(() => { const on = () => setOwn(ownRents()); addEventListener("ownrents", on); return () => removeEventListener("ownrents", on); }, []);

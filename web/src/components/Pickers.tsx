@@ -64,14 +64,16 @@ export function Stepper({ value, onChange, step = 5, min = 1, max = 100000, unit
 }
 
 /** Storage choice as a short list with pictures. */
-export function StoragePicker({ options, value, onChange }: { options: Record<string, [number, number, number]>; value: string; onChange: (s: string) => void }) {
+const fmtLoss = (x: number) => (x < 0.1 ? x.toFixed(3) : x < 1 ? x.toFixed(2) : x.toFixed(1)).replace(/\.?0+$/, "") || "0";
+
+export function StoragePicker({ options, value, onChange, rentOnly = false }: { options: Record<string, [number, number, number]>; value: string; onChange: (s: string) => void; rentOnly?: boolean }) {
   const { t } = useT();
   return (
     <div className="choices" role="radiogroup">
       {Object.entries(options).filter(([n]) => !n.startsWith("No costs")).map(([n, [loss, rent]]) => (
         <button type="button" key={n} role="radio" aria-checked={n === value} className={`choice ${n === value ? "on" : ""}`} onClick={() => onChange(n)}>
           <span className="choice-ic" aria-hidden>{STORAGE_ICON[n] ?? "📦"}</span>
-          <span><b>{storageLabel(t, n)}</b><small>{t("stLoss", { loss, rent })}</small></span>
+          <span><b>{storageLabel(t, n)}</b><small>{rentOnly ? t("stRentOnly", { rent }) : t("stLoss", { loss: fmtLoss(loss), rent })}</small></span>
         </button>))}
     </div>
   );

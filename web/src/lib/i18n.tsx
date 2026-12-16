@@ -163,6 +163,7 @@ const T = {
   "st:Farm storage": ["On the farm", "పొలంలో"], "st:Farm ventilated storage": ["Farm shed with air", "గాలి వచ్చే పొలం షెడ్"],
   "st:Well-managed storage": ["Good storage shed", "మంచి నిల్వ షెడ్"], "st:Farm heap": ["Heap on the farm", "పొలంలో కుప్ప"],
   "st:No costs (price effect only)": ["No costs (price only)", "ఖర్చులు లేకుండా (ధర మాత్రమే)"],
+  stRentOnly: ["usual rent ₹{rent} a month", "మామూలు అద్దె నెలకు ₹{rent}"],
   stLoss: ["loses {loss}% a month · rent ₹{rent} a month", "నెలకు {loss}% నష్టం · నెలకు అద్దె ₹{rent}"],
   // money, MSP, safer advice
   moneyWhen: ["When do you need the money?", "డబ్బు ఎప్పుడు కావాలి?"],

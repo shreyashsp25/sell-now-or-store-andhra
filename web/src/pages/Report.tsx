@@ -149,7 +149,7 @@ function RentForm({ idx }: { idx: Index }) {
       <Card title={t("rentFormTitle")} sub={t("rentFormSub")}>
         <Field label={t("rentKind")}><Select value={kind} onChange={(e) => { setKind(e.target.value); setOption(""); }}>
           {kinds.map((k) => <option key={k} value={k}>{t(`kind:${k}` as Key)}</option>)}</Select></Field>
-        <StoragePicker options={paid} value={opt} onChange={setOption} />
+        <StoragePicker options={paid} value={opt} onChange={setOption} rentOnly />
         <div className="grid2">
           <Field label={t("rentDistrict")}><Select value={district} onChange={(e) => setDistrict(e.target.value)}>
             <option value="">{t("choose")}</option>{districts.map((d) => <option key={d} value={d}>{distName(d)}</option>)}</Select></Field>
