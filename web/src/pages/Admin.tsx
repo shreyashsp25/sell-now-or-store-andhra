@@ -7,8 +7,8 @@ import { Button, Card, Field, Input, Notice, Select, Spinner, Stat } from "../co
 import { loadSupport, saveSupport, digits10 } from "../lib/support";
 
 type Row = Record<string, any>;
-type Tab = "pricesTold" | "rentsTold" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
-const TABS: Tab[] = ["pricesTold", "rentsTold", "farmers", "savedAdvice", "feedbackN", "activity"];
+type Tab = "pricesTold" | "rentsTold" | "susTitle" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
+const TABS: Tab[] = ["pricesTold", "rentsTold", "susTitle", "farmers", "savedAdvice", "feedbackN", "activity"];
 
 export default function Admin() {
   const { t } = useT();
@@ -51,6 +51,7 @@ export default function Admin() {
       <div className="seg wide scroll">{TABS.map((x) => <button key={x} className={tab === x ? "on" : ""} onClick={() => setTab(x)}>{t(x)}</button>)}</div>
       {tab === "pricesTold" && <Reports who={who} onChange={load} />}
       {tab === "rentsTold" && <Reports who={who} onChange={load} table="storage_rents" />}
+      {tab === "susTitle" && <Suspicious />}
       {tab === "farmers" && <Farmers rows={profiles} me={session!.user.id} onChange={load} />}
       {tab === "savedAdvice" && <Simple table="saved_decisions" title="savedAdvice" who={who} cols={["created_at", "crop", "district", "decision_date", "price_rs_q", "quantity_q", "recommendation", "expected_gain_rs", "outcome_price_rs_q"]} />}
       {tab === "feedbackN" && <Simple table="feedback" title="feedbackN" who={who} cols={["created_at", "rating", "message"]} />}
@@ -203,6 +204,22 @@ function HelpContact() {
       </div>
       <Button onClick={save} busy={busy}>{t("save")}</Button>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+    </Card>
+  );
+}
+
+/** Mandi reports far from the usual price of the same crop + variety (robust check in the database, admins only). */
+function Suspicious() {
+  const { t, lang } = useT();
+  const [rows, setRows] = useState<{ arrival_date: string; market: string; district: string; crop: string; variety: string; modal_price: number; typical: number; ratio: number }[] | null>(null);
+  useEffect(() => { supabase.rpc("suspicious_prices", { days: 14 }).then(({ data }) => setRows(data ?? [])); }, []);
+  return (
+    <Card title={t("susTitle")} sub={t("susSub")}>
+      {rows == null ? <Spinner /> : !rows.length ? <p className="muted">{t("susNone")}</p> : (
+        <div className="table-wrap"><table className="tbl"><thead><tr><th>{t("date")}</th><th>Market</th><th>Crop</th><th>₹/q</th><th>Usual</th><th>×</th></tr></thead>
+          <tbody>{rows.map((r, i) => (
+            <tr key={i}><td>{dayLabel(r.arrival_date, lang, false)}</td><td>{r.market}<div className="muted tiny">{r.district}</div></td><td>{r.crop}<div className="muted tiny">{r.variety}</div></td>
+              <td>{inr(r.modal_price)}</td><td>{inr(r.typical)}</td><td className={r.ratio > 1 ? "pos" : "neg"}>{r.ratio}</td></tr>))}</tbody></table></div>)}
     </Card>
   );
 }

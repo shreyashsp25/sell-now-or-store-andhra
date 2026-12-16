@@ -3,13 +3,13 @@ import { supabase, configured } from "./supabase";
 import { normKey, type Index } from "./data";
 import { districtSeries, median, type CropDoc } from "./forecast";
 
-export interface LivePrice { market: string; district: string; oldDistrict: string | null; date: string; modal: number; min: number | null; max: number | null; variety: string }
+export interface LivePrice { market: string; district: string; oldDistrict: string | null; date: string; modal: number; min: number | null; max: number | null; variety: string; grade: string }
 
-export async function livePrices(crop: string, idx: Index, doc: CropDoc | null, days = 30): Promise<LivePrice[]> {
+export async function livePrices(crop: string, idx: Index, doc: CropDoc | null, days = 45): Promise<LivePrice[]> {
   if (!configured) return [];
   const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
   const { data, error } = await supabase.from("mandi_prices")
-    .select("market,district,arrival_date,modal_price,min_price,max_price,variety")
+    .select("market,district,arrival_date,modal_price,min_price,max_price,variety,grade")
     .eq("crop", crop).gte("arrival_date", since).gte("modal_price", 100)
     .order("arrival_date", { ascending: false }).limit(5000);
   if (error || !data) return [];
@@ -23,7 +23,7 @@ export async function livePrices(crop: string, idx: Index, doc: CropDoc | null, 
     market: String(r.market).replace(/\s+APMC$/, ""), district: r.district ?? "",
     oldDistrict: idx.market_district[normKey(r.market)] ?? idx.new_to_old[normKey(r.district ?? "")] ?? null,
     date: r.arrival_date, modal: Number(r.modal_price), min: r.min_price == null ? null : Number(r.min_price),
-    max: r.max_price == null ? null : Number(r.max_price), variety: r.variety ?? "",
+    max: r.max_price == null ? null : Number(r.max_price), variety: r.variety ?? "", grade: r.grade ?? "",
   }));
 }
 

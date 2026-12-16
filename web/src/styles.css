@@ -435,3 +435,25 @@ html[lang="te"] .login-top { font-family: var(--font-te); }
 .calc-line { border-bottom: 1px dashed #e6dcc7; padding-bottom: 8px; margin-bottom: 8px; display: grid; gap: 6px; }
 .calc-result .rows .row.big b { font-size: 1.25rem; }
 .calc-result .rows .row.net b { color: #2f6b3a; font-size: 1.4rem; }
+
+/* price movement, why, best mandi, alerts */
+.mv { display: grid; gap: 6px; }
+.mv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg2, #f5f3ee); line-height: 1.6; }
+.mv-row b { white-space: nowrap; }
+.mv-row.up b { color: #1b7a3a; } .mv-row.down b { color: #b3261e; } .mv-row.flat b { color: #666; }
+.why-btn { display: block; margin: 10px 0 4px; font-weight: 600; text-align: left; line-height: 1.6; }
+.why { margin: 6px 0 8px; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+.why li { padding: 6px 10px 6px 12px; border-left: 4px solid #bbb; line-height: 1.7; }
+.why li.up { border-color: #1b7a3a; } .why li.down { border-color: #b3261e; } .why li.info { border-color: #c79a2b; }
+.bm { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.bm li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--bg2, #f5f3ee); line-height: 1.6; }
+.bm li.home { outline: 2px solid #c79a2b55; }
+.bm .right { text-align: right; flex-shrink: 0; }
+.al-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.al-list li { display: flex; justify-content: space-between; gap: 10px; line-height: 1.6; }
+.al-hit { display: block; line-height: 1.7; }
+.stale { color: #b3261e; }
+.err { color: #b3261e; }
+.bm b { display: block; line-height: 1.7; }
+.bm .tiny { display: block; line-height: 1.75; margin-top: 2px; }
+.mv-row .tiny { line-height: 1.75; }

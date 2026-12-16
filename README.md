@@ -178,6 +178,14 @@ Storage loss and rent are no longer fixed guesses. For each crop, district and s
 
 Today shows the weather **right now** in the district (asked live from Open-Meteo each time the screen opens, refreshed every 15 minutes; only for showing) and the week's forecast with storage warnings (heavy rain, damp air, heat) and a "Storage costs here" card that says where each number comes from. Farmers tell rents in **Tell price → Tell a storage rent**; admins approve them in **Admin → Rents told**. Weather data: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
 
+### How the price moved, why, best mandi, alerts
+
+- **How the price moved**: change since the last report, in a week and in a month, from the farmer's district reports (and variety, if chosen), in the farmer's unit.
+- **Why did the price change?**: things seen in the reports, each labelled as an observation and not a proven cause: the same move across Andhra or only here, more or fewer mandis reporting, a different variety/grade mix, the usual seasonal move, below MSP, rain.
+- **Best mandi after transport**: the farmer types the vehicle hire per km; mandis are ranked by price minus the trip cost shared over the load. Distances are between district centres × 1.3, shown on screen.
+- **Price alerts**: above/below a price in any unit, saved to the account (or the phone for guests) and checked when the app opens.
+- **Admin, Suspicious prices**: reports over 2.5× or under 0.4× the 30-day median of the same crop and variety (`supabase/price_alerts.sql`).
+
 ## Folder structure
 
 ```

@@ -24,6 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   guestNow = ready && !session;
   useEffect(() => {                                     // count each device's first visit without an account, once
     if (!ready || session) return;
+    if (navigator.webdriver) return;                               // automated test browsers are not visitors
     try { if (localStorage.getItem("guestCounted") === "1") return; localStorage.setItem("guestCounted", "1"); } catch { return; }
     logGuest("guest_start");
   }, [ready, session]);

@@ -3,7 +3,7 @@ import { catalogFor, onlyVariety, varietyKey, varietyPrices, UNNAMED_KEY } from 
 import type { LivePrice } from "./live";
 
 const P = (market: string, old: string | null, date: string, modal: number, variety: string): LivePrice =>
-  ({ market, district: old ?? "X", oldDistrict: old, date, modal, min: modal - 100, max: modal + 100, variety });
+  ({ market, district: old ?? "X", oldDistrict: old, date, modal, min: modal - 100, max: modal + 100, variety, grade: "FAQ" });
 
 describe("varieties", () => {
   const defs = catalogFor("Paddy");

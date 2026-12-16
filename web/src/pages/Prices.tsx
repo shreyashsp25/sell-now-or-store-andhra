@@ -12,6 +12,8 @@ import Chart from "../components/Chart";
 import { VarietyCard } from "../components/VarietyCard";
 import { catalogFor, loadVarietyCatalog, onlyVariety, varietyKey, varietyPrices, UNNAMED_KEY } from "../lib/varieties";
 
+const ageDays = (iso: string) => Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 86400000));
+
 export default function Prices() {
   const { t, lang } = useT();
   const { profile } = useAuth();
@@ -74,7 +76,7 @@ export default function Prices() {
         {live === null ? <Spinner /> : latest.length === 0 ? <p className="muted">{t("noPricesRecent")}</p> : (
           <ul className="list">{latest.slice(0, 40).map((x, i) => (
             <li key={i} className={`item price-row ${x.oldDistrict === district ? "mine" : ""}`}>
-              <div><b>{x.market}</b><div className="muted tiny">{x.district} · {dayLabel(x.date, lang, false)}{vLabel(x.variety) && ` · ${vLabel(x.variety)}`}</div></div>
+              <div><b>{x.market}</b><div className="muted tiny">{x.district} · {dayLabel(x.date, lang, false)}{vLabel(x.variety) && ` · ${vLabel(x.variety)}`}{x.grade && x.grade !== "FAQ" && x.grade !== "Local" && ` · ${t("gradeWord")}: ${x.grade}`}{ageDays(x.date) > 3 && <span className="stale"> · {t("daysOld", { n: ageDays(x.date) })}</span>}</div></div>
               <div className="right"><b className="pr">{inr(x.modal)}</b><div className="muted tiny">{t("perQuintal")}</div></div>
             </li>))}</ul>
         )}

@@ -22,6 +22,7 @@ import { loadVarietyCatalog, onlyVariety, varietyPrices } from "../lib/varieties
 import { VarietyCard } from "../components/VarietyCard";
 import { UnitPicker, unitLabel, type UnitChoice } from "../components/UnitPicker";
 import { convertPrice, cropUnits, rupees, unit as mkUnit } from "../lib/units";
+import { AlertCard, AlertHits, BestMandiCard, MoveCard } from "../components/Market";
 
 const DAY = 86400000;
 const NO_COSTS = "No costs (price effect only)";
@@ -128,8 +129,24 @@ export default function Today() {
 
   if (err) return <Notice kind="err">{t(err)} <button className="link" onClick={() => location.reload()}>{t("retry")}</button></Notice>;
   if (!idx || !crop) return <Spinner label={t("loading")} />;
+
   const cropName = lang === "te" ? crop.te : crop.name;
   const distName = (x: string) => (lang === "te" && idx.district_te[x] ? idx.district_te[x] : x);
+  // price movement, "why", best mandi after transport and alerts: from the mandi reports of the chosen variety
+  const cal = doc && district ? (doc.calendar.district[district] ?? doc.calendar.state) : null;
+  const mo = new Date(date).getMonth();
+  const seasonalPct = cal && cal[mo] != null && cal[(mo + 1) % 12] != null ? ((cal[(mo + 1) % 12]! - cal[mo]!) / cal[mo]!) * 100 : null;
+  const rainAlert = !!(district && idx.weather?.districts?.[district]?.alerts?.includes("rain"));
+  const hereRows = district ? liveV.filter((x) => x.oldDistrict === district) : [];
+  const nowQ = vSel?.price ?? (allHere ? allHere.price : null);
+  const marketCards = doc && district && nearToday && (
+    <>
+      {hereRows.length > 0 && <MoveCard rows={hereRows} all={liveV} place={distName(district)} seasonalPct={seasonalPct} mspRsQ={mspOn(idx, crop.name, date)?.msp ?? null}
+        rainAlert={rainAlert} uc={uc} unitOk={unitOk} />}
+      <BestMandiCard rows={liveV} home={district} distName={distName} qtyQ={qty} uc={uc} unitOk={unitOk} />
+      <AlertCard crop={crop.name} cropName={cropName} variety={vSel && vSel.price != null ? vKey : null} varietyName={vName} uc={uc} unitOk={unitOk} nowQ={nowQ} />
+    </>
+  );
 
   // the advice in one sentence (also read aloud)
   let headline = "", sentence = "";
@@ -174,6 +191,7 @@ export default function Today() {
         </>}
       </Card>
 
+      <AlertHits cropName={(c) => (lang === "te" ? idx.crops.find((x) => x.name === c)?.te ?? c : c)} />
       {district && idx.weather?.districts?.[district] && <WeatherStrip w={idx.weather.districts[district]} place={distName(district)} district={district} durable={!crop.perishable && !pricesOnly} />}
 
       {doc && district && showVarieties && (
@@ -182,7 +200,7 @@ export default function Today() {
       )}
 
       {!doc || !district ? <Spinner label={t("loading")} /> : pricesOnly ? (
-        <PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={liveV} district={district} distName={distName} />
+        <><PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={liveV} district={district} distName={distName} />{marketCards}</>
       ) : (
         <>
           <Card>
@@ -228,6 +246,7 @@ export default function Today() {
             )}
             {f && f.gap > 0.25 && <p className="muted small">{t("oldData", { district: distName(district), months: Math.round(f.gap * 12) })}</p>}
           </Card>
+          {marketCards}
 
           {d && f && (
             <section className="patti verdict-patti" aria-live="polite">
