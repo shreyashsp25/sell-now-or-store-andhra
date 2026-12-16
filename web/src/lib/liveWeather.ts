@@ -1,0 +1,46 @@
+// Weather right now for the farmer's district, asked from Open-Meteo (free, no key, CC BY 4.0) when the screen opens.
+// Only for showing; the storage-loss numbers keep using the daily forecast in index.json so the advice stays steady.
+const COORDS: Record<string, [number, number]> = {
+  Srikakulam: [18.299, 83.898], Vijayanagaram: [18.117, 83.411], Visakhapatnam: [17.68, 83.202],
+  "East Godavari": [16.96, 82.238], "West Godavari": [16.713, 81.104], Krishna: [16.507, 80.647],
+  Guntur: [16.3, 80.457], Prakasam: [15.504, 80.045], Nellore: [14.45, 79.987], Kurnool: [15.829, 78.036],
+  Anantapur: [14.678, 77.608], Cuddapah: [14.48, 78.823], Chittor: [13.211, 79.096],
+};
+export interface LiveWeather { time: string; t: number; rh: number; rain: number; code: number; todayRain: number; todayMax: number; rainChance: number }
+export type Sky = "clear" | "cloudy" | "fog" | "drizzle" | "rain" | "storm";
+
+/** WMO weather code -> a simple word. */
+export function sky(code: number): Sky {
+  if (code >= 95) return "storm";
+  if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+  if (code >= 51 && code <= 57) return "drizzle";
+  if (code === 45 || code === 48) return "fog";
+  if (code >= 2) return "cloudy";
+  return "clear";
+}
+
+const cache = new Map<string, { at: number; w: LiveWeather }>();
+const FRESH = 15 * 60 * 1000;
+
+export async function liveWeather(district: string, timeoutMs = 6000): Promise<LiveWeather | null> {
+  const c = COORDS[district];
+  if (!c) return null;
+  const hit = cache.get(district);
+  if (hit && Date.now() - hit.at < FRESH) return hit.w;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${c[0]}&longitude=${c[1]}`
+    + "&current=temperature_2m,relative_humidity_2m,precipitation,weather_code"
+    + "&daily=precipitation_sum,temperature_2m_max,precipitation_probability_max&forecast_days=1&timezone=Asia%2FKolkata";
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const cur = j.current, d = j.daily;
+    if (!cur || typeof cur.temperature_2m !== "number") return null;
+    const w: LiveWeather = { time: String(cur.time), t: cur.temperature_2m, rh: cur.relative_humidity_2m, rain: cur.precipitation ?? 0, code: cur.weather_code ?? 0,
+      todayRain: d?.precipitation_sum?.[0] ?? 0, todayMax: d?.temperature_2m_max?.[0] ?? cur.temperature_2m, rainChance: d?.precipitation_probability_max?.[0] ?? 0 };
+    cache.set(district, { at: Date.now(), w });
+    return w;
+  } catch { return null; } finally { clearTimeout(timer); }
+}

@@ -166,7 +166,7 @@ Storage loss and rent are no longer fixed guesses. For each crop, district and s
 | Rent | CWC warehouse tariff (≈ ₹10/q/month), Guntur chilli cold stores (≈ ₹40/q/month); replaced by the **median rent told by farmers of the district** once 3 or more admin-approved reports exist (`supabase/storage_rents.sql`), or by the farmer's own rent ("My rent is different") |
 | Interest | 7 % a year (Kisan Credit Card crop loan) |
 
-Today shows the week's weather with storage warnings (heavy rain, damp air, heat) and a "Storage costs here" card that says where each number comes from. Farmers tell rents in **Tell price → Tell a storage rent**; admins approve them in **Admin → Rents told**. Weather data: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
+Today shows the weather **right now** in the district (asked live from Open-Meteo each time the screen opens, refreshed every 15 minutes; only for showing) and the week's forecast with storage warnings (heavy rain, damp air, heat) and a "Storage costs here" card that says where each number comes from. Farmers tell rents in **Tell price → Tell a storage rent**; admins approve them in **Admin → Rents told**. Weather data: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0).
 
 ## Folder structure
 

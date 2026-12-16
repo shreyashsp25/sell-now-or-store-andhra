@@ -382,3 +382,7 @@ html[lang="te"] .login-top { font-family: var(--font-te); }
 .appbar .lang.te-text, html[lang="te"] .login-top { padding-top: 9px; }
 .auth-hero .lang { display: inline-flex; align-items: center; justify-content: center; height: 40px; line-height: 1; padding-top: 0; padding-bottom: 0; }
 .auth-hero .lang.te-text { padding-top: 9px; }
+.wx > b { line-height: 1.6; }
+.wx-now { display: flex; align-items: center; gap: 12px; line-height: 1.6; padding: 6px 0; }
+.wx-temp { font-family: var(--font); font-size: 1.9rem; font-weight: 800; color: #1f5f8b; line-height: 1.6; flex-shrink: 0; }
+.wx .small { line-height: 1.6; }
