@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useT, storageLabel, groupLabel } from "../lib/i18n";
 import { cropIcon, STORAGE_ICON } from "../lib/crops";
-import { canSpeak, isNative, openVoiceInstall, speak } from "../lib/speak";
+import { canSpeak, isNative, openVoiceInstall, platform, speak } from "../lib/speak";
 import type { CropMeta } from "../lib/data";
 
 /** Crop chooser with pictures: shows the chosen crop; tap "Change" to see all crops as big tiles, in groups
@@ -94,8 +94,8 @@ export function Listen({ text }: { text: string }) {
       {help && (
         <div className="voice-help" role="status">
           <b>{t("noVoiceTitle", { language })}</b>
-          <p className="small">{t("noVoiceText", { language })}</p>
-          {isNative() && <button type="button" className="btn btn-ghost" onClick={() => openVoiceInstall()}>⬇️ {t("openVoice")}</button>}
+          <p className="small">{t(({ ios: "noVoiceTextIos", mac: "noVoiceTextMac", windows: "noVoiceTextWin" } as const)[platform() as "ios"] ?? "noVoiceText", { language })}</p>
+          {isNative() && platform() === "android" && <button type="button" className="btn btn-ghost" onClick={() => openVoiceInstall()}>⬇️ {t("openVoice")}</button>}
         </div>
       )}
     </div>

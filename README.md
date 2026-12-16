@@ -62,8 +62,18 @@ about 16,000 a year after. Models learn mainly from the well-reported years and 
 
 ## The farmer app: Mandi Desk AP
 
-**Web:** https://shreyashsp25.github.io/sell-now-or-store-andhra/ · **Android:** GitHub Releases (`MandiDeskAP.apk`; `MandiDeskAP-play-store.aab` for Google Play,
-see [PLAY_STORE.md](PLAY_STORE.md)) · works on laptops too (open the web link in Chrome or Edge → *Install app*).
+One app, on every device (GitHub → Releases has all the files, with install steps):
+
+| Device | How |
+|---|---|
+| Android | `MandiDeskAP.apk` (direct install) · `MandiDeskAP-play-store.aab` for Google Play ([PLAY_STORE.md](PLAY_STORE.md)) |
+| Windows | `MandiDeskAP-windows-setup.exe` (installer, works offline) |
+| Mac | `MandiDeskAP-mac.dmg` (Apple Silicon and Intel, works offline) |
+| iPhone / iPad | Web app in Safari → *Add to Home Screen* (the app shows how); native app and App Store: [IOS.md](IOS.md) |
+| Any browser | **https://shreyashsp25.github.io/sell-now-or-store-andhra/** |
+
+The Windows and Mac apps (`web/desktop/`, Electron) and the Android and iOS apps (`web/android/`, `web/ios/`, Capacitor)
+all run the same tested web app from inside the package, with the same accounts and live prices.
 
 Made for Andhra Pradesh farmers: **every word in Telugu or English** (chosen on the first screen), login with **mobile number + 6-digit PIN**
 (no email, no SMS cost), crops picked by picture, quantity with big − / + buttons, and **one clear answer** ("ఇప్పుడే అమ్మండి" /
@@ -144,7 +154,8 @@ back-tests, past weeks and the full notebook results, with email accounts.
 ## Folder structure
 
 ```
-├── web/                              Farmer app (React + TypeScript + Capacitor Android)
+├── web/                              Farmer app (React + TypeScript); web/android, web/ios (Capacitor), web/desktop (Windows/Mac)
+├── IOS.md                            iPhone: home-screen app, Xcode, App Store
 ├── pipeline/build_models.py          Daily retraining, crop tiers and model export for the app
 ├── pipeline/produce.py               All 91 Andhra mandi crops: Telugu names, groups, pictures
 ├── pipeline/extra_crops.py           Cleaning for crops beyond the 25 (repeats Notebooks 2-4)

@@ -1,0 +1,46 @@
+{
+  "name": "mandi-desk-ap",
+  "productName": "Mandi Desk AP",
+  "version": "3.0.0",
+  "description": "Sell now or store? Mandi prices and advice for Andhra Pradesh farmers, in Telugu and English.",
+  "author": "Janani Sree M and Shreyash Shanmukh Piriya",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "app": "node -e \"const fs=require('fs');fs.rmSync('app',{recursive:true,force:true});fs.cpSync('../dist','app',{recursive:true})\"",
+    "start": "npm run app && electron .",
+    "dist:win": "npm run app && electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "npm run app && electron-builder --mac dmg --universal --publish never",
+    "dist:linux": "npm run app && electron-builder --linux dir --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.team10.sellnoworstore.andhra.desktop",
+    "productName": "Mandi Desk AP",
+    "copyright": "Janani Sree M and Shreyash Shanmukh Piriya",
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": ["main.cjs", "app/**/*", "package.json"],
+    "artifactName": "MandiDeskAP-${os}-${arch}.${ext}",
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.business",
+      "icon": "build/icon.png",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "dmg": { "artifactName": "MandiDeskAP-mac.${ext}" },
+    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "nsis": {
+      "artifactName": "MandiDeskAP-windows-setup.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Mandi Desk AP"
+    },
+    "linux": { "target": "dir", "icon": "build/icon.png", "category": "Office" }
+  }
+}

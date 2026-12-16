@@ -344,3 +344,9 @@ html[lang="te"] .voice-help { line-height: 1.7; }
 /* long e-mail addresses wrap instead of running off a small screen */
 .notice, .pin-help, .doc a, .card a[href^="mailto:"] { overflow-wrap: anywhere; }
 .emails { list-style: none; padding: 0; margin: 6px 0; } .emails li { margin: 8px 0; line-height: 1.6; overflow-wrap: anywhere; }
+/* iPhone: add to home screen */
+.ios-hint { display: flex; gap: 10px; align-items: flex-start; background: #FFF8E6; border: 1px solid var(--line); border-left: 4px solid var(--leaf);
+  border-radius: 12px; padding: 10px 12px; margin: 10px 0; line-height: 1.5; color: var(--text); }
+html[lang="te"] .ios-hint { line-height: 1.7; }
+.ios-hint > span:first-child { font-size: 1.4rem; line-height: 1.2; } .ios-hint > span:nth-child(2) { flex: 1; }
+.ios-hint .link { font-size: 1.1rem; padding: 0 4px; min-height: 32px; }

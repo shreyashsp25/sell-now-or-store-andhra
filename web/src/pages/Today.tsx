@@ -13,6 +13,7 @@ import { CropPicker, Listen, Stepper, StoragePicker } from "../components/Picker
 import Chart from "../components/Chart";
 import { LedTicker, Sack, Signboard, Tarazu } from "../components/Art";
 import { cropIcon } from "../lib/crops";
+import { IosInstallHint } from "../components/IosInstallHint";
 
 const DAY = 86400000;
 const NO_COSTS = "No costs (price effect only)";
@@ -112,6 +113,7 @@ export default function Today() {
   return (
     <div className="stack">
       <Signboard />
+      <IosInstallHint />
       <FirstTimeGuide />
       <LedTicker />
       <Card className="inputs chalk">

@@ -5,6 +5,7 @@ import { useT, type Key } from "../lib/i18n";
 import { cleanMobile, loginId, validMobile, validPin } from "../lib/format";
 import { Button, Field, Input, Notice, PhoneInput, Select, Spinner } from "../components/ui";
 import { loadSupport, type Support } from "../lib/support";
+import { IosInstallHint } from "../components/IosInstallHint";
 import { AP_DISTRICTS } from "./districts";
 
 
@@ -92,6 +93,7 @@ export default function Auth() {
         <h1>{t("appName")}</h1>
         <p>{t("tagline")}</p>
       </div>
+      <IosInstallHint />
       <form className="card auth-card" onSubmit={submit} noValidate>
         <div className="seg wide" role="tablist">
           <button type="button" role="tab" aria-selected={mode === "in"} className={mode === "in" ? "on" : ""} onClick={() => go("in")}>{t("signIn")}</button>

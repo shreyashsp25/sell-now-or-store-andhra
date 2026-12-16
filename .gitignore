@@ -27,3 +27,6 @@ web/android/.gradle/
 *.jks
 *.keystore
 upload-key.env
+web/desktop/node_modules/
+web/desktop/app/
+web/desktop/release/

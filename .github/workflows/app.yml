@@ -137,13 +137,85 @@ jobs:
           mkdir -p ../../out
           cp app/build/outputs/bundle/release/app-release.aab ../../out/MandiDeskAP-play-store.aab
           cp app/build/outputs/apk/release/app-release.apk ../../out/MandiDeskAP.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: app-android, path: out/* }
+
+  desktop:
+    name: Build ${{ matrix.name }} app
+    needs: web
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.android)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest, script: "dist:win", file: release/MandiDeskAP-windows-setup.exe }
+          - { name: Mac, os: macos-latest, script: "dist:mac", file: release/MandiDeskAP-mac.dmg }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash, working-directory: web/desktop } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web-dist, path: web/dist }
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: web/desktop/package-lock.json }
+      - run: for wait in 0 60; do sleep $wait; npm ci && break; done
+      - run: npm version "3.${{ github.run_number }}.0" --no-git-tag-version --allow-same-version
+      - name: Build the installer (same app as the web and phone versions, works offline)
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+        run: for wait in 0 90; do sleep $wait; npm run ${{ matrix.script }} && break; done; test -f "${{ matrix.file }}"
+      - name: Check the Mac app is signed (ad-hoc, needed on Apple Silicon)
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach "${{ matrix.file }}" -mountpoint /tmp/mdk -nobrowse -quiet
+          codesign --verify --deep --strict "/tmp/mdk/Mandi Desk AP.app" && codesign -dv "/tmp/mdk/Mandi Desk AP.app" 2>&1 | grep -E "Signature|Identifier|Format"
+          lipo -archs "/tmp/mdk/Mandi Desk AP.app/Contents/MacOS/Mandi Desk AP"
+          hdiutil detach /tmp/mdk -quiet
+      - uses: actions/upload-artifact@v4
+        with: { name: "app-${{ matrix.name }}", path: "web/desktop/${{ matrix.file }}" }
+
+  ios:
+    name: Check iOS build
+    needs: web
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.android)
+    runs-on: macos-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: web-dist, path: web/dist }
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci && npx cap sync ios
+      - name: Compile for the iPhone simulator (no Apple account needed; see IOS.md for real iPhones)
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -25
+
+  release:
+    name: Publish release
+    needs: [android, desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "app-*", path: out, merge-multiple: true }
+      - run: ls -la out
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: app-v3.${{ github.run_number }}
           name: Mandi Desk AP 3.${{ github.run_number }}
           body: |
             **Mandi Desk AP** · Telugu and English · mobile number + PIN login · live mandi prices · models retrained daily.
-            - **MandiDeskAP.apk**: install directly on an Android phone (allow "install unknown apps").
-            - **MandiDeskAP-play-store.aab**: upload this to Google Play Console.
-            - Web app: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+            By Janani Sree M and Shreyash Shanmukh Piriya.
+
+            | Device | File | How to install |
+            |---|---|---|
+            | Android phone | **MandiDeskAP.apk** | Download and open it; allow "install unknown apps" when asked. If Play Protect warns, tap *More details → Install anyway*. |
+            | Windows PC | **MandiDeskAP-windows-setup.exe** | Run it. If "Windows protected your PC" appears, click *More info → Run anyway*. |
+            | Mac (Apple Silicon and Intel) | **MandiDeskAP-mac.dmg** | Open it and drag *Mandi Desk AP* to *Applications*. First open: if macOS blocks it, open *System Settings → Privacy & Security* and click *Open Anyway*. |
+            | iPhone / iPad | – | Open the web app below in **Safari** → *Share* → *Add to Home Screen*. (App Store: see IOS.md.) |
+            | Google Play | **MandiDeskAP-play-store.aab** | Upload in Play Console (see PLAY_STORE.md). |
+
+            Web app (any device): https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
           files: out/*
