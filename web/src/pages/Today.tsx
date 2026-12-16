@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { loadCrop, loadIndex, normKey, type Index } from "../lib/data";
-import { breakEven, decide, districtSeries, farmerForecast, HORIZONS, receipt, type CropDoc, type Horizon, type Forecast, type Storage } from "../lib/forecast";
+import { activeDistricts, breakEven, decide, districtSeries, farmerForecast, HORIZONS, receipt, type CropDoc, type Horizon, type Forecast, type Storage } from "../lib/forecast";
 import { latestIn, livePrices, type LivePrice } from "../lib/live";
 import { useSelection } from "../lib/selection";
 import { useT, type Key } from "../lib/i18n";
@@ -12,7 +12,7 @@ import { Button, Card, Field, Input, Notice, Select, Spinner } from "../componen
 import { CropPicker, Listen, Stepper, StoragePicker } from "../components/Pickers";
 import Chart from "../components/Chart";
 import { LedTicker, Sack, Signboard, Tarazu } from "../components/Art";
-import { CROP_ICON } from "../lib/crops";
+import { cropIcon } from "../lib/crops";
 
 const DAY = 86400000;
 const NO_COSTS = "No costs (price effect only)";
@@ -57,10 +57,11 @@ export default function Today() {
 
   const district = useMemo(() => {
     if (!doc || !idx) return null;
-    if (sel.district && doc.codes.includes(sel.district)) return sel.district;
+    const shown = activeDistricts(doc);
+    if (sel.district && shown.includes(sel.district)) return sel.district;
     const mine = profile?.district ? idx.new_to_old[normKey(profile.district)] : undefined;
-    if (mine && doc.codes.includes(mine)) return mine;
-    return doc.codes.reduce((a, d) => (districtSeries(doc, d).length > districtSeries(doc, a).length ? d : a), doc.codes[0]);
+    if (mine && shown.includes(mine)) return mine;
+    return shown.reduce((a, d) => (districtSeries(doc, d).length > districtSeries(doc, a).length ? d : a), shown[0]);
   }, [doc, idx, sel.district, profile]);
 
   const options = useMemo(() => (idx && crop ? storageOptions(idx, crop.storage_type) : {}), [idx, crop]);
@@ -71,10 +72,11 @@ export default function Today() {
   const nearToday = Math.abs(Date.parse(date) - Date.parse(todayIso())) <= 3 * DAY;
   const liveHere = district && nearToday ? latestIn(live, district) : null;
 
+  const pricesOnly = doc?.tier === "prices" || crop?.tier === "prices";
   const base = useMemo(() => {
-    if (!doc || !district) return null;
+    if (!doc || !district || pricesOnly) return null;
     try { return farmerForecast(doc, district, date, 1000); } catch { return null; }
-  }, [doc, district, date]);
+  }, [doc, district, date, pricesOnly]);
   const autoPrice = liveHere ? Math.round(liveHere.price / 10) * 10 : base ? Math.round(base.normal / 10) * 10 : 0;
   const priceKey = `${crop?.name}|${district}|${date}`;
   const [priceFor, setPriceFor] = useState("");
@@ -83,7 +85,7 @@ export default function Today() {
 
   const P = Number(price);
   const valid = P >= 100 && P <= 100000 && (edited || priceFor === priceKey);
-  const f = useMemo(() => (doc && district && valid ? farmerForecast(doc, district, date, P) : null), [doc, district, date, P, valid]);
+  const f = useMemo(() => (doc && district && valid && !pricesOnly ? farmerForecast(doc, district, date, P) : null), [doc, district, date, P, valid, pricesOnly]);
   const d = f && crop && !crop.perishable ? decide(P, f, st) : null;
 
   if (err) return <Notice kind="err">{t(err)} <button className="link" onClick={() => location.reload()}>{t("retry")}</button></Notice>;
@@ -108,18 +110,22 @@ export default function Today() {
         <CropPicker crops={idx.crops} value={crop.name} favourites={favs} onChange={(c) => setSel({ crop: c, district: undefined })} />
         <Field label={t("yourDistrict")}>
           <Select value={district ?? ""} onChange={(e) => setSel({ district: e.target.value })} disabled={!doc}>
-            {(doc?.codes ?? []).map((x) => <option key={x} value={x}>{distName(x)}</option>)}
+            {(doc ? activeDistricts(doc) : []).map((x) => <option key={x} value={x}>{distName(x)}</option>)}
           </Select>
         </Field>
-        <div className="lbl lbl-light">{t("howMuch")}</div>
-        <Stepper value={qty} onChange={(v) => setSel({ qty: v })} unit={t("quintals")} />
-        {!crop.perishable && <>
+        {!pricesOnly && <>
+          <div className="lbl lbl-light">{t("howMuch")}</div>
+          <Stepper value={qty} onChange={(v) => setSel({ qty: v })} unit={t("quintals")} />
+        </>}
+        {!crop.perishable && !pricesOnly && <>
           <div className="lbl lbl-light">{t("whereStore")}</div>
           <StoragePicker options={options} value={storageName} onChange={(s) => setSel({ storage: s })} />
         </>}
       </Card>
 
-      {!doc || !district ? <Spinner label={t("loading")} /> : (
+      {!doc || !district ? <Spinner label={t("loading")} /> : pricesOnly ? (
+        <PricesOnly cropName={cropName} live={live} district={district} distName={distName} />
+      ) : (
         <>
           <Card>
             <div className="price-big">
@@ -153,6 +159,7 @@ export default function Today() {
               <Listen text={`${headline}. ${sentence}`} />
             </section>
           )}
+          {f && doc.tier === "caution" && <Notice kind="warn">{t("lessSure", { crop: cropName })}</Notice>}
 
           {f && crop.perishable && (
             <Card title={t("outlookTitle")} sub={t("perishableNote", { crop: cropName })}>
@@ -184,9 +191,48 @@ export default function Today() {
   );
 }
 
+const showVariety = (v: string) => Boolean(v) && !/^(other|local|faq)$/i.test(v.trim());
+
+/** Crops without enough past prices: today's prices at each mandi (highest first, the farmer's district on top). */
+function PricesOnly({ cropName, live, district, distName }: { cropName: string; live: LivePrice[]; district: string; distName: (x: string) => string }) {
+  const { t, lang } = useT();
+  const latestDay = live.length ? live.reduce((a, x) => (x.date > a ? x.date : a), live[0].date) : null;
+  const weekAgo = latestDay ? new Date(Date.parse(latestDay) - 7 * DAY).toISOString().slice(0, 10) : "";
+  const byMarket = new Map<string, LivePrice>();
+  live.filter((x) => x.date >= weekAgo).forEach((x) => { const o = byMarket.get(x.market); if (!o || x.date > o.date) byMarket.set(x.market, x); });
+  const rows = [...byMarket.values()].sort((a, b) => Number(b.oldDistrict === district) - Number(a.oldDistrict === district) || b.modal - a.modal);
+  const best = rows.length ? rows.reduce((a, x) => (x.modal > a.modal ? x : a), rows[0]) : null;
+  const text = t("pricesOnlyText", { crop: cropName });
+  return (
+    <>
+      <Card className="prices-only" title={t("pricesOnlyTitle", { crop: cropName })}>
+        <p className="small">{text}</p>
+        {best ? (
+          <div className="price-big">
+            <div className="muted small">{t("highestMandi")} · {best.market}{best.oldDistrict ? ` (${distName(best.oldDistrict)})` : ""}</div>
+            <div className="pb-v">{inr(best.modal)} <small>{t("perQuintal")}</small></div>
+            <div className="live-line"><span className="dot" /> {dayLabel(best.date, lang, false)}</div>
+          </div>
+        ) : <p className="muted">{t("noPriceHere", { crop: cropName })}</p>}
+        <Listen text={best ? `${text} ${t("highestMandi")}: ${best.market}, ${inr(best.modal)}` : text} />
+      </Card>
+      {rows.length > 0 && (
+        <Card title={t("mandiPrices")} sub={t("updatedTwice")}>
+          <ul className="list">{rows.slice(0, 12).map((x) => (
+            <li key={x.market} className={`item price-row ${x.oldDistrict === district ? "mine" : ""}`}>
+              <div><b>{x.market}</b><div className="muted tiny">{x.oldDistrict ? distName(x.oldDistrict) : x.district} · {dayLabel(x.date, lang, false)}{showVariety(x.variety) && ` · ${x.variety}`}</div></div>
+              <div className="right"><b className="pr">{inr(x.modal)}</b><div className="muted tiny">{t("perQuintal")}</div></div>
+            </li>))}</ul>
+          <Link className="btn btn-ghost" to="/prices">{t("seeAllPrices")} →</Link>
+        </Card>
+      )}
+    </>
+  );
+}
+
 /** 10 crop pictures: bright ones are the cases where storing pays. */
 function Chance({ n, crop }: { n: number; crop: string }) {
-  return <div className="chance" aria-hidden>{Array.from({ length: 10 }, (_, i) => <span key={i} className={i < n ? "on" : ""}>{CROP_ICON[crop] ?? "●"}</span>)}</div>;
+  return <div className="chance" aria-hidden>{Array.from({ length: 10 }, (_, i) => <span key={i} className={i < n ? "on" : ""}>{cropIcon(crop)}</span>)}</div>;
 }
 
 function Details({ crop, doc, district, date, P, qty, f, st, d, live, perishable, storage }: { crop: string; doc: CropDoc; district: string; date: string; P: number; qty: number; f: Forecast; st: Storage;

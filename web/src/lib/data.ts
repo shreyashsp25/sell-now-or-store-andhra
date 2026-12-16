@@ -1,8 +1,11 @@
 // Model data made each day by pipeline/build_models.py. Inside the Android app the files are bundled (works
 // offline); when online, the app checks the published copy and uses it if it is newer (daily retraining).
 import type { CropDoc } from "./forecast";
+import { CROP_ICON } from "./crops";
 
-export interface CropMeta { name: string; slug: string; te: string; group: string; perishable: boolean;
+/** full: tested forecast and advice; caution: advice, but fewer recent prices; prices: live mandi prices only. */
+export type Tier = "full" | "caution" | "prices";
+export interface CropMeta { name: string; slug: string; te: string; group: string; perishable: boolean; tier: Tier; icon: string;
   storage_type: string | null; districts: string[]; data_through: string; live_weeks: number }
 export interface Index { generated_at: string; horizons: number[]; storage_sets: Record<string, Record<string, [number, number, number]>>;
   district_te: Record<string, string>; new_to_old: Record<string, string>; market_district: Record<string, string>; markets_by_district: Record<string, string[]>; crops: CropMeta[] }
@@ -35,7 +38,9 @@ function pickBase(): Promise<string> {
 }
 
 export function loadIndex(): Promise<Index> {
-  index ??= pickBase().then((b) => getJson<Index>(b + "index.json")).catch(() => getJson<Index>(LOCAL + "index.json"));
+  index ??= pickBase().then((b) => getJson<Index>(b + "index.json")).catch(() => getJson<Index>(LOCAL + "index.json"))
+    .then((ix) => { ix.crops.forEach((c) => { CROP_ICON[c.name] ??= c.icon; }); return ix; });
+  index.catch(() => { index = null; });
   return index;
 }
 

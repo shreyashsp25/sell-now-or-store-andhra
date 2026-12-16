@@ -5,7 +5,7 @@ import { supabase, errKey } from "../lib/supabase";
 import { logEvent } from "../lib/auth";
 import { useSelection } from "../lib/selection";
 import { useT, type Key } from "../lib/i18n";
-import { CROP_ICON } from "../lib/crops";
+import { cropIcon } from "../lib/crops";
 import { inr, dayLabel, todayIso } from "../lib/format";
 import { Button, Card, Field, Input, Notice, Select, Spinner } from "../components/ui";
 import { CropPicker } from "../components/Pickers";
@@ -91,7 +91,7 @@ export default function Report() {
       <Card title={t("othersTold")} sub={t("last30")}>
         {approved === null ? <Spinner /> : approved.length === 0 ? <p className="muted">{t("noneOthers")}</p> : (
           <ul className="list">{approved.map((a, i) => (
-            <li key={i} className="item price-row"><span className="crop-ic" aria-hidden>{CROP_ICON[a.crop] ?? "🌱"}</span>
+            <li key={i} className="item price-row"><span className="crop-ic" aria-hidden>{cropIcon(a.crop)}</span>
               <div className="grow"><b>{lang === "te" ? idx.crops.find((c) => c.name === a.crop)?.te ?? a.crop : a.crop}</b> · {a.market}
                 <div className="muted tiny">{distName(a.district)} · {dayLabel(a.report_date, lang, false)}</div></div>
               <div className="right"><b className="pr">{inr(a.price_rs_q)}</b></div></li>))}</ul>

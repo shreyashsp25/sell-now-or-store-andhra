@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { supabase, errKey } from "../lib/supabase";
 import { useT, type Key } from "../lib/i18n";
 import { loadIndex, type Index } from "../lib/data";
-import { CROP_ICON } from "../lib/crops";
+import { cropIcon } from "../lib/crops";
 import { inr, dayLabel, todayIso } from "../lib/format";
 import { Button, Card, Field, Input, Notice, Spinner } from "../components/ui";
 
@@ -49,7 +49,7 @@ export default function Records() {
             return (
               <li key={d.id} className="item">
                 <button className="item-h" onClick={() => setOpen(open === d.id ? null : d.id)} aria-expanded={open === d.id}>
-                  <span className="crop-ic" aria-hidden>{CROP_ICON[d.crop] ?? "🌱"}</span>
+                  <span className="crop-ic" aria-hidden>{cropIcon(d.crop)}</span>
                   <div className="grow"><b>{cropName(d.crop)}</b><div className="muted small">{dayLabel(d.decision_date, lang)} · {inr(d.price_rs_q)} · {d.quantity_q} {t("quintals")}</div>
                     <span className={`pill ${d.recommendation.startsWith("Sell") ? "pill-red" : ""}`}>{adviceText(d.recommendation, t)}</span></div>
                   {result != null && <div className="right"><div className="tiny muted">{result >= 0 ? t("gained") : t("lost")}</div>
@@ -64,7 +64,7 @@ export default function Records() {
         {rep.length === 0 ? <p className="muted">{t("noneSent")} <Link to="/report">→ {t("report")}</Link></p> : (
           <ul className="list">{rep.map((r) => (
             <li key={r.id} className="item"><div className="item-h static">
-              <span className="crop-ic" aria-hidden>{CROP_ICON[r.crop] ?? "🌱"}</span>
+              <span className="crop-ic" aria-hidden>{cropIcon(r.crop)}</span>
               <div className="grow"><b>{cropName(r.crop)}</b> · {r.market}<div className="muted small">{dayLabel(r.report_date, lang)}</div>
                 <span className={`pill ${r.status === "rejected" ? "pill-red" : r.status === "pending" ? "pill-gold" : ""}`}>{t(STATUS[r.status] ?? "waiting")}</span></div>
               <div className="right"><b>{inr(r.price_rs_q)}</b>

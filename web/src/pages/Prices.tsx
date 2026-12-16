@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadCrop, loadIndex, type Index } from "../lib/data";
-import { districtSeries, type CropDoc } from "../lib/forecast";
+import { activeDistricts, districtSeries, type CropDoc } from "../lib/forecast";
 import { livePrices, type LivePrice } from "../lib/live";
 import { useSelection } from "../lib/selection";
 import { useT } from "../lib/i18n";
@@ -29,7 +29,8 @@ export default function Prices() {
       .catch(() => { if (current) setErr(true); });
     return () => { current = false; };
   }, [crop?.slug, idx]);
-  const district = doc ? (sel.district && doc.codes.includes(sel.district) ? sel.district : doc.codes[0]) : null;
+  const shown = doc ? activeDistricts(doc) : [];
+  const district = doc ? (sel.district && shown.includes(sel.district) ? sel.district : shown[0]) : null;
   const series = useMemo(() => (doc && district ? districtSeries(doc, district) : []), [doc, district]);
   if (err) return <Notice kind="err">{t("errLoadCrop")}</Notice>;
   if (!idx || !crop) return <Spinner label={t("loading")} />;
@@ -38,7 +39,8 @@ export default function Prices() {
   const weekAgo = latestDay ? new Date(Date.parse(latestDay) - 7 * 86400000).toISOString().slice(0, 10) : "";
   const latest = (live ?? []).filter((x) => x.date >= weekAgo)
     .sort((a, b) => Number(b.oldDistrict === district) - Number(a.oldDistrict === district) || (a.date < b.date ? 1 : -1));
-  const cal = doc && district ? doc.calendar.district[district] ?? doc.calendar.state : null;
+  const calRaw = doc && district ? doc.calendar.district[district] ?? doc.calendar.state : null;
+  const cal = calRaw && calRaw.some((v) => v != null) ? calRaw : null;
   const ranges: [string, number][] = [[t("year1"), 52], [t("year3"), 156], [t("year10"), 520], [t("allYears"), 99999]];
   return (
     <div className="stack">
@@ -46,7 +48,7 @@ export default function Prices() {
         <CropPicker crops={idx.crops} value={crop.name} favourites={profile?.main_crops ?? []} onChange={(c) => setSel({ crop: c, district: undefined })} />
         <Field label={t("district")}>
           <Select value={district ?? ""} onChange={(e) => setSel({ district: e.target.value })} disabled={!doc}>
-            {(doc?.codes ?? []).map((x) => <option key={x} value={x}>{distName(x)}</option>)}
+            {shown.map((x) => <option key={x} value={x}>{distName(x)}</option>)}
           </Select>
         </Field>
       </Card>
@@ -54,7 +56,7 @@ export default function Prices() {
         {live === null ? <Spinner /> : latest.length === 0 ? <p className="muted">{t("noPricesRecent")}</p> : (
           <ul className="list">{latest.slice(0, 40).map((x, i) => (
             <li key={i} className={`item price-row ${x.oldDistrict === district ? "mine" : ""}`}>
-              <div><b>{x.market}</b><div className="muted tiny">{x.district} · {dayLabel(x.date, lang, false)}</div></div>
+              <div><b>{x.market}</b><div className="muted tiny">{x.district} · {dayLabel(x.date, lang, false)}{x.variety && !/^(other|local|faq)$/i.test(x.variety.trim()) && ` · ${x.variety}`}</div></div>
               <div className="right"><b className="pr">{inr(x.modal)}</b><div className="muted tiny">{t("perQuintal")}</div></div>
             </li>))}</ul>
         )}

@@ -1,31 +1,50 @@
 import { useEffect, useState } from "react";
-import { useT, storageLabel } from "../lib/i18n";
-import { CROP_ICON, STORAGE_ICON } from "../lib/crops";
+import { useT, storageLabel, groupLabel } from "../lib/i18n";
+import { cropIcon, STORAGE_ICON } from "../lib/crops";
 import { canSpeak, speak } from "../lib/speak";
 import type { CropMeta } from "../lib/data";
 
-/** Crop chooser with pictures: shows the chosen crop; tap "Change" to see all crops as big tiles. */
+/** Crop chooser with pictures: shows the chosen crop; tap "Change" to see all crops as big tiles, in groups
+ *  (the farmer's own crops first), with a search box for the long list. */
+const GROUP_ORDER = ["Cereal", "Pulse", "Oilseed", "Spice", "Fibre", "Sugar", "Plantation", "Bulb and tuber", "Vegetable", "Fruit", "Flower", "Other"];
+
 export function CropPicker({ crops, value, onChange, favourites = [] }: { crops: CropMeta[]; value: string; onChange: (c: string) => void; favourites?: string[] }) {
   const { t, lang } = useT();
   const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
   const name = (c: CropMeta) => (lang === "te" ? c.te : c.name);
-  const cur = crops.find((c) => c.name === value)!;
-  const order = [...crops].sort((a, b) => Number(favourites.includes(b.name)) - Number(favourites.includes(a.name)));
+  const cur = crops.find((c) => c.name === value) ?? crops[0];
+  if (!cur) return null;
   if (!open) return (
-    <button type="button" className="crop-current" onClick={() => setOpen(true)} aria-label={`${t("yourCrop")}: ${name(cur)}. ${t("change")}`}>
-      <span className="crop-ic big" aria-hidden>{CROP_ICON[cur.name]}</span>
+    <button type="button" className="crop-current" onClick={() => { setQ(""); setOpen(true); }} aria-label={`${t("yourCrop")}: ${name(cur)}. ${t("change")}`}>
+      <span className="crop-ic big" aria-hidden>{cropIcon(cur.name)}</span>
       <span className="crop-nm"><b>{name(cur)}</b>{lang === "te" && <small>{cur.name}</small>}</span>
       <span className="chg">{t("change")}</span>
     </button>
   );
+  const needle = q.trim().toLowerCase();
+  const shown = needle ? crops.filter((c) => c.name.toLowerCase().includes(needle) || c.te.includes(q.trim())) : crops;
+  const mine = shown.filter((c) => favourites.includes(c.name));
+  const groups = GROUP_ORDER.map((g) => [g, shown.filter((c) => c.group === g && !mine.includes(c))] as const)
+    .concat([["Other", shown.filter((c) => !GROUP_ORDER.includes(c.group) && !mine.includes(c))] as const])
+    .filter(([, list]) => list.length);
+  const tile = (c: CropMeta) => (
+    <button type="button" key={c.slug} role="option" aria-selected={c.name === value} className={`tile ${c.name === value ? "on" : ""}`}
+            onClick={() => { onChange(c.name); setOpen(false); }}>
+      <span className="crop-ic" aria-hidden>{cropIcon(c.name)}</span><span>{name(c)}</span>
+      {c.tier === "prices" && <small className="tile-tag">{t("pricesOnlyTag")}</small>}
+    </button>);
   return (
-    <div>
-      <div className="tiles" role="listbox" aria-label={t("allCrops")}>
-        {order.map((c) => (
-          <button type="button" key={c.slug} role="option" aria-selected={c.name === value} className={`tile ${c.name === value ? "on" : ""}`}
-                  onClick={() => { onChange(c.name); setOpen(false); }}>
-            <span className="crop-ic" aria-hidden>{CROP_ICON[c.name]}</span><span>{name(c)}</span>
-          </button>))}
+    <div className="picker">
+      {crops.length > 12 && (
+        <input className="inp crop-search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
+               placeholder={`🔍 ${t("searchCrop")}`} aria-label={t("searchCrop")} />
+      )}
+      <div role="listbox" aria-label={t("allCrops")}>
+        {mine.length > 0 && <><div className="tile-h">{t("myCrops")}</div><div className="tiles">{mine.map(tile)}</div></>}
+        {groups.map(([g, list], i) => (
+          <div key={g + i}><div className="tile-h">{groupLabel(t, g)}</div><div className="tiles">{list.map(tile)}</div></div>))}
+        {!shown.length && <p className="muted">{t("noCropMatch")}</p>}
       </div>
       <button type="button" className="btn btn-plain" onClick={() => setOpen(false)}>{t("close")}</button>
     </div>

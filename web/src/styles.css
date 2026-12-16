@@ -298,3 +298,16 @@ html[lang="te"] .tile { line-height: 1.45; } html[lang="te"] .tab span { line-he
 /* bottom menu: every label on one line, sized to fit the narrowest phones */
 .tab span { white-space: nowrap; font-size: clamp(.66rem, 3.05vw, .8rem); }
 html[lang="te"] .tab span { font-size: clamp(.66rem, 3.05vw, .82rem); }
+
+/* crop picker with groups and search (90+ crops) */
+.picker { display: flex; flex-direction: column; gap: 6px; }
+.crop-search { margin: 4px 0 2px; }
+.tile-h { font-weight: 700; color: var(--soil); margin: 14px 0 8px; line-height: 1.5; font-size: 1rem; }
+.inputs .tile-h { color: #FFF8DC; font-family: var(--chalk); font-size: 1.1rem; font-weight: 400; }
+html[lang="te"] .inputs .tile-h { font-family: var(--font-te); font-weight: 600; line-height: 1.7; }
+.tile-tag { font-size: .72rem; color: var(--muted); line-height: 1.35; text-align: center; }
+html[lang="te"] .tile-tag { line-height: 1.6; }
+.tile > span:nth-child(2) { text-align: center; overflow-wrap: anywhere; }
+/* crops with prices only, and the "less sure" note */
+.caution-note { border-left: 4px solid var(--gold); }
+.best-mandi { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }

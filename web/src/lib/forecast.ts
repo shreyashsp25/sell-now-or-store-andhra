@@ -21,7 +21,12 @@ export interface CropDoc {
   calendar: { state: (number | null)[]; district: Record<string, (number | null)[]> };
   backtest: BacktestRow[]; models: Record<string, Record<string, ExportedModel>>;
   data_through: string; live_weeks: number;
+  tier?: "full" | "caution" | "prices"; icon?: string;
+  active?: string[];          // districts with recent prices, shown in the district list (default: all codes)
 }
+
+/** Districts to offer for a crop: those with recent prices. */
+export const activeDistricts = (doc: CropDoc) => (doc.active && doc.active.length ? doc.active : doc.codes);
 
 export interface Band { mid: number; q10: number; q50: number; q90: number }   // log price changes
 export interface Forecast { fc: Record<Horizon, Band>; normal: number; gap: number; ref: number }

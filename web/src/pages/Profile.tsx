@@ -4,7 +4,7 @@ import { supabase, errKey } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { useT, type Key } from "../lib/i18n";
 import { loadIndex, type Index } from "../lib/data";
-import { CROP_ICON } from "../lib/crops";
+import { cropIcon } from "../lib/crops";
 import { PHONE_RE, validPin, mobileOf } from "../lib/format";
 import { Button, Card, Field, Input, Notice, Select } from "../components/ui";
 import { AP_DISTRICTS } from "./districts";
@@ -56,7 +56,7 @@ export default function Profile() {
         <Field label={t("myCrops")} hint={t("myCropsHint")}>
           <div className="chips">{(idx?.crops ?? []).map((c) => (
             <button key={c.slug} type="button" className={`chip ${f.main_crops.includes(c.name) ? "on" : ""}`} onClick={() => toggle(c.name)} aria-pressed={f.main_crops.includes(c.name)}>
-              {CROP_ICON[c.name]} {lang === "te" ? c.te : c.name}</button>))}</div>
+              {cropIcon(c.name)} {lang === "te" ? c.te : c.name}</button>))}</div>
         </Field>
         <Button onClick={save} busy={busy}>{t("save")}</Button>
         {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}

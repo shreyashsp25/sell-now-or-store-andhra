@@ -51,3 +51,29 @@ describe("decision maths", () => {
     expect(d.best.label).toBe("sell");
   });
 });
+
+describe("every crop in the app has the data its screen needs", () => {
+  const index = JSON.parse(readFileSync(join(root, "public", "data", "index.json"), "utf8"));
+  it(`${index.crops.length} crops`, () => {
+    const names = new Set<string>();
+    for (const c of index.crops) {
+      expect(names.has(c.name)).toBe(false); names.add(c.name);
+      expect(["full", "caution", "prices"]).toContain(c.tier);
+      expect(c.te.length).toBeGreaterThan(0); expect(c.icon.length).toBeGreaterThan(0);
+      const d = doc(c.slug);
+      expect(d.crop).toBe(c.name); expect(d.tier).toBe(c.tier);
+      const active = d.active ?? d.codes;
+      expect(active.length).toBeGreaterThan(0);
+      for (const a of active) expect(d.codes).toContain(a);
+      if (c.tier === "prices") { expect(Object.keys(d.models).length).toBe(0); continue; }
+      for (const h of ["4", "8", "12"]) expect(Object.keys(d.models[h]).sort()).toEqual(["0.1", "0.5", "0.9"]);
+      // a forecast works today for every district shown
+      for (const a of active) {
+        const s = d.series[a].filter((v: number | null) => v != null) as number[];
+        const r = farmerForecast(d, a, "2026-12-14", s[s.length - 1]);
+        expect(Number.isFinite(r.fc[12].mid)).toBe(true);
+        expect(r.gap).toBeLessThan(2);     // the last price is recent, not years old
+      }
+    }
+  });
+});

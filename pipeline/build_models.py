@@ -30,19 +30,20 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 sys.path.insert(0, str(ROOT / "notebooks"))
-from apconfig import CROPS, CROP_GROUP, PERISHABLE  # noqa: E402
+sys.path.insert(0, str(ROOT / "pipeline"))
+from apconfig import CROPS  # noqa: E402
+from produce import PRODUCE  # noqa: E402
+
+CROP_GROUP = {c: v[1] for c, v in PRODUCE.items()}
+PERISHABLE = [c for c, v in PRODUCE.items() if v[2]]
+ICON = {c: v[3] for c, v in PRODUCE.items()}
 
 H = [4, 8, 12]
 QS = [0.1, 0.5, 0.9]
 FARMER_X = ["dev", "sin", "cos", "dcode"]
 FIXTURE_CROPS = ["Onion", "Paddy", "Tomato", "Dry Chillies"]
 
-TELUGU = {"Paddy": "వరి", "Rice": "బియ్యం", "Maize": "మొక్కజొన్న", "Jowar": "జొన్న", "Bengal Gram": "శనగలు",
-          "Black Gram": "మినుములు", "Red Gram": "కందులు", "Groundnut": "వేరుశనగ", "Sunflower": "పొద్దుతిరుగుడు",
-          "Castor Seed": "ఆముదం గింజలు", "Cotton": "పత్తి", "Turmeric": "పసుపు", "Dry Chillies": "ఎండు మిర్చి",
-          "Ajwain": "వాము", "Jaggery": "బెల్లం", "Onion": "ఉల్లిపాయ", "Potato": "బంగాళాదుంప", "Tomato": "టమాటా",
-          "Brinjal": "వంకాయ", "Green Chilli": "పచ్చి మిర్చి", "Cabbage": "క్యాబేజీ", "Ridge Gourd": "బీరకాయ",
-          "Cluster Beans": "గోరుచిక్కుడు", "Lemon": "నిమ్మకాయ", "Lime": "నిమ్మ (లైమ్)"}
+TELUGU = {c: v[0] for c, v in PRODUCE.items()}
 DISTRICT_TE = {"Anantapur": "అనంతపురం", "Chittor": "చిత్తూరు", "Cuddapah": "కడప", "East Godavari": "తూర్పు గోదావరి",
                "Guntur": "గుంటూరు", "Krishna": "కృష్ణా", "Kurnool": "కర్నూలు", "Nellore": "నెల్లూరు",
                "Prakasam": "ప్రకాశం", "Srikakulam": "శ్రీకాకుళం", "Vijayanagaram": "విజయనగరం",
@@ -254,6 +255,62 @@ def r6(x):
     return None if x is None or not np.isfinite(float(x)) else float(x)
 
 
+# ------------------------------------------------------------------ tiers for crops beyond the 25
+MIN_ACTIVE_WEEKS, ACTIVE_WINDOW = 6, 16     # a district is shown when it had live prices in 6 of the last 16 weeks
+PRICES_WINDOW = 8                           # a prices-only crop is listed when it was sold in the last 8 weeks
+
+
+def passes_test(check):
+    """The model must beat the 'same change as usual at this time of year' guess on years it never saw."""
+    ok = [c for c in check.values() if c["mae"] is not None and c["mae_seasonal"] is not None and c["n"] >= 30]
+    if len(ok) < len(H):
+        return False
+    return float(np.mean([c["mae"] for c in ok])) < float(np.mean([c["mae_seasonal"] for c in ok]))
+
+
+def active_districts(lw, codes, now):
+    if not len(lw):
+        return []
+    recent = lw[lw["week"] > now - pd.Timedelta(weeks=ACTIVE_WINDOW)]
+    n = recent.groupby("old_district")["week"].nunique()
+    return [c for c in codes if n.get(c, 0) >= MIN_ACTIVE_WEEKS]
+
+
+def trim_after_long_gap(values):
+    """Keep only the prices after the last gap of a year or more (so 'normal price' is today's level, not 2017's)."""
+    v = list(values)
+    run, cut = 0, 0
+    for i, x in enumerate(v):
+        if x is None:
+            run += 1
+        else:
+            if run >= 52:
+                cut = i
+            run = 0
+    return [None] * cut + v[cut:]
+
+
+def live_only_doc(crop, lw, now):
+    """Prices-only crop: weekly mandi prices from the live feed, no model."""
+    ref = lw["price"].median()
+    lw = lw[(lw["price"] >= 0.3 * ref) & (lw["price"] <= 3.5 * ref)]
+    recent = lw[lw["week"] > now - pd.Timedelta(weeks=PRICES_WINDOW)]
+    codes = sorted(recent["old_district"].unique().tolist())
+    if not codes:
+        return None
+    d = lw.groupby(["week", "old_district"])["price"].median().unstack()
+    d = d.reindex(pd.date_range(d.index.min(), d.index.max(), freq="W-MON"))
+    codes = sorted(codes, key=lambda c: -int(d[c].notna().sum()))
+    return {
+        "crop": crop, "te": TELUGU[crop], "group": CROP_GROUP[crop], "perishable": crop in PERISHABLE,
+        "tier": "prices", "icon": ICON[crop], "storage_type": None, "harvest_months": [], "cut": "", "codes": codes,
+        "active": codes, "growth": 0.0, "adj": {}, "check": {}, "series_start": str(d.index.min().date()),
+        "series": {c: [None if pd.isna(x) else float(x) for x in d[c].to_numpy()] for c in codes}, "season": {},
+        "calendar": {"state": [None] * 12, "district": {}}, "backtest": [], "models": {},
+        "data_through": str(lw["week"].max().date()), "live_weeks": int(lw["week"].nunique()),
+    }
+
+
 # ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser()
@@ -263,15 +320,22 @@ def main():
     args = ap.parse_args()
     out = Path(args.out)
     (out / "crops").mkdir(parents=True, exist_ok=True)
+    for old in (out / "crops").glob("*.json"):          # a crop no longer sold must not linger
+        old.unlink()
 
     panel = pd.read_parquet(DATA / "weekly_panel.parquet")
     mm = pd.read_parquet(DATA / "market_month.parquet")
     cuts = pd.read_csv(DATA / "split_info.csv", parse_dates=["cut_week"]).set_index("commodity")["cut_week"]
     stor = pd.read_csv(DATA / "storage_settings.csv").set_index("commodity")
     sims = pd.read_csv(DATA / "simulation_summary.csv")
+    extra = pd.read_csv(DATA / "extra_crops.csv", parse_dates=["cut_week"]).set_index("commodity")
+    panel = pd.concat([panel, pd.read_parquet(DATA / "extra_weekly_panel.parquet")], ignore_index=True)
+    mm = pd.concat([mm, pd.read_parquet(DATA / "extra_market_month.parquet")], ignore_index=True)
+    cuts = pd.concat([cuts, extra["cut_week"]])
+    stor = pd.concat([stor, extra[["storage_type", "harvest_months"]].dropna(subset=["storage_type"])])
     market_district = {norm(m): d for m, d in panel.groupby("market")["district"].first().items()}
 
-    live = fetch_live(str(panel["week"].max().date()))
+    live = fetch_live(str(pd.read_parquet(DATA / "weekly_panel.parquet", columns=["week"])["week"].max().date()))
     if len(live):
         live["market_key"] = live["market"].map(norm)
         live["old_district"] = live["market_key"].map(market_district)
@@ -279,8 +343,11 @@ def main():
         live.loc[miss, "old_district"] = live.loc[miss, "district"].map(lambda d: NEW_TO_OLD.get(norm(d)))
         live = live.dropna(subset=["old_district"])
     print(f"Live weekly rows used: {len(live):,}")
+    now = live["week"].max() if len(live) else pd.Timestamp.now().normalize()
 
-    crops = [c for c in CROPS if not args.crops or c in args.crops.split(",")]
+    model_crops = CROPS + [c for c in extra.index if c in PRODUCE]
+    other_crops = [c for c in PRODUCE if c not in model_crops]
+    wanted = set(args.crops.split(",")) if args.crops else None
     index = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "horizons": H,
              "storage_sets": STORAGE_SETS, "district_te": DISTRICT_TE, "new_to_old": NEW_TO_OLD,
              "market_district": market_district,
@@ -288,8 +355,21 @@ def main():
              "crops": []}
     worst = 0.0
     fixtures = []
-    for crop in crops:
+    demoted = []
+
+    def add(doc):
+        (out / "crops" / f"{slug(doc['crop'])}.json").write_text(json.dumps(doc, separators=(",", ":"), allow_nan=False))
+        index["crops"].append({"name": doc["crop"], "slug": slug(doc["crop"]), "te": doc["te"], "group": doc["group"],
+                               "perishable": doc["perishable"], "storage_type": doc["storage_type"], "tier": doc["tier"],
+                               "icon": doc["icon"], "districts": doc["active"], "data_through": doc["data_through"],
+                               "live_weeks": doc["live_weeks"]})
+        return (out / "crops" / f"{slug(doc['crop'])}.json").stat().st_size
+
+    for crop in model_crops:
+        if wanted and crop not in wanted:
+            continue
         t0 = time.time()
+        original = crop in CROPS
         lw = pd.DataFrame()
         if len(live):
             lw = live[live["crop"] == crop]
@@ -299,6 +379,22 @@ def main():
                 lw = lw[(lw["price"] >= 0.3 * ref) & (lw["price"] <= 3.5 * ref)]
         fm = train(panel, crop, cuts[crop], lw)
         d = fm["d"]
+        live_weeks = int(len(lw["week"].unique())) if len(lw) else 0
+        if original:
+            # offer only districts whose last price is under 2 years old (an old price is no base for advice today)
+            last = {c: d[c].last_valid_index() for c in fm["codes"]}
+            active = [c for c in fm["codes"] if last[c] is not None and last[c] > now - pd.Timedelta(weeks=104)]
+            tier, active = "full", active or [max(fm["codes"], key=lambda c: last[c] or pd.Timestamp(0))]
+        else:
+            active = active_districts(lw, fm["codes"], now)
+            if not (passes_test(fm["check"]) and active):
+                why = "model did not beat the seasonal guess" if active else "no district with recent prices"
+                demoted.append(f"{crop} ({why})")
+                other_crops.append(crop)
+                continue
+            e = extra.loc[crop]
+            recent_weeks = int(e["weeks_since_2018"]) + live_weeks
+            tier = "full" if (e["years"] >= 12 and e["weeks"] >= 500 and recent_weeks >= 150) else "caution"
 
         # export + exactness check against scikit-learn on the training rows
         models = {}
@@ -316,6 +412,8 @@ def main():
 
         start = d.index.min()
         series = {dist: [None if pd.isna(v) else float(v) for v in d[dist].to_numpy()] for dist in d.columns}
+        if not original:
+            series = {dist: trim_after_long_gap(v) for dist, v in series.items()}
         season = {dist: [r6(fm["season"].get((dist, w), np.nan)) for w in range(1, 53)] for dist in d.columns}
         s = mm[(mm["commodity"] == crop) & mm["full_year"] & (mm["year"] <= 2025)]
         cal_state = (s.groupby("month")["seasonal_rel"].median().reindex(range(1, 13)) * 100).round(1)
@@ -327,14 +425,15 @@ def main():
         bt = sims[sims["crop"] == crop].drop(columns=["crop"]).round(2)
         doc = {
             "crop": crop, "te": TELUGU[crop], "group": CROP_GROUP[crop], "perishable": crop in PERISHABLE,
+            "tier": tier, "icon": ICON[crop], "active": active,
             "storage_type": kind, "harvest_months": harvest, "cut": str(cuts[crop].date()),
             "codes": fm["codes"], "growth": r6(fm["growth"]), "adj": {str(h): r6(fm["adj"][h]) for h in H},
             "check": {str(h): fm["check"][h] for h in H},
             "series_start": str(start.date()), "series": series, "season": season,
             "calendar": {"state": [None if pd.isna(v) else float(v) for v in cal_state], "district": cal_dist},
             "backtest": bt.to_dict(orient="records"), "models": models,
-            "data_through": str(d.dropna(how="all").index.max().date()),
-            "live_weeks": int(len(lw["week"].unique())) if len(lw) else 0,
+            "data_through": str(pd.DataFrame(series, index=d.index).dropna(how="all").index.max().date()),
+            "live_weeks": live_weeks,
         }
         if crop in FIXTURE_CROPS:                      # reference forecasts for the app's unit tests
             rng = np.random.default_rng(len(crop))
@@ -346,19 +445,43 @@ def main():
                 fc, normal, gap = farmer_forecast(fm, dist, when, price)
                 fixtures.append({"crop": slug(crop), "district": dist, "date": str(when.date()), "price": price,
                                  "normal": normal, "gap": gap, "fc": {str(h): fc[h] for h in H}})
-        (out / "crops" / f"{slug(crop)}.json").write_text(json.dumps(doc, separators=(",", ":"), allow_nan=False))
-        size = (out / "crops" / f"{slug(crop)}.json").stat().st_size
-        index["crops"].append({"name": crop, "slug": slug(crop), "te": TELUGU[crop], "group": CROP_GROUP[crop],
-                               "perishable": crop in PERISHABLE, "storage_type": kind, "districts": fm["codes"],
-                               "data_through": doc["data_through"], "live_weeks": doc["live_weeks"]})
-        print(f"{crop:14s} {time.time() - t0:5.1f}s  {size / 1e3:6.0f} kB  through {doc['data_through']}  "
-              f"live weeks {doc['live_weeks']:2d}  12w MAE {fm['check'][12]['mae']:.3f} vs season {fm['check'][12]['mae_seasonal']:.3f}",
-              flush=True)
+        if not original and crop == "Cashew":          # one extra crop in the unit tests, with a trimmed series
+            rng = np.random.default_rng(7)
+            for _ in range(20):
+                dist = active[rng.integers(len(active))]
+                when = now - pd.Timedelta(days=int(rng.integers(0, 60)))
+                price = float(np.exp(np.log(lw["price"].median()) + rng.normal(0, 0.2)))
+                fm_trim = dict(fm, d=pd.DataFrame({k: pd.Series(v, index=d.index, dtype=float) for k, v in series.items()}))
+                fc, normal, gap = farmer_forecast(fm_trim, dist, when, price)
+                fixtures.append({"crop": slug(crop), "district": dist, "date": str(when.date()), "price": price,
+                                 "normal": normal, "gap": gap, "fc": {str(h): fc[h] for h in H}})
+        size = add(doc)
+        c12 = fm["check"][12]
+        print(f"{crop:17s} {tier:7s} {time.time() - t0:5.1f}s  {size / 1e3:6.0f} kB  through {doc['data_through']}  "
+              f"live weeks {live_weeks:2d}  12w MAE {c12['mae']:.3f} vs season {c12['mae_seasonal']:.3f}  "
+              f"districts {len(active)}/{len(fm['codes'])}", flush=True)
+
+    for crop in other_crops:
+        if wanted and crop not in wanted:
+            continue
+        lw = live[live["crop"] == crop] if len(live) else pd.DataFrame()
+        doc = live_only_doc(crop, lw, now) if len(lw) else None
+        if doc is None:
+            continue
+        size = add(doc)
+        print(f"{crop:17s} prices  {size / 1e3:6.0f} kB  live weeks {doc['live_weeks']:2d}  districts {len(doc['codes'])}")
+    if demoted:
+        print("Prices only, no advice:", "; ".join(demoted))
+
+    order = {"full": 0, "caution": 1, "prices": 2}
+    index["crops"].sort(key=lambda c: (order[c["tier"]], model_crops.index(c["name"]) if c["name"] in model_crops else 999, c["name"]))
     (out / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     if fixtures and args.fixtures:
         Path(args.fixtures).parent.mkdir(parents=True, exist_ok=True)
         Path(args.fixtures).write_text(json.dumps(fixtures, indent=0))
         print(f"Wrote {len(fixtures)} reference forecasts to {args.fixtures}")
+    tiers = pd.Series([c["tier"] for c in index["crops"]]).value_counts().to_dict()
+    print(f"Crops in the app: {len(index['crops'])} {tiers}")
     print(f"Export exact: largest difference from scikit-learn = {worst:.2e}")
 
 

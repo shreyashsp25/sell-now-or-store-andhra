@@ -68,6 +68,20 @@ Made for Andhra Pradesh farmers: **every word in Telugu or English** (chosen on 
 "8 వారాలు నిల్వ చేయండి") with the extra money and the chance it pays, which can be **read aloud**. The mandi look of the research
 dashboard is kept: painted signboard, LED price board, chalkboard, tarazu, jute sacks, patti and khata.
 
+**Every crop sold in Andhra mandis.** [`pipeline/produce.py`](pipeline/produce.py) lists 91 crops (names, Telugu, group,
+picture). Each day the pipeline decides from the data how each crop is shown, so a farmer never gets advice the data cannot back:
+
+| Tier | Crops (Dec 2026) | What the farmer sees |
+|---|---|---|
+| Full advice | the 25 research crops | Sell-or-store advice from a forecast tested on years it never saw |
+| Advice, "less sure" | Cashew, Tamarind, Bajra, Groundnut kernels, Cauliflower, Papaya | Same advice with a note: few recent prices (long history, gap after 2018). Only if the forecast beats the seasonal guess on unseen years |
+| Prices only | Banana, Mango, Sweet lime, Green gram, Ragi, Sesame, Coconut, Red chilli, … | Latest price at every mandi (highest first), no advice |
+
+A crop appears as soon as a mandi reports it (prices only), and moves up when it has enough prices and passes the test.
+Crops beyond the 25 are cleaned by [`pipeline/extra_crops.py`](pipeline/extra_crops.py), which repeats Notebooks 2–4 step
+by step (checked: it reproduces the notebooks' weekly panel, monthly table and cut weeks exactly for the 25 crops).
+Districts are offered only if their last price is under 2 years old.
+
 | Tab | What it does |
 |---|---|
 | నేడు · Today | Crop, district, quantity, storage → today's live mandi price → the advice, the balance scale, details on demand |
@@ -106,7 +120,9 @@ back-tests, past weeks and the full notebook results, with email accounts.
 
 ```
 ├── web/                              Farmer app (React + TypeScript + Capacitor Android)
-├── pipeline/build_models.py          Daily retraining and model export for the app
+├── pipeline/build_models.py          Daily retraining, crop tiers and model export for the app
+├── pipeline/produce.py               All 91 Andhra mandi crops: Telugu names, groups, pictures
+├── pipeline/extra_crops.py           Cleaning for crops beyond the 25 (repeats Notebooks 2-4)
 ├── play-store/  PLAY_STORE.md         Google Play graphics and step-by-step publishing guide
 ├── dashboard/app.py                  Research dashboard (Streamlit)
 ├── dashboard/pages_account.py        Login, My records, Report a price, Profile, Admin pages
@@ -116,6 +132,7 @@ back-tests, past weeks and the full notebook results, with email accounts.
 ├── supabase/live_prices.sql          Live price table and the twice-daily fetch from data.gov.in
 ├── supabase/account_deletion.sql     Farmers delete their own account (Play policy)
 ├── supabase/phone_pin.sql            Mobile + PIN login support (admin can set a new PIN)
+├── supabase/all_crops.sql            Crop names for every mandi commodity (tags live prices)
 ├── .github/workflows/app.yml         Daily retrain + tests + web deploy + signed Android build
 ├── data/                             Raw Andhra Pradesh data, cleaned data and all results
 ├── models/                           Best ML model and 80% interval models per crop and horizon (joblib)

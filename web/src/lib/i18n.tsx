@@ -100,6 +100,19 @@ const T = {
   "st:Well-managed storage": ["Good storage shed", "మంచి నిల్వ షెడ్"], "st:Farm heap": ["Heap on the farm", "పొలంలో కుప్ప"],
   "st:No costs (price effect only)": ["No costs (price only)", "ఖర్చులు లేకుండా (ధర మాత్రమే)"],
   stLoss: ["loses {loss}% a month · rent ₹{rent} a month", "నెలకు {loss}% నష్టం · నెలకు అద్దె ₹{rent}"],
+  // crops beyond the first 25
+  searchCrop: ["Find your crop", "మీ పంట వెతకండి"], noCropMatch: ["No crop with that name.", "ఆ పేరుతో పంట లేదు."],
+  pricesOnlyTag: ["Prices only", "ధరలు మాత్రమే"],
+  pricesOnlyTitle: ["Mandi prices for {crop}", "{crop} మండి ధరలు"],
+  pricesOnlyText: ["We do not have enough past prices of {crop} to say whether to sell now or store. Here are the latest prices at each mandi, so you can choose where to sell.", "{crop} కి గత ధరలు సరిపడా లేవు, కాబట్టి ఇప్పుడే అమ్మాలా నిల్వ చేయాలా అని చెప్పలేము. ఏ మండిలో అమ్మాలో ఎంచుకోవడానికి, ప్రతి మండిలో తాజా ధరలు ఇవి."],
+  lessSure: ["There are fewer recent prices for {crop}, so this advice is less sure. Check the mandi price before you decide.", "{crop} కి ఇటీవలి ధరలు తక్కువ, కాబట్టి ఈ సలహా అంత ఖచ్చితం కాదు. నిర్ణయించే ముందు మండి ధర చూసుకోండి."],
+  highestMandi: ["Highest price", "ఎక్కువ ధర"], seeAllPrices: ["See all prices", "అన్ని ధరలు చూడండి"],
+  noPriceHere: ["No mandi has reported a price for {crop} in the last 3 weeks.", "గత 3 వారాల్లో ఏ మండీ {crop} ధర చెప్పలేదు."],
+  "grp:Cereal": ["Grains", "ధాన్యాలు"], "grp:Pulse": ["Pulses", "పప్పు ధాన్యాలు"], "grp:Oilseed": ["Oilseeds", "నూనె గింజలు"],
+  "grp:Fibre": ["Fibre crops", "నార పంటలు"], "grp:Spice": ["Spices", "మసాలా పంటలు"], "grp:Sugar": ["Jaggery", "బెల్లం"],
+  "grp:Bulb and tuber": ["Onion, potato and roots", "ఉల్లి, దుంపలు"], "grp:Vegetable": ["Vegetables", "కూరగాయలు"],
+  "grp:Fruit": ["Fruits", "పండ్లు"], "grp:Plantation": ["Plantation crops", "తోట పంటలు"], "grp:Flower": ["Flowers", "పూలు"],
+  "grp:Other": ["Other crops", "ఇతర పంటలు"],
   // prices
   mandiPrices: ["Mandi prices now", "ప్రస్తుత మండి ధరలు"], updatedTwice: ["From the government (Agmarknet), updated twice a day", "ప్రభుత్వం (అగ్‌మార్క్‌నెట్) నుండి, రోజుకు రెండుసార్లు అప్‌డేట్"],
   noPricesRecent: ["No prices for this crop in the last 3 weeks.", "గత 3 వారాల్లో ఈ పంటకు ధరలు లేవు."],
@@ -167,4 +180,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 export const useT = () => useContext(Ctx);
 
 /** Storage option name in the farmer's language. */
+/** Crop group name in the farmer's language. */
+export const groupLabel = (t: TFn, g: string) => t(`grp:${g}` as Key);
+
 export const storageLabel = (t: TFn, name: string) => t(`st:${name}` as Key);

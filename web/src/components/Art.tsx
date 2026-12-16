@@ -2,7 +2,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "../lib/i18n";
 import { inr } from "../lib/format";
-import { CROP_ICON } from "../lib/crops";
+import { cropIcon } from "../lib/crops";
 import { tickerPrices, type TickerItem } from "../lib/ticker";
 
 export function Signboard() {
@@ -26,7 +26,7 @@ export function LedTicker() {
   useEffect(() => { tickerPrices().then(setItems).catch(() => setItems([])); }, []);
   if (!items || !items.length) return null;
   const run = items.map((x, i) => (
-    <span key={i}>{CROP_ICON[x.crop] ?? ""} {(lang === "te" ? x.te : x.crop).toUpperCase()} · {x.market.toUpperCase()} {inr(x.price)}
+    <span key={i}>{cropIcon(x.crop)} {(lang === "te" ? x.te : x.crop).toUpperCase()} · {x.market.toUpperCase()} {inr(x.price)}
       {x.change != null && <b className={x.change >= 0 ? "up" : "dn"}> {x.change >= 0 ? "▲" : "▼"} {Math.abs(x.change).toFixed(1)}%</b>}</span>));
   return (
     <div className="led" aria-label="Mandi prices">

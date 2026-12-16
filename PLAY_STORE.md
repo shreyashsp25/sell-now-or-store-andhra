@@ -23,7 +23,7 @@ Sell now or store? Crop price forecasts from Andhra Pradesh mandi prices.
 **Full description (en):**
 Mandi Desk helps Andhra Pradesh farmers decide: sell the crop today, or store it and sell later?
 
-• Choose your crop (25 crops: paddy, chillies, cotton, groundnut, pulses, onion, tomato and more), your district and how much you have.
+• Choose your crop – every crop sold in Andhra Pradesh mandis: paddy, chillies, cotton, groundnut, pulses, cashew, tamarind, onion, tomato, banana, mango and more – your district and how much you have.
 • Today's mandi price is filled in from the government's Agmarknet prices, updated twice a day.
 • Get one clear answer – "Sell now" or "Store 8 weeks" – with the money you may gain and the chance it pays, after storage loss, rent and interest.
 • Listen to the advice in Telugu.
@@ -37,7 +37,7 @@ Made by students of Amrita Vishwa Vidyapeetham, Bengaluru.
 **Full description (te):**
 మండి డెస్క్ ఆంధ్రప్రదేశ్ రైతులకు సహాయం చేస్తుంది: పంటను ఈరోజే అమ్మాలా, నిల్వ చేసి తర్వాత అమ్మాలా?
 
-• మీ పంట (వరి, మిర్చి, పత్తి, వేరుశనగ, పప్పు ధాన్యాలు, ఉల్లి, టమాటా సహా 25 పంటలు), జిల్లా, పరిమాణం ఎంచుకోండి.
+• మీ పంట – ఆంధ్రప్రదేశ్ మండీలలో అమ్మే ప్రతి పంట: వరి, మిర్చి, పత్తి, వేరుశనగ, పప్పు ధాన్యాలు, జీడి గింజలు, చింతపండు, ఉల్లి, టమాటా, అరటి, మామిడి ఇంకా ఎన్నో – జిల్లా, పరిమాణం ఎంచుకోండి.
 • ప్రభుత్వ అగ్‌మార్క్‌నెట్ నుండి నేటి మండి ధర వస్తుంది – రోజుకు రెండుసార్లు అప్‌డేట్.
 • ఒకే స్పష్టమైన సలహా – "ఇప్పుడే అమ్మండి" లేదా "8 వారాలు నిల్వ చేయండి" – ఎంత ఎక్కువ రావచ్చు, లాభం అవకాశం ఎంత.
 • సలహాను తెలుగులో వినండి.
