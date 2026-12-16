@@ -100,8 +100,12 @@ jobs:
         with: { distribution: temurin, java-version: "21" }
       - uses: actions/setup-node@v4
         with: { node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json }
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Android SDK 37 (uses the SDK already on the runner)
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          echo "Using $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-37.0" "build-tools;37.0.0"
       - working-directory: web
         run: npm ci && npx cap sync android
       - name: Signed release (.aab for Google Play, .apk for direct install)
