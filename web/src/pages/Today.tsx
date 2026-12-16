@@ -18,6 +18,8 @@ import { JoinCard } from "../components/JoinCard";
 import { ownKey, ownRents, setOwnRent, storageFor, type StorageInfo } from "../lib/storage";
 import type { DistrictWeather } from "../lib/data";
 import { lastWeather, liveWeather, sky, type LiveWeather } from "../lib/liveWeather";
+import { loadVarietyCatalog, onlyVariety, varietyPrices } from "../lib/varieties";
+import { VarietyCard } from "../components/VarietyCard";
 
 const DAY = 86400000;
 const NO_COSTS = "No costs (price effect only)";
@@ -43,6 +45,8 @@ export default function Today() {
   const [details, setDetails] = useState(false);
 
   useEffect(() => { loadIndex().then(setIdx).catch(() => setErr("errLoadCrop")); }, []);
+  const [catTick, setCatTick] = useState(0);
+  useEffect(() => { loadVarietyCatalog().then(() => setCatTick((x) => x + 1)); }, []);
   const favs = profile?.main_crops ?? [];
   const crop = useMemo(() => {
     if (!idx) return null;
@@ -83,18 +87,28 @@ export default function Today() {
   const qty = sel.qty && sel.qty > 0 ? sel.qty : 50;
   const isToday = date === todayIso();
   const nearToday = Math.abs(Date.parse(date) - Date.parse(todayIso())) <= 3 * DAY;
-  const liveHere = district && nearToday ? latestIn(live, district) : null;
+  // the farmer's variety: its own reports only (all varieties when none is chosen or it has no recent report)
+  const vKey = crop ? sel.varieties?.[crop.name] ?? null : null;
+  const vps = useMemo(() => (crop ? varietyPrices(live, crop.name, district) : []), [live, crop, district, catTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const vSel = vKey ? vps.find((v) => v.key === vKey) ?? null : null;
+  const vName = vSel ? (lang === "te" ? vSel.name_te : vSel.name_en) : "";
+  const liveV = useMemo(() => (vSel && vSel.price != null && crop ? onlyVariety(live, crop.name, vKey) : live), [live, vSel, vKey, crop]);
+  const chooseVariety = (k: string | null) => { if (crop) setSel({ varieties: { ...(sel.varieties ?? {}), ...{ [crop.name]: k ?? "" } } }); };
+  const allHere = district && nearToday ? latestIn(live, district) : null;
+  const liveHere = district && nearToday ? latestIn(liveV, district) : null;
+  const vState = vSel && vSel.price != null && vSel.scope === "state" && nearToday ? vSel : null;
+  const showVarieties = vps.filter((v) => v.price != null).length >= 2 || vps.length >= 3;
 
   const pricesOnly = doc?.tier === "prices" || crop?.tier === "prices";
   const base = useMemo(() => {
     if (!doc || !district || pricesOnly) return null;
     try { return farmerForecast(doc, district, date, 1000); } catch { return null; }
   }, [doc, district, date, pricesOnly]);
-  const autoPrice = liveHere ? Math.round(liveHere.price / 10) * 10 : base ? Math.round(base.normal / 10) * 10 : 0;
-  const priceKey = `${crop?.name}|${district}|${date}`;
+  const autoPrice = liveHere ? Math.round(liveHere.price / 10) * 10 : vState ? Math.round(vState.price! / 10) * 10 : base ? Math.round(base.normal / 10) * 10 : 0;
+  const priceKey = `${crop?.name}|${district}|${date}|${vKey ?? ""}`;
   const [priceFor, setPriceFor] = useState("");
   useEffect(() => { if (!edited && autoPrice) { setPrice(String(autoPrice)); setPriceFor(priceKey); } }, [autoPrice, edited, priceKey]);
-  useEffect(() => { setEdited(false); setEditing(false); }, [crop?.name, district, date]);
+  useEffect(() => { setEdited(false); setEditing(false); }, [crop?.name, district, date, vKey]);
 
   const P = Number(price);
   const valid = P >= 100 && P <= 100000 && (edited || priceFor === priceKey);
@@ -154,19 +168,28 @@ export default function Today() {
 
       {district && idx.weather?.districts?.[district] && <WeatherStrip w={idx.weather.districts[district]} place={distName(district)} district={district} durable={!crop.perishable && !pricesOnly} />}
 
+      {doc && district && showVarieties && (
+        <VarietyCard vps={vps} selected={vKey || null} onSelect={chooseVariety} cropName={cropName} district={district} distName={distName}
+          allPrice={allHere ? Math.round(allHere.price) : null} />
+      )}
+
       {!doc || !district ? <Spinner label={t("loading")} /> : pricesOnly ? (
-        <PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={live} district={district} distName={distName} />
+        <PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={liveV} district={district} distName={distName} />
       ) : (
         <>
           <Card>
             <div className="price-big">
               <div className="muted small">{t("todayPrice")}{!isToday && ` · ${dayLabel(date, lang)}`}</div>
               <div className="pb-v">{valid ? inr(P) : "–"} <small>{t("perQuintal")}</small></div>
+              {vSel && vSel.price != null && <div className="var-tag">{t("varPriceOf", { variety: vName })}</div>}
               {!edited && liveHere && <div className="live-line"><span className="dot" /> {t("priceFromMandi", { date: dayLabel(liveHere.date, lang, false), market: liveHere.market })}</div>}
-              {!edited && !liveHere && <div className="muted small">{t("priceUsual")}</div>}
+              {!edited && !liveHere && vState && <div className="live-line"><span className="dot" /> {t("varPriceState", { date: dayLabel(vState.date!, lang, false), n: vState.markets })}</div>}
+              {!edited && !liveHere && !vState && <div className="muted small">{t("priceUsual")}</div>}
+              {vSel && vSel.price == null && <Notice kind="warn">{t("varNoPriceUsing", { variety: vName, crop: cropName })}</Notice>}
+              {vSel && vSel.price != null && <p className="muted tiny">{t("varAdviceNote", { crop: cropName })}</p>}
               {valid && <Listen text={t("priceSay", { price: inr(P) }) + (!edited && liveHere ? ` ${t("priceFromMandi", { date: dayLabel(liveHere.date, lang, false), market: liveHere.market })}` : "")} />}
             </div>
-            {valid && nearToday && <BetterNearby live={live} district={district} P={P} qty={qty} />}
+            {valid && nearToday && <BetterNearby live={liveV} district={district} P={P} qty={qty} />}
             {!editing ? (
               <div className="row-btns"><Button variant="ghost" onClick={() => setEditing(true)}>✏️ {t("editPrice")}</Button></div>
             ) : (

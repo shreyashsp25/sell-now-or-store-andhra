@@ -5,13 +5,13 @@ import { districtSeries, median, type CropDoc } from "./forecast";
 
 export interface LivePrice { market: string; district: string; oldDistrict: string | null; date: string; modal: number; min: number | null; max: number | null; variety: string }
 
-export async function livePrices(crop: string, idx: Index, doc: CropDoc | null, days = 14): Promise<LivePrice[]> {
+export async function livePrices(crop: string, idx: Index, doc: CropDoc | null, days = 30): Promise<LivePrice[]> {
   if (!configured) return [];
   const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
   const { data, error } = await supabase.from("mandi_prices")
     .select("market,district,arrival_date,modal_price,min_price,max_price,variety")
     .eq("crop", crop).gte("arrival_date", since).gte("modal_price", 100)
-    .order("arrival_date", { ascending: false }).limit(2000);
+    .order("arrival_date", { ascending: false }).limit(5000);
   if (error || !data) return [];
   // leave out prices far from the crop's recent level (wrong unit or an unusual variety)
   let lo = 0, hi = Infinity;

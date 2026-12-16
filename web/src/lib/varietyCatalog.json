@@ -1,0 +1,1333 @@
+{
+ "unnamed": [
+  "general",
+  "other",
+  "others"
+ ],
+ "crops": {
+  "Paddy": [
+   {
+    "key": "bpt5204",
+    "name_en": "BPT 5204 (Samba Masuri)",
+    "name_te": "బీపీటీ 5204 (సాంబ మసూరి)",
+    "aliases": [
+     "B P T",
+     "BPT",
+     "BPT 5204",
+     "BPT-5204",
+     "Samba Masuri"
+    ]
+   },
+   {
+    "key": "sona-masuri",
+    "name_en": "Sona Masuri",
+    "name_te": "సోనా మసూరి",
+    "aliases": [
+     "Sona",
+     "Sona Mahsuri",
+     "Sona Masuri",
+     "Sona Masuri (OLD)",
+     "Sona Mansoori Non Basmati"
+    ]
+   },
+   {
+    "key": "mtu1001",
+    "name_en": "MTU 1001 (Vijetha)",
+    "name_te": "ఎంటీయూ 1001 (విజేత)",
+    "aliases": [
+     "1001",
+     "MTU-1001",
+     "MTU 1001"
+    ]
+   },
+   {
+    "key": "mtu1010",
+    "name_en": "MTU 1010 (Cottondora Sannalu)",
+    "name_te": "ఎంటీయూ 1010 (కాటన్‌దొర సన్నాలు)",
+    "aliases": [
+     "MTU-1010",
+     "MTU 1010",
+     "1010"
+    ]
+   },
+   {
+    "key": "mtu7029",
+    "name_en": "MTU 7029 (Swarna)",
+    "name_te": "ఎంటీయూ 7029 (స్వర్ణ)",
+    "aliases": [
+     "MTU-7029",
+     "MTU 7029",
+     "Swarna",
+     "7029"
+    ]
+   },
+   {
+    "key": "mtu2077",
+    "name_en": "MTU 2077",
+    "name_te": "ఎంటీయూ 2077",
+    "aliases": [
+     "MTU-2077",
+     "MTU 2077",
+     "2077"
+    ]
+   },
+   {
+    "key": "1121",
+    "name_en": "1121",
+    "name_te": "1121 రకం",
+    "aliases": [
+     "1121"
+    ]
+   },
+   {
+    "key": "2716",
+    "name_en": "2716",
+    "name_te": "2716 రకం",
+    "aliases": [
+     "NO. 2716",
+     "2716"
+    ]
+   },
+   {
+    "key": "2067",
+    "name_en": "2067",
+    "name_te": "2067 రకం",
+    "aliases": [
+     "NO. 2067",
+     "2067"
+    ]
+   },
+   {
+    "key": "5001",
+    "name_en": "5001",
+    "name_te": "5001 రకం",
+    "aliases": [
+     "5001"
+    ]
+   },
+   {
+    "key": "nellore-sanna",
+    "name_en": "Nellore Sannalu",
+    "name_te": "నెల్లూరు సన్నాలు",
+    "aliases": [
+     "Nellore Sanna",
+     "Nellore Sannalu"
+    ]
+   },
+   {
+    "key": "molagolukulu",
+    "name_en": "Molagolukulu",
+    "name_te": "మొలగొలుకులు",
+    "aliases": [
+     "Molagolukulu (New)",
+     "Molagolukulu"
+    ]
+   },
+   {
+    "key": "sannalu",
+    "name_en": "Sannalu (fine)",
+    "name_te": "సన్నాలు",
+    "aliases": [
+     "Sannalu",
+     "Paddy Fine",
+     "Fine"
+    ]
+   },
+   {
+    "key": "masuri",
+    "name_en": "Masuri",
+    "name_te": "మసూరి",
+    "aliases": [
+     "Masuri"
+    ]
+   },
+   {
+    "key": "ratna",
+    "name_en": "Ratna",
+    "name_te": "రత్న",
+    "aliases": [
+     "Ratna"
+    ]
+   },
+   {
+    "key": "bt",
+    "name_en": "B. T.",
+    "name_te": "బి. టి.",
+    "aliases": [
+     "B. T.",
+     "B.T."
+    ]
+   },
+   {
+    "key": "ir64",
+    "name_en": "IR 64",
+    "name_te": "ఐఆర్ 64",
+    "aliases": [
+     "I.R. 64",
+     "I.R.-64",
+     "IR 64",
+     "IR-64"
+    ]
+   },
+   {
+    "key": "adt36",
+    "name_en": "ADT 36",
+    "name_te": "ఏడీటీ 36",
+    "aliases": [
+     "ADT 36"
+    ]
+   },
+   {
+    "key": "py01",
+    "name_en": "PY 01",
+    "name_te": "పీవై 01",
+    "aliases": [
+     "PY. 01"
+    ]
+   },
+   {
+    "key": "medium",
+    "name_en": "Medium grain",
+    "name_te": "మధ్యస్థ గింజ",
+    "aliases": [
+     "Paddy Medium",
+     "Medium"
+    ]
+   },
+   {
+    "key": "coarse",
+    "name_en": "Coarse (dodlu)",
+    "name_te": "దొడ్డు రకం",
+    "aliases": [
+     "Paddy Coarse",
+     "Coarse"
+    ]
+   },
+   {
+    "key": "common",
+    "name_en": "Common",
+    "name_te": "సాధారణ రకం",
+    "aliases": [
+     "Common"
+    ]
+   }
+  ],
+  "Rice": [
+   {
+    "key": "bpt5204",
+    "name_en": "BPT 5204 (Samba Masuri)",
+    "name_te": "బీపీటీ 5204 (సాంబ మసూరి)",
+    "aliases": [
+     "B P T",
+     "BPT"
+    ]
+   },
+   {
+    "key": "sona-masuri",
+    "name_en": "Sona Masuri",
+    "name_te": "సోనా మసూరి",
+    "aliases": [
+     "Sona",
+     "Sona Mahsuri",
+     "Sona Masuri"
+    ]
+   },
+   {
+    "key": "boiled",
+    "name_en": "Boiled rice",
+    "name_te": "ఉప్పుడు బియ్యం",
+    "aliases": [
+     "Boiled Rice"
+    ]
+   },
+   {
+    "key": "common",
+    "name_en": "Common",
+    "name_te": "సాధారణ రకం",
+    "aliases": [
+     "Common",
+     "Fine"
+    ]
+   },
+   {
+    "key": "adt39",
+    "name_en": "ADT 39",
+    "name_te": "ఏడీటీ 39",
+    "aliases": [
+     "ADT 39"
+    ]
+   }
+  ],
+  "Dry Chillies": [
+   {
+    "key": "guntur",
+    "name_en": "Guntur",
+    "name_te": "గుంటూరు",
+    "aliases": [
+     "Guntur"
+    ]
+   },
+   {
+    "key": "teja",
+    "name_en": "Teja",
+    "name_te": "తేజ",
+    "aliases": [
+     "Teja",
+     "Teja (S17)",
+     "S17"
+    ]
+   },
+   {
+    "key": "334",
+    "name_en": "334 (Sannam)",
+    "name_te": "334 (సన్నం)",
+    "aliases": [
+     "334",
+     "Sannam 334"
+    ]
+   },
+   {
+    "key": "341",
+    "name_en": "341",
+    "name_te": "341 రకం",
+    "aliases": [
+     "341"
+    ]
+   },
+   {
+    "key": "byadgi",
+    "name_en": "Byadgi",
+    "name_te": "బ్యాడగి",
+    "aliases": [
+     "Byadgi",
+     "Byadagi"
+    ]
+   },
+   {
+    "key": "red-top",
+    "name_en": "Red Top",
+    "name_te": "రెడ్ టాప్",
+    "aliases": [
+     "Red Top"
+    ]
+   },
+   {
+    "key": "red-new",
+    "name_en": "Red (new crop)",
+    "name_te": "ఎర్ర (కొత్త పంట)",
+    "aliases": [
+     "Red New"
+    ]
+   },
+   {
+    "key": "red",
+    "name_en": "Red",
+    "name_te": "ఎర్ర మిర్చి",
+    "aliases": [
+     "Red"
+    ]
+   },
+   {
+    "key": "first-sort",
+    "name_en": "1st sort",
+    "name_te": "మొదటి రకం",
+    "aliases": [
+     "1st Sort"
+    ]
+   },
+   {
+    "key": "white",
+    "name_en": "White (discoloured)",
+    "name_te": "తెల్ల కాయ (తాలు)",
+    "aliases": [
+     "White"
+    ]
+   },
+   {
+    "key": "hybrid",
+    "name_en": "Hybrid",
+    "name_te": "హైబ్రిడ్",
+    "aliases": [
+     "Hybrid"
+    ]
+   },
+   {
+    "key": "local",
+    "name_en": "Local",
+    "name_te": "నాటు",
+    "aliases": [
+     "Local"
+    ]
+   }
+  ],
+  "Red Chilli": [
+   {
+    "key": "red",
+    "name_en": "Red",
+    "name_te": "ఎర్ర మిర్చి",
+    "aliases": [
+     "Red"
+    ]
+   },
+   {
+    "key": "dry",
+    "name_en": "Dry",
+    "name_te": "ఎండు",
+    "aliases": [
+     "Dry"
+    ]
+   }
+  ],
+  "Cotton": [
+   {
+    "key": "bramha",
+    "name_en": "Bramha",
+    "name_te": "బ్రహ్మ",
+    "aliases": [
+     "Bramha",
+     "Brahma"
+    ]
+   },
+   {
+    "key": "bunny",
+    "name_en": "Bunny",
+    "name_te": "బన్నీ",
+    "aliases": [
+     "Bunny"
+    ]
+   },
+   {
+    "key": "desi",
+    "name_en": "Desi",
+    "name_te": "దేశీ",
+    "aliases": [
+     "Desi"
+    ]
+   },
+   {
+    "key": "unginned",
+    "name_en": "Kapas (unginned)",
+    "name_te": "గింజ పత్తి (కపాస్)",
+    "aliases": [
+     "Cotton (Unginned)",
+     "Kapas"
+    ]
+   },
+   {
+    "key": "170-c2",
+    "name_en": "170-C2 (ginned)",
+    "name_te": "170-C2 (దూది)",
+    "aliases": [
+     "170-C2  (Ginned)",
+     "170-C2 (Ginned)"
+    ]
+   },
+   {
+    "key": "mungari",
+    "name_en": "Mungari (ginned)",
+    "name_te": "మున్గారి (దూది)",
+    "aliases": [
+     "Mungari  (Ginned)",
+     "Mungari (Ginned)"
+    ]
+   },
+   {
+    "key": "mcu5",
+    "name_en": "MCU 5",
+    "name_te": "ఎంసీయూ 5",
+    "aliases": [
+     "MCU 5"
+    ]
+   },
+   {
+    "key": "local",
+    "name_en": "Local",
+    "name_te": "నాటు",
+    "aliases": [
+     "Local"
+    ]
+   }
+  ],
+  "Banana": [
+   {
+    "key": "chakkarakeli-red",
+    "name_en": "Chakkarakeli (red)",
+    "name_te": "ఎర్ర చక్కెరకేళి",
+    "aliases": [
+     "Chakkarakeli(Red)",
+     "Chakkarakeli (Red)"
+    ]
+   },
+   {
+    "key": "chakkarakeli-white",
+    "name_en": "Chakkarakeli (white)",
+    "name_te": "తెల్ల చక్కెరకేళి",
+    "aliases": [
+     "Chakkarakeli(White)",
+     "Chakkarakeli (White)"
+    ]
+   },
+   {
+    "key": "amruthapani",
+    "name_en": "Amruthapani",
+    "name_te": "అమృతపాణి",
+    "aliases": [
+     "Amruthapani"
+    ]
+   },
+   {
+    "key": "karpura",
+    "name_en": "Karpura",
+    "name_te": "కర్పూర",
+    "aliases": [
+     "Karpura"
+    ]
+   },
+   {
+    "key": "bhushavali",
+    "name_en": "Bhushavali (green)",
+    "name_te": "భూషావళి (పచ్చ)",
+    "aliases": [
+     "Bhushavali(Pacha)",
+     "Bhushavali (Pacha)"
+    ]
+   },
+   {
+    "key": "bontha",
+    "name_en": "Desi (Bontha)",
+    "name_te": "బొంత అరటి",
+    "aliases": [
+     "Desi(Bontha)",
+     "Desi (Bontha)"
+    ]
+   },
+   {
+    "key": "ripe",
+    "name_en": "Ripe (mixed)",
+    "name_te": "పండిన అరటి",
+    "aliases": [
+     "Banana - Ripe"
+    ]
+   },
+   {
+    "key": "medium",
+    "name_en": "Medium",
+    "name_te": "మధ్యస్థ",
+    "aliases": [
+     "Medium"
+    ]
+   }
+  ],
+  "Mango": [
+   {
+    "key": "banganapalli",
+    "name_en": "Banganapalli (Safeda)",
+    "name_te": "బంగినపల్లి",
+    "aliases": [
+     "Banganapalli",
+     "Benishan",
+     "Safeda"
+    ]
+   },
+   {
+    "key": "totapuri",
+    "name_en": "Totapuri",
+    "name_te": "తోతాపురి",
+    "aliases": [
+     "Totapuri",
+     "Totapari"
+    ]
+   },
+   {
+    "key": "neelam",
+    "name_en": "Neelam",
+    "name_te": "నీలం",
+    "aliases": [
+     "Neelam"
+    ]
+   },
+   {
+    "key": "raspuri",
+    "name_en": "Raspuri",
+    "name_te": "రసపురి",
+    "aliases": [
+     "Raspuri"
+    ]
+   },
+   {
+    "key": "badami",
+    "name_en": "Badami",
+    "name_te": "బాదామి",
+    "aliases": [
+     "Badami"
+    ]
+   },
+   {
+    "key": "cheruku-rasalu",
+    "name_en": "Cheruku Rasalu",
+    "name_te": "చెరుకు రసాలు",
+    "aliases": [
+     "Cheruku Rasalu",
+     "Rasalu"
+    ]
+   }
+  ],
+  "Jaggery": [
+   {
+    "key": "anakapalli",
+    "name_en": "Anakapalli",
+    "name_te": "అనకాపల్లి బెల్లం",
+    "aliases": [
+     "Anakapalli"
+    ]
+   },
+   {
+    "key": "no1",
+    "name_en": "No. 1 (best)",
+    "name_te": "నంబర్ 1 రకం",
+    "aliases": [
+     "NO 1",
+     "No 1"
+    ]
+   },
+   {
+    "key": "no2",
+    "name_en": "No. 2",
+    "name_te": "నంబర్ 2 రకం",
+    "aliases": [
+     "NO 2",
+     "No 2"
+    ]
+   },
+   {
+    "key": "no3",
+    "name_en": "No. 3",
+    "name_te": "నంబర్ 3 రకం",
+    "aliases": [
+     "NO 3",
+     "No 3"
+    ]
+   },
+   {
+    "key": "black",
+    "name_en": "Black",
+    "name_te": "నల్ల బెల్లం",
+    "aliases": [
+     "Black"
+    ]
+   }
+  ],
+  "Groundnut": [
+   {
+    "key": "local",
+    "name_en": "Local",
+    "name_te": "నాటు",
+    "aliases": [
+     "Local"
+    ]
+   },
+   {
+    "key": "big",
+    "name_en": "Big pods (with shell)",
+    "name_te": "పెద్ద కాయ (పొట్టుతో)",
+    "aliases": [
+     "Big (With Shell)"
+    ]
+   },
+   {
+    "key": "bold-kernel",
+    "name_en": "Bold kernel",
+    "name_te": "లావు గింజ",
+    "aliases": [
+     "Bold Kernel",
+     "Bold"
+    ]
+   },
+   {
+    "key": "balli",
+    "name_en": "Balli / Habbu",
+    "name_te": "బల్లి",
+    "aliases": [
+     "Balli/Habbu"
+    ]
+   },
+   {
+    "key": "faq",
+    "name_en": "FAQ (average quality)",
+    "name_te": "సగటు నాణ్యత (FAQ)",
+    "aliases": [
+     "F.A.Q",
+     "FAQ"
+    ]
+   },
+   {
+    "key": "k6",
+    "name_en": "Kadiri 6 (K-6)",
+    "name_te": "కదిరి 6 (కే-6)",
+    "aliases": [
+     "K-6",
+     "Kadiri 6",
+     "K6"
+    ]
+   },
+   {
+    "key": "m13",
+    "name_en": "M-13",
+    "name_te": "ఎం-13",
+    "aliases": [
+     "M-13"
+    ]
+   }
+  ],
+  "Maize": [
+   {
+    "key": "hybrid",
+    "name_en": "Hybrid",
+    "name_te": "హైబ్రిడ్",
+    "aliases": [
+     "Hybrid"
+    ]
+   },
+   {
+    "key": "local",
+    "name_en": "Local",
+    "name_te": "నాటు",
+    "aliases": [
+     "Local"
+    ]
+   },
+   {
+    "key": "hybrid-local",
+    "name_en": "Hybrid / local mixed",
+    "name_te": "హైబ్రిడ్ / నాటు",
+    "aliases": [
+     "Hybrid/Local"
+    ]
+   },
+   {
+    "key": "deshi-white",
+    "name_en": "Deshi white",
+    "name_te": "దేశీ తెల్ల",
+    "aliases": [
+     "Deshi White"
+    ]
+   },
+   {
+    "key": "deshi-red",
+    "name_en": "Deshi red",
+    "name_te": "దేశీ ఎర్ర",
+    "aliases": [
+     "Deshi Red"
+    ]
+   },
+   {
+    "key": "fine",
+    "name_en": "Fine",
+    "name_te": "నాణ్యమైన",
+    "aliases": [
+     "Fine"
+    ]
+   },
+   {
+    "key": "medium",
+    "name_en": "Medium",
+    "name_te": "మధ్యస్థ",
+    "aliases": [
+     "Medium"
+    ]
+   },
+   {
+    "key": "feed",
+    "name_en": "Red (cattle feed)",
+    "name_te": "ఎర్ర (పశుగ్రాసం)",
+    "aliases": [
+     "Hybrid Red (Cattle Feed)"
+    ]
+   }
+  ],
+  "Bengal Gram": [
+   {
+    "key": "gulabi",
+    "name_en": "Gulabi",
+    "name_te": "గులాబి శనగ",
+    "aliases": [
+     "Gulabi"
+    ]
+   },
+   {
+    "key": "desi",
+    "name_en": "Desi (whole)",
+    "name_te": "దేశీ శనగ",
+    "aliases": [
+     "Desi (Whole)"
+    ]
+   },
+   {
+    "key": "jawari",
+    "name_en": "Jawari / local",
+    "name_te": "జవారి / నాటు",
+    "aliases": [
+     "Jawari/Local"
+    ]
+   },
+   {
+    "key": "kabuli",
+    "name_en": "Kabuli",
+    "name_te": "కాబూలీ శనగ",
+    "aliases": [
+     "Kabuli",
+     "Kabuli Chana"
+    ]
+   },
+   {
+    "key": "average",
+    "name_en": "Average (whole)",
+    "name_te": "సగటు నాణ్యత",
+    "aliases": [
+     "Average (Whole)",
+     "Good (whole)"
+    ]
+   },
+   {
+    "key": "split",
+    "name_en": "Split (dal)",
+    "name_te": "శనగ పప్పు",
+    "aliases": [
+     "Bengal Gram (Split)"
+    ]
+   }
+  ],
+  "Black Gram": [
+   {
+    "key": "whole",
+    "name_en": "Whole",
+    "name_te": "గుండు మినుములు",
+    "aliases": [
+     "Black Gram (Whole)"
+    ]
+   },
+   {
+    "key": "local",
+    "name_en": "Local",
+    "name_te": "నాటు",
+    "aliases": [
+     "Local"
+    ]
+   },
+   {
+    "key": "desi",
+    "name_en": "Desi",
+    "name_te": "దేశీ",
+    "aliases": [
+     "Desi"
+    ]
+   }
+  ],
+  "Green Gram": [
+   {
+    "key": "green-whole",
+    "name_en": "Green (whole)",
+    "name_te": "పచ్చ పెసలు",
+    "aliases": [
+     "Green (Whole)"
+    ]
+   },
+   {
+    "key": "local-whole",
+    "name_en": "Local (whole)",
+    "name_te": "నాటు పెసలు",
+    "aliases": [
+     "Local (Whole)",
+     "Local"
+    ]
+   },
+   {
+    "key": "hybrid",
+    "name_en": "Hybrid",
+    "name_te": "హైబ్రిడ్",
+    "aliases": [
+     "Hybrid"
+    ]
+   }
+  ],
+  "Red Gram": [
+   {
+    "key": "local",
+    "name_en": "Local",
+    "name_te": "నాటు కందులు",
+    "aliases": [
+     "Local"
+    ]
+   },
+   {
+    "key": "whole",
+    "name_en": "Whole (arhar)",
+    "name_te": "గుండు కందులు",
+    "aliases": [
+     "Arhar (Whole)",
+     "(Whole)",
+     "F.A.Q. (Whole)",
+     "Desi(Whole)"
+    ]
+   },
+   {
+    "key": "hybrid",
+    "name_en": "Hybrid",
+    "name_te": "హైబ్రిడ్",
+    "aliases": [
+     "Hybrid"
+    ]
+   }
+  ],
+  "Turmeric": [
+   {
+    "key": "finger",
+    "name_en": "Finger",
+    "name_te": "కొమ్ము పసుపు",
+    "aliases": [
+     "Finger"
+    ]
+   },
+   {
+    "key": "bulb",
+    "name_en": "Bulb",
+    "name_te": "దుంప పసుపు",
+    "aliases": [
+     "Bulb"
+    ]
+   },
+   {
+    "key": "local",
+    "name_en": "Local",
+    "name_te": "నాటు",
+    "aliases": [
+     "Local"
+    ]
+   }
+  ],
+  "Cashew": [
+   {
+    "key": "raw",
+    "name_en": "Raw nuts (local)",
+    "name_te": "పచ్చి జీడి గింజలు",
+    "aliases": [
+     "Local(Raw)",
+     "Local (Raw)"
+    ]
+   },
+   {
+    "key": "w320",
+    "name_en": "Kernels W320",
+    "name_te": "జీడిపప్పు W320",
+    "aliases": [
+     "320 Counts"
+    ]
+   },
+   {
+    "key": "local",
+    "name_en": "Local",
+    "name_te": "నాటు",
+    "aliases": [
+     "Local"
+    ]
+   }
+  ],
+  "Tamarind": [
+   {
+    "key": "karpuli-fine",
+    "name_en": "Karpuli fine (cold-stored)",
+    "name_te": "కర్పూలి ఫైన్ (ఏసీ)",
+    "aliases": [
+     "Karpuli A/c Fine"
+    ]
+   },
+   {
+    "key": "fine",
+    "name_en": "Fine (not cold-stored)",
+    "name_te": "ఫైన్ (నాన్ ఏసీ)",
+    "aliases": [
+     "Non A/c Fine"
+    ]
+   },
+   {
+    "key": "flower-ac",
+    "name_en": "Flower (cold-stored)",
+    "name_te": "పువ్వు (ఏసీ)",
+    "aliases": [
+     "Flower A/c"
+    ]
+   },
+   {
+    "key": "flower",
+    "name_en": "Flower (not cold-stored)",
+    "name_te": "పువ్వు (నాన్ ఏసీ)",
+    "aliases": [
+     "Non A/c Flower"
+    ]
+   },
+   {
+    "key": "with-seed",
+    "name_en": "With seed",
+    "name_te": "గింజతో",
+    "aliases": [
+     "With Seed 1Variety",
+     "With Seed 2Variety"
+    ]
+   },
+   {
+    "key": "seedless",
+    "name_en": "Seedless",
+    "name_te": "గింజ లేని",
+    "aliases": [
+     "Seedless 1Variety"
+    ]
+   }
+  ],
+  "Jowar": [
+   {
+    "key": "white",
+    "name_en": "White",
+    "name_te": "తెల్ల జొన్న",
+    "aliases": [
+     "Jowar ( White)",
+     "Jowar (White)",
+     "White"
+    ]
+   },
+   {
+    "key": "hybrid",
+    "name_en": "Hybrid",
+    "name_te": "హైబ్రిడ్",
+    "aliases": [
+     "Hybrid"
+    ]
+   },
+   {
+    "key": "local",
+    "name_en": "Local",
+    "name_te": "నాటు",
+    "aliases": [
+     "Local"
+    ]
+   }
+  ],
+  "Bajra": [
+   {
+    "key": "bold",
+    "name_en": "Bold",
+    "name_te": "లావు సజ్జలు",
+    "aliases": [
+     "Bold"
+    ]
+   },
+   {
+    "key": "local",
+    "name_en": "Local",
+    "name_te": "నాటు",
+    "aliases": [
+     "Local"
+    ]
+   }
+  ],
+  "Sunflower": [
+   {
+    "key": "local",
+    "name_en": "Local",
+    "name_te": "నాటు",
+    "aliases": [
+     "Local"
+    ]
+   },
+   {
+    "key": "bold",
+    "name_en": "Bold",
+    "name_te": "లావు గింజ",
+    "aliases": [
+     "Bold"
+    ]
+   }
+  ],
+  "Tomato": [
+   {
+    "key": "hybrid",
+    "name_en": "Hybrid",
+    "name_te": "హైబ్రిడ్",
+    "aliases": [
+     "Hybrid"
+    ]
+   },
+   {
+    "key": "local",
+    "name_en": "Local (desi)",
+    "name_te": "నాటు",
+    "aliases": [
+     "Local",
+     "Deshi"
+    ]
+   }
+  ],
+  "Sweet Lime": [
+   {
+    "key": "mousambi",
+    "name_en": "Mousambi",
+    "name_te": "బత్తాయి",
+    "aliases": [
+     "Mousambi"
+    ]
+   }
+  ],
+  "Sesame": [
+   {
+    "key": "black",
+    "name_en": "Black",
+    "name_te": "నల్ల నువ్వులు",
+    "aliases": [
+     "Black"
+    ]
+   },
+   {
+    "key": "white",
+    "name_en": "White",
+    "name_te": "తెల్ల నువ్వులు",
+    "aliases": [
+     "White"
+    ]
+   }
+  ],
+  "Potato": [
+   {
+    "key": "red-nanital",
+    "name_en": "Red Nanital",
+    "name_te": "ఎర్ర నైనిటాల్",
+    "aliases": [
+     "Red Nanital"
+    ]
+   }
+  ],
+  "Dry Ginger": [
+   {
+    "key": "organic",
+    "name_en": "Organic",
+    "name_te": "సేంద్రియ",
+    "aliases": [
+     "Ginger-Organic"
+    ]
+   },
+   {
+    "key": "fresh",
+    "name_en": "Fresh unbleached",
+    "name_te": "తాజా",
+    "aliases": [
+     "Fresh Unbleached"
+    ]
+   }
+  ],
+  "Paddy (Fine)": [
+   {
+    "key": "bpt5204",
+    "name_en": "BPT 5204 (Samba Masuri)",
+    "name_te": "బీపీటీ 5204 (సాంబ మసూరి)",
+    "aliases": [
+     "B P T",
+     "BPT",
+     "BPT 5204",
+     "BPT-5204",
+     "Samba Masuri"
+    ]
+   },
+   {
+    "key": "sona-masuri",
+    "name_en": "Sona Masuri",
+    "name_te": "సోనా మసూరి",
+    "aliases": [
+     "Sona",
+     "Sona Mahsuri",
+     "Sona Masuri",
+     "Sona Masuri (OLD)",
+     "Sona Mansoori Non Basmati"
+    ]
+   },
+   {
+    "key": "mtu1001",
+    "name_en": "MTU 1001 (Vijetha)",
+    "name_te": "ఎంటీయూ 1001 (విజేత)",
+    "aliases": [
+     "1001",
+     "MTU-1001",
+     "MTU 1001"
+    ]
+   },
+   {
+    "key": "mtu1010",
+    "name_en": "MTU 1010 (Cottondora Sannalu)",
+    "name_te": "ఎంటీయూ 1010 (కాటన్‌దొర సన్నాలు)",
+    "aliases": [
+     "MTU-1010",
+     "MTU 1010",
+     "1010"
+    ]
+   },
+   {
+    "key": "mtu7029",
+    "name_en": "MTU 7029 (Swarna)",
+    "name_te": "ఎంటీయూ 7029 (స్వర్ణ)",
+    "aliases": [
+     "MTU-7029",
+     "MTU 7029",
+     "Swarna",
+     "7029"
+    ]
+   },
+   {
+    "key": "mtu2077",
+    "name_en": "MTU 2077",
+    "name_te": "ఎంటీయూ 2077",
+    "aliases": [
+     "MTU-2077",
+     "MTU 2077",
+     "2077"
+    ]
+   },
+   {
+    "key": "1121",
+    "name_en": "1121",
+    "name_te": "1121 రకం",
+    "aliases": [
+     "1121"
+    ]
+   },
+   {
+    "key": "2716",
+    "name_en": "2716",
+    "name_te": "2716 రకం",
+    "aliases": [
+     "NO. 2716",
+     "2716"
+    ]
+   },
+   {
+    "key": "2067",
+    "name_en": "2067",
+    "name_te": "2067 రకం",
+    "aliases": [
+     "NO. 2067",
+     "2067"
+    ]
+   },
+   {
+    "key": "5001",
+    "name_en": "5001",
+    "name_te": "5001 రకం",
+    "aliases": [
+     "5001"
+    ]
+   },
+   {
+    "key": "nellore-sanna",
+    "name_en": "Nellore Sannalu",
+    "name_te": "నెల్లూరు సన్నాలు",
+    "aliases": [
+     "Nellore Sanna",
+     "Nellore Sannalu"
+    ]
+   },
+   {
+    "key": "molagolukulu",
+    "name_en": "Molagolukulu",
+    "name_te": "మొలగొలుకులు",
+    "aliases": [
+     "Molagolukulu (New)",
+     "Molagolukulu"
+    ]
+   },
+   {
+    "key": "sannalu",
+    "name_en": "Sannalu (fine)",
+    "name_te": "సన్నాలు",
+    "aliases": [
+     "Sannalu",
+     "Paddy Fine",
+     "Fine"
+    ]
+   },
+   {
+    "key": "masuri",
+    "name_en": "Masuri",
+    "name_te": "మసూరి",
+    "aliases": [
+     "Masuri"
+    ]
+   },
+   {
+    "key": "ratna",
+    "name_en": "Ratna",
+    "name_te": "రత్న",
+    "aliases": [
+     "Ratna"
+    ]
+   },
+   {
+    "key": "bt",
+    "name_en": "B. T.",
+    "name_te": "బి. టి.",
+    "aliases": [
+     "B. T.",
+     "B.T."
+    ]
+   },
+   {
+    "key": "ir64",
+    "name_en": "IR 64",
+    "name_te": "ఐఆర్ 64",
+    "aliases": [
+     "I.R. 64",
+     "I.R.-64",
+     "IR 64",
+     "IR-64"
+    ]
+   },
+   {
+    "key": "adt36",
+    "name_en": "ADT 36",
+    "name_te": "ఏడీటీ 36",
+    "aliases": [
+     "ADT 36"
+    ]
+   },
+   {
+    "key": "py01",
+    "name_en": "PY 01",
+    "name_te": "పీవై 01",
+    "aliases": [
+     "PY. 01"
+    ]
+   },
+   {
+    "key": "medium",
+    "name_en": "Medium grain",
+    "name_te": "మధ్యస్థ గింజ",
+    "aliases": [
+     "Paddy Medium",
+     "Medium"
+    ]
+   },
+   {
+    "key": "coarse",
+    "name_en": "Coarse (dodlu)",
+    "name_te": "దొడ్డు రకం",
+    "aliases": [
+     "Paddy Coarse",
+     "Coarse"
+    ]
+   },
+   {
+    "key": "common",
+    "name_en": "Common",
+    "name_te": "సాధారణ రకం",
+    "aliases": [
+     "Common"
+    ]
+   }
+  ]
+ }
+}

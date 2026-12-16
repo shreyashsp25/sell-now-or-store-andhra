@@ -9,6 +9,8 @@ import { inr, dayLabel } from "../lib/format";
 import { Card, Field, Select, Spinner, Notice } from "../components/ui";
 import { CropPicker } from "../components/Pickers";
 import Chart from "../components/Chart";
+import { VarietyCard } from "../components/VarietyCard";
+import { catalogFor, loadVarietyCatalog, onlyVariety, varietyKey, varietyPrices, UNNAMED_KEY } from "../lib/varieties";
 
 export default function Prices() {
   const { t, lang } = useT();
@@ -25,19 +27,31 @@ export default function Prices() {
     if (!crop || !idx) return;
     let current = true;
     setDoc(null); setLive(null);
-    loadCrop(crop.slug).then((d) => { if (!current) return; setDoc(d); livePrices(crop.name, idx, d, 21).then((l) => { if (current) setLive(l); }); })
+    loadCrop(crop.slug).then((d) => { if (!current) return; setDoc(d); livePrices(crop.name, idx, d, 30).then((l) => { if (current) setLive(l); }); })
       .catch(() => { if (current) setErr(true); });
     return () => { current = false; };
   }, [crop?.slug, idx]);
   const shown = doc ? activeDistricts(doc) : [];
   const district = doc ? (sel.district && shown.includes(sel.district) ? sel.district : shown[0]) : null;
   const series = useMemo(() => (doc && district ? districtSeries(doc, district) : []), [doc, district]);
+  const [catTick, setCatTick] = useState(0);
+  useEffect(() => { loadVarietyCatalog().then(() => setCatTick((x) => x + 1)); }, []);
+  const vps = useMemo(() => (crop && live ? varietyPrices(live, crop.name, district) : []), [live, crop?.name, district, catTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const vKey = crop ? sel.varieties?.[crop.name] || null : null;
+  const vSel = vKey ? vps.find((v) => v.key === vKey) ?? null : null;
   if (err) return <Notice kind="err">{t("errLoadCrop")}</Notice>;
   if (!idx || !crop) return <Spinner label={t("loading")} />;
   const distName = (x: string) => (lang === "te" && idx.district_te[x] ? idx.district_te[x] : x);
   const latestDay = live && live.length ? live[0].date : null;
   const weekAgo = latestDay ? new Date(Date.parse(latestDay) - 7 * 86400000).toISOString().slice(0, 10) : "";
-  const latest = (live ?? []).filter((x) => x.date >= weekAgo)
+  const defs = catalogFor(crop.name);
+  const vLabel = (raw: string) => {
+    const k = varietyKey(crop.name, raw, defs);
+    if (k === UNNAMED_KEY) return "";
+    const v = vps.find((x) => x.key === k);
+    return v ? (lang === "te" ? v.name_te : v.name_en) : raw;
+  };
+  const latest = (vSel && vSel.price != null ? onlyVariety(live ?? [], crop.name, vKey, defs) : live ?? []).filter((x) => x.date >= weekAgo)
     .sort((a, b) => Number(b.oldDistrict === district) - Number(a.oldDistrict === district) || (a.date < b.date ? 1 : -1));
   const calRaw = doc && district ? doc.calendar.district[district] ?? doc.calendar.state : null;
   const cal = calRaw && calRaw.some((v) => v != null) ? calRaw : null;
@@ -52,11 +66,15 @@ export default function Prices() {
           </Select>
         </Field>
       </Card>
-      <Card title={t("mandiPrices")} sub={t("updatedTwice")}>
+      {live && district && (vps.filter((v) => v.price != null).length >= 2 || vps.length >= 3) && (
+        <VarietyCard vps={vps} selected={vKey} cropName={lang === "te" ? crop.te : crop.name} district={district} distName={distName}
+          allPrice={null} onSelect={(k) => setSel({ varieties: { ...(sel.varieties ?? {}), [crop.name]: k ?? "" } })} />
+      )}
+      <Card title={t("mandiPrices")} sub={vSel ? `${lang === "te" ? vSel.name_te : vSel.name_en} · ${t("updatedTwice")}` : t("updatedTwice")}>
         {live === null ? <Spinner /> : latest.length === 0 ? <p className="muted">{t("noPricesRecent")}</p> : (
           <ul className="list">{latest.slice(0, 40).map((x, i) => (
             <li key={i} className={`item price-row ${x.oldDistrict === district ? "mine" : ""}`}>
-              <div><b>{x.market}</b><div className="muted tiny">{x.district} · {dayLabel(x.date, lang, false)}{x.variety && !/^(other|local|faq)$/i.test(x.variety.trim()) && ` · ${x.variety}`}</div></div>
+              <div><b>{x.market}</b><div className="muted tiny">{x.district} · {dayLabel(x.date, lang, false)}{vLabel(x.variety) && ` · ${vLabel(x.variety)}`}</div></div>
               <div className="right"><b className="pr">{inr(x.modal)}</b><div className="muted tiny">{t("perQuintal")}</div></div>
             </li>))}</ul>
         )}

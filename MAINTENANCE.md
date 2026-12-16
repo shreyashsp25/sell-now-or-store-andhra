@@ -93,6 +93,12 @@ GitHub's Mac machines are sometimes all busy in the evening. Android and Windows
 **Mac app** workflow (`mac.yml`) adds the Mac app to the newest release right after, and tries again every 3 hours
 until it is there. To try at once: GitHub → Actions → **Mac app** → **Run workflow**.
 
+## Adding a crop variety
+
+Supabase → Table Editor → `crop_varieties` → **Insert row**: crop (exactly as in the app, e.g. `Paddy`), a short key,
+the English and Telugu names, and in `aliases` every spelling mandis use for it in the Agmarknet feed. Phones pick it
+up within a day. (Or add it in `pipeline/varieties.py`, run it, and run the new `supabase/crop_varieties.sql`.)
+
 ## Yearly checklist (every October)
 
 - [ ] New MSP seasons added (`pipeline/msp.py`)
