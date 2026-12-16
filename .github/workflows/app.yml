@@ -149,7 +149,8 @@ jobs:
       matrix:
         include:
           - { name: Windows, os: windows-latest, script: "dist:win", file: release/MandiDeskAP-windows-setup.exe }
-          - { name: Mac, os: macos-latest, script: "dist:mac", file: release/MandiDeskAP-mac.dmg }
+          # The Mac app and the iPhone check are built by mac.yml: GitHub's Mac machines are sometimes all busy,
+          # and that must never hold back the Android and Windows downloads.
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash, working-directory: web/desktop } }
     steps:
@@ -173,26 +174,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "app-${{ matrix.name }}", path: "web/desktop/${{ matrix.file }}" }
 
-  ios:
-    name: Check iOS build
-    needs: web
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.android)
-    runs-on: macos-latest
-    defaults: { run: { working-directory: web } }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: web-dist, path: web/dist }
-      - uses: actions/setup-node@v4
-        with: { node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json }
-      - run: npm ci && npx cap sync ios
-      - name: Compile for the iPhone simulator (no Apple account needed; see IOS.md for real iPhones)
-        run: |
-          set -o pipefail
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build | tail -25
-
   release:
     name: Publish release
     needs: [android, desktop]
@@ -213,7 +194,7 @@ jobs:
             |---|---|---|
             | Android phone | **MandiDeskAP.apk** | Download and open it; allow "install unknown apps" when asked. If Play Protect warns, tap *More details → Install anyway*. |
             | Windows PC | **MandiDeskAP-windows-setup.exe** | Run it. If "Windows protected your PC" appears, click *More info → Run anyway*. |
-            | Mac (Apple Silicon and Intel) | **MandiDeskAP-mac.dmg** | Open it and drag *Mandi Desk AP* to *Applications*. First open: if macOS blocks it, open *System Settings → Privacy & Security* and click *Open Anyway*. |
+            | Mac (Apple Silicon and Intel) | **MandiDeskAP-mac.dmg** (added a few minutes after the others; when GitHub's Mac machines are busy, within a few hours) | Open it and drag *Mandi Desk AP* to *Applications*. First open: if macOS blocks it, open *System Settings → Privacy & Security* and click *Open Anyway*. |
             | iPhone / iPad | – | Open the web app below in **Safari** → *Share* → *Add to Home Screen*. (App Store: see IOS.md.) |
             | Google Play | **MandiDeskAP-play-store.aab** | Upload in Play Console (see PLAY_STORE.md). |
 

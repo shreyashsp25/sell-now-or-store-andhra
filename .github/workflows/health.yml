@@ -22,7 +22,7 @@ jobs:
       - name: Keep the daily jobs switched on (GitHub's 60-day rule)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          for wf in app.yml health.yml; do
+          for wf in app.yml health.yml mac.yml; do
             gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable" && echo "$wf: on"
           done
       - uses: actions/checkout@v4

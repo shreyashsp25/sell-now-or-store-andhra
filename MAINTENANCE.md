@@ -87,6 +87,12 @@ secrets and in the backup you were given — **keep that backup safe; without it
 - **Weather**: the daily build asks Open-Meteo (free, no key) for the 16-day forecast. If it fails, the app uses the 2015–2024 normals in `data/weather_normals.json` and still works. To refresh the normals (once every few years): `python pipeline/weather.py --normals`.
 - **New research numbers** (losses, CWC tariff): edit `pipeline/storage_science.py`; the sources are listed at the top of the file.
 
+## The Mac app is missing from the newest release
+
+GitHub's Mac machines are sometimes all busy in the evening. Android and Windows are published right away; the
+**Mac app** workflow (`mac.yml`) adds the Mac app to the newest release right after, and tries again every 3 hours
+until it is there. To try at once: GitHub → Actions → **Mac app** → **Run workflow**.
+
 ## Yearly checklist (every October)
 
 - [ ] New MSP seasons added (`pipeline/msp.py`)

@@ -1,0 +1,94 @@
+name: Mac app
+
+# Adds the Mac app to the newest release and checks the iPhone build. Runs right after every "Mandi Desk app" run and
+# again every 3 hours, so when GitHub has no free Mac machine (it happens in busy hours) the Mac app is still added
+# soon after. Does nothing when the newest release already has the Mac app.
+on:
+  workflow_run:
+    workflows: ["Mandi Desk app"]
+    types: [completed]
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: mac-app
+  cancel-in-progress: false
+
+jobs:
+  find:
+    name: Find the release that needs the Mac app
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.f.outputs.tag }}
+      number: ${{ steps.f.outputs.number }}
+      run_id: ${{ steps.f.outputs.run_id }}
+      sha: ${{ steps.f.outputs.sha }}
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - id: f
+        run: |
+          tag=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
+          if [ -z "$tag" ]; then echo "No release yet."; exit 0; fi
+          if gh release view "$tag" --json assets -q '.assets[].name' | grep -qx "MandiDeskAP-mac.dmg"; then
+            echo "$tag already has the Mac app."; exit 0
+          fi
+          n=${tag#app-v3.}
+          run=$(gh run list --workflow app.yml --limit 100 --json databaseId,number,headSha -q ".[] | select(.number == $n)")
+          run_id=$(echo "$run" | jq -r .databaseId); sha=$(echo "$run" | jq -r .headSha)
+          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then echo "Run $n not found."; exit 0; fi
+          echo "Building the Mac app for $tag (run $run_id, commit $sha)."
+          { echo "tag=$tag"; echo "number=$n"; echo "run_id=$run_id"; echo "sha=$sha"; } >> "$GITHUB_OUTPUT"
+
+  mac:
+    name: Build Mac app
+    needs: find
+    if: needs.find.outputs.tag != ''
+    runs-on: macos-latest
+    defaults: { run: { shell: bash, working-directory: web/desktop } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.find.outputs.sha }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: web-dist, path: web/dist, run-id: "${{ needs.find.outputs.run_id }}", github-token: "${{ github.token }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: web/desktop/package-lock.json }
+      - run: for wait in 0 60; do sleep $wait; npm ci && break; done
+      - run: npm version "3.${{ needs.find.outputs.number }}.0" --no-git-tag-version --allow-same-version
+      - name: Build the installer (same app as the web and phone versions, works offline)
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+        run: for wait in 0 90; do sleep $wait; npm run dist:mac && break; done; test -f release/MandiDeskAP-mac.dmg
+      - name: Check the Mac app is signed (ad-hoc, needed on Apple Silicon)
+        run: |
+          hdiutil attach release/MandiDeskAP-mac.dmg -mountpoint /tmp/mdk -nobrowse -quiet
+          codesign --verify --deep --strict "/tmp/mdk/Mandi Desk AP.app" && codesign -dv "/tmp/mdk/Mandi Desk AP.app" 2>&1 | grep -E "Signature|Identifier|Format"
+          lipo -archs "/tmp/mdk/Mandi Desk AP.app/Contents/MacOS/Mandi Desk AP"
+          hdiutil detach /tmp/mdk -quiet
+      - name: Add it to the release
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: gh release upload "${{ needs.find.outputs.tag }}" release/MandiDeskAP-mac.dmg --clobber
+
+  ios:
+    name: Check iOS build
+    needs: find
+    if: needs.find.outputs.tag != ''
+    runs-on: macos-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.find.outputs.sha }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: web-dist, path: web/dist, run-id: "${{ needs.find.outputs.run_id }}", github-token: "${{ github.token }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci && npx cap sync ios
+      - name: Compile for the iPhone simulator (no Apple account needed; see IOS.md for real iPhones)
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -25
