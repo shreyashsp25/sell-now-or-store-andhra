@@ -1,7 +1,7 @@
 // The farmer's current crop / district / storage, shared by the screens and remembered on the phone.
 import { useEffect, useState } from "react";
 
-export interface Selection { crop: string; district: string; storage: string; qty: number; moneyWeeks: number; varieties: Record<string, string> }
+export interface Selection { crop: string; district: string; storage: string; qty: number; moneyWeeks: number; varieties: Record<string, string>; units: Record<string, { u: string; kg?: number }> }
 const KEY = "selection";
 const read = (): Partial<Selection> => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
 

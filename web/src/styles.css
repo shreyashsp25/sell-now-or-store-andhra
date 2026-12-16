@@ -420,3 +420,18 @@ html[lang="te"] .login-top { font-family: var(--font-te); }
 .var-markets { margin-bottom: 4px; padding-bottom: 4px; }
 .var-markets li b { display: block; line-height: 1.75; }
 .var-markets li .tiny { margin-top: 4px; }
+
+/* units + earnings */
+.equiv { display: grid; gap: 8px; margin-top: 8px; }
+.unit-pick { display: grid; gap: 6px; }
+.unit-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.unit-chips .chip { padding: 8px 14px; border-radius: 999px; border: 1.5px solid #d8ccb4; background: #fffdf8; font: inherit; font-weight: 700; cursor: pointer; line-height: 1.5; min-height: 40px; }
+.unit-chips .chip.on { background: #2f6b3a; border-color: #2f6b3a; color: #fff; }
+.unit-kg { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; line-height: 1.6; }
+.unit-kg input { width: 90px; padding: 8px 10px; border: 1.5px solid #d8ccb4; border-radius: 10px; font: inherit; }
+.equiv-list { display: flex; flex-wrap: wrap; gap: 6px 14px; color: #5b4a33; font-size: .92rem; line-height: 1.6; }
+.calc-note { line-height: 1.6; }
+.calc-btn { width: 100%; }
+.calc-line { border-bottom: 1px dashed #e6dcc7; padding-bottom: 8px; margin-bottom: 8px; display: grid; gap: 6px; }
+.calc-result .rows .row.big b { font-size: 1.25rem; }
+.calc-result .rows .row.net b { color: #2f6b3a; font-size: 1.4rem; }

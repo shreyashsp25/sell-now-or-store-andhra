@@ -20,6 +20,8 @@ import type { DistrictWeather } from "../lib/data";
 import { lastWeather, liveWeather, sky, type LiveWeather } from "../lib/liveWeather";
 import { loadVarietyCatalog, onlyVariety, varietyPrices } from "../lib/varieties";
 import { VarietyCard } from "../components/VarietyCard";
+import { UnitPicker, unitLabel, type UnitChoice } from "../components/UnitPicker";
+import { convertPrice, cropUnits, rupees, unit as mkUnit } from "../lib/units";
 
 const DAY = 86400000;
 const NO_COSTS = "No costs (price effect only)";
@@ -111,6 +113,12 @@ export default function Today() {
   useEffect(() => { setEdited(false); setEditing(false); }, [crop?.name, district, date, vKey]);
 
   const P = Number(price);
+  // the farmer's unit for showing prices (kept per crop); the advice always works in Rs per quintal
+  const uc: UnitChoice = (crop && sel.units?.[crop.name]) || { u: "quintal" };
+  const setUnit = (c: UnitChoice) => { if (crop) setSel({ units: { ...(sel.units ?? {}), [crop.name]: c } }); };
+  const unitOk = crop ? cropUnits(crop.name).report === "quintal" : false;
+  const target = unitOk ? mkUnit(uc.u, uc.kg) : null;
+  const inUnit = (perQ: number) => (target ? convertPrice(perQ, mkUnit("quintal"), target) : null);
   const valid = P >= 100 && P <= 100000 && (edited || priceFor === priceKey);
   const f = useMemo(() => (doc && district && valid && !pricesOnly ? farmerForecast(doc, district, date, P) : null), [doc, district, date, P, valid, pricesOnly]);
   const moneyWeeks = sel.moneyWeeks ?? 12;
@@ -180,7 +188,13 @@ export default function Today() {
           <Card>
             <div className="price-big">
               <div className="muted small">{t("todayPrice")}{!isToday && ` · ${dayLabel(date, lang)}`}</div>
-              <div className="pb-v">{valid ? inr(P) : "–"} <small>{t("perQuintal")}</small></div>
+              {unitOk && uc.u !== "quintal" && target && valid ? (<>
+                <div className="pb-v">{inr(rupees(inUnit(P)!))} <small>{t("perUnit", { unit: unitLabel(uc, lang) })}</small></div>
+                <div className="muted small calc-note">{t("unitCalcFrom", { price: inr(P) })}</div>
+              </>) : (
+                <div className="pb-v">{valid ? inr(P) : "–"} <small>{t("perQuintal")}</small></div>
+              )}
+              {crop && !unitOk && <p className="muted tiny">{t("unitUnverified")}</p>}
               {vSel && vSel.price != null && <div className="var-tag">{t("varPriceOf", { variety: vName })}</div>}
               {!edited && liveHere && <div className="live-line"><span className="dot" /> {t("priceFromMandi", { date: dayLabel(liveHere.date, lang, false), market: liveHere.market })}</div>}
               {!edited && !liveHere && vState && <div className="live-line"><span className="dot" /> {t("varPriceState", { date: dayLabel(vState.date!, lang, false), n: vState.markets })}</div>}
@@ -189,6 +203,16 @@ export default function Today() {
               {vSel && vSel.price != null && <p className="muted tiny">{t("varAdviceNote", { crop: cropName })}</p>}
               {valid && <Listen text={t("priceSay", { price: inr(P) }) + (!edited && liveHere ? ` ${t("priceFromMandi", { date: dayLabel(liveHere.date, lang, false), market: liveHere.market })}` : "")} />}
             </div>
+            {valid && unitOk && (
+              <div className="equiv">
+                <UnitPicker crop={crop.name} value={uc} onChange={setUnit} />
+                <div className="equiv-list" aria-label={t("unitEquiv")}>
+                  {(["kg", "quintal", "tonne"] as const).filter((u) => u !== uc.u).map((u) => (
+                    <span key={u}>{inr(rupees(convertPrice(P, mkUnit("quintal"), mkUnit(u))!))} / {unitLabel({ u }, lang)}</span>))}
+                </div>
+                <Link className="btn btn-primary calc-btn" to={`/calc?p=${Math.round(P)}`}>🧮 {t("calcOpen")}</Link>
+              </div>
+            )}
             {valid && nearToday && <BetterNearby live={liveV} district={district} P={P} qty={qty} />}
             {!editing ? (
               <div className="row-btns"><Button variant="ghost" onClick={() => setEditing(true)}>✏️ {t("editPrice")}</Button></div>
