@@ -99,6 +99,7 @@ function ReportInner() {
       </Card>
       <RentForm idx={idx} />
       <UnitForm idx={idx} />
+      <QualityForm idx={idx} />
       <Card title={t("othersTold")} sub={t("last30")}>
         {approved === null ? <Spinner /> : approved.length === 0 ? <p className="muted">{t("noneOthers")}</p> : (
           <ul className="list">{approved.map((a, i) => (
@@ -210,6 +211,80 @@ function UnitForm({ idx }: { idx: Index }) {
         </div>
         <Button onClick={send} busy={busy}>📣 {t("send")}</Button>
         {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
+      </Card>
+    </div>
+  );
+}
+
+/** A farmer's own lot quality, by the crop's own parameters (from the database). Saved privately; not turned into a
+ *  price until there is enough lot-level quality + price data to learn that honestly. */
+const CHOICES = (u: string | null) => (u && u.includes("/") && !/\d|kg|nuts|bag|fruit|nut|oz|tex/.test(u) ? u.split("/") : null);
+function QualityForm({ idx }: { idx: Index }) {
+  const { t, lang } = useT();
+  const [sel] = useSelection();
+  const [crop, setCrop] = useState(sel.crop ?? "Paddy");
+  const [params, setParams] = useState<{ key: string; name_en: string; name_te: string; unit: string | null }[] | null>(null);
+  const [vals, setVals] = useState<Record<string, string>>({});
+  const [basis, setBasis] = useState<"self" | "lab">("self");
+  const [lab, setLab] = useState("");
+  const [price, setPrice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; key: Key } | null>(null);
+  const [mine, setMine] = useState<Record<string, any>[]>([]); // eslint-disable-line @typescript-eslint/no-explicit-any
+  useEffect(() => {
+    let on = true; setParams(null); setVals({});
+    supabase.from("quality_params").select("*").in("crop", [crop, "*"]).eq("active", true).order("sort").then(({ data }) => {
+      if (!on) return;
+      const own = (data ?? []).filter((p) => p.crop === crop);
+      setParams(own.length ? own : (data ?? []).filter((p) => p.crop === "*"));
+    });
+    return () => { on = false; };
+  }, [crop]);
+  const loadMine = () => supabase.from("lot_quality").select("*").order("created_at", { ascending: false }).limit(20).then(({ data }) => setMine(data ?? []));
+  useEffect(() => { loadMine(); }, []);
+  async function send() {
+    setMsg(null);
+    const clean = Object.fromEntries(Object.entries(vals).filter(([, v]) => v.trim() !== "").map(([k, v]) => [k, v.trim()]));
+    if (!Object.keys(clean).length) return setMsg({ kind: "err", key: "qlNeedOne" });
+    const P = price === "" ? null : Number(price);
+    if (P != null && !(P > 0)) return setMsg({ kind: "err", key: "qlBadPrice" });
+    setBusy(true);
+    const { error } = await supabase.from("lot_quality").insert({ crop, basis, lab_name: basis === "lab" ? lab.trim() || null : null, vals: clean, sold_price_rs_q: P });
+    setBusy(false);
+    if (error) return setMsg({ kind: "err", key: errKey(error) });
+    logEvent("lot_quality", { crop, basis });
+    setMsg({ kind: "ok", key: "qlSaved" }); setVals({}); setPrice(""); loadMine();
+  }
+  const pname = (p: { name_en: string; name_te: string }) => (lang === "te" ? p.name_te : p.name_en);
+  return (
+    <div id="quality">
+      <Card title={t("qlTitle")} sub={t("qlSub")}>
+        <CropPicker crops={idx.crops} value={crop} favourites={[]} onChange={setCrop} />
+        <div className="row-btns">{(["self", "lab"] as const).map((b) => <button key={b} type="button" className={`chip ${basis === b ? "on" : ""}`} onClick={() => setBasis(b)}>{t(b === "self" ? "qlSelf" : "qlLab")}</button>)}</div>
+        {basis === "lab" && <Field label={t("qlLabName")}><Input value={lab} maxLength={120} onChange={(e) => setLab(e.target.value)} /></Field>}
+        {params === null ? <Spinner /> : (
+          <div className="grid2">{params.map((p) => {
+            const ch = CHOICES(p.unit);
+            return (
+              <Field key={p.key} label={`${pname(p)}${p.unit && !ch && p.unit !== "—" ? ` (${p.unit})` : ""}`}>
+                {ch ? <Select value={vals[p.key] ?? ""} onChange={(e) => setVals({ ...vals, [p.key]: e.target.value })}>
+                  <option value="">{t("choose")}</option>{ch.map((c) => <option key={c} value={c}>{c}</option>)}</Select>
+                  : <Input inputMode={p.unit === "—" ? "text" : "decimal"} value={vals[p.key] ?? ""} maxLength={40} onChange={(e) => setVals({ ...vals, [p.key]: e.target.value })} />}
+              </Field>);
+          })}
+            <Field label={t("qlPrice")} hint={t("qlPriceHint")}><Input type="number" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} /></Field>
+          </div>)}
+        <Button onClick={send} busy={busy}>💾 {t("save")}</Button>
+        {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
+        <p className="muted tiny">{t("qlNoPrice")}</p>
+        {mine.length > 0 && (
+          <ul className="list ql-mine">{mine.map((m) => (
+            <li key={m.id} className="item"><div className="item-h static"><div className="grow">
+              <b>{lang === "te" ? idx.crops.find((c) => c.name === m.crop)?.te ?? m.crop : m.crop}</b> · <span className={`ql-tag ${m.basis}`}>{t(m.basis === "lab" ? "qlLabTag" : "qlSelfTag")}</span>
+              <div className="muted small">{dayLabel(String(m.created_at).slice(0, 10), lang)}{m.lab_name ? ` · ${m.lab_name}` : ""}{m.sold_price_rs_q ? ` · ${inr(m.sold_price_rs_q)}/q` : ""}</div>
+              <div className="small">{Object.entries(m.vals ?? {}).map(([k, v]) => { const p = m.crop === crop ? params?.find((x) => x.key === k) : undefined; return `${p ? pname(p) : k}: ${v}`; }).join(", ")}</div></div>
+              <button className="link neg" onClick={() => supabase.from("lot_quality").delete().eq("id", m.id).then(loadMine)}>{t("calcRemove")}</button>
+            </div></li>))}</ul>)}
       </Card>
     </div>
   );

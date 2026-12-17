@@ -2,6 +2,8 @@
 export interface FanPoint { t: number; low: number; mid: number; high: number }
 interface Props {
   history: [number, number][]; live?: [number, number][]; fan?: FanPoint[]; breakEven?: [number, number][];
+  /** optional extra line (e.g. the same weeks a year earlier) and a flat reference line (e.g. MSP) */
+  compare?: [number, number][]; refLine?: number | null; extraLabels?: { compare?: string; ref?: string };
   height?: number; label?: string; lang?: "en" | "te";
   labels?: { past: string; live: string; range: string; be: string; empty?: string };
 }
@@ -9,10 +11,11 @@ const W = 640, PAD = { l: 52, r: 12, t: 12, b: 26 };
 const monthName = (m: number, lang: "en" | "te") =>
   new Date(Date.UTC(2020, m, 1)).toLocaleDateString(lang === "te" ? "te-IN" : "en-IN", { month: "short", timeZone: "UTC" });
 
-export default function Chart({ history, live = [], fan = [], breakEven = [], height = 240, label, lang = "en",
+export default function Chart({ history, live = [], fan = [], breakEven = [], compare = [], refLine = null, extraLabels = {}, height = 240, label, lang = "en",
   labels = { past: "Weekly price", live: "Live", range: "Likely range", be: "Break-even" } }: Props) {
   const H = height;
-  const pts = [...history, ...live, ...fan.flatMap((f) => [[f.t, f.low], [f.t, f.high]] as [number, number][]), ...breakEven];
+  const pts0 = [...history, ...live, ...fan.flatMap((f) => [[f.t, f.low], [f.t, f.high]] as [number, number][]), ...breakEven, ...compare];
+  const pts = refLine != null && pts0.length ? [...pts0, [pts0[0][0], refLine] as [number, number]] : pts0;
   if (pts.length < 2) return <div className="chart-empty">{labels.empty ?? "–"}</div>;
   const t0 = Math.min(...pts.map((p) => p[0])), t1 = Math.max(...pts.map((p) => p[0]));
   let y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1]));
@@ -37,6 +40,8 @@ export default function Chart({ history, live = [], fan = [], breakEven = [], he
           {monthName(new Date(t).getUTCMonth(), lang)}{new Date(t).getUTCMonth() === 0 ? ` ${String(new Date(t).getUTCFullYear()).slice(2)}` : ""}</text>))}
         {fanArea && <path d={fanArea} className="fan" />}
         {breakEven.length > 1 && <path d={path(breakEven)} className="be" />}
+        {compare.length > 1 && <path d={path(compare)} className="cmp" />}
+        {refLine != null && <line x1={PAD.l} x2={W - PAD.r} y1={Y(refLine)} y2={Y(refLine)} className="refl" />}
         <path d={path(history)} className="hist" />
         {live.length > 0 && live.map(([t, v]) => <circle key={t} cx={X(t)} cy={Y(v)} r={3} className="livept" />)}
         {fan.length > 1 && <path d={path(fan.map((f) => [f.t, f.mid]) as [number, number][])} className="mid" />}
@@ -47,6 +52,8 @@ export default function Chart({ history, live = [], fan = [], breakEven = [], he
         {live.length > 0 && <span><i className="k livept" />{labels.live}</span>}
         {fan.length > 0 && <span><i className="k fan" />{labels.range}</span>}
         {breakEven.length > 0 && <span><i className="k be" />{labels.be}</span>}
+        {compare.length > 1 && <span><i className="k cmp" />{extraLabels.compare}</span>}
+        {refLine != null && <span><i className="k refl" />{extraLabels.ref}</span>}
       </figcaption>
     </figure>
   );

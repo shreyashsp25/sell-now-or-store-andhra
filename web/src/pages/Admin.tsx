@@ -7,8 +7,8 @@ import { Button, Card, Field, Input, Notice, Select, Spinner, Stat } from "../co
 import { loadSupport, saveSupport, digits10 } from "../lib/support";
 
 type Row = Record<string, any>;
-type Tab = "pricesTold" | "rentsTold" | "unitsTold" | "susTitle" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
-const TABS: Tab[] = ["pricesTold", "rentsTold", "unitsTold", "susTitle", "farmers", "savedAdvice", "feedbackN", "activity"];
+type Tab = "pricesTold" | "rentsTold" | "unitsTold" | "susTitle" | "varTab" | "histTab" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
+const TABS: Tab[] = ["pricesTold", "rentsTold", "unitsTold", "susTitle", "varTab", "histTab", "farmers", "savedAdvice", "feedbackN", "activity"];
 
 export default function Admin() {
   const { t } = useT();
@@ -53,6 +53,8 @@ export default function Admin() {
       {tab === "rentsTold" && <Reports who={who} onChange={load} table="storage_rents" />}
       {tab === "unitsTold" && <Reports who={who} onChange={load} table="unit_reports" />}
       {tab === "susTitle" && <Suspicious />}
+      {tab === "varTab" && <Varieties />}
+      {tab === "histTab" && <History who={who} />}
       {tab === "farmers" && <Farmers rows={profiles} me={session!.user.id} onChange={load} />}
       {tab === "savedAdvice" && <Simple table="saved_decisions" title="savedAdvice" who={who} cols={["created_at", "crop", "district", "decision_date", "price_rs_q", "quantity_q", "recommendation", "expected_gain_rs", "outcome_price_rs_q"]} />}
       {tab === "feedbackN" && <Simple table="feedback" title="feedbackN" who={who} cols={["created_at", "rating", "message"]} />}
@@ -225,6 +227,83 @@ function Suspicious() {
           <tbody>{rows.map((r, i) => (
             <tr key={i}><td>{dayLabel(r.arrival_date, lang, false)}</td><td>{r.market}<div className="muted tiny">{r.district}</div></td><td>{r.crop}<div className="muted tiny">{r.variety}</div></td>
               <td>{inr(r.modal_price)}</td><td>{inr(r.typical)}</td><td className={r.ratio > 1 ? "pos" : "neg"}>{r.ratio}</td></tr>))}</tbody></table></div>)}
+    </Card>
+  );
+}
+
+/** Admins add, rename (English/Telugu), give mandi spellings to, or hide crop varieties. Every change is kept in the history. */
+function Varieties() {
+  const { t } = useT();
+  const [crops, setCrops] = useState<string[]>([]);
+  const [crop, setCrop] = useState("Paddy");
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [edit, setEdit] = useState<Row | null>(null);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; key: Key } | null>(null);
+  useEffect(() => { import("../lib/data").then(({ loadIndex }) => loadIndex().then((i) => setCrops(i.crops.map((c) => c.name).sort()))); }, []);
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.from("crop_varieties").select("*").eq("crop", crop).order("sort");
+    if (error) setMsg({ kind: "err", key: errKey(error) }); setRows(data ?? []);
+  }, [crop]);
+  useEffect(() => { setRows(null); setEdit(null); load(); }, [load]);
+  async function save() {
+    if (!edit) return;
+    setMsg(null);
+    const name_en = String(edit.name_en ?? "").trim(), name_te = String(edit.name_te ?? "").trim();
+    if (!name_en || !name_te) return setMsg({ kind: "err", key: "varNeedNames" });
+    const aliases = String(edit.aliasText ?? "").split(",").map((x: string) => x.trim()).filter(Boolean);
+    const key = edit.key || name_en.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const row = { crop, key, name_en, name_te, aliases, active: edit.active !== false, sort: edit.sort ?? (rows?.length ?? 0) + 1, updated_at: new Date().toISOString() };
+    const { error } = edit.key ? await supabase.from("crop_varieties").update(row).eq("crop", crop).eq("key", edit.key) : await supabase.from("crop_varieties").insert(row);
+    if (error) return setMsg({ kind: "err", key: errKey(error) });
+    try { localStorage.removeItem("varietyCatalog"); } catch { /* ignore */ }
+    setMsg({ kind: "ok", key: "saved" }); setEdit(null); load();
+  }
+  return (
+    <Card title={t("varTab")} sub={t("varAdminSub")}>
+      <Field label={t("crop")}><Select value={crop} onChange={(e) => setCrop(e.target.value)}>{crops.map((c) => <option key={c} value={c}>{c}</option>)}</Select></Field>
+      {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
+      {edit && (
+        <div className="var-edit">
+          <div className="grid2">
+            <Field label={t("varNameEn")}><Input value={edit.name_en ?? ""} onChange={(e) => setEdit({ ...edit, name_en: e.target.value })} /></Field>
+            <Field label={t("varNameTe")}><Input value={edit.name_te ?? ""} onChange={(e) => setEdit({ ...edit, name_te: e.target.value })} /></Field>
+          </div>
+          <Field label={t("varAliases")} hint={t("varAliasesHint")}><Input value={edit.aliasText ?? ""} onChange={(e) => setEdit({ ...edit, aliasText: e.target.value })} /></Field>
+          <label className="chk"><input type="checkbox" checked={edit.active !== false} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} /> {t("varActive")}</label>
+          <div className="row-btns"><Button onClick={save}>{t("save")}</Button><Button variant="ghost" onClick={() => setEdit(null)}>{t("cancel")}</Button></div>
+        </div>
+      )}
+      {!edit && <Button variant="ghost" onClick={() => setEdit({ active: true, aliasText: "" })}>＋ {t("varAdd")}</Button>}
+      {rows === null ? <Spinner /> : (
+        <ul className="list">{rows.map((r) => (
+          <li key={r.key} className="item"><div className="item-h static">
+            <div className="grow"><b>{r.name_en}</b> · {r.name_te}{r.active ? "" : <span className="muted"> ({t("varHidden")})</span>}
+              <div className="muted small">{(r.aliases ?? []).join(", ") || "—"}</div></div>
+            <button className="link" onClick={() => setEdit({ ...r, aliasText: (r.aliases ?? []).join(", ") })}>{t("edit")}</button>
+          </div></li>))}</ul>
+      )}
+    </Card>
+  );
+}
+
+/** Who changed varieties, bag sizes, storage rents and settings, with before and after. */
+function History({ who }: { who: Record<string, string> }) {
+  const { t, lang } = useT();
+  const [rows, setRows] = useState<Row[] | null>(null);
+  useEffect(() => { supabase.from("change_history").select("*").order("at", { ascending: false }).limit(200).then(({ data }) => setRows(data ?? [])); }, []);
+  const diff = (o: Row | null, n: Row | null) => {
+    if (!o) return t("histAdded"); if (!n) return t("histDeleted");
+    return Object.keys(n).filter((k) => k !== "updated_at" && k !== "reviewed_at" && JSON.stringify(o[k]) !== JSON.stringify(n[k]))
+      .map((k) => `${k}: ${JSON.stringify(o[k])} → ${JSON.stringify(n[k])}`).join("; ") || "—";
+  };
+  return (
+    <Card title={t("histTab")} sub={t("histSub")}>
+      {rows === null ? <Spinner /> : !rows.length ? <p className="muted">{t("nothingHere")}</p> : (
+        <ul className="list">{rows.map((r) => (
+          <li key={r.id} className="item"><div className="item-h static"><div className="grow">
+            <b>{r.tbl}</b> · {r.row_key ?? ""} <span className="muted small">{dayLabel(String(r.at).slice(0, 10), lang)} · {who[r.by_user] ?? (r.by_user ? "?" : "system")}</span>
+            <div className="small hist-diff">{diff(r.old_row, r.new_row)}</div></div></div></li>))}</ul>
+      )}
     </Card>
   );
 }

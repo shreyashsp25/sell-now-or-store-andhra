@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { loadCrop, loadIndex, type Index } from "../lib/data";
+import { loadCrop, loadIndex, mspOn, type Index } from "../lib/data";
 import { activeDistricts, districtSeries, type CropDoc } from "../lib/forecast";
 import { livePrices, type LivePrice } from "../lib/live";
 import { useSelection } from "../lib/selection";
 import { useT } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
-import { inr, dayLabel } from "../lib/format";
+import { inr, dayLabel, todayIso } from "../lib/format";
+import { convertPrice, cropUnits, unit as mkUnit } from "../lib/units";
+import { unitLabel } from "../components/UnitPicker";
 import { Card, Field, Select, Spinner, Notice } from "../components/ui";
 import { CropPicker } from "../components/Pickers";
 import Chart from "../components/Chart";
@@ -23,6 +25,8 @@ export default function Prices() {
   const [doc, setDoc] = useState<CropDoc | null>(null);
   const [live, setLive] = useState<LivePrice[] | null>(null);
   const [range, setRange] = useState(156);
+  const [cmpYear, setCmpYear] = useState(false);
+  const [showMsp, setShowMsp] = useState(false);
   const [err, setErr] = useState(false);
   useEffect(() => { loadIndex().then(setIdx).catch(() => setErr(true)); }, []);
   const crop = idx ? idx.crops.find((c) => c.name === sel.crop) ?? idx.crops.find((c) => c.name === (profile?.main_crops ?? [])[0]) ?? idx.crops.find((c) => c.name === "Paddy")! : null;
@@ -58,7 +62,16 @@ export default function Prices() {
     .sort((a, b) => Number(b.oldDistrict === district) - Number(a.oldDistrict === district) || (a.date < b.date ? 1 : -1));
   const calRaw = doc && district ? doc.calendar.district[district] ?? doc.calendar.state : null;
   const cal = calRaw && calRaw.some((v) => v != null) ? calRaw : null;
-  const ranges: [string, number][] = [[t("year1"), 52], [t("year3"), 156], [t("year10"), 520], [t("allYears"), 99999]];
+  const ranges: [string, number][] = [[t("m3"), 13], [t("m6"), 26], [t("year1"), 52], [t("year3"), 156], [t("year5"), 260], [t("allYears"), 99999]];
+  // the farmer's chosen unit for this crop (if it can be converted honestly); the chart is drawn in it
+  const uc = sel.units?.[crop.name] ?? { u: "quintal" };
+  const tu = cropUnits(crop.name).offer.includes(uc.u as never) ? mkUnit(uc.u, uc.kg) : null;
+  const fx = tu ? convertPrice(1, mkUnit("quintal"), tu)! : 1;
+  const unitTxt = tu ? unitLabel(uc, lang) : t("quintalWord");
+  const hist = series.slice(-range).map(([x, v]) => [x, v * fx] as [number, number]);
+  const yearAgo = cmpYear && hist.length ? series.filter(([x]) => x >= hist[0][0] - 364 * 86400000 && x <= hist[hist.length - 1][0] - 364 * 86400000)
+    .map(([x, v]) => [x + 364 * 86400000, v * fx] as [number, number]) : [];
+  const msp = showMsp ? mspOn(idx, crop.name, todayIso()) : null;
   return (
     <div className="stack">
       <Card className="inputs">
@@ -88,9 +101,15 @@ export default function Prices() {
       })()}
       {doc && district && (
         <Card title={t("priceHistory")} sub={`${lang === "te" ? crop.te : crop.name} · ${distName(district)}`}>
-          <div className="seg wide">{ranges.map(([l, w]) => <button key={w} className={range === w ? "on" : ""} onClick={() => setRange(w)}>{l}</button>)}</div>
+          <div className="seg ranges">{ranges.map(([l, w]) => <button key={w} className={range === w ? "on" : ""} onClick={() => setRange(w)}>{l}</button>)}</div>
+          <div className="chart-opts">
+            <label><input type="checkbox" checked={cmpYear} onChange={(e) => setCmpYear(e.target.checked)} /> {t("cmpYear")}</label>
+            {mspOn(idx, crop.name, todayIso()) && <label><input type="checkbox" checked={showMsp} onChange={(e) => setShowMsp(e.target.checked)} /> {t("cmpMsp")}</label>}
+          </div>
           <Chart lang={lang} labels={{ past: t("chartPast"), live: t("chartLive"), range: t("chartRange"), be: t("chartBreakEven"), empty: t("noChart") }}
-                 history={series.slice(-range)} live={(live ?? []).filter((x) => x.oldDistrict === district).map((x) => [Date.parse(x.date), x.modal] as [number, number])} />
+                 history={hist} compare={yearAgo} refLine={msp ? msp.msp * fx : null} extraLabels={{ compare: t("cmpYearKey"), ref: t("cmpMspKey") }}
+                 live={(live ?? []).filter((x) => x.oldDistrict === district).map((x) => [Date.parse(x.date), x.modal * fx] as [number, number])} />
+          <p className="muted tiny">{t("chartUnit", { unit: unitTxt })}</p>
         </Card>
       )}
       {cal && (

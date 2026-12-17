@@ -32,3 +32,30 @@ week of the year, district).
   **LSTM / Temporal Fusion Transformer** (deep models need far more data than ~10 years of weekly prices per district);
   **GNN** (mandi-network model: a research project). Any of them can be added to `compare_models.py` and adopted only if
   it wins on this same test.
+
+
+## Short forecasts: 1, 2 and 4 weeks (`pipeline/short_term.py`, runs in the daily build)
+
+Features known at the forecast week only: price vs its past-year median, change over the last 1 and 4 weeks, how jumpy the
+last 8 weeks were, the rest of Andhra's level and last move, time of year, district. Quantile models (10/50/90%) learn from
+weeks before each crop's cut week and are scored on the weeks after it. Scores: MAE, RMSE, WAPE, direction right, 80% range
+coverage and quantile loss, saved in each crop file (`short.check`).
+
+A horizon is shown **only** if it beats "the price stays the same" by at least 3% **and** its 80% range held the real price
+65–95% of the time. Everything else is hidden, and the app says why.
+
+| Horizon | Crops tested | Shown in the app | Median gain vs no-change | Median 80% range coverage | Median direction right |
+|---|---|---|---|---|---|
+| 1 week | 29.0 | 4 | 0.0% | 72% | 49% |
+| 2 weeks | 29.0 | 5 | 0.2% | 74% | 57% |
+| 4 weeks | 29.0 | 8 | 0.9% | 73% | 58% |
+
+Shown now (17 Dec 2026 build): Ajwain (1w, 2w, 4w); Brinjal (4w); Castor Seed (4w); Dry Chillies (2w); Green Chilli (4w); Lemon (1w, 4w); Lime (1w, 2w, 4w); Ridge Gourd (2w, 4w); Tomato (1w, 2w, 4w). Mostly vegetables and fruit, whose prices
+swing fast; for grains, pulses, cotton and most oilseeds no short model beat "no change", so none is shown.
+
+**Next day and 3 days** are not offered: daily mandi data exists only since April 2026 (8 months), too short to test a
+daily model fairly on unseen data. The 1-week forecast is the shortest one that can be checked honestly.
+
+**SHAP** (TreeExplainer on the 50% model) splits each forecast into: price level vs usual, recent moves, jumpiness, rest
+of Andhra, time of year, district. The build checks that the parts add up exactly to the model's number (or drops them).
+The app shows them as "how the model got its number", never as proven causes.

@@ -4,9 +4,8 @@ import { useT, type Key } from "../lib/i18n";
 import { inr, dayLabel } from "../lib/format";
 import { supabase, configured } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
-import { priceMove, whyChanged, bestMandis, alertHit, ROAD_FACTOR, type Alert } from "../lib/market";
+import { priceMove, whyChanged, bestMandis, alertHit, latestAndJump, ROAD_FACTOR, type Alert } from "../lib/market";
 import { convertPrice, rupees, unit as mkUnit } from "../lib/units";
-import { median } from "../lib/forecast";
 import type { LivePrice } from "../lib/live";
 import { Button, Card, Field, Input, Notice } from "./ui";
 import { Listen } from "./Pickers";
@@ -94,30 +93,28 @@ async function loadAlerts(signedIn: boolean): Promise<Alert[]> {
   return readLocal();
 }
 /** Latest median price per quintal for a crop (optionally a variety and district) from the last 4 days. */
-async function latestFor(a: Alert): Promise<number | null> {
-  const since = new Date(Date.now() - 4 * 86400000).toISOString().slice(0, 10);
-  const { data } = await supabase.from("mandi_prices").select("modal_price,variety,arrival_date").eq("crop", a.crop).gte("arrival_date", since).limit(500);
+async function latestFor(a: Alert): Promise<{ now: number; pct: number | null } | null> {
+  const since = new Date(Date.now() - 16 * 86400000).toISOString().slice(0, 10);
+  const { data } = await supabase.from("mandi_prices").select("modal_price,variety,arrival_date").eq("crop", a.crop).gte("arrival_date", since).limit(3000);
   if (!data?.length) return null;
   const { catalogFor, varietyKey } = await import("../lib/varieties");
   const defs = catalogFor(a.crop);
   const rows = data.filter((r) => !a.variety || varietyKey(a.crop, r.variety ?? "", defs) === a.variety);
-  if (!rows.length) return null;
-  const day = rows.reduce((x, r) => (r.arrival_date > x ? r.arrival_date : x), rows[0].arrival_date);
-  return median(rows.filter((r) => r.arrival_date === day).map((r) => Number(r.modal_price)));
+  return latestAndJump(rows.map((r) => ({ day: r.arrival_date, p: Number(r.modal_price) })));
 }
 
 /** Banner on Today: alerts whose price has been reached (checked each time the app opens). */
 export function AlertHits({ cropName }: { cropName: (c: string) => string }) {
   const { t, lang } = useT();
   const { session } = useAuth();
-  const [hits, setHits] = useState<{ a: Alert; p: number }[]>([]);
+  const [hits, setHits] = useState<{ a: Alert; p: number; pct: number | null }[]>([]);
   useEffect(() => {
     let on = true;
     (async () => {
       if (!configured) return;
       const list = await loadAlerts(!!session);
-      const out: { a: Alert; p: number }[] = [];
-      for (const a of list.slice(0, 10)) { const p = await latestFor(a); if (alertHit(a, p)) out.push({ a, p: p! }); }
+      const out: { a: Alert; p: number; pct: number | null }[] = [];
+      for (const a of list.slice(0, 10)) { const r = await latestFor(a); if (r && alertHit(a, r.now, r.pct)) out.push({ a, p: r.now, pct: r.pct }); }
       if (!on) return;
       setHits(out);
       if (out.length && "Notification" in window && Notification.permission === "granted")
@@ -132,6 +129,8 @@ export function AlertHits({ cropName }: { cropName: (c: string) => string }) {
         const u = mkUnit(h.a.unit, h.a.unit_kg);
         const uTxt = u ? unitLabel({ u: h.a.unit, kg: h.a.unit_kg ?? undefined }, lang) : t("quintalWord");
         const show = (q: number) => `${inr(rupees(u ? convertPrice(q, mkUnit("quintal"), u)! : q))} / ${uTxt}`;
+        if (h.a.direction === "jump")
+          return <span key={i} className="al-hit">{t(h.pct! > 0 ? "alHitUp" : "alHitDown", { crop: cropName(h.a.crop), pct: Math.abs(h.pct!).toFixed(1), price: show(h.p) })} </span>;
         return <span key={i} className="al-hit">{t(h.a.direction === "above" ? "alHitAbove" : "alHitBelow", { crop: cropName(h.a.crop), price: show(h.p), target: show(h.a.target_rs_q) })} </span>;
       })}
     </Notice>
@@ -144,7 +143,7 @@ export function AlertCard({ crop, cropName, variety, varietyName, uc, unitOk, no
   const { t, lang } = useT();
   const { session } = useAuth();
   const [list, setList] = useState<Alert[]>([]);
-  const [dir, setDir] = useState<"above" | "below">("above");
+  const [dir, setDir] = useState<"above" | "below" | "jump">("above");
   const [val, setVal] = useState("");
   const [msg, setMsg] = useState<Key | null>(null);
   const u = unitOk ? mkUnit(uc.u, uc.kg) : mkUnit("quintal");
@@ -154,8 +153,10 @@ export function AlertCard({ crop, cropName, variety, varietyName, uc, unitOk, no
   async function add() {
     setMsg(null);
     const v = Number(val);
-    if (!(v > 0) || !u) return setMsg("alBad");
-    const a: Alert = { crop, variety, district: null, direction: dir, target_rs_q: convertPrice(v, u, mkUnit("quintal"))!, unit: u.id, unit_kg: u.netKg ?? null };
+    if (dir === "jump" ? !(v >= 3 && v <= 100) : !(v > 0) || !u) return setMsg(dir === "jump" ? "alJumpBad" : "alBad");
+    const a: Alert = dir === "jump"
+      ? { crop, variety, district: null, direction: "jump", target_rs_q: v, unit: "percent", unit_kg: null }
+      : { crop, variety, district: null, direction: dir, target_rs_q: convertPrice(v, u!, mkUnit("quintal"))!, unit: u!.id, unit_kg: u!.netKg ?? null };
     if (session && configured) { const { error } = await supabase.from("price_alerts").insert(a); if (error) return setMsg("alSaveErr"); }
     else { try { localStorage.setItem(LOCAL, JSON.stringify([...readLocal(), { ...a, id: Date.now() }])); } catch { return setMsg("alSaveErr"); } }
     if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => undefined);
@@ -166,19 +167,25 @@ export function AlertCard({ crop, cropName, variety, varietyName, uc, unitOk, no
     else localStorage.setItem(LOCAL, JSON.stringify(readLocal().filter((x) => x.id !== a.id)));
     reload();
   }
-  const show = (a: Alert) => { const au = mkUnit(a.unit, a.unit_kg); return `${inr(rupees(au ? convertPrice(a.target_rs_q, mkUnit("quintal"), au)! : a.target_rs_q))} / ${au ? unitLabel({ u: a.unit, kg: a.unit_kg ?? undefined }, lang) : t("quintalWord")}`; };
+  const show = (a: Alert) => { if (a.direction === "jump") return t("alJumpShow", { pct: a.target_rs_q }); const au = mkUnit(a.unit, a.unit_kg); return `${inr(rupees(au ? convertPrice(a.target_rs_q, mkUnit("quintal"), au)! : a.target_rs_q))} / ${au ? unitLabel({ u: a.unit, kg: a.unit_kg ?? undefined }, lang) : t("quintalWord")}`; };
   return (
     <Card title={t("alTitle")} sub={t("alSub", { crop: variety ? `${cropName} · ${varietyName}` : cropName })}>
       <div className="row-btns">
-        {(["above", "below"] as const).map((d) => <button key={d} type="button" className={`chip ${dir === d ? "on" : ""}`} onClick={() => setDir(d)}>{t(d === "above" ? "alAbove" : "alBelow")}</button>)}
+        {(["above", "below", "jump"] as const).map((d) => <button key={d} type="button" className={`chip ${dir === d ? "on" : ""}`} onClick={() => setDir(d)}>{t(d === "above" ? "alAbove" : d === "below" ? "alBelow" : "alJump")}</button>)}
       </div>
-      <Field label={t("alPrice", { unit: unitTxt })} hint={nowQ && u ? t("alNow", { p: inr(rupees(convertPrice(nowQ, mkUnit("quintal"), u)!)) }) : undefined}>
-        <Input type="number" inputMode="decimal" value={val} onChange={(e) => setVal(e.target.value)} />
-      </Field>
+      {dir === "jump" ? (
+        <Field label={t("alJumpPct")} hint={t("alJumpHint")}>
+          <Input type="number" inputMode="decimal" value={val} placeholder="10" onChange={(e) => setVal(e.target.value)} />
+        </Field>
+      ) : (
+        <Field label={t("alPrice", { unit: unitTxt })} hint={nowQ && u ? t("alNow", { p: inr(rupees(convertPrice(nowQ, mkUnit("quintal"), u)!)) }) : undefined}>
+          <Input type="number" inputMode="decimal" value={val} onChange={(e) => setVal(e.target.value)} />
+        </Field>
+      )}
       <Button onClick={add}>🔔 {t("alAdd")}</Button>
       {msg && <p className={msg === "alSaved" ? "small" : "small err"}>{t(msg)}</p>}
       {list.length > 0 && <ul className="al-list">{list.map((a) => (
-        <li key={a.id}><span>{t(a.direction === "above" ? "alAbove" : "alBelow")} {show(a)}</span><button type="button" className="link" onClick={() => remove(a)}>{t("calcRemove")}</button></li>))}</ul>}
+        <li key={a.id}><span>{a.direction === "jump" ? "" : `${t(a.direction === "above" ? "alAbove" : "alBelow")} `}{show(a)}</span><button type="button" className="link" onClick={() => remove(a)}>{t("calcRemove")}</button></li>))}</ul>}
       <p className="muted tiny">{t(session ? "alHowSigned" : "alHowGuest")}</p>
     </Card>
   );

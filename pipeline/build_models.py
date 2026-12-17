@@ -35,6 +35,7 @@ from apconfig import CROPS  # noqa: E402
 from produce import PRODUCE  # noqa: E402
 import msp as MSPS  # noqa: E402
 import storage_science as SS  # noqa: E402
+import short_term as ST  # noqa: E402
 import weather as WX  # noqa: E402
 
 CROP_GROUP = {c: v[1] for c, v in PRODUCE.items()}
@@ -580,6 +581,8 @@ def main():
             "store_ok": bool(safe is None or safe["gain_rs_q"] >= 0),
             "data_through": str(pd.DataFrame(series, index=d.index).dropna(how="all").index.max().date()),
             "live_weeks": live_weeks,
+            # 1/2/4-week forecasts: only horizons that beat "no change" on unseen weeks, with SHAP factors
+            "short": ST.short_doc(d, cuts[crop], now),
         }
         if crop in FIXTURE_CROPS:                      # reference forecasts for the app's unit tests
             rng = np.random.default_rng(len(crop))

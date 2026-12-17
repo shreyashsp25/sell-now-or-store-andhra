@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertHit, bestMandis, priceMove, roadKm, whyChanged } from "./market";
+import { alertHit, bestMandis, latestAndJump, priceMove, roadKm, whyChanged } from "./market";
 import type { LivePrice } from "./live";
 const R = (market: string, d: string | null, date: string, modal: number, variety = "Local", grade = "FAQ"): LivePrice =>
   ({ market, district: d ?? "", oldDistrict: d, date, modal, min: null, max: null, variety, grade });
@@ -29,5 +29,16 @@ describe("market", () => {
   it("alerts in any unit are kept per quintal: changing the unit cannot trigger them", () => {
     const a = { crop: "Paddy", variety: null, district: null, direction: "above" as const, target_rs_q: 2500 / 0.8, unit: "bag", unit_kg: 80 };
     expect(alertHit(a, 3000)).toBe(false); expect(alertHit(a, 3125)).toBe(true);
+  });
+});
+describe("sudden change alerts", () => {
+  it("compares the latest report day with 6-10 days before; the unit never matters", () => {
+    const r = latestAndJump([{ day: "2026-12-05", p: 2000 }, { day: "2026-12-06", p: 2000 }, { day: "2026-12-15", p: 2300 }, { day: "2026-12-15", p: 2100 }])!;
+    expect(r.now).toBe(2200); expect(r.pct).toBeCloseTo(10, 6);
+    const a = { crop: "Paddy", variety: null, district: null, direction: "jump" as const, target_rs_q: 10, unit: "percent", unit_kg: null };
+    expect(alertHit(a, r.now, r.pct)).toBe(true);
+    expect(alertHit({ ...a, target_rs_q: 12 }, r.now, r.pct)).toBe(false);
+    expect(alertHit(a, 2200, -11)).toBe(true);
+    expect(latestAndJump([{ day: "2026-12-15", p: 2000 }])!.pct).toBeNull();
   });
 });

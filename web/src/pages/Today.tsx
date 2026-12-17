@@ -23,6 +23,7 @@ import { VarietyCard } from "../components/VarietyCard";
 import { UnitPicker, unitLabel, type UnitChoice } from "../components/UnitPicker";
 import { convertPrice, cropUnits, rupees, unit as mkUnit } from "../lib/units";
 import { AlertCard, AlertHits, BestMandiCard, MoveCard } from "../components/Market";
+import { ShortCard } from "../components/ShortCard";
 
 const DAY = 86400000;
 const NO_COSTS = "No costs (price effect only)";
@@ -143,6 +144,7 @@ export default function Today() {
     <>
       {hereRows.length > 0 && <MoveCard rows={hereRows} all={liveV} place={distName(district)} seasonalPct={seasonalPct} mspRsQ={mspOn(idx, crop.name, date)?.msp ?? null}
         rainAlert={rainAlert} uc={uc} unitOk={unitOk} />}
+      <ShortCard short={doc.short} district={district} place={distName(district)} uc={uc} unitOk={unitOk} varietyChosen={!!(vSel && vSel.price != null)} />
       <BestMandiCard rows={liveV} home={district} distName={distName} qtyQ={qty} uc={uc} unitOk={unitOk} />
       <AlertCard crop={crop.name} cropName={cropName} variety={vSel && vSel.price != null ? vKey : null} varietyName={vName} uc={uc} unitOk={unitOk} nowQ={nowQ} />
     </>

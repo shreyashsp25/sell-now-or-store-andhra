@@ -90,6 +90,16 @@ export function bestMandis(rows: LivePrice[], home: string, rsPerKm: number, qty
 }
 
 // ------------------------------------------------------------------ price alerts (checked when the app opens)
-export interface Alert { id?: number; crop: string; variety: string | null; district: string | null; direction: "above" | "below"; target_rs_q: number; unit: string; unit_kg: number | null; last_hit_at?: string | null }
-export const alertHit = (a: Alert, priceQ: number | null | undefined) =>
-  priceQ != null && (a.direction === "above" ? priceQ >= a.target_rs_q : priceQ <= a.target_rs_q);
+export interface Alert { id?: number; crop: string; variety: string | null; district: string | null; direction: "above" | "below" | "jump"; target_rs_q: number; unit: string; unit_kg: number | null; last_hit_at?: string | null }
+/** Latest report day's median price, and the % change from the report days 6-10 days before it. */
+export function latestAndJump(rows: { day: string; p: number }[]): { now: number; pct: number | null } | null {
+  if (!rows.length) return null;
+  const day = rows.reduce((x, r) => (r.day > x ? r.day : x), rows[0].day);
+  const now = median(rows.filter((r) => r.day === day).map((r) => r.p));
+  const before = rows.filter((r) => { const g = daysBetween(r.day, day); return g >= 6 && g <= 10; }).map((r) => r.p);
+  return { now, pct: before.length ? ((now - median(before)) / median(before)) * 100 : null };
+}
+/** above/below: target is Rs per quintal; jump: target is the % move (either way) in about a week. */
+export const alertHit = (a: Alert, priceQ: number | null | undefined, pct: number | null = null) =>
+  a.direction === "jump" ? pct != null && Math.abs(pct) >= a.target_rs_q
+    : priceQ != null && (a.direction === "above" ? priceQ >= a.target_rs_q : priceQ <= a.target_rs_q);

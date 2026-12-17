@@ -28,7 +28,12 @@ export interface CropDoc {
                     gain_rs_q: number; gain_pct: number; worst5_rs_q: number; storage: string } | null;
   store_ok?: boolean;         // false: storing lost money on average in those years, so the app advises selling
   active?: string[];          // districts with recent prices, shown in the district list (default: all codes)
+  /** 1/2/4-week forecasts (pipeline/short_term.py): only horizons that beat "no change" on unseen weeks */
+  short?: ShortDoc;
 }
+export interface ShortCheck { ok: boolean; why?: string; n: number; mae?: number; mae_nochange?: number; direction?: number | null; cover80?: number; wape?: number; gain_vs_nochange?: number }
+export interface ShortItem { lo: number; mid: number; hi: number; base?: number; why?: Record<string, number> }
+export interface ShortDoc { check: Record<string, ShortCheck>; district: Record<string, { week: string; price: number; h: Record<string, ShortItem> }> }
 
 /** Districts to offer for a crop: those with recent prices. */
 /** A storage option of the crop, from research (pipeline/storage_science.py): loss % a month in an average Andhra
