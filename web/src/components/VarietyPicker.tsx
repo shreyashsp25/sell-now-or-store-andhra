@@ -74,8 +74,11 @@ export function VarietyPicker({ crop, vps, selected, onSelect, status, distName 
   const recentRows = recent.map((k) => sorted.find((v) => v.key === k)).filter((v): v is VarietyPrice => !!v && !fav.includes(v.key));
   // market labels (grain class, grade, form, brand, size) without a recent price go to a folded section
   const isLabel = (v: VarietyPrice) => !!v.kind && LABEL_KINDS.includes(v.kind) && v.price == null;
-  const list = sorted.filter((v) => match(v) && (ql ? true : !isLabel(v)));
+  // without a search: only varieties with some verified price (today, recent, last ever, other state); those with
+  // none fold away (still found by search), so nobody scrolls past a hundred empty rows
+  const list = sorted.filter((v) => match(v) && (ql ? true : !isLabel(v) && tierOf(v) !== "none"));
   const labels = ql ? [] : sorted.filter(isLabel);
+  const unpriced = ql ? [] : sorted.filter((v) => !isLabel(v) && tierOf(v) === "none");
   const label = sel ? name(sel) : t("varDontKnow");
   const selTier = sel ? tierOf(sel) : null;
 
@@ -100,6 +103,12 @@ export function VarietyPicker({ crop, vps, selected, onSelect, status, distName 
               {!ql && recentRows.length > 0 && <><div className="vp-h">{t("varRecent")}</div>{recentRows.map((v) => row(v, "r"))}</>}
               <div className="vp-h">{ql ? t("varResults", { n: list.length }) : t("varAllList", { n: list.length })}</div>
               {list.map((v) => row(v))}
+              {unpriced.length > 0 && (
+                <details className="vp-labels vp-unpriced">
+                  <summary>{t("varUnpricedHead", { n: unpriced.length })}</summary>
+                  <p className="muted tiny">{t("varUnpricedNote")}</p>
+                  {unpriced.map((v) => row(v, "u"))}
+                </details>)}
               {labels.length > 0 && (
                 <details className="vp-labels">
                   <summary>{t("varLabelsHead", { n: labels.length })}</summary>

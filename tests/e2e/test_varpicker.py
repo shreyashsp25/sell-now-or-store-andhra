@@ -19,6 +19,14 @@ async def main():
             rows = [x for x in rows if not re.match(r"\s*(adt|py)[-. ]*(36|0?1)\b", str(x.get("variety", "")), re.I)] if isinstance(rows, list) else rows
             await route.fulfill(response=resp, body=json.dumps(rows))
         await ctx.route(re.compile(r".*/rest/v1/mandi_prices_clean\?.*"), no_adt)
+        async def no_adt_rpc(route):   # the same through crop_quotes() (rows are arrays: [date, market, district, variety, ...])
+            resp = await route.fetch(); rows = await resp.json()
+            rows = [x for x in rows if not re.match(r"\s*(adt|py)[-. ]*(36|0?1)\b", str(x[3] or ""), re.I)] if isinstance(rows, list) else rows
+            await route.fulfill(response=resp, body=json.dumps(rows))
+        await ctx.route("**/rpc/crop_quotes", no_adt_rpc)
+        DISC = {"best": "F", "quotes": [{"level": "F", "kind": "last", "date": "2019-03-04", "window": "older", "modal": 1450, "markets": ["Tenali"],
+                "districts": ["Guntur"], "n_markets": 1, "state": "Andhra Pradesh", "source": "agmarknet_archive", "scope": "variety", "unit": "quintal"}]}
+        await ctx.route("**/rpc/price_discovery", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(DISC)))
         pg = await ctx.new_page(); errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         await pg.add_init_script("if(!localStorage.getItem('lang')){localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'Paddy', district:'Guntur'}))}")
@@ -30,7 +38,10 @@ async def main():
         n_all = await pg.locator(".sheet .vp-row").count()
         ok(n_all >= 20, f"every paddy variety listed, with or without a price: {n_all}")
         t = await pg.locator(".sheet").inner_text()
-        ok("no price yet" in t, "varieties without a price stay visible and say so")
+        ok("no price yet" not in t and "Varieties with no price found yet" in t, "varieties with no price at all are folded away (no list of empty rows)")
+        await pg.locator(".sheet summary", has_text="no price found yet").click(); await pg.wait_for_timeout(300)
+        t = await pg.locator(".sheet").inner_text()
+        ok("no price yet" in t, "folded varieties open on tap and say they have no price")
         ok("last price of this variety" in t and "this variety, other state: Telangana" in t, "last price and other-state price labelled separately")
         await pg.locator(".sheet .var-search").fill("adt"); await pg.wait_for_timeout(300)
         rows = await pg.locator(".sheet .vp-row").all_inner_texts()
@@ -40,7 +51,9 @@ async def main():
         cur = await pg.locator(".vp-current").inner_text()
         ok("ADT 36" in cur, f"picked: {cur}")
         card = await pg.locator(".tier-box").inner_text()
-        ok("last price of this variety" in card and "Showing the price of all Paddy varieties" in card, f"price card: last exact price shown apart from the general price: {card[:200]!r}")
+        ok("Last price ever reported" in card and "Tenali" in card and "Showing the price of all Paddy varieties" in card,
+           f"price card: last exact price (old, labelled) shown apart from the general price: {card[:240]!r}")
+        ok(await pg.locator(".finder[data-level='F']").count() == 1, "price finder says which level it found (F: historical)")
         await pg.locator(".vp-current").click(); await pg.wait_for_selector(".sheet")
         t2 = await pg.locator(".sheet").inner_text()
         ok("Favourites" in t2, "favourite listed at the top")

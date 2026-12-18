@@ -6,10 +6,11 @@ import { inr, dayLabel, csv, download, mobileOf, validPin } from "../lib/format"
 import { Button, Card, Field, Input, Notice, Select, Spinner, Stat } from "../components/ui";
 import { loadSupport, saveSupport, digits10 } from "../lib/support";
 import { PACKAGES } from "../lib/units";
+import { fetchAll } from "../lib/paging";
 
 type Row = Record<string, any>;
-type Tab = "pricesTold" | "rentsTold" | "unitsTold" | "unitTab" | "masterTab" | "susTitle" | "varTab" | "covTab" | "histTab" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
-const TABS: Tab[] = ["pricesTold", "rentsTold", "unitsTold", "unitTab", "masterTab", "susTitle", "varTab", "covTab", "histTab", "farmers", "savedAdvice", "feedbackN", "activity"];
+type Tab = "pricesTold" | "rentsTold" | "unitsTold" | "unitTab" | "masterTab" | "srcTab" | "susTitle" | "varTab" | "covTab" | "histTab" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
+const TABS: Tab[] = ["pricesTold", "rentsTold", "unitsTold", "unitTab", "masterTab", "srcTab", "susTitle", "varTab", "covTab", "histTab", "farmers", "savedAdvice", "feedbackN", "activity"];
 
 export default function Admin() {
   const { t } = useT();
@@ -22,7 +23,7 @@ export default function Admin() {
   const [err, setErr] = useState<Key | null>(null);
   const load = useCallback(async () => {
     const [a, b, c] = await Promise.all([supabase.from("admin_overview").select("*").maybeSingle(), supabase.rpc("price_feed_status"),
-      supabase.from("profiles").select("*").order("created_at", { ascending: false }).limit(5000)]);
+      fetchAll<Row>((f, t) => supabase.from("profiles").select("*").order("created_at", { ascending: false }).order("id").range(f, t), { max: 100000 }).then((data) => ({ data }), (error) => ({ data: [] as Row[], error }))]);
     if (a.error) return setErr(errKey(a.error));
     setOv(a.data); setFeed(b.data ?? null); setProfiles(c.data ?? []);
     const since = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
@@ -55,6 +56,7 @@ export default function Admin() {
       {tab === "unitsTold" && <Reports who={who} onChange={load} table="unit_reports" />}
       {tab === "unitTab" && <Units />}
       {tab === "masterTab" && <MasterData />}
+      {tab === "srcTab" && <Sources />}
       {tab === "susTitle" && <Suspicious />}
       {tab === "varTab" && <Varieties />}
       {tab === "covTab" && <Coverage />}
@@ -75,9 +77,13 @@ function Reports({ who, onChange, table = "price_reports" }: { who: Record<strin
   const [rows, setRows] = useState<Row[] | null>(null);
   const [msg, setMsg] = useState<Key | null>(null);
   const load = useCallback(async () => {
-    let q = supabase.from(table).select("*").order("created_at", { ascending: false }).limit(2000);
-    if (status !== "all") q = q.eq("status", status);
-    const { data, error } = await q; if (error) setMsg(errKey(error)); setRows(data ?? []);
+    try {
+      setRows(await fetchAll<Row>((f, t) => {
+        let q = supabase.from(table).select("*").order("created_at", { ascending: false }).order("id");
+        if (status !== "all") q = q.eq("status", status);
+        return q.range(f, t);
+      }, { max: 100000 }));
+    } catch (error) { setMsg(errKey(error as never)); setRows([]); }
   }, [status, table]);
   useEffect(() => { setRows(null); load(); }, [load]);
   const review = async (ids: number[], s: string) => {
@@ -158,7 +164,7 @@ function Farmers({ rows, me, onChange }: { rows: Row[]; me: string; onChange: ()
 function Simple({ table, title, cols, who }: { table: string; title: Key; cols: string[]; who: Record<string, string> }) {
   const { t } = useT();
   const [rows, setRows] = useState<Row[] | null>(null);
-  useEffect(() => { supabase.from(table).select("*").order("created_at", { ascending: false }).limit(2000).then(({ data }) => setRows(data ?? [])); }, [table]);
+  useEffect(() => { fetchAll<Row>((f, t) => supabase.from(table).select("*").order("created_at", { ascending: false }).order("id").range(f, t), { max: 100000 }).then(setRows, () => setRows([])); }, [table]);
   if (!rows) return <Spinner />;
   const out = rows.map((r) => ({ farmer: who[r.user_id] ?? "", ...Object.fromEntries(cols.map((c) => [c, c === "created_at" ? String(r[c]).slice(0, 16).replace("T", " ") : r[c]])) }));
   return (
@@ -174,7 +180,7 @@ function Simple({ table, title, cols, who }: { table: string; title: Key; cols: 
 function Activity() {
   const { t } = useT();
   const [rows, setRows] = useState<Row[] | null>(null);
-  useEffect(() => { supabase.from("app_events").select("event,created_at").order("created_at", { ascending: false }).limit(3000).then(({ data }) => setRows(data ?? [])); }, []);
+  useEffect(() => { fetchAll<Row>((f, t) => supabase.from("app_events").select("event,created_at").order("created_at", { ascending: false }).order("event").range(f, t), { max: 100000 }).then(setRows, () => setRows([])); }, []);
   if (!rows) return <Spinner />;
   const days = new Map<string, Record<string, number>>();
   rows.forEach((r) => { const d = String(r.created_at).slice(0, 10); const m = days.get(d) ?? {}; m[r.event] = (m[r.event] ?? 0) + 1; days.set(d, m); });
@@ -236,6 +242,45 @@ function Suspicious() {
 }
 
 /** Master data (Part 3.5A): district-by-district market coverage and names in the feed that the master does not know. */
+/** Price sources, scheduled jobs (with their real run history), the 10-year backfill and recent failed fetches. */
+function Sources() {
+  const { t } = useT();
+  const [prov, setProv] = useState<Row[] | null>(null);
+  const [jobs, setJobs] = useState<Row[]>([]);
+  const [back, setBack] = useState<Row[]>([]);
+  const [fails, setFails] = useState<Row[]>([]);
+  const [busy, setBusy] = useState("");
+  const load = useCallback(() => {
+    supabase.from("price_providers").select("*").order("priority").then(({ data }) => setProv(data ?? []));
+    supabase.from("ingestion_jobs").select("*").order("jobname").then(({ data }) => setJobs(data ?? []));
+    supabase.from("backfill_progress").select("*").then(({ data }) => setBack(data ?? []));
+    supabase.from("ingestion_log").select("*").or("status.is.null,status.neq.200").order("at", { ascending: false }).limit(50).then(({ data }) => setFails(data ?? []));
+  }, []);
+  useEffect(load, [load]);
+  if (!prov) return <Spinner />;
+  const ts = (v: unknown) => (v ? String(v).slice(0, 16).replace("T", " ") : "–");
+  return (
+    <>
+      <Card title={t("srcProviders")}>
+        <div className="table-wrap"><table className="tbl small"><thead><tr><th>{t("srcName")}</th><th>{t("srcStatus")}</th><th>{t("srcHealth")}</th><th>{t("srcLastOk")}</th><th>{t("srcLastObs")}</th><th>{t("srcNotes")}</th></tr></thead>
+          <tbody>{prov.map((p) => <tr key={p.id}><td><b>{p.name}</b><br /><span className="muted tiny">{p.id}{p.redistributes ? ` · ${t("srcCopies")}: ${p.redistributes}` : ""}</span></td>
+            <td>{p.status}</td><td>{p.health}</td><td>{ts(p.last_success)}</td><td>{p.last_observation ?? "–"}</td><td className="tiny">{p.notes}</td></tr>)}</tbody></table></div>
+        <Button variant="ghost" onClick={() => download("price_providers.csv", csv(prov))}>⬇ CSV</Button>
+      </Card>
+      <Card title={t("srcJobs")}>
+        <div className="table-wrap"><table className="tbl small"><thead><tr><th>{t("srcJob")}</th><th>{t("srcSchedule")}</th><th>{t("srcLastRun")}</th><th>{t("srcStatus")}</th><th>{t("srcRuns7")}</th><th>{t("srcFailed7")}</th></tr></thead>
+          <tbody>{jobs.map((j) => <tr key={j.jobname}><td>{j.jobname}</td><td>{j.schedule} UTC</td><td>{ts(j.last_run)}</td><td>{j.last_status ?? "–"}</td><td>{j.runs_7d ?? 0}</td><td>{j.failed_7d ?? 0}</td></tr>)}</tbody></table></div>
+      </Card>
+      <Card title={t("srcBackfill")}>
+        {back.map((b) => <p key={b.job} className="small"><b>{b.job}</b>: {b.done} / {b.days} {t("srcDays")} · {b.todo} {t("srcTodo")} · {b.given_up} {t("srcGivenUp")} · {b.rows_stored ?? 0} {t("srcRows")} · {t("srcOldest")} {b.oldest_done ?? "–"}</p>)}
+      </Card>
+      <Card title={t("srcFails")}>
+        {fails.length ? <ul className="list">{fails.map((f) => <li key={f.id} className="small">{ts(f.at)} · {f.kind} {f.day ?? ""} · {f.status ?? "–"} · {f.error}</li>)}</ul> : <p className="muted small">{t("srcNoFails")}</p>}
+        <Button variant="ghost" disabled={!!busy} onClick={async () => { setBusy("r"); await supabase.rpc("admin_retry_failed"); setBusy(""); load(); }}>{t("srcRetry")}</Button>
+      </Card>
+    </>);
+}
+
 function MasterData() {
   const { t } = useT();
   const [cov, setCov] = useState<Row[] | null>(null);
@@ -243,7 +288,7 @@ function MasterData() {
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; key: Key } | null>(null);
   const load = useCallback(() => {
     supabase.from("district_market_coverage").select("*").order("name").then(({ data }) => setCov(data ?? []));
-    supabase.from("master_review").select("*").eq("status", "open").order("last_seen", { ascending: false }).limit(300).then(({ data }) => setRev(data ?? []));
+    fetchAll<Row>((f, t) => supabase.from("master_review").select("*").eq("status", "open").order("last_seen", { ascending: false }).order("id").range(f, t)).then(setRev, () => setRev([]));
   }, []);
   useEffect(load, [load]);
   async function mark(r: Row, status: "resolved" | "ignored") {
@@ -370,7 +415,8 @@ function Varieties() {
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; key: Key } | null>(null);
   useEffect(() => { import("../lib/data").then(({ loadIndex }) => loadIndex().then((i) => setCrops(i.crops.map((c) => c.name).sort()))); }, []);
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from("crop_varieties").select("*").eq("crop", crop).order("sort");
+    let data: Row[] | null = null, error: unknown = null;
+    try { data = await fetchAll<Row>((f, t) => supabase.from("crop_varieties").select("*").eq("crop", crop).order("sort").order("key").range(f, t)); } catch (e) { error = e; }
     if (error) setMsg({ kind: "err", key: errKey(error) }); setRows(data ?? []);
   }, [crop]);
   useEffect(() => { setRows(null); setEdit(null); load(); }, [load]);
@@ -451,12 +497,12 @@ function Coverage() {
   useEffect(() => { supabase.from("catalogue_commodities").select("crop").order("crop").then(({ data }) => setCrops((data ?? []).map((r) => r.crop))); }, []);
   useEffect(() => {
     setRows(null); setOpen(null);
-    supabase.from("variety_coverage_summary").select("*").eq("crop", crop).order("n_obs", { ascending: false }).range(0, 1999).then(({ data }) => setRows(data ?? []));
+    fetchAll<Row>((f, t) => supabase.from("variety_coverage_summary").select("*").eq("crop", crop).order("n_obs", { ascending: false }).order("variety_key").range(f, t)).then(setRows, () => setRows([]));
     supabase.from("discovered_names").select("*").eq("status", "new").order("n", { ascending: false }).limit(50).then(({ data }) => setDisc(data ?? []));
   }, [crop]);
   useEffect(() => {
     if (!open) return setCells([]);
-    supabase.from("variety_coverage").select("*").eq("crop", crop).eq("variety_key", open).order("last_date", { ascending: false }).limit(200).then(({ data }) => setCells(data ?? []));
+    fetchAll<Row>((f, t) => supabase.from("variety_coverage").select("*").eq("crop", crop).eq("variety_key", open).order("last_date", { ascending: false }).order("market").order("district").range(f, t)).then(setCells, () => setCells([]));
   }, [open, crop]);
   const shown = (rows ?? []).filter((r) => only === "all" || !r.current_price);
   const csv = () => {

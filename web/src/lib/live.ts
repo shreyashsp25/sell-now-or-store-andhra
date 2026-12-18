@@ -1,5 +1,6 @@
 // Live Agmarknet prices, collected twice a day by Supabase (supabase/live_prices.sql); public table.
 import { supabase, configured } from "./supabase";
+import { fetchAll } from "./paging";
 import { normKey, type Index } from "./data";
 import { districtSeries, median, type CropDoc } from "./forecast";
 
@@ -7,20 +8,31 @@ export interface LivePrice { market: string; district: string; oldDistrict: stri
   raw?: string;            // the market name as Agmarknet wrote it
   marketId?: string | null; lgd?: string | null }   // from the master (lib/geo.ts withGeo)
 
+/** All clean quotes of a crop in the last `days` days, in one request (server snapshot, no 1,000-row cap). */
+export async function cropQuotes(crop: string, days: number): Promise<Row[] | null> {
+  if (!configured) return [];
+  const { data, error } = await supabase.rpc("crop_quotes", { p_crop: crop, p_days: days });
+  if (error || !Array.isArray(data)) return null;
+  return (data as [string, string, string | null, string | null, string | null, number | null, number | null, number][]).map(
+    ([arrival_date, market, district, variety, grade, min_price, max_price, modal_price]) =>
+      ({ arrival_date, market, district, variety, grade, min_price, max_price, modal_price }));
+}
+export type Row = { market: string; district: string | null; arrival_date: string; modal_price: number; min_price: number | null; max_price: number | null; variety: string | null; grade: string | null };
+
 export async function livePrices(crop: string, idx: Index, doc: CropDoc | null, days = 45): Promise<LivePrice[]> {
   if (!configured) return [];
-  const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
-  // the API returns at most 1,000 rows per request: read page by page (Paddy has ~3,000 rows in 45 days)
-  type Row = { market: string; district: string | null; arrival_date: string; modal_price: number; min_price: number | null; max_price: number | null; variety: string | null; grade: string | null };
-  const data: Row[] = [];
-  for (let from = 0; from < 20000; from += 1000) {
-    const { data: page, error } = await supabase.from("mandi_prices_clean")
-      .select("market,district,arrival_date,modal_price,min_price,max_price,variety,grade")
-      .eq("crop", crop).gte("arrival_date", since).gte("modal_price", 100)
-      .order("arrival_date", { ascending: false }).order("market").order("variety").order("grade").range(from, from + 999);
-    if (error || !page) { if (!data.length) return []; break; }
-    data.push(...(page as Row[]));
-    if (page.length < 1000) break;
+  // one request: the server returns the whole window as one value (consistent snapshot, not cut at 1,000 rows)
+  let data = await cropQuotes(crop, days);
+  if (data == null) {
+    // older database without crop_quotes(): read page by page (Paddy has ~3,000 rows in 45 days)
+    const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+    try {
+      data = await fetchAll<Row>((from, to) => supabase.from("mandi_prices_clean")
+        .select("market,district,arrival_date,modal_price,min_price,max_price,variety,grade")
+        .eq("crop", crop).gte("arrival_date", since).gte("modal_price", 100)
+        .order("arrival_date", { ascending: false }).order("market").order("variety").order("grade").range(from, to),
+        { max: 20000, key: (r) => `${r.arrival_date}|${r.market}|${r.variety}|${r.grade}` });
+    } catch { return []; }
   }
   // leave out prices far from the crop's recent level (wrong unit or an unusual variety)
   let lo = 0, hi = Infinity;

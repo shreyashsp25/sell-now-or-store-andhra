@@ -160,13 +160,18 @@ def parse_market(raw: str):
     return s, kind, parent, dis
 
 # ------------------------------------------------------------------------------------------------ live rows
+# the archive (data/andhra_all_years_raw.parquet) ends on 20 Apr 2026; older rows in mandi_prices come from the 10-year
+# backfill of the same Agmarknet resource and would count each observation twice
+LIVE_FROM = "2026-04-21"
+
+
 def fetch_live():
     url, k = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_ANON_KEY", "")
     if not url or not k:
         sys.exit("SUPABASE_URL / SUPABASE_ANON_KEY needed (public read of mandi_prices)")
     rows, start = [], 0
     while True:
-        req = urllib.request.Request(f"{url}/rest/v1/mandi_prices?select=market,district,commodity,crop,arrival_date&order=arrival_date,market,commodity,variety,grade",
+        req = urllib.request.Request(f"{url}/rest/v1/mandi_prices?select=market,district,commodity,crop,arrival_date&arrival_date=gte.{LIVE_FROM}&order=arrival_date,market,commodity,variety,grade",
                                      headers={"apikey": k, "Authorization": f"Bearer {k}", "Range-Unit": "items", "Range": f"{start}-{start + 999}"})
         chunk = json.load(urllib.request.urlopen(req, timeout=90))
         rows += chunk

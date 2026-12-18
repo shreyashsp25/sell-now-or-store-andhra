@@ -94,8 +94,9 @@ async function loadAlerts(signedIn: boolean): Promise<Alert[]> {
 }
 /** Latest median price per quintal for a crop (optionally a variety and district) from the last 4 days. */
 async function latestFor(a: Alert): Promise<{ now: number; pct: number | null } | null> {
-  const since = new Date(Date.now() - 16 * 86400000).toISOString().slice(0, 10);
-  const { data } = await supabase.from("mandi_prices_clean").select("modal_price,variety,arrival_date").eq("crop", a.crop).gte("arrival_date", since).limit(3000);
+  // every quote of the last 16 days in one request (the old .limit(3000) was cut to 1,000 unordered rows by the API)
+  const { cropQuotes } = await import("../lib/live");
+  const data = await cropQuotes(a.crop, 16);
   if (!data?.length) return null;
   const { catalogFor, varietyKey } = await import("../lib/varieties");
   const defs = catalogFor(a.crop);

@@ -10,6 +10,7 @@ import { useT, type Key } from "../lib/i18n";
 import { logEvent, useAuth } from "../lib/auth";
 import { supabase, errKey, configured } from "../lib/supabase";
 import { inr, dayLabel, todayIso } from "../lib/format";
+import { PriceFinder, varWatchHits } from "../components/PriceFinder";
 import { Button, Card, Field, Input, Notice, Spinner } from "../components/ui";
 import { CropPicker, Listen, Stepper, StoragePicker } from "../components/Pickers";
 import Chart from "../components/Chart";
@@ -20,7 +21,7 @@ import { JoinCard } from "../components/JoinCard";
 import { ownKey, ownRents, setOwnRent, storageFor, type StorageInfo } from "../lib/storage";
 import type { DistrictWeather } from "../lib/data";
 import { lastWeather, liveWeather, sky, type LiveWeather } from "../lib/liveWeather";
-import { loadVarietyCatalog, onlyVariety, varietyPrices } from "../lib/varieties";
+import { loadVarietyCatalog, onlyVariety, varietyPrices, varietyKey, catalogFor } from "../lib/varieties";
 import { VarietyPicker, tierLine, useVarietyStatus } from "../components/VarietyPicker";
 import { priceTier } from "../lib/varieties";
 import { UnitPicker, UnitWorking, unitLabel, type UnitChoice } from "../components/UnitPicker";
@@ -117,6 +118,11 @@ export default function Today() {
   const chooseVariety = (k: string | null) => { if (crop) setSel({ varieties: { ...(sel.varieties ?? {}), ...{ [crop.name]: k ?? "" } } }); };
   const liveG = useMemo(() => withGeo(liveV, master), [liveV, master]);
   const watchHits = useMemo(() => (crop && liveG.length ? placeWatchHits(crop.name, liveG) : []), [crop, liveG]);
+  const varHits = useMemo(() => {
+    if (!crop || !live.length) return [];
+    const g = withGeo(live, master);
+    return varWatchHits(crop.name, (v, pl, since) => g.some((x) => x.lgd === pl && x.date > since && varietyKey(crop.name, x.variety, catalogFor(crop.name)) === v));
+  }, [crop, live, master]);
   const chosenMarket = place ? sel.markets?.[place.lgd] ?? "" : "";
   const placeHere = place && nearToday ? (chosenMarket && latestInPlace(liveG, place.lgd, chosenMarket)) || latestInPlace(liveG, place.lgd) : null;
   const placeKind = placeHere ? (chosenMarket && liveG.some((x) => x.marketId === chosenMarket && x.date === placeHere.date) ? "market" : "place") : null;
@@ -204,6 +210,7 @@ export default function Today() {
       <IosInstallHint />
       <FirstTimeGuide />
       <LedTicker />
+      {varHits.map((w) => <Notice key={`v${w.variety}${w.place}`} kind="ok">🔔 {t("lvWatchHit", { variety: vps.find((v) => v.key === w.variety)?.[lang === "te" ? "name_te" : "name_en"] ?? w.variety })}</Notice>)}
       {watchHits.map((w) => <Notice key={w.place} kind="ok">🔔 {t("watchHit", { crop: cropName, place: master?.districts.find((d) => d.lgd === w.place)?.[lang === "te" ? "te" : "name"] ?? w.place })}</Notice>)}
       <Card className="inputs chalk">
         <h2 className="chalk-h">{t("yourCrop")}</h2>
@@ -259,8 +266,10 @@ export default function Today() {
                 const tier = priceTier(vSel, vStatus[vSel.key]);
                 return (
                   <div className="tier-box">
-                    {tier !== "none" && <div className={`small tier-${tier}`}><b>{vName}:</b> {tierLine(t, lang, tier, vSel, vStatus[vSel.key], distName)}</div>}
-                    {tier === "none" && <div className="small">{t("tierNoneFor", { variety: vName })}</div>}
+                    {place ? <PriceFinder crop={crop.name} variety={vSel.key} varietyName={vName} lgd={place.lgd} placeName={placeName}
+                                          market={chosenMarket || null} distName={distName} />
+                      : <>{tier !== "none" && <div className={`small tier-${tier}`}><b>{vName}:</b> {tierLine(t, lang, tier, vSel, vStatus[vSel.key], distName)}</div>}
+                          {tier === "none" && <div className="small">{t("tierNoneFor", { variety: vName })}</div>}</>}
                     <Notice kind="warn">{t("varNoPriceUsing", { variety: vName, crop: cropName })}</Notice>
                   </div>);
               })()}

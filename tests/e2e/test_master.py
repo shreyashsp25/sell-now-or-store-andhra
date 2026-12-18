@@ -150,7 +150,7 @@ async def varieties(b):
     if not await v.count():
         ok(True, "Rice has no variety selector today (no catalogue loaded)"); await ctx.close(); return
     await v.click(); sh = pg.locator(".sheet")
-    lab = sh.locator(".vp-labels")
+    lab = sh.locator(".vp-labels:not(.vp-unpriced)")
     ok(await lab.count() == 1, "market classes / grades / forms are folded into one section")
     if await lab.count():
         head = await lab.locator("summary").inner_text()
