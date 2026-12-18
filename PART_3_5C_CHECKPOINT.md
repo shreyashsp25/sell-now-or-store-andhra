@@ -10,7 +10,7 @@ Started 18 Dec 2026, 23:55 IST. 3.5B commits 7abe993 and 9fb7195 are preserved.
 - [x] 3.5C.9 Connector implementation: ChilliYard (internal only). Others blocked / not permitted / redistributors.
 - [x] 3.5C.10 Verification framework: DATA_PROVIDER_ACCESS_PLAN.md §3.
 - [x] 3.5C.11 Reliability corrections: stale history fixed; backfill, storage, jobs, locations, varieties, catalogue measured (CURRENT_PRICE_COVERAGE_AUDIT.md).
-- [ ] 3.5C.12 Tests, reports (6) done locally; push and live check pending.
+- [x] 3.5C.12 Tests, reports (6), push (df79300) and live check done.
 
 ## Database changes (migrations)
 private_observations_chilliyard, chilliyard_parser_fix, chilliyard_parser_fix2, private_sources_pilot_3_5c

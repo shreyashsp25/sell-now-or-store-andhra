@@ -8,8 +8,10 @@ import { loadIndex, type Index } from "../lib/data";
 import { cropIcon } from "../lib/crops";
 import { inr, dayLabel, todayIso } from "../lib/format";
 import { Button, Card, Field, Input, Notice, Spinner } from "../components/ui";
+import { entryLabel, type QtyEntry } from "../lib/quantity";
 
 interface Decision { id: number; created_at: string; crop: string; district: string | null; decision_date: string; price_rs_q: number; quantity_q: number;
+  quantity_entry?: QtyEntry | null;    // as the farmer entered it (Part 3.5C.1); older rows only have quantity_q
   storage_type: string | null; recommendation: string; expected_gain_rs: number | null; outcome_price_rs_q: number | null; outcome_date: string | null }
 interface Report { id: number; crop: string; market: string; district: string; report_date: string; price_rs_q: number; status: string }
 const STATUS: Record<string, Key> = { pending: "waiting", approved: "approved", rejected: "rejected" };
@@ -58,7 +60,7 @@ function RecordsInner() {
               <li key={d.id} className="item">
                 <button className="item-h" onClick={() => setOpen(open === d.id ? null : d.id)} aria-expanded={open === d.id}>
                   <span className="crop-ic" aria-hidden>{cropIcon(d.crop)}</span>
-                  <div className="grow"><b>{cropName(d.crop)}</b><div className="muted small">{dayLabel(d.decision_date, lang)} · {inr(d.price_rs_q)} · {d.quantity_q} {t("quintals")}</div>
+                  <div className="grow"><b>{cropName(d.crop)}</b><div className="muted small">{dayLabel(d.decision_date, lang)} · {inr(d.price_rs_q)} / q · {d.quantity_entry ? `${entryLabel(d.quantity_entry, lang)} (${Number(d.quantity_q).toLocaleString("en-IN", { maximumFractionDigits: 3 })} ${t("quintals")})` : `${d.quantity_q} ${t("quintals")}`}</div>
                     <span className={`pill ${d.recommendation.startsWith("Sell") ? "pill-red" : ""}`}>{adviceText(d.recommendation, t)}</span></div>
                   {result != null && <div className="right"><div className="tiny muted">{result >= 0 ? t("gained") : t("lost")}</div>
                     <b className={result >= 0 ? "pos" : "neg"}>{inr(result, true)}</b></div>}

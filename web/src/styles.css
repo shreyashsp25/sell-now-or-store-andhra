@@ -568,3 +568,33 @@ html[lang=te] .finder .tiny, html[lang=te] .finder .small { line-height: 1.7; }
 html[lang=te] .finder-best > * { display: block; line-height: 1.7; margin: .2rem 0; }
 html[lang=te] .finder-price { line-height: 1.6; padding-top: .35rem; }
 html[lang=te] .finder-best > .tiny { padding-bottom: .2rem; }
+
+/* ---------- quantity: amount + its own unit (Part 3.5C.1) ---------- */
+.qty-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
+.qty-pick > .qty-stepper { min-width: 0; }
+.qty-stepper button { width: 52px; }
+.qty-stepper label { padding: 0 6px; min-width: 0; }
+.qty-stepper input { min-width: 0; }
+.qty-unit { display: flex; }
+.qty-unit select { min-height: 56px; min-width: 96px; max-width: 160px; background: #2C4E3C; color: #FFF8DC; border: 1.5px solid rgba(244,239,223,.35); border-radius: 12px;
+  font: inherit; font-weight: 700; padding: 0 10px; }
+.qty-pick > .qty-kg, .qty-pick > .qty-total, .qty-pick > .qty-adv, .qty-pick > p { grid-column: 1 / -1; }
+.qty-kg { display: grid; gap: 6px; }
+.qty-kg .qty-unit select { width: 100%; max-width: none; min-height: 48px; }
+.qty-kg .unit-kg input { width: 110px; }
+.qty-total { margin: 2px 0 0; color: #FFF8DC; line-height: 1.6; }
+.qty-adv { color: #E6EDDF; line-height: 1.6; }
+.qty-adv summary { cursor: pointer; padding: 6px 0; }
+.qty-adv .unit-kg input, .qty-lot input { width: 80px; padding: 8px; border-radius: 10px; border: 1.5px solid #d8ccb4; font: inherit; }
+.qty-lot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.qty-adv .btn { margin: 6px 0; }
+html[lang=te] .qty-total, html[lang=te] .qty-adv { line-height: 1.8; }
+.up-note { margin: 2px 0 0; }
+.ctx-list { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; line-height: 1.6; }
+.ctx-list dt { color: var(--muted, #666); }
+.ctx-list dd { margin: 0; overflow-wrap: anywhere; }
+/* phones: amount on one row, its unit full width under it, so long amounts and Telugu unit names never get cut */
+@media (max-width: 480px) {
+  .qty-pick { grid-template-columns: 1fr; }
+  .qty-pick > .qty-unit select { max-width: none; width: 100%; min-height: 48px; }
+}

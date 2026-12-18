@@ -92,3 +92,7 @@ select cron.schedule('private-chilliyard', '45 6 * * *', $$select private.queue_
 -- Provider rows added in migration private_sources_pilot_3_5c: gamanimpex, gunturmirchi, commodityonline, napanta, kisandeals,
 -- bhumiai, indiamart, news_media, bijak, agribazaar, agriwatch (see PRIVATE_AGRICULTURAL_SOURCE_DIRECTORY.md), plus five
 -- dated pilot observations (2 Telangana Today cotton, 2 FreshPlaza mango, 1 IndiaMART mango advert), all 'unverified'.
+
+-- Part 3.5C.1 (migration saved_decisions_quantity_entry): the farmer's quantity as entered, next to quantity_q.
+alter table public.saved_decisions add column if not exists quantity_entry jsonb
+  check (quantity_entry is null or (jsonb_typeof(quantity_entry) = 'object' and quantity_entry ? 'n' and quantity_entry ? 'u'));

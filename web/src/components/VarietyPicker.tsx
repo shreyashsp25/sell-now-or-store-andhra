@@ -18,19 +18,23 @@ export function useVarietyStatus(crop: string | undefined) {
   return st;
 }
 
-export function tierLine(t: (k: Key, v?: Record<string, string | number>) => string, lang: "en" | "te", tier: PriceTier, v: VarietyPrice | undefined, s: VarietyStatus | undefined, distName: (d: string) => string) {
+/** Prices are per quintal in the data; `fmt` shows them in the farmer's chosen price unit, always with the unit named,
+ *  so a variety's own quote is never read next to a converted all-varieties price without its unit (Part 3.5C.1). */
+export type PriceFmt = (perQuintal: number) => string;
+export const perQ: PriceFmt = (x) => `${inr(x)} / q`;
+export function tierLine(t: (k: Key, v?: Record<string, string | number>) => string, lang: "en" | "te", tier: PriceTier, v: VarietyPrice | undefined, s: VarietyStatus | undefined, distName: (d: string) => string, fmt: PriceFmt = perQ) {
   switch (tier) {
-    case "exact": return `${inr(v!.price!)} · ${t("tierExact")} · ${dayLabel(v!.date!, lang, false)}`;
-    case "nearby": return `${inr(v!.price!)} · ${t("tierNearby")} · ${dayLabel(v!.date!, lang, false)}`;
-    case "last": return `${inr(s!.last_modal!)} · ${t("tierLast")} · ${dayLabel(s!.last_date!, lang, false)}${s!.last_district ? ` · ${distName(s!.last_district)}` : ""}`;
-    case "other-state": return `${inr(s!.ref_modal!)} · ${t("tierOtherState")}: ${s!.ref_state} · ${dayLabel(s!.ref_date!, lang, false)}`;
+    case "exact": return `${fmt(v!.price!)} · ${t("tierExact")} · ${dayLabel(v!.date!, lang, false)}`;
+    case "nearby": return `${fmt(v!.price!)} · ${t("tierNearby")} · ${dayLabel(v!.date!, lang, false)}`;
+    case "last": return `${fmt(s!.last_modal!)} · ${t("tierLast")} · ${dayLabel(s!.last_date!, lang)}${s!.last_district ? ` · ${distName(s!.last_district)}` : ""}`;
+    case "other-state": return `${fmt(s!.ref_modal!)} · ${t("tierOtherState")}: ${s!.ref_state} · ${dayLabel(s!.ref_date!, lang, false)}`;
     default: return t("tierNone");
   }
 }
 
-export function VarietyPicker({ crop, vps, selected, onSelect, status, distName }: {
+export function VarietyPicker({ crop, vps, selected, onSelect, status, distName, fmt = perQ }: {
   crop: string; vps: VarietyPrice[]; selected: string | null; onSelect: (key: string | null) => void;
-  status: Record<string, VarietyStatus>; distName: (d: string) => string;
+  status: Record<string, VarietyStatus>; distName: (d: string) => string; fmt?: PriceFmt;
 }) {
   const { t, lang } = useT();
   const [open, setOpen] = useState(false);
@@ -64,7 +68,7 @@ export function VarietyPicker({ crop, vps, selected, onSelect, status, distName 
         <button type="button" className="vp-main" role="radio" aria-checked={selected === v.key} onClick={() => pick(v.key)}>
           <b>{name(v)}</b>
           {v.kind && v.kind !== "cultivar" && v.kind !== "unresolved" && <span className="muted tiny">{t(`vk_${v.kind}` as Key)}</span>}
-          <span className={`muted tiny tier-${tier}`}>{tierLine(t, lang, tier, v, status[v.key], distName)}</span>
+          <span className={`muted tiny tier-${tier}`}>{tierLine(t, lang, tier, v, status[v.key], distName, fmt)}</span>
         </button>
         <button type="button" className={`vp-fav ${fav.includes(v.key) ? "on" : ""}`} aria-pressed={fav.includes(v.key)}
           aria-label={t(fav.includes(v.key) ? "varUnfav" : "varFav")} onClick={() => setFav(toggleFavVariety(crop, v.key))}>{fav.includes(v.key) ? "★" : "☆"}</button>
@@ -88,7 +92,7 @@ export function VarietyPicker({ crop, vps, selected, onSelect, status, distName 
         <span className="muted small">{t("varLabel")}</span>
         <b>{label}</b><span aria-hidden>▼</span>
       </button>
-      {sel && selTier && <div className={`muted tiny vp-sub tier-${selTier}`}>{tierLine(t, lang, selTier, sel, status[sel.key], distName)}</div>}
+      {sel && selTier && <div className={`muted tiny vp-sub tier-${selTier}`}>{tierLine(t, lang, selTier, sel, status[sel.key], distName, fmt)}</div>}
       {open && createPortal(
         <div className="sheet-bg" onClick={() => setOpen(false)}>
           <div className="sheet" role="dialog" aria-modal="true" aria-label={t("varTitle")} onClick={(e) => e.stopPropagation()}>

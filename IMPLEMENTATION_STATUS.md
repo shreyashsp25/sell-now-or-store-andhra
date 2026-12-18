@@ -91,7 +91,21 @@ Status words as in `CLAUDE.md` §4. Updated **18 Dec 2026**. Evidence: `TESTING_
 **Other price providers (e-NAM, AP Marketing Dept, UPAg, CEDA, Agmarknet 2.0 reports)**
 - **Status:** BLOCKED.
 - **Evidence:** DATA_PROVIDER_BENCHMARK.md §3.
-## Part 3.5C: private sources and real-world prices (19 Dec 2026)
+## Part 3.5C.1: quantity unit and money totals (19 Dec 2026)
+
+**Quantity in the farmer's own unit**
+- **Status:** PASS.
+- **Evidence:** `QtyPicker` + `lib/quantity.ts` (grams / pieces / ml canonical, exact paise). Independent of the price unit; per-crop memory; bags/crates with weight presets and custom weight; gross/tare, mixed bag weights, loose crop behind a fold. vitest 12 new tests (all 20 required cases); browser `test_quantity.py` 30/30.
+
+**Every total uses the same weight**
+- **Status:** PASS.
+- **Evidence:** advice sentence, scale picture, three-ways table, money bill, best mandi, nearby mandi, saved advice (`quantity_entry` column), records, calculator, question box. 15 hardcoded quintal assumptions listed in MEASUREMENT_SYSTEM_AUDIT.md §3.
+
+**Screenshot issues**
+- **Status:** PASS.
+- **Evidence:** price lines all in one unit with the unit named, "all varieties" note; weather follows the farmer's district (Eluru for every crop); price heading from the quote's date; places listed apart under details.
+
+
 
 **Private source research**
 - **Status:** PASS (research), PARTIAL (access).

@@ -35,8 +35,9 @@ export const unitLabel = (c: UnitChoice, lang: "en" | "te") => {
 };
 const today = () => new Date().toISOString().slice(0, 10);
 
-export function UnitPicker({ crop, value, onChange, district, market, priceQ }: {
+export function UnitPicker({ crop, value, onChange, district, market, priceQ, priceNote }: {
   crop: string; value: UnitChoice; onChange: (c: UnitChoice) => void; district?: string; market?: string; priceQ?: number;
+  priceNote?: string;                  // what the price beside the unit is, when it is not the chosen variety's own
 }) {
   const { t, lang } = useT();
   const cu = cropUnits(crop);
@@ -76,6 +77,7 @@ export function UnitPicker({ crop, value, onChange, district, market, priceQ }: 
         <span aria-hidden>▼</span>
       </button>
       {pkg && !value.kg && <p className="muted tiny">{t("unitNeedKg")}</p>}
+      {priceNote && shown != null && <p className="muted tiny up-note">{priceNote}</p>}
       {open && createPortal(
         <div className="sheet-bg" onClick={() => setOpen(false)}>
           <div className="sheet" role="dialog" aria-modal="true" aria-label={t("unitShowPer")} onClick={(e) => e.stopPropagation()}>

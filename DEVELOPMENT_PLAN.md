@@ -362,6 +362,15 @@ Checklist for this phase:
 - [ ] verified coordinates;
 - [ ] receipt upload / OCR;
 - [ ] a second independent price provider (blocked: credentials / agreements).
+## 16. Quantity and units (added 19 Dec 2026, Part 3.5C.1)
+- Two separate choices: price display unit (`selection.units`) and quantity unit (`selection.qtyBy`, `selection.packKg`).
+- All quantity maths goes through `web/src/lib/quantity.ts`; screens never multiply by a quantity unit themselves.
+  Canonical: grams (weight), pieces (count), ml (volume); money via `valueRs` (exact paise).
+- No package or count becomes weight without a weight per unit; unknown → no money figure, a plain request instead.
+- Weather location = the farmer's district; forecast area = the crop's older-district area; quote market = the market
+  of the price shown; all three are shown apart under "Where these numbers come from".
+- Checklist: [x] engine + tests · [x] selector · [x] all totals · [x] saved entry · [x] weather place · [x] heading by date.
+
 ## 15. Private sources (added 19 Dec 2026, Part 3.5C)
 - Private / non-government prices go only to `market_observations_private` (admin-only) with a price category, the
   source's date, original unit, evidence and a verification level (unverified → corroborated → verified / rejected).

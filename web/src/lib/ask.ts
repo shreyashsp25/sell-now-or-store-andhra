@@ -1,6 +1,8 @@
 // A small question box that answers from the app's own data only (no AI service, nothing made up).
 // It understands: price of a crop (in a district), price conversions between units, bag totals, MSP, and points
 // "sell or store" / "which mandi" questions to the screens that work them out. Anything else: says it can't answer.
+import { convertPrice, unit } from "./units";
+import { convertEntry } from "./quantity";
 import type { Index } from "./data";
 import { ROMAN } from "./translit";
 
@@ -93,16 +95,16 @@ export function parse(text: string, idx: Index): Intent {
   return { kind: "unknown", why: "notUnderstood" };
 }
 
-const KG: Record<U, number | null> = { kg: 1, quintal: 100, tonne: 1000, bag: null };
-/** Rupees per `from` unit → rupees per `to` unit (bag needs its weight). null when it cannot be done honestly. */
+/** Rupees per `from` unit → rupees per `to` unit (bag needs its weight). null when it cannot be done honestly.
+ *  Uses the app's one conversion engine (lib/units.ts), like every other screen. */
 export function convertRate(value: number, from: U, to: U, bagKg: number | null): number | null {
-  const kf = from === "bag" ? bagKg : KG[from], kt = to === "bag" ? bagKg : KG[to];
-  if (!kf || !kt || !(value >= 0)) return null;
-  return (value / kf) * kt;
+  if (!(value >= 0)) return null;
+  return convertPrice(value, unit(from, bagKg), unit(to, bagKg));
 }
-/** Quantity: `value` of `from` units → how many `to` units. */
+/** Quantity: `value` of `from` units → how many `to` units (lib/quantity.ts keeps the physical amount). */
 export function convertQty(value: number, from: U, to: U, bagKg: number | null): number | null {
-  const kf = from === "bag" ? bagKg : KG[from], kt = to === "bag" ? bagKg : KG[to];
-  if (!kf || !kt || !(value >= 0)) return null;
-  return (value * kf) / kt;
+  if (!(value >= 0)) return null;
+  if ((from === "bag" || to === "bag") && !(bagKg != null && bagKg > 0)) return null;
+  const e = convertEntry({ n: value, u: from, ...(from === "bag" ? { kg: bagKg! } : {}) }, to, to === "bag" ? bagKg! : undefined);
+  return e ? e.n : null;
 }

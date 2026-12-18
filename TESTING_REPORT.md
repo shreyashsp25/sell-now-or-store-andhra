@@ -138,6 +138,29 @@ check is kept (the "Calculated from" line is now checked in "How is this worked 
 is still checked. `layout.py` and `e2e2.py` read/wrote files outside the repository; now they use the repository's
 `audit.js` and a temporary screenshot folder.
 
+## Run of 19 Dec 2026 (Part 3.5C.1, quantity units; local build against the live database)
+
+**Commands:**
+- `npx vitest run`: **107/107** (95 + 12 new in `lib/quantity.test.ts`: the 20 required cases at a fixture price of
+  ₹3,000/q, plus counts, volume, gross/tare, exact paise, per-crop memory). `npx tsc --noEmit -p .`: 0. `npm run build`: OK.
+- `tests/run_baseline.sh http://localhost:4173/`: every suite passes except `test_catalogue.py` 11/12 (known local-only:
+  45 crops in the local build). New `test_quantity.py` **30/30** (EN + TE, 360 px and 1280 px), `test_units.py` 38/38,
+  `test_finder.py` 18/18, `test_varpicker.py` 18/18, `e2e2.py` 41/41, `layout.py` 0 issues.
+- During development: `test_units.py` first failed 4 checks because the calculator no longer took its bag weight from the
+  price unit; the calculator now pre-fills from the farmer's quantity entry, or, when there is none, only the bag size
+  the farmer already gave (the count stays empty). Re-run: 38/38.
+- Layout: at 360 px the amount box was too narrow with the unit dropdown on the same row ("60" cut); on phones the unit
+  now sits under the amount. Re-checked: 0 overlaps.
+
+**Before / after (live site before, local build after; Eluru, Paddy; Guntur, Rice Sona Masuri):**
+- Before: "How much crop?" with quintals only; Wheat in Eluru → "Weather in Visakhapatnam"; Rice: "₹6,000 · last price
+  of this variety" (per quintal, no unit) beside "₹6,400 per 80 kg bag" (all varieties, 10 Dec) under "Today's price".
+- After: amount + unit dropdown + weight per bag + "Total weight / Total estimated value"; "Weather in Eluru" for every
+  crop; "₹4,800 / 80 kg bag · last price of this variety · 29 Oct 2026"; "Price of all Rice varieties together";
+  heading "Previous market price · 10 Dec 2026".
+
+**Database:** `saved_decisions.quantity_entry` (jsonb, checked shape) added; existing row count unchanged (1).
+
 ## Run of 19 Dec 2026 (Part 3.5C, local build against the live database)
 
 **Commands:**

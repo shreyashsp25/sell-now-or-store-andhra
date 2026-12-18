@@ -51,25 +51,28 @@ export function MoveCard({ rows, all, place, seasonalPct, mspRsQ, rainAlert, uc,
   );
 }
 
-export function BestMandiCard({ rows, home, distName, qtyQ, uc, unitOk }: {
-  rows: LivePrice[]; home: string; distName: (d: string) => string; qtyQ: number; uc: UnitChoice; unitOk: boolean;
+export function BestMandiCard({ rows, home, distName, qtyQ, qtyLabel, uc, unitOk }: {
+  rows: LivePrice[]; home: string; distName: (d: string) => string;
+  qtyQ: number | null;                 // the farmer's quantity in quintals (null: weight not known yet, e.g. bag size not chosen)
+  qtyLabel: string;                    // the same quantity as the farmer entered it ("25 bags of 80 kg")
+  uc: UnitChoice; unitOk: boolean;
 }) {
   const { t, lang } = useT();
   const [rate, setRate] = useState(() => { try { return localStorage.getItem("tripRsPerKm") ?? ""; } catch { return ""; } });
   useEffect(() => { try { localStorage.setItem("tripRsPerKm", rate); } catch { /* ignore */ } }, [rate]);
   const r = Number(rate);
-  const list = useMemo(() => (rate !== "" && r >= 0 ? bestMandis(rows, home, r, qtyQ) : []), [rows, home, r, qtyQ, rate]);
+  const list = useMemo(() => (rate !== "" && r >= 0 ? bestMandis(rows, home, r, qtyQ ?? 0) : []), [rows, home, r, qtyQ, rate]);
   const target = unitOk ? mkUnit(uc.u, uc.kg) : null;
   const show = (q: number) => (target ? inr(rupees(convertPrice(q, mkUnit("quintal"), target)!)) : inr(Math.round(q)));
   const unitTxt = target ? unitLabel(uc, lang) : t("quintalWord");
   if (!rows.length) return null;
   const best = list[0];
   return (
-    <Card title={t("bmTitle")} sub={t("bmSub", { qty: qtyQ })}>
+    <Card title={t("bmTitle")} sub={t("bmSub", { qty: qtyLabel })}>
       <Field label={t("bmRate")} hint={t("bmRateHint", { f: ROAD_FACTOR })}>
         <Input type="number" inputMode="decimal" value={rate} placeholder="30" onChange={(e) => setRate(e.target.value)} />
       </Field>
-      {rate === "" ? <p className="muted small">{t("bmNeedRate")}</p> : (
+      {qtyQ == null ? <p className="muted small">{t("qtyNoTotal")}</p> : rate === "" ? <p className="muted small">{t("bmNeedRate")}</p> : (
         <>
           {best && best.gainTotal > 0 && <Notice kind="ok">{t("bmBest", { market: best.market, gain: inr(Math.round(best.gainTotal)) })}</Notice>}
           <ol className="bm">

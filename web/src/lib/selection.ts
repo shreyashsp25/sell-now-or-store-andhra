@@ -1,10 +1,15 @@
 // The farmer's current crop / district / storage, shared by the screens and remembered on the phone.
 import { useEffect, useState } from "react";
 
-export interface Selection { crop: string; district: string; storage: string; qty: number; moneyWeeks: number; varieties: Record<string, string>; units: Record<string, { u: string; kg?: number }>;
+export interface Selection { crop: string; district: string; storage: string;
+  qty: number;                         // older single quantity in quintals; read only as a fallback (see lib/quantity.entryFor)
+ moneyWeeks: number; varieties: Record<string, string>; units: Record<string, { u: string; kg?: number }>;
   place: string;                       // current district (LGD code) the farmer chose; kept when the crop changes
   markets: Record<string, string>;     // chosen mandi per district (market id), "" = any mandi in the district
-  recentPlaces: string[]; favMarkets: string[] }
+  recentPlaces: string[]; favMarkets: string[];
+  qtyBy: Record<string, import("./quantity").QtyEntry>;   // the farmer's quantity per crop, in their own unit (Part 3.5C.1)
+  packKg: Record<string, Record<string, number>>;         // remembered net weight per package unit, per crop
+}
 const KEY = "selection";
 const read = (): Partial<Selection> => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
 

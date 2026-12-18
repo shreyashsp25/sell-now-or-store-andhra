@@ -44,6 +44,10 @@ Open items only; move fixed ones to the bottom with the date. Updated **19 Dec 2
 | 37 | Full Supabase backups not visible from the tools used | Snapshot tables and rollback SQL are not full backups | Open | Owner checks Dashboard → Database → Backups |
 
 ## Fixed
+- 19 Dec 2026 (3.5C.1): quantity was always quintals → own unit (kg, quintal, tonne, bags of any weight, crates, counts), all totals from one weight.
+- 19 Dec 2026 (3.5C.1): weather followed the crop's history area (Wheat in Eluru showed Visakhapatnam) → the farmer's district.
+- 19 Dec 2026 (3.5C.1): "Today's price" over older quotes → heading from the quote's date and place.
+- 19 Dec 2026 (3.5C.1): a variety's own price (per quintal, no unit) sat beside a converted all-varieties price → one unit, named, with an "all varieties" note.
 - 19 Dec 2026 (3.5C): a price older than a year could be shown as the variety's price in the finder (e.g. 2011) → now "Price currently unavailable", old quote folded in a dated details section.
 - 18 Dec 2026 (3.5B): only 6,000 of 12,045 archive summary rows were loaded (no Rice) → full import, count-checked, weekly.
 - 18 Dec 2026 (3.5B): coverage table never refreshed (BPT 5204 not "current") → refresh after each feed + hourly.

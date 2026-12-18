@@ -22,7 +22,7 @@ export const UNIT_NAMES: Record<string, [string, string]> = {
   piece: ["piece", "ఒక్కటి"], dozen: ["dozen", "డజను"], hundred: ["hundred", "వంద"], thousand: ["thousand", "వెయ్యి"],
   sack: ["sack", "సంచి"], gunny: ["gunny bag", "గోనె సంచి"], carton: ["carton", "అట్టపెట్టె"], basket: ["basket", "బుట్ట"],
   bale: ["bale", "బేలు"], custom: ["package", "ప్యాకెట్"], bunch: ["bunch", "గెల"], bundle: ["bundle", "కట్ట"], lot: ["lot", "లాట్"],
-  litre: ["litre", "లీటరు"], ml: ["ml", "మి.లీ."],
+  litre: ["litre", "లీటరు"], ml: ["ml", "మి.లీ."], kilolitre: ["kilolitre", "కిలోలీటరు"],
 };
 
 /** Packages: they have no fixed weight, so they convert only with a net weight (typed by the farmer or a sourced rule). */

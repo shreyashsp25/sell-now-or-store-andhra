@@ -55,8 +55,9 @@ export function varWatchHits(crop: string, hasPrice: (variety: string, place: st
   return hits;
 }
 
-export function PriceFinder({ crop, variety, varietyName, lgd, placeName, market, distName }: {
+export function PriceFinder({ crop, variety, varietyName, lgd, placeName, market, distName, fmt }: {
   crop: string; variety: string; varietyName: string; lgd: string | null; placeName: string; market: string | null; distName: (d: string) => string;
+  fmt?: (perQuintal: number) => [string, string];    // price and unit text in the farmer's chosen price unit
 }) {
   const { t, lang } = useT();
   const [d, setD] = useState<Discovery | null | undefined>(undefined);
@@ -69,6 +70,7 @@ export function PriceFinder({ crop, variety, varietyName, lgd, placeName, market
     return () => { on = false; };
   }, [crop, variety, lgd, market]);
   if (d === undefined) return <p className="muted small">{t("lvSearching")}</p>;
+  const show = fmt ?? ((x: number) => [inr(x), t("perQuintal")] as [string, string]);
   const best = bestQuote(d);
   const stale = isStale(best);
   const where = (q: Quote) => [q.markets?.slice(0, 2).join(", "), q.districts?.[0] && q.state === "Andhra Pradesh" ? distName(q.districts[0]) : q.districts?.[0], q.state !== "Andhra Pradesh" ? q.state : ""]
@@ -81,7 +83,7 @@ export function PriceFinder({ crop, variety, varietyName, lgd, placeName, market
       {best && !stale ? (
         <div className={`finder-best lv-${best.level}`}>
           <div className="muted tiny">{t(best.kind === "previous_season" ? "lvSeason" : HEAD[best.level])}</div>
-          <div className="finder-price">{inr(best.modal)} <small>{t("perQuintal")}</small></div>
+          <div className="finder-price">{show(best.modal)[0]} <small>{show(best.modal)[1]}</small></div>
           <div className="small">{where(best)}</div>
           <div className="muted tiny">{dayLabel(best.date, lang)}{best.level === "F" ? ` · ${t("lvOldNote")}` : ""}</div>
         </div>
@@ -90,9 +92,9 @@ export function PriceFinder({ crop, variety, varietyName, lgd, placeName, market
         <details className="finder-old small">
           <summary>{t("lvOldShow")}</summary>
           <span className="muted tiny">{t(HEAD[best.level])}</span><br />
-          {inr(best.modal)} / q · {where(best)} · {dayLabel(best.date, lang)}
+          {show(best.modal)[0]} {show(best.modal)[1]} · {where(best)} · {dayLabel(best.date, lang)}
         </details>)}
-      {general && <p className="muted tiny">{t("lvHLine", { price: inr(general.modal), date: dayLabel(general.date, lang, false) })}</p>}
+      {general && <p className="muted tiny">{t("lvHLine", { price: `${show(general.modal)[0]} ${show(general.modal)[1]}`, date: dayLabel(general.date, lang, false) })}</p>}
       <div className="row-btns wrap">
         {others.length > 0 && <Button variant="ghost" onClick={() => setMore(!more)}>📍 {t("lvCompare")}</Button>}
         <Button variant="ghost" disabled={watching || !lgd} onClick={() => { if (lgd) { addVarWatch({ crop, variety, place: lgd }); setWatching(true); } }}>🔔 {t("notifyMe")}</Button>
@@ -101,7 +103,7 @@ export function PriceFinder({ crop, variety, varietyName, lgd, placeName, market
       {more && (
         <ul className="list near-list">{others.map((q, i) => (
           <li key={i} className="small"><span className="muted tiny">{t(q.kind === "previous_season" ? "lvSeason" : HEAD[q.level])}</span><br />
-            <b>{inr(q.modal)}</b> / q · {where(q)} · {dayLabel(q.date, lang, false)}</li>))}</ul>)}
+            <b>{show(q.modal)[0]}</b> {show(q.modal)[1]} · {where(q)} · {dayLabel(q.date, lang, false)}</li>))}</ul>)}
     </div>
   );
 }

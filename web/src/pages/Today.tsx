@@ -12,7 +12,7 @@ import { supabase, errKey, configured } from "../lib/supabase";
 import { inr, dayLabel, todayIso } from "../lib/format";
 import { PriceFinder, varWatchHits } from "../components/PriceFinder";
 import { Button, Card, Field, Input, Notice, Spinner } from "../components/ui";
-import { CropPicker, Listen, Stepper, StoragePicker } from "../components/Pickers";
+import { CropPicker, Listen, StoragePicker } from "../components/Pickers";
 import Chart from "../components/Chart";
 import { LedTicker, Sack, Signboard, Tarazu } from "../components/Art";
 import { cropIcon } from "../lib/crops";
@@ -27,6 +27,8 @@ import { priceTier } from "../lib/varieties";
 import { UnitPicker, UnitWorking, unitLabel, type UnitChoice } from "../components/UnitPicker";
 import { convertPrice, cropUnits, rupees, unit as mkUnit } from "../lib/units";
 import { AlertCard, AlertHits, BestMandiCard, MoveCard } from "../components/Market";
+import { QtyPicker } from "../components/QtyPicker";
+import { entryFor, entryLabel, qtyQuintals, type QtyEntry } from "../lib/quantity";
 import { ShortCard } from "../components/ShortCard";
 
 const DAY = 86400000;
@@ -105,7 +107,13 @@ export default function Today() {
     ? storageFor(idx, doc, crop.storage_type, district, storageName, options[storageName], own[ownKey(crop.storage_type, storageName)]) : null),
     [idx, crop, doc, district, storageName, options, own, noCosts]);
   const st: Storage = info ? info.st : { loss: 0, rent: 0, rate: 0 };
-  const qty = sel.qty && sel.qty > 0 ? sel.qty : 50;
+  // the farmer's quantity in their own unit (per crop); every money figure uses its canonical weight (lib/quantity.ts)
+  const qEntry: QtyEntry = crop ? entryFor(sel, crop.name) : { n: 50, u: "quintal" };
+  const qtyQ = qtyQuintals(qEntry);              // quintals, or null when the weight is not known (no guessing)
+  const qtyLabel = entryLabel(qEntry, lang);
+  const setQty = (q: QtyEntry) => { if (crop) setSel({ qtyBy: { ...(sel.qtyBy ?? {}), [crop.name]: q } }); };
+  const packKg = crop ? sel.packKg?.[crop.name] ?? {} : {};
+  const setPackKg = (u: string, kg: number) => { if (crop) setSel({ packKg: { ...(sel.packKg ?? {}), [crop.name]: { ...packKg, [u]: kg } } }); };
   const isToday = date === todayIso();
   const nearToday = Math.abs(Date.parse(date) - Date.parse(todayIso())) <= 3 * DAY;
   // the farmer's variety: its own reports only (all varieties when none is chosen or it has no recent report)
@@ -149,6 +157,10 @@ export default function Today() {
   const unitOk = crop ? cropUnits(crop.name).report === "quintal" : false;
   const target = unitOk ? mkUnit(uc.u, uc.kg) : null;
   const inUnit = (perQ: number) => (target ? convertPrice(perQ, mkUnit("quintal"), target) : null);
+  // any per-quintal quote shown in the farmer's price unit, with the unit always named (variety lines, finder)
+  const uText = target ? unitLabel(uc, lang) : t("quintalWord");
+  const fmtQ = (perQ: number): [string, string] => [inr(rupees(target ? inUnit(perQ)! : perQ)), `/ ${uText}`];
+  const fmtLine = (perQ: number) => fmtQ(perQ).join(" ");
   const valid = P >= 100 && P <= 100000 && (edited || priceFor === priceKey);
   const f = useMemo(() => (doc && district && valid && !pricesOnly ? farmerForecast(doc, district, date, P) : null), [doc, district, date, P, valid, pricesOnly]);
   const moneyWeeks = sel.moneyWeeks ?? 12;
@@ -160,6 +172,10 @@ export default function Today() {
   if (!idx || !crop) return <Spinner label={t("loading")} />;
 
   const cropName = lang === "te" ? crop.te : crop.name;
+  // weather: the farmer's chosen district (its main older district has the weather point), never the market that
+  // supplied a price or the crop's forecast area; without a chosen district, the older district the farmer set
+  const wxDistrict = place ? parentsOf(place)[0] ?? null : sel.district ?? district;
+  const wxPlace = place ? (lang === "te" ? place.te : place.name) : wxDistrict ? (lang === "te" && idx.district_te[wxDistrict] ? idx.district_te[wxDistrict] : wxDistrict) : "";
   const distName = (x: string) => (lang === "te" && idx.district_te[x] ? idx.district_te[x] : x);
   // price movement, "why", best mandi after transport and alerts: from the mandi reports of the chosen variety
   const cal = doc && district ? (doc.calendar.district[district] ?? doc.calendar.state) : null;
@@ -173,7 +189,7 @@ export default function Today() {
       {hereRows.length > 0 && <MoveCard rows={hereRows} all={liveV} place={distName(district)} seasonalPct={seasonalPct} mspRsQ={mspOn(idx, crop.name, date)?.msp ?? null}
         rainAlert={rainAlert} uc={uc} unitOk={unitOk} />}
       <ShortCard short={doc.short} district={district} place={distName(district)} uc={uc} unitOk={unitOk} varietyChosen={!!(vSel && vSel.price != null)} />
-      <BestMandiCard rows={liveV} home={district} distName={distName} qtyQ={qty} uc={uc} unitOk={unitOk} />
+      <BestMandiCard rows={liveV} home={district} distName={distName} qtyQ={qtyQ} qtyLabel={qtyLabel} uc={uc} unitOk={unitOk} />
       <AlertCard crop={crop.name} cropName={cropName} variety={vSel && vSel.price != null ? vKey : null} varietyName={vName} uc={uc} unitOk={unitOk} nowQ={nowQ} />
     </>
   );
@@ -190,6 +206,16 @@ export default function Today() {
     : t("priceFromMandi", { date: dayLabel(liveHere.date, lang, false), market: liveHere.market });
   const areaNote = place && district && !area.exact ? (area.district ? t("modelWider", { old: distName(district) }) : t("modelOther", { crop: cropName, place: placeName, old: distName(district) })) : "";
   const noLocal = !!(place && nearToday && !placeHere && !edited && doc);
+  // the heading says what the price is: never "today's" for an older quote (Part 3.5C.1)
+  const quoteDate = !edited ? liveHere?.date ?? vState?.date ?? null : null;
+  const qAge = quoteDate ? Math.round((Date.parse(date) - Date.parse(quoteDate)) / DAY) : null;
+  const qDay = quoteDate ? dayLabel(quoteDate, lang) : "";
+  const priceHead = edited ? t("priceHeadYours")
+    : liveHere ? (place && !placeHere ? t("priceHeadNearby", { date: qDay })
+      : qAge === 0 ? (isToday ? t("priceHeadToday") : t("priceHeadOn", { date: qDay }))
+      : qAge != null && qAge <= 3 ? t("priceHeadLatest", { date: qDay }) : t("priceHeadPrevious", { date: qDay }))
+    : vState ? t("priceHeadState", { date: qDay })
+    : t("priceHeadHistoric");
 
   // the advice in one sentence (also read aloud)
   let headline = "", sentence = "";
@@ -197,9 +223,11 @@ export default function Today() {
     const sell = d.best.label === "sell";
     headline = sell ? t("sellNow") : t("storeFor", { h: d.best.label });
     const n = Math.round((d.bestStore.chance ?? 0) * 10);
-    sentence = d.why === "store" ? `${t("storeReason", { gain: inr(d.best.gainPerQ * qty) })} ${t("chanceWords", { n: Math.round((d.best.chance ?? 0) * 10) })}`
+    // totals for the farmer's quantity; per quintal while the weight of their bags is not known
+    const total = (perQ: number) => (qtyQ != null ? inr(perQ * qtyQ) : t("perQuintalShort", { v: inr(perQ) }));
+    sentence = d.why === "store" ? `${t("storeReason", { gain: total(d.best.gainPerQ) })} ${t("chanceWords", { n: Math.round((d.best.chance ?? 0) * 10) })}`
       : d.why === "risky" ? t("reasonRisky", { n })
-      : d.why === "needMoney" ? t("reasonNeedMoney", { h: d.bestStore.label, gain: inr(d.bestStore.gainPerQ * qty) })
+      : d.why === "needMoney" ? t("reasonNeedMoney", { h: d.bestStore.label, gain: total(d.bestStore.gainPerQ) })
       : d.why === "pastLoss" ? t("reasonPastLoss", { crop: cropName })
       : t("sellReason");
   }
@@ -220,11 +248,13 @@ export default function Today() {
           onChange={(id) => setSel({ markets: { ...(sel.markets ?? {}), [place.lgd]: id } })}
           fav={sel.favMarkets ?? []} onFav={(id) => setSel({ favMarkets: (sel.favMarkets ?? []).includes(id) ? (sel.favMarkets ?? []).filter((x) => x !== id) : [...(sel.favMarkets ?? []), id] })} />}
         <CropPicker crops={idx.crops} value={crop.name} favourites={favs} onChange={(c) => setSel({ crop: c })} />
-        {doc && vps.length > 0 && <VarietyPicker crop={crop.name} vps={vps} selected={vKey || null} onSelect={chooseVariety} status={vStatus} distName={distName} />}
-        {doc && unitOk && <UnitPicker crop={crop.name} value={uc} onChange={setUnit} district={district ?? undefined} market={liveHere?.market} priceQ={valid ? P : undefined} />}
+        {doc && vps.length > 0 && <VarietyPicker crop={crop.name} vps={vps} selected={vKey || null} onSelect={chooseVariety} status={vStatus} distName={distName} fmt={fmtLine} />}
+        {doc && unitOk && <UnitPicker crop={crop.name} value={uc} onChange={setUnit} district={district ?? undefined} market={liveHere?.market} priceQ={valid ? P : undefined}
+          priceNote={vSel && vSel.price == null && !edited ? t("allVarietiesShort", { crop: cropName }) : undefined} />}
         {!pricesOnly && <>
           <div className="lbl lbl-light">{t("howMuch")}</div>
-          <Stepper value={qty} onChange={(v) => setSel({ qty: v })} unit={t("quintals")} />
+          <QtyPicker crop={crop.name} value={qEntry} onChange={setQty} perQuintal={valid ? P : null} packKg={packKg} onPackKg={setPackKg}
+            hintKg={(u) => (u === "bag" ? cropUnits(crop.name).bagHint?.kg : undefined)} />
         </>}
         {!crop.perishable && !pricesOnly && <>
           <div className="lbl lbl-light">{t("whereStore")}</div>
@@ -240,7 +270,7 @@ export default function Today() {
 
       <Link to="/ask" className="ask-entry">🎤 {t("askOpen")} <span className="muted small">{t("askSub")}</span></Link>
       <AlertHits cropName={(c) => (lang === "te" ? idx.crops.find((x) => x.name === c)?.te ?? c : c)} />
-      {district && idx.weather?.districts?.[district] && <WeatherStrip w={idx.weather.districts[district]} place={distName(district)} district={district} durable={!crop.perishable && !pricesOnly} />}
+      {wxDistrict && idx.weather?.districts?.[wxDistrict] && <WeatherStrip w={idx.weather.districts[wxDistrict]} place={wxPlace} district={wxDistrict} durable={!crop.perishable && !pricesOnly} />}
 
 
       {!doc || !district ? <Spinner label={t("loading")} /> : pricesOnly ? (
@@ -249,7 +279,7 @@ export default function Today() {
         <>
           <Card>
             <div className="price-big">
-              <div className="muted small">{t("todayPrice")}{!isToday && ` · ${dayLabel(date, lang)}`}</div>
+              <div className="muted small price-head">{priceHead}</div>
               {unitOk && uc.u !== "quintal" && target && valid ? (<>
                 <div className="pb-v">{inr(rupees(inUnit(P)!))} <small>{t("perUnit", { unit: unitLabel(uc, lang) })}</small></div>
               </>) : (
@@ -267,14 +297,14 @@ export default function Today() {
                 return (
                   <div className="tier-box">
                     {place ? <PriceFinder crop={crop.name} variety={vSel.key} varietyName={vName} lgd={place.lgd} placeName={placeName}
-                                          market={chosenMarket || null} distName={distName} />
-                      : <>{tier !== "none" && <div className={`small tier-${tier}`}><b>{vName}:</b> {tierLine(t, lang, tier, vSel, vStatus[vSel.key], distName)}</div>}
+                                          market={chosenMarket || null} distName={distName} fmt={unitOk ? fmtQ : undefined} />
+                      : <>{tier !== "none" && <div className={`small tier-${tier}`}><b>{vName}:</b> {tierLine(t, lang, tier, vSel, vStatus[vSel.key], distName, fmtLine)}</div>}
                           {tier === "none" && <div className="small">{t("tierNoneFor", { variety: vName })}</div>}</>}
                     <Notice kind="warn">{t("varNoPriceUsing", { variety: vName, crop: cropName })}</Notice>
                   </div>);
               })()}
               {vSel && vSel.price != null && <p className="muted tiny">{t("varAdviceNote", { crop: cropName })}</p>}
-              {valid && <Listen text={t("priceSay", { price: inr(P) }) + (!edited && liveHere ? ` ${priceLine}` : "")} />}
+              {valid && <Listen text={t("priceSayHead", { head: priceHead, price: inr(P) }) + (!edited && liveHere ? ` ${priceLine}` : "")} />}
             </div>
             {valid && unitOk && (
               <div className="equiv">
@@ -283,7 +313,7 @@ export default function Today() {
                 <Link className="btn btn-primary calc-btn" to={`/calc?p=${Math.round(P)}`}>🧮 {t("calcOpen")}</Link>
               </div>
             )}
-            {valid && nearToday && <BetterNearby live={liveV} district={district} P={P} qty={qty} />}
+            {valid && nearToday && <BetterNearby live={liveV} district={district} P={P} qtyQ={qtyQ} qtyLabel={qtyLabel} />}
             {!editing ? (
               <div className="row-btns"><Button variant="ghost" onClick={() => setEditing(true)}>✏️ {t("editPrice")}</Button></div>
             ) : (
@@ -302,9 +332,9 @@ export default function Today() {
 
           {d && f && (
             <section className="patti verdict-patti" aria-live="polite">
-              <div className="hd"><div className="kn">{t("answer")}</div><div className="s">{cropName} · {qty} {t("quintals")} · {dayLabel(date, lang)}</div></div>
-              {(d.why === "store" || d.bestStore.gainPerQ <= 0) && (
-                <Tarazu sell={P * qty} store={P * qty + d.bestStore.gainPerQ * qty} sellLabel={t("sellNow")} storeLabel={`${t("storeWord")} · ${t("weeksN", { h: d.bestStore.label })}`} />)}
+              <div className="hd"><div className="kn">{t("answer")}</div><div className="s">{cropName} · {qtyLabel} · {dayLabel(date, lang)}</div></div>
+              {qtyQ != null && (d.why === "store" || d.bestStore.gainPerQ <= 0) && (
+                <Tarazu sell={P * qtyQ} store={(P + d.bestStore.gainPerQ) * qtyQ} sellLabel={t("sellNow")} storeLabel={`${t("storeWord")} · ${t("weeksN", { h: d.bestStore.label })}`} />)}
               <div className={`stamp ${d.best.label === "sell" ? "sell" : "go"}`}>{headline}</div>
               <p className="verdict-p">{sentence}</p>
               {d.best.label !== "sell" && <Chance n={Math.round((d.best.chance ?? 0) * 10)} crop={crop.name} />}
@@ -328,10 +358,10 @@ export default function Today() {
             </Card>
           )}
 
-          {f && session && <SaveDecision crop={crop.name} district={district} date={date} P={P} qty={qty}
+          {f && session && qtyQ != null && <SaveDecision crop={crop.name} district={district} date={date} P={P} qtyQ={qtyQ} entry={qEntry}
             storage={crop.perishable ? "Perishable" : storageName}
             recommendation={d ? (d.best.label === "sell" ? "Sell now" : `Store ${d.best.label} weeks`) : "Perishable: price outlook only"}
-            gain={d ? Math.round(d.best.gainPerQ * qty * 100) / 100 : null}
+            gain={d ? Math.round(d.best.gainPerQ * qtyQ * 100) / 100 : null}
             forecast={f ? Object.fromEntries(HORIZONS.map((h) => [`${h}w`, { price: Math.round(P * Math.exp(f.fc[h].mid)), low: Math.round(P * Math.exp(f.fc[h].q10)), high: Math.round(P * Math.exp(f.fc[h].q90)) }])) : {}} />}
 
           {f && guest && <JoinCard why="joinWhySave" compact />}
@@ -340,7 +370,19 @@ export default function Today() {
               {details ? "▲ " + t("hideDetails") : "▼ " + t("showDetails")}
             </button>
           )}
-          {f && details && <Details crop={crop.name} doc={doc} district={district} date={date} P={P} qty={qty} f={f} st={st} d={d} live={nearToday ? live : []} perishable={crop.perishable} storage={storageName} />}
+          {details && (
+            <Card title={t("ctxTitle")} className="geo-ctx">
+              <dl className="ctx-list" data-place={place?.lgd ?? ""} data-market={chosenMarket} data-quote={!edited && liveHere ? liveHere.market : ""}
+                  data-weather={wxDistrict ?? ""} data-forecast={district}>
+                <dt>{t("ctxPlace")}</dt><dd>{placeName || "–"}</dd>
+                <dt>{t("ctxMarket")}</dt><dd>{chosenName || t("ctxAnyMarket")}</dd>
+                <dt>{t("ctxQuote")}</dt><dd>{!edited && liveHere ? `${liveHere.market} · ${dayLabel(liveHere.date, lang)}` : !edited && vState ? t("ctxQuoteState") : edited ? t("priceHeadYours") : t("ctxQuoteModel")}</dd>
+                <dt>{t("ctxWeather")}</dt><dd>{wxPlace || "–"}</dd>
+                <dt>{t("ctxForecast")}</dt><dd>{distName(district)}{areaNote ? ` (${t("ctxOlderArea")})` : ""}</dd>
+                <dt>{t("ctxQty")}</dt><dd>{qtyLabel}{qtyQ != null ? ` = ${(qtyQ * 100).toLocaleString("en-IN", { maximumFractionDigits: 3 })} kg` : ""}</dd>
+              </dl>
+            </Card>)}
+          {f && details && <Details crop={crop.name} doc={doc} district={district} date={date} P={P} qtyQ={qtyQ} f={f} st={st} d={d} live={nearToday ? live : []} perishable={crop.perishable} storage={storageName} />}
         </>
       )}
     </div>
@@ -513,7 +555,7 @@ function MspCard({ idx, crop, cropName, date, P }: { idx: Index; crop: string; c
 }
 
 /** A mandi in the same district that paid clearly more this week (2% or more). */
-function BetterNearby({ live, district, P, qty }: { live: LivePrice[]; district: string; P: number; qty: number }) {
+function BetterNearby({ live, district, P, qtyQ, qtyLabel }: { live: LivePrice[]; district: string; P: number; qtyQ: number | null; qtyLabel: string }) {
   const { t } = useT();
   const latestDay = live.length ? live.reduce((a, x) => (x.date > a ? x.date : a), live[0].date) : null;
   if (!latestDay) return null;
@@ -525,7 +567,7 @@ function BetterNearby({ live, district, P, qty }: { live: LivePrice[]; district:
   if (!best || best.modal < P * 1.02 || best.modal - P < 50) return null;
   return (
     <Notice kind="ok">📍 {t("bestNearby", { market: best.market, price: inr(best.modal), diff: inr(best.modal - P) })}{" "}
-      {t("travelNote", { qty, total: inr((best.modal - P) * qty) })}</Notice>
+      {qtyQ != null && t("travelNote", { qty: qtyLabel, total: inr((best.modal - P) * qtyQ) })}</Notice>
   );
 }
 
@@ -549,7 +591,7 @@ function Chance({ n, crop }: { n: number; crop: string }) {
   return <div className="chance" aria-hidden>{Array.from({ length: 10 }, (_, i) => <span key={i} className={i < n ? "on" : ""}>{cropIcon(crop)}</span>)}</div>;
 }
 
-function Details({ crop, doc, district, date, P, qty, f, st, d, live, perishable, storage }: { crop: string; doc: CropDoc; district: string; date: string; P: number; qty: number; f: Forecast; st: Storage;
+function Details({ crop, doc, district, date, P, qtyQ, f, st, d, live, perishable, storage }: { crop: string; doc: CropDoc; district: string; date: string; P: number; qtyQ: number | null; f: Forecast; st: Storage;
   d: ReturnType<typeof decide> | null; live: LivePrice[]; perishable: boolean; storage: string }) {
   const { t, lang } = useT();
   const t0 = Date.parse(date);
@@ -567,12 +609,12 @@ function Details({ crop, doc, district, date, P, qty, f, st, d, live, perishable
               <div className="small muted">{t("priceChange")}</div>
               <div className={`big ${o.mid >= 0 ? "pos" : "neg"}`}>{o.mid >= 0 ? "▲" : "▼"} {Math.abs(Math.round(o.mid * 100))}%</div>
               <div className="small muted">{t("moneyVsNow")}</div>
-              <div className={`mid-v ${o.gainPerQ >= 0 ? "pos" : "neg"}`}>{inr(o.gainPerQ * qty, true)}</div>
+              <div className={`mid-v ${o.gainPerQ >= 0 ? "pos" : "neg"}`}>{qtyQ != null ? inr(o.gainPerQ * qtyQ, true) : `${inr(o.gainPerQ, true)} / q`}</div>
               <Chance n={Math.round((o.chance ?? 0) * 10)} crop={crop} />
             </div>))}</div>
         </Card>
       )}
-      {d && <Bill P={P} qty={qty} h={d.bestStore.label as Horizon} f={f} st={st} />}
+      {d && qtyQ != null && <Bill P={P} qtyQ={qtyQ} h={d.bestStore.label as Horizon} f={f} st={st} />}
       <Card title={t("chartTitle")}>
         <Chart
           labels={{ past: t("chartPast"), live: t("chartLive"), range: t("chartRange"), be: t("chartBreakEven") }} lang={lang}
@@ -612,15 +654,15 @@ function Backtest({ doc, storage }: { doc: CropDoc; storage: string }) {
   );
 }
 
-function Bill({ P, qty, h, f, st }: { P: number; qty: number; h: Horizon; f: Forecast; st: Storage }) {
+function Bill({ P, qtyQ, h, f, st }: { P: number; qtyQ: number; h: Horizon; f: Forecast; st: Storage }) {
   const { t } = useT();
-  const r = receipt(P, qty, f.fc[h], h, st);
+  const r = receipt(P, qtyQ, f.fc[h], h, st);
   return (
     <Card className="patti" title={t("bill")}>
       <div className="ln tot"><span>{t("billSellNow")}</span><i /><b>{inr(r.sellNow)}</b></div>
       <div className="sec">{t("billStore", { h })}</div>
       <div className="ln"><span>{t("billRate")}</span><i /><b>{inr(r.rate)}</b></div>
-      <div className="ln neg"><span>{t("billLeft")}</span><i /><b>{r.left.toFixed(1)}</b></div>
+      <div className="ln neg"><span>{t("billLeft")}</span><i /><b>{(r.left * 100).toLocaleString("en-IN", { maximumFractionDigits: 1 })}</b></div>
       <div className="ln neg"><span>{t("billCosts")}</span><i /><b>{inr(-r.costs)}</b></div>
       <div className="ln tot"><span>{t("billNet")}</span><i /><b>{inr(r.net)}</b></div>
       <div className={`ln tot ${r.diff < 0 ? "neg" : "pos"}`}><span>{t("billDiff")}</span><i /><b>{inr(r.diff, true)}</b></div>
@@ -628,16 +670,16 @@ function Bill({ P, qty, h, f, st }: { P: number; qty: number; h: Horizon; f: For
   );
 }
 
-function SaveDecision(p: { crop: string; district: string; date: string; P: number; qty: number; storage: string; recommendation: string; gain: number | null; forecast: Record<string, unknown> }) {
+function SaveDecision(p: { crop: string; district: string; date: string; P: number; qtyQ: number; entry: QtyEntry; storage: string; recommendation: string; gain: number | null; forecast: Record<string, unknown> }) {
   const { t } = useT();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
-  useEffect(() => setMsg(null), [p.crop, p.district, p.date, p.P, p.qty, p.storage]);
+  useEffect(() => setMsg(null), [p.crop, p.district, p.date, p.P, p.qtyQ, p.storage]);
   if (!configured) return null;
   const save = async () => {
     setBusy(true); setMsg(null);
     const { error } = await supabase.from("saved_decisions").insert({
-      crop: p.crop, district: p.district, decision_date: p.date, price_rs_q: p.P, quantity_q: p.qty, storage_type: p.storage,
+      crop: p.crop, district: p.district, decision_date: p.date, price_rs_q: p.P, quantity_q: p.qtyQ, quantity_entry: p.entry, storage_type: p.storage,
       recommendation: p.recommendation, expected_gain_rs: p.gain, forecast: p.forecast });
     setBusy(false);
     if (error) setMsg({ kind: "err", text: t(errKey(error)) });

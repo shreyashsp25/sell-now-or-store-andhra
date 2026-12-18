@@ -10,6 +10,7 @@ import { Button, Card, Field, Input, Notice } from "../components/ui";
 import { UnitPicker, unitLabel, type UnitChoice } from "../components/UnitPicker";
 import { Listen } from "../components/Pickers";
 import { convertPrice, cropUnits, earnings, isPackage, packageNet, rupees, totalKg, unit as mkUnit, type Earnings } from "../lib/units";
+import { entryFor, qtyKg } from "../lib/quantity";
 
 interface Line { count: string; netKg: string; gross: string; tare: string; ded: string; weigh: boolean }
 const blank = (kg?: number): Line => ({ count: "", netKg: kg ? String(kg) : "", gross: "", tare: "", ded: "", weigh: false });
@@ -30,10 +31,31 @@ export default function Calc() {
   const pQ = Number(new URLSearchParams(loc.search).get("p")) || 0;
   const [price, setPrice] = useState("");
   useEffect(() => { if (pQ > 0 && target) setPrice(String(rupees(convertPrice(pQ, mkUnit("quintal"), target)!))); }, [pQ, uc.u, uc.kg]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [lines, setLines] = useState<Line[]>([blank(isPackage(uc.u) ? uc.kg : undefined)]);
+  // the quantity starts from what the farmer entered on Today (their own unit, per crop), never from the price unit
+  const [lines, setLines] = useState<Line[]>([blank()]);
   const [loose, setLoose] = useState("");
-  // the bag size is known only once the crop list has loaded: fill it into lines still left empty
-  useEffect(() => { if (isPackage(uc.u) && uc.kg) setLines((ls) => ls.map((l) => (l.netKg === "" && !l.weigh ? { ...l, netKg: String(uc.kg) } : l))); }, [uc.u, uc.kg]);
+  const [filled, setFilled] = useState("");
+  useEffect(() => {
+    if (!crop || filled === crop.name) return;
+    if (!sel.qtyBy?.[crop.name]) {
+      // nothing entered on Today yet: no amount is assumed; an empty bag line takes the bag size the farmer already
+      // told us (remembered bag weight, or the bag chosen for showing prices), and the count stays empty
+      const kg = sel.packKg?.[crop.name]?.bag ?? (isPackage(uc.u) ? uc.kg : undefined);
+      setLines([blank(kg)]); setLoose(""); if (kg != null || !isPackage(uc.u)) setFilled(crop.name);
+      return;
+    }
+    const q = entryFor(sel, crop.name);
+    if (isPackage(q.u)) {
+      const first: Line = q.tareKg ? { ...blank(), count: String(q.n), weigh: true, gross: q.kg != null ? String(q.kg) : "", tare: String(q.tareKg) }
+        : { ...blank(q.kg), count: String(q.n) };
+      setLines([first, ...(q.lots ?? []).map((l) => ({ ...blank(l.kg), count: String(l.n) }))]);
+      setLoose(q.looseKg ? String(q.looseKg) : "");
+    } else {
+      const kg = qtyKg(q);
+      setLines([blank()]); setLoose(kg != null && kg > 0 ? String(kg) : "");
+    }
+    setFilled(crop.name);
+  }, [crop, filled, sel, uc.u, uc.kg]);
   const [costs, setCosts] = useState<Record<string, string>>({});
   const [cut, setCut] = useState("");
   const [copied, setCopied] = useState(false);
@@ -114,7 +136,7 @@ export default function Calc() {
             </div>
           </div>
         ))}
-        <Button variant="ghost" onClick={() => setLines([...lines, blank(isPackage(uc.u) ? uc.kg : undefined)])}>➕ {t("calcAddLine")}</Button>
+        <Button variant="ghost" onClick={() => setLines([...lines, blank()])}>➕ {t("calcAddLine")}</Button>
         <Field label={t("calcLoose")}><Input type="number" inputMode="decimal" value={loose} onChange={(ev) => setLoose(ev.target.value)} /></Field>
         <Field label={t("calcCut")} hint={t("calcCutHint")}><Input type="number" inputMode="decimal" value={cut} onChange={(ev) => setCut(ev.target.value)} /></Field>
       </Card>
