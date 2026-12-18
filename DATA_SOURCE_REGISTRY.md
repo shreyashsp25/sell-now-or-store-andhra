@@ -8,6 +8,10 @@ Status values: **Live** (in production, refreshed automatically) · **Static** (
 **Planned** (checked, worth adding, not built) · **Blocked** (checked; needs something we do not have) ·
 **Rejected** (checked; not useful or not allowed).
 
+Verification rule (CLAUDE.md §6): "Live" means the newest *observation date* was checked, not just that the API
+answered. Last check 18 Dec 2026: Agmarknet latest arrival date 18 Dec 2026, 0 fetch errors in 24 h. Rows 9a and the
+coverage jobs have not run yet (KNOWN_ISSUES #2).
+
 Reliability: how dependable the source has been *for this app* (High = no failures seen; Medium = occasional gaps or
 format changes; Low = frequent problems; Unknown = not used yet).
 

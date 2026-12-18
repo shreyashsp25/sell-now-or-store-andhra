@@ -2,8 +2,10 @@
 
 The persistent plan for turning the app into a continuously updated market-intelligence and decision-support
 platform **without** rebuilding it. Read this first, update the checklist (section 10) after every batch.
-Companion files: `DATA_SOURCE_REGISTRY.md` (every data source), `ROADMAP.md` (feature status against the original
-specification), `MODELS.md` (model tests and results), `MAINTENANCE.md` (yearly chores).
+Companion files: `CLAUDE.md` (the permanent engineering protocol: read first), `IMPLEMENTATION_STATUS.md`
+(PASS / PARTIAL / BLOCKED per feature), `KNOWN_ISSUES.md`, `TESTING_REPORT.md`, `ML_VALIDATION_REPORT.md`,
+`DATA_SOURCE_REGISTRY.md` (every data source), `ROADMAP.md` (feature status against the original specification),
+`MODELS.md` (model comparison details), `MAINTENANCE.md` (yearly chores).
 
 Audit date: **18 Dec 2026** (app release 3.x, commit 46de484).
 
@@ -312,6 +314,10 @@ the side-by-side variety comparison. Crops with no recent report show their last
 - [x] Daily discovery and recovery jobs scheduled; admin Coverage tab with CSV
 - [ ] Finish loading catalogue data (needs owner's go-ahead) and official varieties
 - [ ] Telugu names for reported varieties; variety-level forecasts where eligible
+
+**Engineering protocol (18 Dec 2026)**
+- [x] `CLAUDE.md`, `IMPLEMENTATION_STATUS.md`, `KNOWN_ISSUES.md`, `TESTING_REPORT.md`, `ML_VALIDATION_REPORT.md` created
+- [ ] Verify the first discovery / recovery / coverage runs (after 20:15 IST 18 Dec 2026)
 
 **Next**
 - [ ] A1 Weekly history snapshot of `mandi_prices`
