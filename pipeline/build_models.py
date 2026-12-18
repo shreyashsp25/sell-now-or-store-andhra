@@ -445,10 +445,14 @@ def catalogue_doc(crop, lw, now):
         d = d.reindex(pd.date_range(d.index.min(), d.index.max(), freq="W-MON"))
         start = str(d.index.min().date())
         series = {c: [None if pd.isna(v) else float(v) for v in d[c].to_numpy()] for c in d.columns}
+    # every district offered has a series (empty where its last report is older than the 5 years drawn)
+    n_weeks = len(next(iter(series.values()))) if series else 0
+    for c in codes:
+        series.setdefault(c, [None] * n_weeks)
     through = max((v["date"] for v in last.values()), default=None)
     return {
         "crop": crop, "te": TELUGU[crop], "group": CROP_GROUP[crop], "perishable": crop in PERISHABLE,
-        "tier": "prices", "icon": ICON[crop], "storage_type": None, "harvest_months": [], "cut": "", "codes": list(series) or codes,
+        "tier": "prices", "icon": ICON[crop], "storage_type": None, "harvest_months": [], "cut": "", "codes": sorted(series),
         "active": codes, "growth": 0.0, "adj": {}, "check": {}, "series_start": start, "series": series, "season": {},
         "calendar": {"state": [None] * 12, "district": {}}, "backtest": [], "models": {},
         "data_through": through, "live_weeks": int(lw["week"].nunique()) if lw is not None and len(lw) else 0,
