@@ -557,8 +557,11 @@ html[lang="te"] .board-title { margin-top: .45em; }
 /* Part 3.5B: best available price for a variety (PriceFinder) */
 .finder { margin-top: .6rem; padding: .6rem .7rem; border: 1px solid var(--line, #e3e3e3); border-radius: 10px; text-align: left; }
 .finder-best { margin: .35rem 0; }
-.finder-price { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+.finder-price { font-size: 1.5rem; font-weight: 700; line-height: 1.35; margin: .15rem 0; }
 .finder-price small { font-size: .8rem; font-weight: 400; }
 .finder-best.lv-F .finder-price, .finder-best.lv-D .finder-price { opacity: .85; }
 .finder .near-list li { margin: .3rem 0; overflow-wrap: anywhere; }
-html[lang=te] .finder .tiny { line-height: 1.5; }
+html[lang=te] .finder .tiny, html[lang=te] .finder .small { line-height: 1.7; }
+html[lang=te] .finder-best > * { display: block; line-height: 1.7; margin: .2rem 0; }
+html[lang=te] .finder-price { line-height: 1.6; padding-top: .35rem; }
+html[lang=te] .finder-best > .tiny { padding-bottom: .2rem; }

@@ -64,6 +64,74 @@ Updated 18 Dec 2026, 21:45 IST. Resume from "Next" without repeating "Done".
   - **Not run yet:** this needs the build (CI) to publish `archive_summary.json` on Pages.
 - **Waiting for the owner's approval in the Supabase confirmation:** the `private.refresh_status()` function (hourly coverage refresh plus recovery status) and its cron.
 
+## Done (23:20 IST)
+- **Safety:**
+  - Rollback SQL written (`supabase/provider_layer_rollback.sql` + `supabase/backup/process_responses_3_5A.sql`).
+  - Snapshots of the derived tables: private.bak_20261218_{variety_coverage 6,273; recovery_state 742; variety_archive 6,000; crop_varieties 742}.
+  - The Supabase plan / automatic backups could not be read through the connection (get_project shows no backup data). **Not verified.**
+- **Coverage refresh:**
+  - `private.refresh_status()`: advisory lock (no overlap), one transaction (readers never see an empty table; an error keeps the old rows); execute revoked from API roles.
+  - Runs after each daily-feed batch with new or changed rows (event-driven), plus hourly at :50.
+  - BPT 5204 → current (reported 2026-12-18).
+- **Pagination:**
+  - `crop_quotes()` serves the app (one snapshot, no 1,000-row cap).
+  - `fetchAll()` is used for the variety list, alerts (via crop_quotes) and every Admin list.
+  - `master_data.py` reads only rows ≥ 2026-04-21.
+  - 11 new unit tests (0 / 1 / 999 / 1,000 / 1,001 / 2,500 / 10,001 rows, insert during paging, max, errors).
+- **Price discovery:** `public.price_discovery()` covers levels A–I. Tested: BPT 5204 Visakhapatnam → A ₹6,000 today; Sona Masuri Guntur → D (Karnataka Chintamani) + F (Tiruvuru 29 Oct); Basmati-370 → I (will become F after the archive import).
+- **UI:**
+  - The PriceFinder card replaces the old tier line.
+  - Varieties with no price at all are folded away (search still finds them).
+  - "Notify me" for a variety is stored on the phone (varWatch) and checked when Today opens.
+- **Variety identity:**
+  - variety_aliases has 849 rows: exact + verified synonyms (BPT 5204 = Samba Mahsuri; Sona Masoori spellings; BPT 3291).
+  - pg_trgm candidates go to review (4 so far). Admin approval triggers reprocessing.
+  - 218 of 323 unresolved labels classified by explicit rules (needs_review = true); 105 remain, with evidence.
+- **Contributions:** price_reports extended (grade, quantity, weights, commission, deductions, transport, net, source type, consent, receipt path/status, duplicate, suspicious, retention). Duplicate and plausibility trigger; public aggregate needs ≥ 3 reporters; retention job; setting contributions_v2 = off.
+- **e-NAM:** 33 markets true (Lok Sabha Q.1229, 30 Jul 2024, complete list); 200 yards false (as of that date); 39 Rythu Bazars unknown (not applicable).
+- **Locations:** market_locations candidates from OSM Nominatim (one a minute; only results whose own town matches the market; never shown until an admin verifies).
+- **Admin:** "Price sources & jobs" tab (providers, jobs with real run history, backfill, failures, retry).
+- **Backfill:** history_step raised to 6 a minute.
+- **Pushed:** commit 7abe993 (CI running at 23:20).
+
+## Done (00:00 IST, 19 Dec)
+- **CI run 50346173183 (7abe993):** all 6 jobs succeeded; Pages deployed.
+- **Archive summary loaded into the database by the import job** (import_log: expected 12,045, stored 12,045, ok):
+  - price_history_summary 12,045 rows = 1,858,510 observations, 204 commodities; Rice 596 rows / 105 variety names.
+  - variety_archive 6,000 → 9,003; variety_coverage 6,273 → 8,898 rows; varieties with any history 621 → 864.
+- **Recovery status:**
+  - Before (snapshot): 608 not found, 134 nearby state.
+  - After: 120 current, 1 stale, 89 nearby state, 536 last price only, 21 not found.
+- **Rice (103 entries):** 1 today (BPT 5204), 5 live but older than 30 days, 97 historical only (last seen 2003–2019), 10 with a neighbouring-state price. `reports/rice_catalogue_entries.csv` has all 103.
+- **Bug fixed:** Agmarknet's "Jaggery" (271 rows since Mar 2026) was not mapped to the Jaggery crop (crop_names gained 'jaggery'; the 271 rows got their crop; no price changed).
+- **e-NAM, locations and contributions:** done (see above).
+- **Backfill:** 213 of 3,411 days done; mandi_prices 57,565 rows, oldest 2025-09-20.
+- **Waiting for the owner's approval in Supabase:** the migration `commodity_catalogue_review` (new table commodity_catalogue + private.refresh_commodity_catalogue() + weekly cron) compares the 609 Agmarknet 2.0 commodities with the app's 146 crops and Andhra observations.
+
+## Done (23:20 IST)
+- **Commodity comparison:** commodity_catalogue covers all 609 official commodities (154 in the app / 24 Andhra candidates / 68 out of scope / 363 never seen in Andhra). Weekly cron.
+- **price_discovery fixed:** it failed from the app (DELETE without WHERE) and took 8.1 s → 0.33 s. refresh_coverage now calls variety_key once per spelling (2.1 s).
+- **Reports written:**
+  - DATA_PROVIDER_BENCHMARK.md
+  - AGRICULTURAL_PRICE_COVERAGE_REPORT.md
+  - VARIETY_PRICE_RECOVERY_REPORT.md
+  - MARKET_GEOGRAPHICAL_ENRICHMENT_REPORT.md
+  - AUTOMATED_INGESTION_REPORT.md
+  - 4 CSV matrices in reports/
+- **Docs updated:**
+  - IMPLEMENTATION_STATUS
+  - KNOWN_ISSUES (#25–31)
+  - DEVELOPMENT_PLAN §14
+  - DATA_SOURCE_REGISTRY (9g–9i, rule 9)
+  - AGRICULTURAL_MASTER_DATA_AUDIT §10
+  - ML_VALIDATION_REPORT §6
+  - TESTING_REPORT
+- **Tests:**
+  - vitest 93/93
+  - local baseline all pass except catalogue 11/12 (local data only)
+  - new: test_providers 17/17, test_finder 12/12
+- **Next:** push (2nd commit), live baseline and layout, check the backfill in the morning.
+
 ## Next
 1. Apply `provider_layer.sql` (after the owner answers the Supabase confirmation).
 2. Seed the providers and run the catalogue once.

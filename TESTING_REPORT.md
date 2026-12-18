@@ -138,6 +138,63 @@ check is kept (the "Calculated from" line is now checked in "How is this worked 
 is still checked. `layout.py` and `e2e2.py` read/wrote files outside the repository; now they use the repository's
 `audit.js` and a temporary screenshot folder.
 
+## Run of 18 Dec 2026 (Part 3.5B)
+
+**Commands:**
+- `npx vitest run`: **93/93** (82 before + 11 paging tests).
+- `npx tsc --noEmit -p .`: 0 errors.
+- `npm run build`: ok.
+- `tests/run_baseline.sh http://localhost:4173/` (local build, live database). All passed except one:
+  - e2e2 41;
+  - guest 25;
+  - storage 16;
+  - variety 18;
+  - picker 10;
+  - units 38;
+  - market 21;
+  - board 15;
+  - ask 14;
+  - unitsize 8;
+  - short 13;
+  - jump 5;
+  - loggedin 18;
+  - names 8;
+  - help 4;
+  - wxlive 13;
+  - varpicker 17;
+  - units_verify 132;
+  - master 46;
+  - **providers 17 (new)**;
+  - **finder 12 (new)**;
+  - catalogue **11/12**. The failing check is local only: the local build has 45 crops (CI data is not local). It passes on the live site; see the live run below.
+- layout.py did not finish inside the 10-minute limit of the local run; it ran on the live site after deploy.
+
+**Changed tests (behaviour changed by design, no check removed):**
+- **test_varpicker:**
+  - varieties with no price at all are now folded (the check asserts the fold and opens it);
+  - the price card asserts the new level-F finder line and still requires the "all varieties" label;
+  - it also mocks `rpc/crop_quotes` and `rpc/price_discovery` the same way as before.
+- **test_master:** selector narrowed to the label fold (`.vp-labels:not(.vp-unpriced)`), because a second fold now exists.
+
+**Database checks (test_providers.py, anon key):**
+- crop_quotes(Paddy, 45) = 3,143 = exact count, no duplicates.
+- Levels: BPT 5204 / Visakhapatnam → A; Basmati-370 → F (archive, "older"); unknown variety → I; only H is "all varieties".
+- price_history_summary 12,045 rows (Rice 596).
+- price_revisions, ingestion_jobs and ingestion_log are refused to anon (401).
+- Unverified locations are hidden; refresh_status is not callable from the API; admin_retry_failed is refused.
+
+**Bugs found by these tests and fixed:**
+- price_discovery failed from the app ("DELETE requires a WHERE clause", a safety setting of the API roles).
+- price_discovery took 8.1 s for Paddy (variety_key per row) → 0.33 s.
+- Telugu finder text overlapped the price → fixed (line height and padding).
+
+**Performance (live API):**
+- crop_quotes Paddy 45 days: 1.46 s, 47 KB gzip, 1 request (before: 4 requests of 1,000 rows).
+- crop_quotes Rice: 0.98 s.
+- price_discovery Rice / Sona Masuri: 1.62 s.
+- price_discovery Paddy: 0.33 s in the database.
+- refresh_status: 2.1 s.
+
 ## Run of 18 Dec 2026 (variety coverage phase, commit 3804ad1)
 
 | Check | Command / place | Result | Status |

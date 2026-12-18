@@ -33,6 +33,64 @@ Status words as in `CLAUDE.md` §4. Updated **18 Dec 2026**. Evidence: `TESTING_
 | Weekly snapshot of live history | NOT STARTED | plan A1 |
 | Model run registry / rollback | NOT STARTED | plan A2 |
 
+## Part 3.5B: providers, history, discovery (18 Dec 2026)
+
+**Provider registry**
+- **Status:** PASS.
+- **Evidence:** `price_providers` lists 25 sources, readable by anon; Admin → Price sources & jobs.
+
+**Agmarknet 2.0 catalogue adapter**
+- **Status:** PASS (manual runs); the weekly schedule is NOT VERIFIED yet.
+- **Evidence:** 4,179 markets, 609 commodities, 2,153 varieties, 17 grades; 220/220 Andhra markets matched.
+
+**10-year backfill**
+- **Status:** PARTIAL (running).
+- **Evidence:** 267 of 3,411 days done, 13,003 rows, 0 failures; finishes about 19 Dec morning.
+
+**Archive summary**
+- **Status:** PASS.
+- **Evidence:** 12,045/12,045 rows (import_log). Rice 596 rows, 105 names.
+
+**Raw records + price revisions**
+- **Status:** PASS (built). Revisions: 0 seen so far.
+- **Evidence:** `private.source_records`; `price_revisions` (admin only).
+
+**Coverage refresh (after each feed + hourly)**
+- **Status:** PASS.
+- **Evidence:** advisory lock, one transaction; ran automatically at 16:50 UTC; BPT 5204 shows as current.
+
+**1,000-row limit**
+- **Status:** PASS.
+- **Evidence:** `crop_quotes()` = exact count (3,143 Paddy rows); `fetchAll()` in alerts, variety list and Admin; 11 unit tests.
+
+**price_discovery() levels A–I**
+- **Status:** PASS.
+- **Evidence:** test_providers 17/17; test_finder 12/12 (live data); 0.33 s for Paddy.
+
+**Variety identity (aliases, review)**
+- **Status:** PASS (verified merges); PARTIAL (105 labels unresolved).
+- **Evidence:** 849 aliases; 218 of 323 labels classified with needs_review.
+
+**e-NAM membership**
+- **Status:** PASS.
+- **Evidence:** 33 yes / 200 no (Lok Sabha Q.1229, 30 Jul 2024).
+
+**Market coordinates and addresses**
+- **Status:** BLOCKED / PARTIAL.
+- **Evidence:** 0 verified; OSM candidates for admin review (2 so far); no official address list reachable.
+
+**Transaction contributions**
+- **Status:** PARTIAL (database only, setting off).
+- **Evidence:** fields, duplicate and suspicious checks, aggregate with ≥ 3 reporters, retention job.
+- **Not built:** receipt upload UI, storage bucket, OCR.
+
+**Farmer screen: price finder, folded unpriced varieties, variety "notify me"**
+- **Status:** PASS.
+- **Evidence:** test_varpicker 17/17, test_finder 12/12, Telugu, 360 px, 0 overlaps.
+
+**Other price providers (e-NAM, AP Marketing Dept, UPAg, CEDA, Agmarknet 2.0 reports)**
+- **Status:** BLOCKED.
+- **Evidence:** DATA_PROVIDER_BENCHMARK.md §3.
 ## Farmer app
 | Item | Status | Evidence / note |
 |---|---|---|

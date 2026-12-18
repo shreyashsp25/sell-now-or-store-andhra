@@ -120,3 +120,14 @@ Migrations (additive, no data deleted): `supabase/master_schema.sql` (applied as
 Tests: `web/src/lib/geo.test.ts` (8 tests; 28 × 146 crops run against the live 146-crop index), `tests/e2e/test_master.py`
 (46 checks), full regression `tests/run_baseline.sh`. Database coverage queries: `district_market_coverage` view. Results:
 `TESTING_REPORT.md`.
+
+## 10. Part 3.5B additions (18 Dec 2026)
+
+- **Agmarknet 2.0 catalogue:** 220 Andhra markets, all matched to the directory, 0 district conflicts. Its 609 commodities were compared with the app (`commodity_catalogue`):
+  - 154 map to 144 app crops;
+  - 24 are Andhra candidates (processed goods, mostly last traded before 2018; kept for review, not added);
+  - 68 are out of scope;
+  - 363 were never seen in Andhra.
+- **e-NAM:** 33 markets on e-NAM, 200 yards not on it (as of 30 Jul 2024; Lok Sabha Q.1229). Rythu Bazars: not applicable.
+- **Variety labels:** 218 of 323 unresolved labels classified (rules, needs_review); 105 left. New kinds: hybrid_class, regional, season, generic.
+- **Reference figures:** reconciled in MARKET_GEOGRAPHICAL_ENRICHMENT_REPORT.md §2 (committees vs notified yards vs price-reporting markets).

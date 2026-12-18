@@ -330,6 +330,38 @@ Full audit: `AGRICULTURAL_MASTER_DATA_AUDIT.md`.
 - **Models:** stay on the 13 older districts; the app picks the older area by mandal membership and says when it is wider.
   Pipeline places live records by market → mandal → pre-2022 district first.
 
+## 14. Providers, history and price discovery (added 18 Dec 2026, Part 3.5B)
+
+Data layers:
+
+1. **Raw:** `private.source_records` (live records as received, 400 days) and every original field in `mandi_prices`.
+2. **Normalised:** `mandi_prices` + `mandi_prices_clean` (units) + `mandi_prices_geo` (market id, current district). Each row carries provider, resource, revision, first_seen (+ basis), price_category and validation.
+3. **Verified for farmers:** `crop_quotes()` and `price_discovery()` (levels A–I, each labelled).
+4. **References:** `reference_prices` (neighbouring states, 60 days) and `price_history_summary` (archive, 12,045 rows).
+5. **ML features:** `mandi_weekly` after the archive end (unchanged); `price_history_summary` / `variety_coverage` give variety-level counts.
+6. **Forecasts:** unchanged (`web/public/data`), never mixed with quotes.
+
+Adding a provider means:
+- a row in `price_providers`;
+- a queue function (`private.queue_*`);
+- an ingest function;
+- one branch in `process_responses`.
+
+The app needs no change, because it reads `crop_quotes()` and `price_discovery()`.
+
+Checklist for this phase:
+- [x] registry;
+- [x] catalogue adapter;
+- [x] backfill machinery;
+- [x] archive import;
+- [x] discovery;
+- [x] paging fixes;
+- [x] identity tables;
+- [x] e-NAM flags;
+- [x] contribution schema;
+- [ ] verified coordinates;
+- [ ] receipt upload / OCR;
+- [ ] a second independent price provider (blocked: credentials / agreements).
 ## 10. Progress checklist
 
 **Done (before this plan)**

@@ -1,0 +1,4089 @@
+district,crop,markets_7d,markets_live_any,last_live,last_archive,status
+Alluri Sitharama Raju,Ajwain,0,0,,,no_observation
+Alluri Sitharama Raju,Amla,0,0,,,no_observation
+Alluri Sitharama Raju,Apple,0,0,,,no_observation
+Alluri Sitharama Raju,Arecanut,0,0,,,no_observation
+Alluri Sitharama Raju,Aster,0,0,,,no_observation
+Alluri Sitharama Raju,Bajra,0,0,,,no_observation
+Alluri Sitharama Raju,Banana,0,0,,2009-02-08,historical_only
+Alluri Sitharama Raju,Barley,0,0,,2017-01-10,historical_only
+Alluri Sitharama Raju,Beans,0,1,2026-08-25,2025-03-26,live_older
+Alluri Sitharama Raju,Beetroot,0,0,,,no_observation
+Alluri Sitharama Raju,Bengal Gram,0,0,,2014-02-05,historical_only
+Alluri Sitharama Raju,Bengal Gram Dal,0,0,,,no_observation
+Alluri Sitharama Raju,Betel Leaves,0,0,,,no_observation
+Alluri Sitharama Raju,Bhindi,0,0,,,no_observation
+Alluri Sitharama Raju,Bitter Gourd,0,0,,,no_observation
+Alluri Sitharama Raju,Black Gram,0,1,2026-02-20,2017-12-21,live_older
+Alluri Sitharama Raju,Black Gram Dal,0,0,,,no_observation
+Alluri Sitharama Raju,Bottle Gourd,0,0,,,no_observation
+Alluri Sitharama Raju,Brinjal,0,0,,,no_observation
+Alluri Sitharama Raju,Cabbage,0,0,,2017-12-01,historical_only
+Alluri Sitharama Raju,Capsicum,0,0,,,no_observation
+Alluri Sitharama Raju,Carrot,0,0,,,no_observation
+Alluri Sitharama Raju,Cashew,0,1,2026-04-17,2025-05-16,live_older
+Alluri Sitharama Raju,Cashew Kernel,0,0,,,no_observation
+Alluri Sitharama Raju,Castor Seed,0,0,,,no_observation
+Alluri Sitharama Raju,Cauliflower,0,0,,,no_observation
+Alluri Sitharama Raju,Chow Chow,0,0,,,no_observation
+Alluri Sitharama Raju,Cluster Beans,0,0,,,no_observation
+Alluri Sitharama Raju,Cocoa,0,0,,,no_observation
+Alluri Sitharama Raju,Coconut,0,0,,,no_observation
+Alluri Sitharama Raju,Coffee,0,0,,,no_observation
+Alluri Sitharama Raju,Colocasia,0,0,,,no_observation
+Alluri Sitharama Raju,Copra,0,0,,,no_observation
+Alluri Sitharama Raju,Coriander Leaves,0,0,,,no_observation
+Alluri Sitharama Raju,Coriander Seed,0,0,,,no_observation
+Alluri Sitharama Raju,Cotton,0,0,,2013-03-11,historical_only
+Alluri Sitharama Raju,Cotton Lint,0,0,,,no_observation
+Alluri Sitharama Raju,Cotton Seed,0,0,,,no_observation
+Alluri Sitharama Raju,Cowpea,0,0,,,no_observation
+Alluri Sitharama Raju,Cowpea Pods,0,0,,,no_observation
+Alluri Sitharama Raju,Cucumber,0,0,,2016-03-14,historical_only
+Alluri Sitharama Raju,Cumin,0,0,,,no_observation
+Alluri Sitharama Raju,Custard Apple,0,0,,,no_observation
+Alluri Sitharama Raju,Dill Seed,0,0,,,no_observation
+Alluri Sitharama Raju,Drumstick,0,0,,,no_observation
+Alluri Sitharama Raju,Dry Chillies,0,0,,,no_observation
+Alluri Sitharama Raju,Dry Ginger,1,3,2026-12-14,2017-11-24,current
+Alluri Sitharama Raju,Dry Grapes,0,0,,,no_observation
+Alluri Sitharama Raju,Elephant Yam,0,1,2026-09-18,2017-12-14,live_older
+Alluri Sitharama Raju,Fenugreek Leaves,0,0,,,no_observation
+Alluri Sitharama Raju,Fenugreek Seed,0,0,,,no_observation
+Alluri Sitharama Raju,Field Pea,0,0,,,no_observation
+Alluri Sitharama Raju,Fig,0,0,,,no_observation
+Alluri Sitharama Raju,Foxtail Millet,0,0,,,no_observation
+Alluri Sitharama Raju,Galgal,0,0,,,no_observation
+Alluri Sitharama Raju,Garlic,0,0,,,no_observation
+Alluri Sitharama Raju,Grapes,0,0,,,no_observation
+Alluri Sitharama Raju,Green Chilli,0,0,,,no_observation
+Alluri Sitharama Raju,Green Ginger,0,0,,2012-06-19,historical_only
+Alluri Sitharama Raju,Green Gram,0,0,,,no_observation
+Alluri Sitharama Raju,Green Gram Dal,0,0,,,no_observation
+Alluri Sitharama Raju,Green Peas,0,0,,,no_observation
+Alluri Sitharama Raju,Groundnut,1,3,2026-12-18,2017-12-06,current
+Alluri Sitharama Raju,Groundnut Kernels,0,0,,2012-08-04,historical_only
+Alluri Sitharama Raju,Groundnut Pods,0,1,2025-11-04,,live_older
+Alluri Sitharama Raju,Groundnut Split,0,0,,,no_observation
+Alluri Sitharama Raju,Guar Seed,0,0,,,no_observation
+Alluri Sitharama Raju,Guava,0,0,,2007-10-24,historical_only
+Alluri Sitharama Raju,Horse Gram,0,0,,,no_observation
+Alluri Sitharama Raju,Indian Beans,0,0,,,no_observation
+Alluri Sitharama Raju,Indian Colza,0,0,,,no_observation
+Alluri Sitharama Raju,Isabgol,0,0,,,no_observation
+Alluri Sitharama Raju,Ivy Gourd,0,0,,,no_observation
+Alluri Sitharama Raju,Jack Fruit,0,1,2026-08-07,2017-07-27,live_older
+Alluri Sitharama Raju,Jaggery,0,1,2026-11-13,2007-04-19,live_older
+Alluri Sitharama Raju,Jowar,0,0,,2018-01-18,historical_only
+Alluri Sitharama Raju,Jute,0,0,,,no_observation
+Alluri Sitharama Raju,Jute Seed,0,0,,,no_observation
+Alluri Sitharama Raju,Kabuli Chana,0,0,,,no_observation
+Alluri Sitharama Raju,Kakada,0,0,,,no_observation
+Alluri Sitharama Raju,Kanakambaram,0,0,,,no_observation
+Alluri Sitharama Raju,Kinnow,0,0,,,no_observation
+Alluri Sitharama Raju,Leafy Vegetables,0,0,,,no_observation
+Alluri Sitharama Raju,Lemon,0,0,,,no_observation
+Alluri Sitharama Raju,Lentil,0,0,,2018-01-04,historical_only
+Alluri Sitharama Raju,Lime,0,0,,,no_observation
+Alluri Sitharama Raju,Linseed,0,0,,,no_observation
+Alluri Sitharama Raju,Long Melon,0,0,,,no_observation
+Alluri Sitharama Raju,Mace,0,0,,,no_observation
+Alluri Sitharama Raju,Mahua,0,0,,,no_observation
+Alluri Sitharama Raju,Maize,0,1,2026-11-18,2018-01-13,live_older
+Alluri Sitharama Raju,Mango,0,0,,2016-06-29,historical_only
+Alluri Sitharama Raju,Marigold,0,0,,2017-11-17,historical_only
+Alluri Sitharama Raju,Masur Dal,0,0,,,no_observation
+Alluri Sitharama Raju,Millets,0,1,2026-12-10,,live_older
+Alluri Sitharama Raju,Moth Dal,0,0,,,no_observation
+Alluri Sitharama Raju,Muskmelon,0,0,,,no_observation
+Alluri Sitharama Raju,Mustard,0,0,,,no_observation
+Alluri Sitharama Raju,Myrobalan,0,0,,,no_observation
+Alluri Sitharama Raju,Neem Seed,0,0,,2018-01-10,historical_only
+Alluri Sitharama Raju,Niger Seed,0,0,,2018-01-21,historical_only
+Alluri Sitharama Raju,Nutmeg,0,0,,,no_observation
+Alluri Sitharama Raju,Onion,0,0,,,no_observation
+Alluri Sitharama Raju,Orange,0,0,,,no_observation
+Alluri Sitharama Raju,Paddy,1,1,2026-12-11,2025-12-23,current
+Alluri Sitharama Raju,Paddy (Fine),0,0,,,no_observation
+Alluri Sitharama Raju,Papaya,0,0,,,no_observation
+Alluri Sitharama Raju,Pear,0,0,,,no_observation
+Alluri Sitharama Raju,Pineapple,0,0,,2017-07-17,historical_only
+Alluri Sitharama Raju,Pointed Gourd,0,0,,,no_observation
+Alluri Sitharama Raju,Pomegranate,0,0,,,no_observation
+Alluri Sitharama Raju,Potato,0,0,,,no_observation
+Alluri Sitharama Raju,Pumpkin,0,0,,2017-12-13,historical_only
+Alluri Sitharama Raju,Radish,0,0,,,no_observation
+Alluri Sitharama Raju,Ragi,0,0,,2025-01-28,historical_only
+Alluri Sitharama Raju,Raw Banana,0,0,,,no_observation
+Alluri Sitharama Raju,Raw Turmeric,0,0,,2025-03-22,historical_only
+Alluri Sitharama Raju,Red Chilli,0,0,,,no_observation
+Alluri Sitharama Raju,Red Gram,0,0,,2017-02-14,historical_only
+Alluri Sitharama Raju,Red Gram Dal,0,0,,,no_observation
+Alluri Sitharama Raju,Rice,0,0,,,no_observation
+Alluri Sitharama Raju,Ridge Gourd,0,0,,,no_observation
+Alluri Sitharama Raju,Safflower,0,0,,,no_observation
+Alluri Sitharama Raju,Sapota,0,0,,,no_observation
+Alluri Sitharama Raju,Sesame,0,0,,2014-02-03,historical_only
+Alluri Sitharama Raju,Snake Gourd,0,0,,,no_observation
+Alluri Sitharama Raju,Soapnut,0,0,,,no_observation
+Alluri Sitharama Raju,Soyabean,0,0,,,no_observation
+Alluri Sitharama Raju,Spring Onion,0,0,,,no_observation
+Alluri Sitharama Raju,Sunflower,0,0,,,no_observation
+Alluri Sitharama Raju,Sunflower Seed,0,0,,,no_observation
+Alluri Sitharama Raju,Sunhemp,0,0,,,no_observation
+Alluri Sitharama Raju,Sweet Lime,0,0,,,no_observation
+Alluri Sitharama Raju,Sweet Potato,0,0,,2018-01-16,historical_only
+Alluri Sitharama Raju,Tamarind,0,1,2026-10-12,2025-03-07,live_older
+Alluri Sitharama Raju,Tamarind Seed,0,0,,2012-05-23,historical_only
+Alluri Sitharama Raju,Tapioca,0,0,,,no_observation
+Alluri Sitharama Raju,Taramira,0,0,,2008-03-27,historical_only
+Alluri Sitharama Raju,Tender Coconut,0,0,,,no_observation
+Alluri Sitharama Raju,Tinda,0,0,,,no_observation
+Alluri Sitharama Raju,Tobacco,0,0,,,no_observation
+Alluri Sitharama Raju,Tomato,0,0,,,no_observation
+Alluri Sitharama Raju,Tube Flower,0,0,,,no_observation
+Alluri Sitharama Raju,Turmeric,2,4,2026-12-18,2026-01-24,current
+Alluri Sitharama Raju,Watermelon,0,0,,,no_observation
+Alluri Sitharama Raju,Wheat,0,0,,,no_observation
+Anakapalli,Ajwain,0,0,,,no_observation
+Anakapalli,Amla,0,0,,,no_observation
+Anakapalli,Apple,0,0,,,no_observation
+Anakapalli,Arecanut,0,0,,,no_observation
+Anakapalli,Aster,0,0,,,no_observation
+Anakapalli,Bajra,0,0,,2005-08-23,historical_only
+Anakapalli,Banana,0,1,2026-11-02,2018-01-27,live_older
+Anakapalli,Barley,0,0,,,no_observation
+Anakapalli,Beans,0,0,,2016-03-11,historical_only
+Anakapalli,Beetroot,0,0,,,no_observation
+Anakapalli,Bengal Gram,0,0,,,no_observation
+Anakapalli,Bengal Gram Dal,0,0,,,no_observation
+Anakapalli,Betel Leaves,0,0,,,no_observation
+Anakapalli,Bhindi,0,0,,,no_observation
+Anakapalli,Bitter Gourd,0,0,,,no_observation
+Anakapalli,Black Gram,0,0,,2009-01-26,historical_only
+Anakapalli,Black Gram Dal,0,0,,,no_observation
+Anakapalli,Bottle Gourd,0,0,,,no_observation
+Anakapalli,Brinjal,0,0,,,no_observation
+Anakapalli,Cabbage,0,0,,2007-09-02,historical_only
+Anakapalli,Capsicum,0,0,,,no_observation
+Anakapalli,Carrot,0,0,,2006-06-03,historical_only
+Anakapalli,Cashew,3,3,2026-12-18,2018-03-16,current
+Anakapalli,Cashew Kernel,0,0,,2007-12-28,historical_only
+Anakapalli,Castor Seed,0,0,,,no_observation
+Anakapalli,Cauliflower,0,0,,,no_observation
+Anakapalli,Chow Chow,0,0,,,no_observation
+Anakapalli,Cluster Beans,0,0,,,no_observation
+Anakapalli,Cocoa,0,0,,2008-08-23,historical_only
+Anakapalli,Coconut,0,0,,2018-03-16,historical_only
+Anakapalli,Coffee,0,0,,,no_observation
+Anakapalli,Colocasia,0,0,,,no_observation
+Anakapalli,Copra,0,0,,,no_observation
+Anakapalli,Coriander Leaves,0,0,,,no_observation
+Anakapalli,Coriander Seed,0,0,,,no_observation
+Anakapalli,Cotton,0,0,,2009-12-29,historical_only
+Anakapalli,Cotton Lint,0,0,,,no_observation
+Anakapalli,Cotton Seed,0,0,,,no_observation
+Anakapalli,Cowpea,0,0,,,no_observation
+Anakapalli,Cowpea Pods,0,0,,2006-10-05,historical_only
+Anakapalli,Cucumber,0,0,,,no_observation
+Anakapalli,Cumin,0,0,,2006-03-02,historical_only
+Anakapalli,Custard Apple,0,0,,,no_observation
+Anakapalli,Dill Seed,0,0,,,no_observation
+Anakapalli,Drumstick,0,0,,,no_observation
+Anakapalli,Dry Chillies,0,0,,,no_observation
+Anakapalli,Dry Ginger,0,0,,2007-09-21,historical_only
+Anakapalli,Dry Grapes,0,0,,,no_observation
+Anakapalli,Elephant Yam,0,0,,,no_observation
+Anakapalli,Fenugreek Leaves,0,0,,,no_observation
+Anakapalli,Fenugreek Seed,0,0,,,no_observation
+Anakapalli,Field Pea,0,0,,,no_observation
+Anakapalli,Fig,0,0,,,no_observation
+Anakapalli,Foxtail Millet,0,0,,,no_observation
+Anakapalli,Galgal,0,0,,,no_observation
+Anakapalli,Garlic,0,0,,,no_observation
+Anakapalli,Grapes,0,0,,,no_observation
+Anakapalli,Green Chilli,0,0,,,no_observation
+Anakapalli,Green Ginger,0,0,,,no_observation
+Anakapalli,Green Gram,0,1,2026-11-02,2007-06-13,live_older
+Anakapalli,Green Gram Dal,0,0,,,no_observation
+Anakapalli,Green Peas,0,0,,2010-05-22,historical_only
+Anakapalli,Groundnut,0,0,,2005-12-09,historical_only
+Anakapalli,Groundnut Kernels,0,0,,,no_observation
+Anakapalli,Groundnut Pods,0,0,,2005-11-07,historical_only
+Anakapalli,Groundnut Split,0,0,,,no_observation
+Anakapalli,Guar Seed,0,0,,,no_observation
+Anakapalli,Guava,0,0,,,no_observation
+Anakapalli,Horse Gram,0,0,,,no_observation
+Anakapalli,Indian Beans,0,0,,,no_observation
+Anakapalli,Indian Colza,0,0,,,no_observation
+Anakapalli,Isabgol,0,0,,,no_observation
+Anakapalli,Ivy Gourd,0,0,,,no_observation
+Anakapalli,Jack Fruit,0,0,,2007-07-13,historical_only
+Anakapalli,Jaggery,1,2,2026-12-18,2026-04-20,current
+Anakapalli,Jowar,0,0,,,no_observation
+Anakapalli,Jute,0,0,,,no_observation
+Anakapalli,Jute Seed,0,0,,,no_observation
+Anakapalli,Kabuli Chana,0,0,,,no_observation
+Anakapalli,Kakada,0,0,,,no_observation
+Anakapalli,Kanakambaram,0,0,,,no_observation
+Anakapalli,Kinnow,0,0,,,no_observation
+Anakapalli,Leafy Vegetables,0,0,,,no_observation
+Anakapalli,Lemon,0,0,,,no_observation
+Anakapalli,Lentil,0,0,,,no_observation
+Anakapalli,Lime,0,0,,,no_observation
+Anakapalli,Linseed,0,0,,,no_observation
+Anakapalli,Long Melon,0,0,,,no_observation
+Anakapalli,Mace,0,0,,,no_observation
+Anakapalli,Mahua,0,0,,,no_observation
+Anakapalli,Maize,0,1,2026-11-30,2010-10-06,live_older
+Anakapalli,Mango,0,1,2026-11-02,2008-06-05,live_older
+Anakapalli,Marigold,0,0,,,no_observation
+Anakapalli,Masur Dal,0,0,,,no_observation
+Anakapalli,Millets,0,0,,,no_observation
+Anakapalli,Moth Dal,0,0,,,no_observation
+Anakapalli,Muskmelon,0,0,,,no_observation
+Anakapalli,Mustard,0,0,,,no_observation
+Anakapalli,Myrobalan,0,0,,,no_observation
+Anakapalli,Neem Seed,0,0,,,no_observation
+Anakapalli,Niger Seed,0,0,,2009-01-22,historical_only
+Anakapalli,Nutmeg,0,0,,,no_observation
+Anakapalli,Onion,0,0,,2007-12-31,historical_only
+Anakapalli,Orange,0,0,,,no_observation
+Anakapalli,Paddy,4,5,2026-12-18,2018-03-16,current
+Anakapalli,Paddy (Fine),0,0,,,no_observation
+Anakapalli,Papaya,0,0,,2016-06-04,historical_only
+Anakapalli,Pear,0,0,,,no_observation
+Anakapalli,Pineapple,0,0,,2006-07-15,historical_only
+Anakapalli,Pointed Gourd,0,0,,,no_observation
+Anakapalli,Pomegranate,0,0,,,no_observation
+Anakapalli,Potato,0,0,,,no_observation
+Anakapalli,Pumpkin,0,0,,,no_observation
+Anakapalli,Radish,0,0,,,no_observation
+Anakapalli,Ragi,0,0,,,no_observation
+Anakapalli,Raw Banana,0,0,,,no_observation
+Anakapalli,Raw Turmeric,0,0,,2005-11-04,historical_only
+Anakapalli,Red Chilli,0,0,,,no_observation
+Anakapalli,Red Gram,0,0,,2006-12-15,historical_only
+Anakapalli,Red Gram Dal,0,0,,,no_observation
+Anakapalli,Rice,0,0,,2010-05-22,historical_only
+Anakapalli,Ridge Gourd,0,0,,,no_observation
+Anakapalli,Safflower,0,0,,,no_observation
+Anakapalli,Sapota,0,0,,,no_observation
+Anakapalli,Sesame,0,0,,2009-09-10,historical_only
+Anakapalli,Snake Gourd,0,0,,,no_observation
+Anakapalli,Soapnut,0,0,,,no_observation
+Anakapalli,Soyabean,0,0,,,no_observation
+Anakapalli,Spring Onion,0,0,,,no_observation
+Anakapalli,Sunflower,0,0,,,no_observation
+Anakapalli,Sunflower Seed,0,0,,,no_observation
+Anakapalli,Sunhemp,0,0,,,no_observation
+Anakapalli,Sweet Lime,0,0,,,no_observation
+Anakapalli,Sweet Potato,0,0,,,no_observation
+Anakapalli,Tamarind,0,0,,2008-05-06,historical_only
+Anakapalli,Tamarind Seed,0,0,,2005-09-22,historical_only
+Anakapalli,Tapioca,0,0,,,no_observation
+Anakapalli,Taramira,0,0,,,no_observation
+Anakapalli,Tender Coconut,0,0,,,no_observation
+Anakapalli,Tinda,0,0,,,no_observation
+Anakapalli,Tobacco,0,0,,,no_observation
+Anakapalli,Tomato,0,0,,,no_observation
+Anakapalli,Tube Flower,0,0,,,no_observation
+Anakapalli,Turmeric,0,0,,2018-01-12,historical_only
+Anakapalli,Watermelon,0,0,,,no_observation
+Anakapalli,Wheat,0,0,,2010-05-22,historical_only
+Ananthapuramu,Ajwain,0,0,,,no_observation
+Ananthapuramu,Amla,0,0,,,no_observation
+Ananthapuramu,Apple,0,0,,,no_observation
+Ananthapuramu,Arecanut,0,0,,,no_observation
+Ananthapuramu,Aster,0,0,,,no_observation
+Ananthapuramu,Bajra,0,0,,2008-04-28,historical_only
+Ananthapuramu,Banana,0,0,,,no_observation
+Ananthapuramu,Barley,0,0,,,no_observation
+Ananthapuramu,Beans,0,0,,,no_observation
+Ananthapuramu,Beetroot,0,0,,,no_observation
+Ananthapuramu,Bengal Gram,3,3,2026-12-18,2017-12-28,current
+Ananthapuramu,Bengal Gram Dal,0,0,,,no_observation
+Ananthapuramu,Betel Leaves,0,0,,,no_observation
+Ananthapuramu,Bhindi,0,0,,,no_observation
+Ananthapuramu,Bitter Gourd,0,0,,,no_observation
+Ananthapuramu,Black Gram,0,0,,2015-03-01,historical_only
+Ananthapuramu,Black Gram Dal,0,0,,,no_observation
+Ananthapuramu,Bottle Gourd,0,0,,,no_observation
+Ananthapuramu,Brinjal,0,0,,,no_observation
+Ananthapuramu,Cabbage,0,0,,,no_observation
+Ananthapuramu,Capsicum,0,0,,,no_observation
+Ananthapuramu,Carrot,0,0,,,no_observation
+Ananthapuramu,Cashew,0,0,,,no_observation
+Ananthapuramu,Cashew Kernel,0,0,,,no_observation
+Ananthapuramu,Castor Seed,0,0,,2019-11-05,historical_only
+Ananthapuramu,Cauliflower,0,0,,,no_observation
+Ananthapuramu,Chow Chow,0,0,,,no_observation
+Ananthapuramu,Cluster Beans,0,0,,,no_observation
+Ananthapuramu,Cocoa,0,0,,,no_observation
+Ananthapuramu,Coconut,0,0,,,no_observation
+Ananthapuramu,Coffee,0,0,,,no_observation
+Ananthapuramu,Colocasia,0,0,,,no_observation
+Ananthapuramu,Copra,0,0,,,no_observation
+Ananthapuramu,Coriander Leaves,0,0,,2017-12-23,historical_only
+Ananthapuramu,Coriander Seed,0,0,,2005-08-05,historical_only
+Ananthapuramu,Cotton,1,1,2026-12-18,2019-12-20,current
+Ananthapuramu,Cotton Lint,0,0,,,no_observation
+Ananthapuramu,Cotton Seed,0,0,,,no_observation
+Ananthapuramu,Cowpea,0,0,,,no_observation
+Ananthapuramu,Cowpea Pods,0,0,,,no_observation
+Ananthapuramu,Cucumber,0,0,,,no_observation
+Ananthapuramu,Cumin,0,0,,,no_observation
+Ananthapuramu,Custard Apple,0,0,,,no_observation
+Ananthapuramu,Dill Seed,0,0,,,no_observation
+Ananthapuramu,Drumstick,0,0,,,no_observation
+Ananthapuramu,Dry Chillies,0,0,,2009-06-05,historical_only
+Ananthapuramu,Dry Ginger,0,0,,,no_observation
+Ananthapuramu,Dry Grapes,0,0,,,no_observation
+Ananthapuramu,Elephant Yam,0,0,,,no_observation
+Ananthapuramu,Fenugreek Leaves,0,0,,,no_observation
+Ananthapuramu,Fenugreek Seed,0,0,,,no_observation
+Ananthapuramu,Field Pea,0,0,,,no_observation
+Ananthapuramu,Fig,0,0,,,no_observation
+Ananthapuramu,Foxtail Millet,0,0,,,no_observation
+Ananthapuramu,Galgal,0,0,,,no_observation
+Ananthapuramu,Garlic,0,0,,,no_observation
+Ananthapuramu,Grapes,0,0,,,no_observation
+Ananthapuramu,Green Chilli,0,0,,,no_observation
+Ananthapuramu,Green Ginger,0,0,,,no_observation
+Ananthapuramu,Green Gram,0,0,,,no_observation
+Ananthapuramu,Green Gram Dal,0,0,,,no_observation
+Ananthapuramu,Green Peas,0,0,,,no_observation
+Ananthapuramu,Groundnut,5,5,2026-12-18,2020-06-15,current
+Ananthapuramu,Groundnut Kernels,1,1,2026-12-18,2016-11-20,current
+Ananthapuramu,Groundnut Pods,0,0,,2012-12-16,historical_only
+Ananthapuramu,Groundnut Split,0,0,,2014-05-24,historical_only
+Ananthapuramu,Guar Seed,0,0,,,no_observation
+Ananthapuramu,Guava,0,0,,,no_observation
+Ananthapuramu,Horse Gram,0,0,,,no_observation
+Ananthapuramu,Indian Beans,0,0,,,no_observation
+Ananthapuramu,Indian Colza,0,0,,,no_observation
+Ananthapuramu,Isabgol,0,0,,,no_observation
+Ananthapuramu,Ivy Gourd,0,0,,,no_observation
+Ananthapuramu,Jack Fruit,0,0,,,no_observation
+Ananthapuramu,Jaggery,0,0,,,no_observation
+Ananthapuramu,Jowar,0,0,,2017-11-25,historical_only
+Ananthapuramu,Jute,0,0,,,no_observation
+Ananthapuramu,Jute Seed,0,0,,,no_observation
+Ananthapuramu,Kabuli Chana,0,0,,,no_observation
+Ananthapuramu,Kakada,0,0,,,no_observation
+Ananthapuramu,Kanakambaram,0,0,,,no_observation
+Ananthapuramu,Kinnow,0,0,,,no_observation
+Ananthapuramu,Leafy Vegetables,0,0,,,no_observation
+Ananthapuramu,Lemon,0,0,,,no_observation
+Ananthapuramu,Lentil,0,0,,,no_observation
+Ananthapuramu,Lime,0,0,,2012-08-30,historical_only
+Ananthapuramu,Linseed,0,0,,,no_observation
+Ananthapuramu,Long Melon,0,0,,,no_observation
+Ananthapuramu,Mace,0,0,,,no_observation
+Ananthapuramu,Mahua,0,0,,,no_observation
+Ananthapuramu,Maize,1,2,2026-12-18,2024-02-28,current
+Ananthapuramu,Mango,0,0,,,no_observation
+Ananthapuramu,Marigold,0,0,,,no_observation
+Ananthapuramu,Masur Dal,0,0,,,no_observation
+Ananthapuramu,Millets,0,0,,,no_observation
+Ananthapuramu,Moth Dal,0,0,,,no_observation
+Ananthapuramu,Muskmelon,0,0,,,no_observation
+Ananthapuramu,Mustard,0,0,,,no_observation
+Ananthapuramu,Myrobalan,0,0,,,no_observation
+Ananthapuramu,Neem Seed,0,0,,,no_observation
+Ananthapuramu,Niger Seed,0,0,,,no_observation
+Ananthapuramu,Nutmeg,0,0,,,no_observation
+Ananthapuramu,Onion,0,0,,2016-11-08,historical_only
+Ananthapuramu,Orange,0,0,,2012-10-19,historical_only
+Ananthapuramu,Paddy,0,1,2026-10-29,2024-02-11,live_older
+Ananthapuramu,Paddy (Fine),1,1,2026-12-18,,current
+Ananthapuramu,Papaya,0,0,,2007-12-27,historical_only
+Ananthapuramu,Pear,0,0,,,no_observation
+Ananthapuramu,Pineapple,0,0,,,no_observation
+Ananthapuramu,Pointed Gourd,0,0,,2005-12-14,historical_only
+Ananthapuramu,Pomegranate,0,0,,,no_observation
+Ananthapuramu,Potato,0,0,,,no_observation
+Ananthapuramu,Pumpkin,0,0,,,no_observation
+Ananthapuramu,Radish,0,0,,,no_observation
+Ananthapuramu,Ragi,0,0,,,no_observation
+Ananthapuramu,Raw Banana,0,0,,2018-01-21,historical_only
+Ananthapuramu,Raw Turmeric,0,0,,,no_observation
+Ananthapuramu,Red Chilli,0,0,,2004-08-18,historical_only
+Ananthapuramu,Red Gram,3,3,2026-12-18,2012-08-30,current
+Ananthapuramu,Red Gram Dal,0,0,,,no_observation
+Ananthapuramu,Rice,0,0,,2005-08-10,historical_only
+Ananthapuramu,Ridge Gourd,0,0,,,no_observation
+Ananthapuramu,Safflower,0,0,,2008-06-19,historical_only
+Ananthapuramu,Sapota,0,0,,,no_observation
+Ananthapuramu,Sesame,0,0,,,no_observation
+Ananthapuramu,Snake Gourd,0,0,,,no_observation
+Ananthapuramu,Soapnut,0,0,,,no_observation
+Ananthapuramu,Soyabean,0,0,,2007-12-16,historical_only
+Ananthapuramu,Spring Onion,0,0,,,no_observation
+Ananthapuramu,Sunflower,0,0,,2012-07-28,historical_only
+Ananthapuramu,Sunflower Seed,0,0,,2010-07-31,historical_only
+Ananthapuramu,Sunhemp,0,0,,,no_observation
+Ananthapuramu,Sweet Lime,1,2,2026-12-18,2026-04-18,current
+Ananthapuramu,Sweet Potato,0,0,,,no_observation
+Ananthapuramu,Tamarind,0,2,2026-05-29,2026-04-15,live_older
+Ananthapuramu,Tamarind Seed,0,0,,2015-06-28,historical_only
+Ananthapuramu,Tapioca,0,0,,,no_observation
+Ananthapuramu,Taramira,0,0,,,no_observation
+Ananthapuramu,Tender Coconut,0,0,,,no_observation
+Ananthapuramu,Tinda,0,0,,,no_observation
+Ananthapuramu,Tobacco,0,0,,,no_observation
+Ananthapuramu,Tomato,0,2,2025-11-06,2025-09-20,live_older
+Ananthapuramu,Tube Flower,0,0,,2015-06-28,historical_only
+Ananthapuramu,Turmeric,0,0,,2002-08-21,historical_only
+Ananthapuramu,Watermelon,0,0,,,no_observation
+Ananthapuramu,Wheat,0,0,,,no_observation
+Annamayya,Ajwain,0,0,,,no_observation
+Annamayya,Amla,0,0,,,no_observation
+Annamayya,Apple,0,0,,,no_observation
+Annamayya,Arecanut,0,0,,,no_observation
+Annamayya,Aster,0,0,,,no_observation
+Annamayya,Bajra,0,0,,2015-12-12,historical_only
+Annamayya,Banana,0,0,,2012-08-24,historical_only
+Annamayya,Barley,0,0,,2007-10-09,historical_only
+Annamayya,Beans,0,0,,2008-08-05,historical_only
+Annamayya,Beetroot,0,0,,,no_observation
+Annamayya,Bengal Gram,0,0,,2012-05-08,historical_only
+Annamayya,Bengal Gram Dal,0,0,,,no_observation
+Annamayya,Betel Leaves,0,0,,,no_observation
+Annamayya,Bhindi,0,0,,2008-08-05,historical_only
+Annamayya,Bitter Gourd,0,0,,,no_observation
+Annamayya,Black Gram,0,0,,2012-07-19,historical_only
+Annamayya,Black Gram Dal,0,0,,,no_observation
+Annamayya,Bottle Gourd,0,0,,,no_observation
+Annamayya,Brinjal,0,0,,2008-08-05,historical_only
+Annamayya,Cabbage,0,0,,,no_observation
+Annamayya,Capsicum,0,0,,,no_observation
+Annamayya,Carrot,0,0,,,no_observation
+Annamayya,Cashew,0,0,,2012-05-24,historical_only
+Annamayya,Cashew Kernel,0,0,,,no_observation
+Annamayya,Castor Seed,0,0,,,no_observation
+Annamayya,Cauliflower,0,0,,,no_observation
+Annamayya,Chow Chow,0,0,,,no_observation
+Annamayya,Cluster Beans,0,0,,,no_observation
+Annamayya,Cocoa,0,0,,,no_observation
+Annamayya,Coconut,0,0,,,no_observation
+Annamayya,Coffee,0,0,,,no_observation
+Annamayya,Colocasia,0,0,,,no_observation
+Annamayya,Copra,0,0,,,no_observation
+Annamayya,Coriander Leaves,0,0,,2012-06-06,historical_only
+Annamayya,Coriander Seed,0,0,,,no_observation
+Annamayya,Cotton,0,0,,2012-08-28,historical_only
+Annamayya,Cotton Lint,0,0,,,no_observation
+Annamayya,Cotton Seed,0,0,,,no_observation
+Annamayya,Cowpea,0,0,,,no_observation
+Annamayya,Cowpea Pods,0,0,,,no_observation
+Annamayya,Cucumber,0,0,,,no_observation
+Annamayya,Cumin,0,0,,,no_observation
+Annamayya,Custard Apple,0,0,,,no_observation
+Annamayya,Dill Seed,0,0,,,no_observation
+Annamayya,Drumstick,0,0,,,no_observation
+Annamayya,Dry Chillies,0,0,,,no_observation
+Annamayya,Dry Ginger,0,0,,2012-12-13,historical_only
+Annamayya,Dry Grapes,0,0,,,no_observation
+Annamayya,Elephant Yam,0,0,,,no_observation
+Annamayya,Fenugreek Leaves,0,0,,,no_observation
+Annamayya,Fenugreek Seed,0,0,,,no_observation
+Annamayya,Field Pea,0,0,,,no_observation
+Annamayya,Fig,0,0,,,no_observation
+Annamayya,Foxtail Millet,0,0,,,no_observation
+Annamayya,Galgal,0,0,,,no_observation
+Annamayya,Garlic,0,0,,2006-10-25,historical_only
+Annamayya,Grapes,0,0,,2013-01-05,historical_only
+Annamayya,Green Chilli,0,0,,,no_observation
+Annamayya,Green Ginger,0,0,,2012-06-28,historical_only
+Annamayya,Green Gram,0,0,,,no_observation
+Annamayya,Green Gram Dal,0,0,,,no_observation
+Annamayya,Green Peas,0,0,,,no_observation
+Annamayya,Groundnut,1,2,2026-12-18,2025-10-29,current
+Annamayya,Groundnut Kernels,1,1,2026-12-17,2017-12-23,current
+Annamayya,Groundnut Pods,0,0,,2013-06-29,historical_only
+Annamayya,Groundnut Split,0,0,,2012-07-08,historical_only
+Annamayya,Guar Seed,0,0,,,no_observation
+Annamayya,Guava,0,0,,,no_observation
+Annamayya,Horse Gram,0,0,,2012-12-21,historical_only
+Annamayya,Indian Beans,0,0,,,no_observation
+Annamayya,Indian Colza,0,0,,,no_observation
+Annamayya,Isabgol,0,0,,,no_observation
+Annamayya,Ivy Gourd,0,0,,,no_observation
+Annamayya,Jack Fruit,0,0,,,no_observation
+Annamayya,Jaggery,1,1,2026-12-18,2025-01-21,current
+Annamayya,Jowar,0,0,,2016-02-12,historical_only
+Annamayya,Jute,0,0,,,no_observation
+Annamayya,Jute Seed,0,0,,,no_observation
+Annamayya,Kabuli Chana,0,0,,,no_observation
+Annamayya,Kakada,0,0,,,no_observation
+Annamayya,Kanakambaram,0,0,,,no_observation
+Annamayya,Kinnow,0,0,,,no_observation
+Annamayya,Leafy Vegetables,0,0,,,no_observation
+Annamayya,Lemon,0,0,,2012-02-09,historical_only
+Annamayya,Lentil,0,0,,,no_observation
+Annamayya,Lime,0,0,,,no_observation
+Annamayya,Linseed,0,0,,,no_observation
+Annamayya,Long Melon,0,0,,,no_observation
+Annamayya,Mace,0,0,,2011-06-12,historical_only
+Annamayya,Mahua,0,0,,,no_observation
+Annamayya,Maize,0,0,,2015-11-30,historical_only
+Annamayya,Mango,0,0,,2016-04-08,historical_only
+Annamayya,Marigold,0,0,,,no_observation
+Annamayya,Masur Dal,0,0,,,no_observation
+Annamayya,Millets,0,0,,,no_observation
+Annamayya,Moth Dal,0,0,,,no_observation
+Annamayya,Muskmelon,0,0,,,no_observation
+Annamayya,Mustard,0,0,,,no_observation
+Annamayya,Myrobalan,0,0,,,no_observation
+Annamayya,Neem Seed,0,0,,,no_observation
+Annamayya,Niger Seed,0,0,,,no_observation
+Annamayya,Nutmeg,0,0,,,no_observation
+Annamayya,Onion,0,0,,2012-04-07,historical_only
+Annamayya,Orange,0,0,,2011-07-30,historical_only
+Annamayya,Paddy,0,0,,2016-02-29,historical_only
+Annamayya,Paddy (Fine),0,0,,,no_observation
+Annamayya,Papaya,0,0,,2017-06-14,historical_only
+Annamayya,Pear,0,0,,,no_observation
+Annamayya,Pineapple,0,0,,,no_observation
+Annamayya,Pointed Gourd,0,0,,,no_observation
+Annamayya,Pomegranate,0,0,,,no_observation
+Annamayya,Potato,0,0,,,no_observation
+Annamayya,Pumpkin,0,0,,,no_observation
+Annamayya,Radish,0,0,,2008-08-05,historical_only
+Annamayya,Ragi,0,0,,2016-02-12,historical_only
+Annamayya,Raw Banana,0,0,,2017-07-26,historical_only
+Annamayya,Raw Turmeric,0,0,,,no_observation
+Annamayya,Red Chilli,0,0,,,no_observation
+Annamayya,Red Gram,0,0,,2012-11-14,historical_only
+Annamayya,Red Gram Dal,0,0,,2015-12-12,historical_only
+Annamayya,Rice,0,0,,2005-06-19,historical_only
+Annamayya,Ridge Gourd,0,0,,,no_observation
+Annamayya,Safflower,0,0,,2013-07-05,historical_only
+Annamayya,Sapota,0,0,,,no_observation
+Annamayya,Sesame,0,0,,2015-12-08,historical_only
+Annamayya,Snake Gourd,0,0,,,no_observation
+Annamayya,Soapnut,0,0,,,no_observation
+Annamayya,Soyabean,0,0,,2015-12-08,historical_only
+Annamayya,Spring Onion,0,0,,,no_observation
+Annamayya,Sunflower,0,0,,2017-12-22,historical_only
+Annamayya,Sunflower Seed,0,0,,2016-02-12,historical_only
+Annamayya,Sunhemp,0,0,,,no_observation
+Annamayya,Sweet Lime,0,0,,2012-05-26,historical_only
+Annamayya,Sweet Potato,0,0,,,no_observation
+Annamayya,Tamarind,0,0,,2015-11-28,historical_only
+Annamayya,Tamarind Seed,0,0,,2013-01-30,historical_only
+Annamayya,Tapioca,0,0,,,no_observation
+Annamayya,Taramira,0,0,,,no_observation
+Annamayya,Tender Coconut,0,0,,2008-06-14,historical_only
+Annamayya,Tinda,0,0,,,no_observation
+Annamayya,Tobacco,0,0,,2013-05-20,historical_only
+Annamayya,Tomato,7,12,2026-12-18,2026-04-20,current
+Annamayya,Tube Flower,0,0,,,no_observation
+Annamayya,Turmeric,0,0,,,no_observation
+Annamayya,Watermelon,0,0,,2012-04-11,historical_only
+Annamayya,Wheat,0,0,,,no_observation
+Bapatla,Ajwain,0,0,,,no_observation
+Bapatla,Amla,0,0,,,no_observation
+Bapatla,Apple,0,0,,,no_observation
+Bapatla,Arecanut,0,0,,,no_observation
+Bapatla,Aster,0,0,,,no_observation
+Bapatla,Bajra,0,0,,2015-09-18,historical_only
+Bapatla,Banana,0,0,,2016-02-04,historical_only
+Bapatla,Barley,0,0,,,no_observation
+Bapatla,Beans,0,0,,2006-03-01,historical_only
+Bapatla,Beetroot,0,0,,,no_observation
+Bapatla,Bengal Gram,1,2,2026-12-18,2018-01-03,current
+Bapatla,Bengal Gram Dal,0,0,,,no_observation
+Bapatla,Betel Leaves,0,0,,,no_observation
+Bapatla,Bhindi,0,0,,2022-08-12,historical_only
+Bapatla,Bitter Gourd,0,0,,2018-11-08,historical_only
+Bapatla,Black Gram,1,4,2026-12-18,2018-01-03,current
+Bapatla,Black Gram Dal,0,0,,,no_observation
+Bapatla,Bottle Gourd,0,0,,,no_observation
+Bapatla,Brinjal,0,0,,2018-11-08,historical_only
+Bapatla,Cabbage,0,0,,2003-06-25,historical_only
+Bapatla,Capsicum,0,0,,,no_observation
+Bapatla,Carrot,0,0,,2003-06-25,historical_only
+Bapatla,Cashew,0,0,,2017-12-28,historical_only
+Bapatla,Cashew Kernel,0,0,,2005-10-07,historical_only
+Bapatla,Castor Seed,0,0,,,no_observation
+Bapatla,Cauliflower,0,0,,,no_observation
+Bapatla,Chow Chow,0,0,,,no_observation
+Bapatla,Cluster Beans,0,0,,2007-10-05,historical_only
+Bapatla,Cocoa,0,0,,,no_observation
+Bapatla,Coconut,0,0,,,no_observation
+Bapatla,Coffee,0,0,,,no_observation
+Bapatla,Colocasia,0,0,,,no_observation
+Bapatla,Copra,0,0,,,no_observation
+Bapatla,Coriander Leaves,0,0,,,no_observation
+Bapatla,Coriander Seed,0,0,,,no_observation
+Bapatla,Cotton,1,1,2026-12-18,2018-01-03,current
+Bapatla,Cotton Lint,0,0,,,no_observation
+Bapatla,Cotton Seed,0,0,,,no_observation
+Bapatla,Cowpea,0,0,,,no_observation
+Bapatla,Cowpea Pods,0,0,,,no_observation
+Bapatla,Cucumber,0,0,,2006-12-07,historical_only
+Bapatla,Cumin,0,0,,,no_observation
+Bapatla,Custard Apple,0,0,,,no_observation
+Bapatla,Dill Seed,0,0,,,no_observation
+Bapatla,Drumstick,0,0,,2007-04-16,historical_only
+Bapatla,Dry Chillies,0,0,,2009-06-10,historical_only
+Bapatla,Dry Ginger,0,0,,,no_observation
+Bapatla,Dry Grapes,0,0,,,no_observation
+Bapatla,Elephant Yam,0,0,,,no_observation
+Bapatla,Fenugreek Leaves,0,0,,,no_observation
+Bapatla,Fenugreek Seed,0,0,,,no_observation
+Bapatla,Field Pea,0,0,,2006-02-15,historical_only
+Bapatla,Fig,0,0,,,no_observation
+Bapatla,Foxtail Millet,0,0,,,no_observation
+Bapatla,Galgal,0,0,,,no_observation
+Bapatla,Garlic,0,0,,,no_observation
+Bapatla,Grapes,0,0,,,no_observation
+Bapatla,Green Chilli,0,0,,2022-08-12,historical_only
+Bapatla,Green Ginger,0,0,,,no_observation
+Bapatla,Green Gram,0,0,,2016-03-10,historical_only
+Bapatla,Green Gram Dal,0,0,,,no_observation
+Bapatla,Green Peas,0,0,,,no_observation
+Bapatla,Groundnut,0,1,2026-11-27,2012-05-05,live_older
+Bapatla,Groundnut Kernels,0,0,,2007-06-26,historical_only
+Bapatla,Groundnut Pods,0,0,,,no_observation
+Bapatla,Groundnut Split,0,0,,,no_observation
+Bapatla,Guar Seed,0,0,,,no_observation
+Bapatla,Guava,0,0,,,no_observation
+Bapatla,Horse Gram,0,0,,2003-11-25,historical_only
+Bapatla,Indian Beans,0,0,,,no_observation
+Bapatla,Indian Colza,0,0,,,no_observation
+Bapatla,Isabgol,0,0,,,no_observation
+Bapatla,Ivy Gourd,0,0,,2003-06-25,historical_only
+Bapatla,Jack Fruit,0,0,,,no_observation
+Bapatla,Jaggery,0,0,,,no_observation
+Bapatla,Jowar,0,0,,2016-10-31,historical_only
+Bapatla,Jute,0,0,,,no_observation
+Bapatla,Jute Seed,0,0,,,no_observation
+Bapatla,Kabuli Chana,0,0,,,no_observation
+Bapatla,Kakada,0,0,,,no_observation
+Bapatla,Kanakambaram,0,0,,,no_observation
+Bapatla,Kinnow,0,0,,,no_observation
+Bapatla,Leafy Vegetables,0,0,,,no_observation
+Bapatla,Lemon,0,0,,,no_observation
+Bapatla,Lentil,0,0,,,no_observation
+Bapatla,Lime,0,0,,,no_observation
+Bapatla,Linseed,0,0,,,no_observation
+Bapatla,Long Melon,0,0,,,no_observation
+Bapatla,Mace,0,0,,,no_observation
+Bapatla,Mahua,0,0,,,no_observation
+Bapatla,Maize,3,5,2026-12-18,2017-12-30,current
+Bapatla,Mango,0,0,,,no_observation
+Bapatla,Marigold,0,0,,,no_observation
+Bapatla,Masur Dal,0,0,,2003-11-25,historical_only
+Bapatla,Millets,0,0,,,no_observation
+Bapatla,Moth Dal,0,0,,,no_observation
+Bapatla,Muskmelon,0,0,,,no_observation
+Bapatla,Mustard,0,0,,,no_observation
+Bapatla,Myrobalan,0,0,,,no_observation
+Bapatla,Neem Seed,0,0,,,no_observation
+Bapatla,Niger Seed,0,0,,,no_observation
+Bapatla,Nutmeg,0,0,,,no_observation
+Bapatla,Onion,0,0,,,no_observation
+Bapatla,Orange,0,0,,,no_observation
+Bapatla,Paddy,4,5,2026-12-18,2018-03-19,current
+Bapatla,Paddy (Fine),1,1,2026-12-18,,current
+Bapatla,Papaya,0,0,,,no_observation
+Bapatla,Pear,0,0,,,no_observation
+Bapatla,Pineapple,0,0,,,no_observation
+Bapatla,Pointed Gourd,0,0,,,no_observation
+Bapatla,Pomegranate,0,0,,,no_observation
+Bapatla,Potato,0,0,,,no_observation
+Bapatla,Pumpkin,0,0,,,no_observation
+Bapatla,Radish,0,0,,,no_observation
+Bapatla,Ragi,0,0,,2003-11-25,historical_only
+Bapatla,Raw Banana,0,0,,,no_observation
+Bapatla,Raw Turmeric,0,0,,,no_observation
+Bapatla,Red Chilli,1,1,2026-12-18,,current
+Bapatla,Red Gram,0,0,,2015-11-30,historical_only
+Bapatla,Red Gram Dal,0,0,,,no_observation
+Bapatla,Rice,0,0,,2017-12-30,historical_only
+Bapatla,Ridge Gourd,0,0,,2005-11-29,historical_only
+Bapatla,Safflower,0,0,,,no_observation
+Bapatla,Sapota,0,0,,,no_observation
+Bapatla,Sesame,0,0,,,no_observation
+Bapatla,Snake Gourd,0,0,,2007-10-05,historical_only
+Bapatla,Soapnut,0,0,,,no_observation
+Bapatla,Soyabean,0,0,,,no_observation
+Bapatla,Spring Onion,0,0,,,no_observation
+Bapatla,Sunflower,0,0,,2009-04-16,historical_only
+Bapatla,Sunflower Seed,0,0,,,no_observation
+Bapatla,Sunhemp,0,0,,,no_observation
+Bapatla,Sweet Lime,0,0,,,no_observation
+Bapatla,Sweet Potato,0,0,,,no_observation
+Bapatla,Tamarind,0,0,,,no_observation
+Bapatla,Tamarind Seed,0,0,,,no_observation
+Bapatla,Tapioca,0,0,,,no_observation
+Bapatla,Taramira,0,0,,,no_observation
+Bapatla,Tender Coconut,0,0,,,no_observation
+Bapatla,Tinda,0,0,,,no_observation
+Bapatla,Tobacco,0,0,,,no_observation
+Bapatla,Tomato,0,0,,2003-06-25,historical_only
+Bapatla,Tube Flower,0,0,,,no_observation
+Bapatla,Turmeric,0,0,,,no_observation
+Bapatla,Watermelon,0,0,,,no_observation
+Bapatla,Wheat,0,0,,,no_observation
+Chittoor,Ajwain,0,0,,,no_observation
+Chittoor,Amla,0,0,,,no_observation
+Chittoor,Apple,0,0,,,no_observation
+Chittoor,Arecanut,0,0,,,no_observation
+Chittoor,Aster,0,0,,,no_observation
+Chittoor,Bajra,0,0,,,no_observation
+Chittoor,Banana,0,0,,,no_observation
+Chittoor,Barley,0,0,,,no_observation
+Chittoor,Beans,0,0,,2018-03-19,historical_only
+Chittoor,Beetroot,0,0,,2024-12-16,historical_only
+Chittoor,Bengal Gram,0,0,,,no_observation
+Chittoor,Bengal Gram Dal,0,0,,,no_observation
+Chittoor,Betel Leaves,0,0,,,no_observation
+Chittoor,Bhindi,0,0,,2022-03-17,historical_only
+Chittoor,Bitter Gourd,0,0,,2022-03-17,historical_only
+Chittoor,Black Gram,0,0,,,no_observation
+Chittoor,Black Gram Dal,0,0,,,no_observation
+Chittoor,Bottle Gourd,0,0,,2025-02-21,historical_only
+Chittoor,Brinjal,1,2,2026-12-18,2026-04-17,current
+Chittoor,Cabbage,1,2,2026-12-18,2026-04-20,current
+Chittoor,Capsicum,0,0,,,no_observation
+Chittoor,Carrot,0,0,,2022-03-09,historical_only
+Chittoor,Cashew,0,0,,,no_observation
+Chittoor,Cashew Kernel,0,0,,,no_observation
+Chittoor,Castor Seed,0,0,,,no_observation
+Chittoor,Cauliflower,1,2,2026-12-18,2026-04-18,current
+Chittoor,Chow Chow,0,0,,,no_observation
+Chittoor,Cluster Beans,1,2,2026-12-18,2026-04-20,current
+Chittoor,Cocoa,0,0,,,no_observation
+Chittoor,Coconut,0,0,,2018-03-17,historical_only
+Chittoor,Coffee,0,0,,,no_observation
+Chittoor,Colocasia,0,0,,,no_observation
+Chittoor,Copra,0,0,,,no_observation
+Chittoor,Coriander Leaves,0,0,,,no_observation
+Chittoor,Coriander Seed,0,0,,,no_observation
+Chittoor,Cotton,0,0,,,no_observation
+Chittoor,Cotton Lint,0,0,,,no_observation
+Chittoor,Cotton Seed,0,0,,,no_observation
+Chittoor,Cowpea,0,0,,,no_observation
+Chittoor,Cowpea Pods,0,0,,,no_observation
+Chittoor,Cucumber,0,0,,2022-03-09,historical_only
+Chittoor,Cumin,0,0,,,no_observation
+Chittoor,Custard Apple,0,0,,,no_observation
+Chittoor,Dill Seed,0,0,,,no_observation
+Chittoor,Drumstick,0,0,,,no_observation
+Chittoor,Dry Chillies,0,0,,,no_observation
+Chittoor,Dry Ginger,0,0,,,no_observation
+Chittoor,Dry Grapes,0,0,,,no_observation
+Chittoor,Elephant Yam,0,0,,,no_observation
+Chittoor,Fenugreek Leaves,0,0,,,no_observation
+Chittoor,Fenugreek Seed,0,0,,,no_observation
+Chittoor,Field Pea,0,0,,,no_observation
+Chittoor,Fig,0,0,,,no_observation
+Chittoor,Foxtail Millet,0,0,,,no_observation
+Chittoor,Galgal,0,0,,,no_observation
+Chittoor,Garlic,0,0,,,no_observation
+Chittoor,Grapes,0,0,,,no_observation
+Chittoor,Green Chilli,1,2,2026-12-18,2026-04-20,current
+Chittoor,Green Ginger,0,0,,,no_observation
+Chittoor,Green Gram,0,0,,,no_observation
+Chittoor,Green Gram Dal,0,0,,,no_observation
+Chittoor,Green Peas,0,0,,,no_observation
+Chittoor,Groundnut,0,1,2026-12-05,2011-05-21,live_older
+Chittoor,Groundnut Kernels,0,0,,2007-10-13,historical_only
+Chittoor,Groundnut Pods,0,0,,,no_observation
+Chittoor,Groundnut Split,0,0,,,no_observation
+Chittoor,Guar Seed,0,0,,,no_observation
+Chittoor,Guava,0,0,,,no_observation
+Chittoor,Horse Gram,0,0,,,no_observation
+Chittoor,Indian Beans,0,0,,,no_observation
+Chittoor,Indian Colza,0,0,,,no_observation
+Chittoor,Isabgol,0,0,,,no_observation
+Chittoor,Ivy Gourd,0,0,,2004-03-01,historical_only
+Chittoor,Jack Fruit,0,0,,,no_observation
+Chittoor,Jaggery,3,6,2026-12-18,2026-04-14,current
+Chittoor,Jowar,0,0,,,no_observation
+Chittoor,Jute,0,0,,,no_observation
+Chittoor,Jute Seed,0,0,,,no_observation
+Chittoor,Kabuli Chana,0,0,,,no_observation
+Chittoor,Kakada,0,0,,,no_observation
+Chittoor,Kanakambaram,0,0,,2005-08-08,historical_only
+Chittoor,Kinnow,0,0,,,no_observation
+Chittoor,Leafy Vegetables,0,0,,,no_observation
+Chittoor,Lemon,0,0,,,no_observation
+Chittoor,Lentil,0,0,,,no_observation
+Chittoor,Lime,0,0,,,no_observation
+Chittoor,Linseed,0,0,,,no_observation
+Chittoor,Long Melon,0,0,,,no_observation
+Chittoor,Mace,0,0,,,no_observation
+Chittoor,Mahua,0,0,,,no_observation
+Chittoor,Maize,0,0,,2006-10-31,historical_only
+Chittoor,Mango,1,3,2026-12-18,2025-07-18,current
+Chittoor,Marigold,0,0,,,no_observation
+Chittoor,Masur Dal,0,0,,,no_observation
+Chittoor,Millets,0,0,,,no_observation
+Chittoor,Moth Dal,0,0,,,no_observation
+Chittoor,Muskmelon,0,0,,,no_observation
+Chittoor,Mustard,0,0,,,no_observation
+Chittoor,Myrobalan,0,0,,,no_observation
+Chittoor,Neem Seed,0,0,,,no_observation
+Chittoor,Niger Seed,0,0,,,no_observation
+Chittoor,Nutmeg,0,0,,2015-08-31,historical_only
+Chittoor,Onion,0,0,,2016-10-04,historical_only
+Chittoor,Orange,0,0,,,no_observation
+Chittoor,Paddy,1,2,2026-12-17,2017-12-06,current
+Chittoor,Paddy (Fine),1,1,2026-12-18,,current
+Chittoor,Papaya,0,0,,,no_observation
+Chittoor,Pear,0,0,,,no_observation
+Chittoor,Pineapple,0,0,,,no_observation
+Chittoor,Pointed Gourd,0,0,,,no_observation
+Chittoor,Pomegranate,0,0,,,no_observation
+Chittoor,Potato,1,2,2026-12-16,2026-04-02,current
+Chittoor,Pumpkin,0,0,,,no_observation
+Chittoor,Radish,0,1,2025-09-21,2025-09-21,live_older
+Chittoor,Ragi,0,0,,,no_observation
+Chittoor,Raw Banana,0,0,,2008-02-25,historical_only
+Chittoor,Raw Turmeric,0,0,,,no_observation
+Chittoor,Red Chilli,0,0,,,no_observation
+Chittoor,Red Gram,0,0,,,no_observation
+Chittoor,Red Gram Dal,0,0,,,no_observation
+Chittoor,Rice,0,0,,,no_observation
+Chittoor,Ridge Gourd,1,2,2026-12-18,2026-04-20,current
+Chittoor,Safflower,0,0,,,no_observation
+Chittoor,Sapota,0,0,,,no_observation
+Chittoor,Sesame,0,0,,,no_observation
+Chittoor,Snake Gourd,0,0,,,no_observation
+Chittoor,Soapnut,0,0,,,no_observation
+Chittoor,Soyabean,0,0,,,no_observation
+Chittoor,Spring Onion,0,0,,,no_observation
+Chittoor,Sunflower,0,0,,,no_observation
+Chittoor,Sunflower Seed,0,0,,2016-10-02,historical_only
+Chittoor,Sunhemp,0,0,,,no_observation
+Chittoor,Sweet Lime,0,0,,,no_observation
+Chittoor,Sweet Potato,0,2,2026-02-07,2026-02-07,live_older
+Chittoor,Tamarind,0,0,,,no_observation
+Chittoor,Tamarind Seed,0,0,,2018-03-17,historical_only
+Chittoor,Tapioca,0,0,,,no_observation
+Chittoor,Taramira,0,0,,,no_observation
+Chittoor,Tender Coconut,0,0,,,no_observation
+Chittoor,Tinda,0,0,,,no_observation
+Chittoor,Tobacco,0,0,,2010-05-20,historical_only
+Chittoor,Tomato,3,4,2026-12-18,2026-04-12,current
+Chittoor,Tube Flower,0,0,,,no_observation
+Chittoor,Turmeric,0,0,,,no_observation
+Chittoor,Watermelon,0,0,,,no_observation
+Chittoor,Wheat,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Ajwain,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Amla,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Apple,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Arecanut,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Aster,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Bajra,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Banana,2,5,2026-12-18,2026-04-20,current
+Dr. B.R. Ambedkar Konaseema,Barley,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Beans,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Beetroot,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Bengal Gram,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Bengal Gram Dal,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Betel Leaves,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Bhindi,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Bitter Gourd,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Black Gram,0,0,,2007-04-17,historical_only
+Dr. B.R. Ambedkar Konaseema,Black Gram Dal,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Bottle Gourd,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Brinjal,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Cabbage,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Capsicum,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Carrot,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Cashew,0,0,,2013-01-23,historical_only
+Dr. B.R. Ambedkar Konaseema,Cashew Kernel,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Castor Seed,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Cauliflower,0,0,,2008-04-10,historical_only
+Dr. B.R. Ambedkar Konaseema,Chow Chow,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Cluster Beans,0,0,,2008-10-29,historical_only
+Dr. B.R. Ambedkar Konaseema,Cocoa,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Coconut,3,3,2026-12-18,2018-03-15,current
+Dr. B.R. Ambedkar Konaseema,Coffee,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Colocasia,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Copra,0,0,,2018-03-03,historical_only
+Dr. B.R. Ambedkar Konaseema,Coriander Leaves,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Coriander Seed,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Cotton,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Cotton Lint,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Cotton Seed,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Cowpea,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Cowpea Pods,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Cucumber,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Cumin,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Custard Apple,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Dill Seed,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Drumstick,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Dry Chillies,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Dry Ginger,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Dry Grapes,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Elephant Yam,0,0,,2008-10-29,historical_only
+Dr. B.R. Ambedkar Konaseema,Fenugreek Leaves,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Fenugreek Seed,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Field Pea,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Fig,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Foxtail Millet,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Galgal,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Garlic,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Grapes,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Green Chilli,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Green Ginger,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Green Gram,0,0,,2007-04-17,historical_only
+Dr. B.R. Ambedkar Konaseema,Green Gram Dal,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Green Peas,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Groundnut,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Groundnut Kernels,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Groundnut Pods,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Groundnut Split,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Guar Seed,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Guava,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Horse Gram,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Indian Beans,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Indian Colza,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Isabgol,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Ivy Gourd,0,0,,2004-03-01,historical_only
+Dr. B.R. Ambedkar Konaseema,Jack Fruit,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Jaggery,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Jowar,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Jute,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Jute Seed,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Kabuli Chana,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Kakada,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Kanakambaram,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Kinnow,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Leafy Vegetables,0,0,,2008-09-06,historical_only
+Dr. B.R. Ambedkar Konaseema,Lemon,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Lentil,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Lime,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Linseed,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Long Melon,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Mace,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Mahua,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Maize,0,0,,2011-12-16,historical_only
+Dr. B.R. Ambedkar Konaseema,Mango,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Marigold,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Masur Dal,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Millets,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Moth Dal,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Muskmelon,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Mustard,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Myrobalan,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Neem Seed,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Niger Seed,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Nutmeg,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Onion,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Orange,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Paddy,3,4,2026-12-18,2019-10-31,current
+Dr. B.R. Ambedkar Konaseema,Paddy (Fine),1,1,2026-12-18,,current
+Dr. B.R. Ambedkar Konaseema,Papaya,0,0,,2015-10-07,historical_only
+Dr. B.R. Ambedkar Konaseema,Pear,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Pineapple,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Pointed Gourd,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Pomegranate,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Potato,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Pumpkin,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Radish,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Ragi,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Raw Banana,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Raw Turmeric,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Red Chilli,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Red Gram,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Red Gram Dal,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Rice,0,1,2026-10-15,,live_older
+Dr. B.R. Ambedkar Konaseema,Ridge Gourd,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Safflower,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Sapota,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Sesame,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Snake Gourd,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Soapnut,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Soyabean,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Spring Onion,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Sunflower,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Sunflower Seed,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Sunhemp,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Sweet Lime,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Sweet Potato,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Tamarind,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Tamarind Seed,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Tapioca,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Taramira,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Tender Coconut,0,1,2026-06-10,,live_older
+Dr. B.R. Ambedkar Konaseema,Tinda,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Tobacco,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Tomato,0,0,,2008-10-31,historical_only
+Dr. B.R. Ambedkar Konaseema,Tube Flower,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Turmeric,0,0,,2011-08-17,historical_only
+Dr. B.R. Ambedkar Konaseema,Watermelon,0,0,,,no_observation
+Dr. B.R. Ambedkar Konaseema,Wheat,0,0,,,no_observation
+East Godavari,Ajwain,0,0,,,no_observation
+East Godavari,Amla,0,0,,,no_observation
+East Godavari,Apple,0,0,,,no_observation
+East Godavari,Arecanut,0,0,,,no_observation
+East Godavari,Aster,0,0,,,no_observation
+East Godavari,Bajra,0,0,,2003-11-25,historical_only
+East Godavari,Banana,0,1,2025-10-15,2025-10-15,live_older
+East Godavari,Barley,0,0,,,no_observation
+East Godavari,Beans,0,0,,2012-10-29,historical_only
+East Godavari,Beetroot,0,0,,2016-09-21,historical_only
+East Godavari,Bengal Gram,0,0,,2016-03-03,historical_only
+East Godavari,Bengal Gram Dal,0,0,,,no_observation
+East Godavari,Betel Leaves,0,0,,,no_observation
+East Godavari,Bhindi,0,0,,2016-11-29,historical_only
+East Godavari,Bitter Gourd,0,0,,2016-11-29,historical_only
+East Godavari,Black Gram,0,0,,2018-03-08,historical_only
+East Godavari,Black Gram Dal,0,0,,,no_observation
+East Godavari,Bottle Gourd,0,0,,2016-05-30,historical_only
+East Godavari,Brinjal,0,0,,2016-11-29,historical_only
+East Godavari,Cabbage,0,0,,2016-10-07,historical_only
+East Godavari,Capsicum,0,0,,,no_observation
+East Godavari,Carrot,0,0,,2016-10-07,historical_only
+East Godavari,Cashew,0,0,,2013-06-08,historical_only
+East Godavari,Cashew Kernel,0,0,,,no_observation
+East Godavari,Castor Seed,0,0,,,no_observation
+East Godavari,Cauliflower,0,0,,2016-03-31,historical_only
+East Godavari,Chow Chow,0,0,,,no_observation
+East Godavari,Cluster Beans,0,0,,2015-12-23,historical_only
+East Godavari,Cocoa,0,0,,,no_observation
+East Godavari,Coconut,0,0,,2011-10-24,historical_only
+East Godavari,Coffee,0,0,,,no_observation
+East Godavari,Colocasia,0,0,,,no_observation
+East Godavari,Copra,0,0,,,no_observation
+East Godavari,Coriander Leaves,0,0,,,no_observation
+East Godavari,Coriander Seed,0,0,,,no_observation
+East Godavari,Cotton,0,0,,,no_observation
+East Godavari,Cotton Lint,0,0,,,no_observation
+East Godavari,Cotton Seed,0,0,,,no_observation
+East Godavari,Cowpea,0,0,,,no_observation
+East Godavari,Cowpea Pods,0,0,,,no_observation
+East Godavari,Cucumber,0,0,,2016-04-23,historical_only
+East Godavari,Cumin,0,0,,,no_observation
+East Godavari,Custard Apple,0,0,,,no_observation
+East Godavari,Dill Seed,0,0,,,no_observation
+East Godavari,Drumstick,0,0,,2016-09-21,historical_only
+East Godavari,Dry Chillies,0,0,,,no_observation
+East Godavari,Dry Ginger,0,0,,,no_observation
+East Godavari,Dry Grapes,0,0,,,no_observation
+East Godavari,Elephant Yam,0,0,,2016-09-21,historical_only
+East Godavari,Fenugreek Leaves,0,0,,,no_observation
+East Godavari,Fenugreek Seed,0,0,,,no_observation
+East Godavari,Field Pea,0,0,,2016-01-09,historical_only
+East Godavari,Fig,0,0,,,no_observation
+East Godavari,Foxtail Millet,0,0,,,no_observation
+East Godavari,Galgal,0,0,,,no_observation
+East Godavari,Garlic,0,0,,,no_observation
+East Godavari,Grapes,0,0,,,no_observation
+East Godavari,Green Chilli,0,0,,2016-11-29,historical_only
+East Godavari,Green Ginger,0,0,,,no_observation
+East Godavari,Green Gram,0,0,,2016-01-11,historical_only
+East Godavari,Green Gram Dal,0,0,,,no_observation
+East Godavari,Green Peas,0,0,,2015-12-07,historical_only
+East Godavari,Groundnut,0,0,,,no_observation
+East Godavari,Groundnut Kernels,0,0,,,no_observation
+East Godavari,Groundnut Pods,0,0,,,no_observation
+East Godavari,Groundnut Split,0,0,,,no_observation
+East Godavari,Guar Seed,0,0,,,no_observation
+East Godavari,Guava,0,0,,,no_observation
+East Godavari,Horse Gram,0,0,,2011-02-15,historical_only
+East Godavari,Indian Beans,0,0,,,no_observation
+East Godavari,Indian Colza,0,0,,,no_observation
+East Godavari,Isabgol,0,0,,,no_observation
+East Godavari,Ivy Gourd,0,0,,2004-03-01,historical_only
+East Godavari,Jack Fruit,0,0,,,no_observation
+East Godavari,Jaggery,0,0,,2011-10-11,historical_only
+East Godavari,Jowar,0,0,,2010-11-20,historical_only
+East Godavari,Jute,0,0,,,no_observation
+East Godavari,Jute Seed,0,0,,,no_observation
+East Godavari,Kabuli Chana,0,0,,,no_observation
+East Godavari,Kakada,0,0,,2009-01-06,historical_only
+East Godavari,Kanakambaram,0,0,,,no_observation
+East Godavari,Kinnow,0,0,,,no_observation
+East Godavari,Leafy Vegetables,0,0,,2009-03-30,historical_only
+East Godavari,Lemon,0,0,,,no_observation
+East Godavari,Lentil,0,0,,,no_observation
+East Godavari,Lime,0,0,,,no_observation
+East Godavari,Linseed,0,0,,,no_observation
+East Godavari,Long Melon,0,0,,2015-10-28,historical_only
+East Godavari,Mace,0,0,,,no_observation
+East Godavari,Mahua,0,0,,,no_observation
+East Godavari,Maize,3,4,2026-12-18,2025-10-18,current
+East Godavari,Mango,0,1,2026-07-08,2025-07-17,live_older
+East Godavari,Marigold,0,0,,,no_observation
+East Godavari,Masur Dal,0,0,,2003-11-25,historical_only
+East Godavari,Millets,0,0,,,no_observation
+East Godavari,Moth Dal,0,0,,,no_observation
+East Godavari,Muskmelon,0,1,2025-08-12,2025-08-12,live_older
+East Godavari,Mustard,0,0,,,no_observation
+East Godavari,Myrobalan,0,0,,,no_observation
+East Godavari,Neem Seed,0,0,,,no_observation
+East Godavari,Niger Seed,0,0,,,no_observation
+East Godavari,Nutmeg,0,0,,,no_observation
+East Godavari,Onion,0,0,,2016-09-24,historical_only
+East Godavari,Orange,0,1,2025-10-14,2025-10-14,live_older
+East Godavari,Paddy,3,5,2026-12-18,2025-07-04,current
+East Godavari,Paddy (Fine),2,2,2026-12-18,,current
+East Godavari,Papaya,0,1,2025-08-12,2025-08-12,live_older
+East Godavari,Pear,0,0,,,no_observation
+East Godavari,Pineapple,0,0,,,no_observation
+East Godavari,Pointed Gourd,0,0,,,no_observation
+East Godavari,Pomegranate,0,0,,,no_observation
+East Godavari,Potato,0,0,,2016-10-07,historical_only
+East Godavari,Pumpkin,0,0,,2015-07-27,historical_only
+East Godavari,Radish,0,0,,,no_observation
+East Godavari,Ragi,0,0,,2003-11-25,historical_only
+East Godavari,Raw Banana,0,0,,2016-01-10,historical_only
+East Godavari,Raw Turmeric,0,0,,,no_observation
+East Godavari,Red Chilli,0,0,,,no_observation
+East Godavari,Red Gram,0,0,,2010-10-18,historical_only
+East Godavari,Red Gram Dal,0,0,,,no_observation
+East Godavari,Rice,0,0,,2011-08-02,historical_only
+East Godavari,Ridge Gourd,0,0,,2016-11-26,historical_only
+East Godavari,Safflower,0,0,,,no_observation
+East Godavari,Sapota,0,0,,,no_observation
+East Godavari,Sesame,0,0,,,no_observation
+East Godavari,Snake Gourd,0,0,,2016-09-21,historical_only
+East Godavari,Soapnut,0,0,,,no_observation
+East Godavari,Soyabean,0,0,,,no_observation
+East Godavari,Spring Onion,0,0,,,no_observation
+East Godavari,Sunflower,0,0,,,no_observation
+East Godavari,Sunflower Seed,0,0,,,no_observation
+East Godavari,Sunhemp,0,0,,,no_observation
+East Godavari,Sweet Lime,0,0,,,no_observation
+East Godavari,Sweet Potato,0,0,,,no_observation
+East Godavari,Tamarind,0,0,,,no_observation
+East Godavari,Tamarind Seed,0,0,,,no_observation
+East Godavari,Tapioca,0,0,,,no_observation
+East Godavari,Taramira,0,0,,,no_observation
+East Godavari,Tender Coconut,0,0,,,no_observation
+East Godavari,Tinda,0,0,,,no_observation
+East Godavari,Tobacco,0,0,,,no_observation
+East Godavari,Tomato,0,0,,2016-11-29,historical_only
+East Godavari,Tube Flower,0,0,,,no_observation
+East Godavari,Turmeric,0,0,,,no_observation
+East Godavari,Watermelon,0,0,,2025-05-10,historical_only
+East Godavari,Wheat,0,0,,,no_observation
+Eluru,Ajwain,0,0,,,no_observation
+Eluru,Amla,0,0,,,no_observation
+Eluru,Apple,0,0,,,no_observation
+Eluru,Arecanut,0,0,,,no_observation
+Eluru,Aster,0,0,,,no_observation
+Eluru,Bajra,0,0,,2006-12-07,historical_only
+Eluru,Banana,0,0,,2017-07-25,historical_only
+Eluru,Barley,0,0,,,no_observation
+Eluru,Beans,0,0,,2015-11-04,historical_only
+Eluru,Beetroot,0,0,,2016-09-17,historical_only
+Eluru,Bengal Gram,0,0,,2016-01-04,historical_only
+Eluru,Bengal Gram Dal,0,0,,,no_observation
+Eluru,Betel Leaves,0,0,,,no_observation
+Eluru,Bhindi,0,0,,2016-12-09,historical_only
+Eluru,Bitter Gourd,0,0,,2016-12-09,historical_only
+Eluru,Black Gram,0,0,,2017-05-11,historical_only
+Eluru,Black Gram Dal,0,0,,,no_observation
+Eluru,Bottle Gourd,0,0,,2016-12-05,historical_only
+Eluru,Brinjal,0,0,,2016-12-09,historical_only
+Eluru,Cabbage,0,0,,2016-08-24,historical_only
+Eluru,Capsicum,0,0,,2010-12-17,historical_only
+Eluru,Carrot,0,0,,2016-10-29,historical_only
+Eluru,Cashew,0,0,,2016-08-04,historical_only
+Eluru,Cashew Kernel,0,0,,,no_observation
+Eluru,Castor Seed,0,0,,,no_observation
+Eluru,Cauliflower,0,0,,,no_observation
+Eluru,Chow Chow,0,0,,,no_observation
+Eluru,Cluster Beans,0,0,,2010-04-29,historical_only
+Eluru,Cocoa,0,0,,2016-09-12,historical_only
+Eluru,Coconut,0,0,,2018-03-13,historical_only
+Eluru,Coffee,0,0,,,no_observation
+Eluru,Colocasia,0,0,,,no_observation
+Eluru,Copra,0,0,,2006-02-04,historical_only
+Eluru,Coriander Leaves,0,0,,,no_observation
+Eluru,Coriander Seed,0,0,,2017-11-27,historical_only
+Eluru,Cotton,0,0,,2018-03-17,historical_only
+Eluru,Cotton Lint,0,0,,,no_observation
+Eluru,Cotton Seed,0,0,,,no_observation
+Eluru,Cowpea,0,0,,,no_observation
+Eluru,Cowpea Pods,0,0,,,no_observation
+Eluru,Cucumber,0,0,,2016-12-02,historical_only
+Eluru,Cumin,0,0,,,no_observation
+Eluru,Custard Apple,0,0,,,no_observation
+Eluru,Dill Seed,0,0,,,no_observation
+Eluru,Drumstick,0,0,,2016-08-20,historical_only
+Eluru,Dry Chillies,0,0,,2007-09-12,historical_only
+Eluru,Dry Ginger,0,0,,,no_observation
+Eluru,Dry Grapes,0,0,,,no_observation
+Eluru,Elephant Yam,0,0,,2009-11-03,historical_only
+Eluru,Fenugreek Leaves,0,0,,,no_observation
+Eluru,Fenugreek Seed,0,0,,,no_observation
+Eluru,Field Pea,0,0,,2009-02-03,historical_only
+Eluru,Fig,0,0,,,no_observation
+Eluru,Foxtail Millet,0,0,,,no_observation
+Eluru,Galgal,0,0,,2019-12-27,historical_only
+Eluru,Garlic,0,0,,,no_observation
+Eluru,Grapes,0,0,,,no_observation
+Eluru,Green Chilli,0,0,,2016-09-07,historical_only
+Eluru,Green Ginger,0,0,,,no_observation
+Eluru,Green Gram,0,0,,2015-11-24,historical_only
+Eluru,Green Gram Dal,0,0,,2015-06-22,historical_only
+Eluru,Green Peas,0,0,,,no_observation
+Eluru,Groundnut,0,0,,2016-06-22,historical_only
+Eluru,Groundnut Kernels,0,0,,,no_observation
+Eluru,Groundnut Pods,0,0,,,no_observation
+Eluru,Groundnut Split,0,0,,,no_observation
+Eluru,Guar Seed,0,0,,,no_observation
+Eluru,Guava,0,0,,2017-12-21,historical_only
+Eluru,Horse Gram,0,0,,2015-11-19,historical_only
+Eluru,Indian Beans,0,0,,,no_observation
+Eluru,Indian Colza,0,0,,,no_observation
+Eluru,Isabgol,0,0,,,no_observation
+Eluru,Ivy Gourd,0,0,,2004-03-01,historical_only
+Eluru,Jack Fruit,0,0,,,no_observation
+Eluru,Jaggery,0,0,,2016-08-04,historical_only
+Eluru,Jowar,0,0,,2013-12-23,historical_only
+Eluru,Jute,0,0,,,no_observation
+Eluru,Jute Seed,0,0,,,no_observation
+Eluru,Kabuli Chana,0,0,,,no_observation
+Eluru,Kakada,0,0,,,no_observation
+Eluru,Kanakambaram,0,0,,,no_observation
+Eluru,Kinnow,0,0,,,no_observation
+Eluru,Leafy Vegetables,0,0,,2015-04-11,historical_only
+Eluru,Lemon,3,5,2026-12-18,2026-04-20,current
+Eluru,Lentil,0,0,,,no_observation
+Eluru,Lime,0,3,2025-11-10,2025-10-31,live_older
+Eluru,Linseed,0,0,,,no_observation
+Eluru,Long Melon,0,0,,,no_observation
+Eluru,Mace,0,0,,,no_observation
+Eluru,Mahua,0,0,,,no_observation
+Eluru,Maize,2,3,2026-12-18,2024-11-07,current
+Eluru,Mango,0,1,2026-06-11,2024-06-28,live_older
+Eluru,Marigold,0,0,,,no_observation
+Eluru,Masur Dal,0,0,,2003-11-25,historical_only
+Eluru,Millets,0,0,,,no_observation
+Eluru,Moth Dal,0,0,,,no_observation
+Eluru,Muskmelon,0,0,,,no_observation
+Eluru,Mustard,0,0,,,no_observation
+Eluru,Myrobalan,0,0,,,no_observation
+Eluru,Neem Seed,0,0,,,no_observation
+Eluru,Niger Seed,0,0,,,no_observation
+Eluru,Nutmeg,0,0,,,no_observation
+Eluru,Onion,0,0,,2017-08-18,historical_only
+Eluru,Orange,0,0,,,no_observation
+Eluru,Paddy,5,6,2026-12-18,2022-12-22,current
+Eluru,Paddy (Fine),0,0,,,no_observation
+Eluru,Papaya,0,0,,,no_observation
+Eluru,Pear,0,0,,,no_observation
+Eluru,Pineapple,0,0,,,no_observation
+Eluru,Pointed Gourd,0,0,,,no_observation
+Eluru,Pomegranate,0,0,,,no_observation
+Eluru,Potato,0,0,,2017-08-02,historical_only
+Eluru,Pumpkin,0,0,,,no_observation
+Eluru,Radish,0,0,,,no_observation
+Eluru,Ragi,0,0,,2015-11-19,historical_only
+Eluru,Raw Banana,0,0,,2017-11-04,historical_only
+Eluru,Raw Turmeric,0,0,,,no_observation
+Eluru,Red Chilli,0,0,,,no_observation
+Eluru,Red Gram,0,0,,2016-04-04,historical_only
+Eluru,Red Gram Dal,0,0,,,no_observation
+Eluru,Rice,0,0,,2018-03-04,historical_only
+Eluru,Ridge Gourd,0,0,,2010-10-19,historical_only
+Eluru,Safflower,0,0,,,no_observation
+Eluru,Sapota,0,0,,,no_observation
+Eluru,Sesame,0,0,,2005-11-22,historical_only
+Eluru,Snake Gourd,0,0,,2016-12-02,historical_only
+Eluru,Soapnut,0,0,,2006-01-09,historical_only
+Eluru,Soyabean,0,0,,,no_observation
+Eluru,Spring Onion,0,0,,,no_observation
+Eluru,Sunflower,0,0,,,no_observation
+Eluru,Sunflower Seed,0,0,,,no_observation
+Eluru,Sunhemp,0,0,,,no_observation
+Eluru,Sweet Lime,0,0,,2009-02-25,historical_only
+Eluru,Sweet Potato,0,0,,,no_observation
+Eluru,Tamarind,0,0,,2016-02-27,historical_only
+Eluru,Tamarind Seed,0,0,,2009-03-26,historical_only
+Eluru,Tapioca,0,0,,,no_observation
+Eluru,Taramira,0,0,,,no_observation
+Eluru,Tender Coconut,0,0,,,no_observation
+Eluru,Tinda,0,0,,,no_observation
+Eluru,Tobacco,0,0,,2006-03-24,historical_only
+Eluru,Tomato,0,0,,2016-12-09,historical_only
+Eluru,Tube Flower,0,0,,,no_observation
+Eluru,Turmeric,0,0,,2006-02-13,historical_only
+Eluru,Watermelon,0,0,,,no_observation
+Eluru,Wheat,0,0,,,no_observation
+Guntur,Ajwain,0,0,,,no_observation
+Guntur,Amla,0,0,,,no_observation
+Guntur,Apple,0,0,,,no_observation
+Guntur,Arecanut,0,0,,,no_observation
+Guntur,Aster,0,0,,,no_observation
+Guntur,Bajra,0,0,,2010-10-07,historical_only
+Guntur,Banana,0,0,,2010-05-18,historical_only
+Guntur,Barley,0,0,,,no_observation
+Guntur,Beans,0,0,,2012-03-01,historical_only
+Guntur,Beetroot,0,0,,,no_observation
+Guntur,Bengal Gram,0,1,2026-10-09,2013-02-16,live_older
+Guntur,Bengal Gram Dal,0,0,,,no_observation
+Guntur,Betel Leaves,0,0,,2006-11-04,historical_only
+Guntur,Bhindi,0,0,,2007-12-15,historical_only
+Guntur,Bitter Gourd,0,0,,2007-12-15,historical_only
+Guntur,Black Gram,1,3,2026-12-18,2025-11-03,current
+Guntur,Black Gram Dal,0,0,,,no_observation
+Guntur,Bottle Gourd,0,0,,2007-12-15,historical_only
+Guntur,Brinjal,0,0,,2007-12-15,historical_only
+Guntur,Cabbage,0,0,,2007-12-15,historical_only
+Guntur,Capsicum,0,0,,,no_observation
+Guntur,Carrot,0,0,,2007-12-15,historical_only
+Guntur,Cashew,0,0,,,no_observation
+Guntur,Cashew Kernel,0,0,,,no_observation
+Guntur,Castor Seed,0,0,,,no_observation
+Guntur,Cauliflower,0,0,,2007-11-03,historical_only
+Guntur,Chow Chow,0,0,,,no_observation
+Guntur,Cluster Beans,0,0,,2007-12-15,historical_only
+Guntur,Cocoa,0,0,,,no_observation
+Guntur,Coconut,0,0,,,no_observation
+Guntur,Coffee,0,0,,,no_observation
+Guntur,Colocasia,0,0,,,no_observation
+Guntur,Copra,0,0,,,no_observation
+Guntur,Coriander Leaves,0,0,,,no_observation
+Guntur,Coriander Seed,0,0,,,no_observation
+Guntur,Cotton,1,3,2026-12-18,2025-01-23,current
+Guntur,Cotton Lint,0,0,,,no_observation
+Guntur,Cotton Seed,0,0,,2008-10-10,historical_only
+Guntur,Cowpea,0,0,,,no_observation
+Guntur,Cowpea Pods,0,0,,2006-08-26,historical_only
+Guntur,Cucumber,0,0,,2007-12-15,historical_only
+Guntur,Cumin,0,0,,,no_observation
+Guntur,Custard Apple,0,0,,,no_observation
+Guntur,Dill Seed,0,0,,,no_observation
+Guntur,Drumstick,0,0,,,no_observation
+Guntur,Dry Chillies,1,3,2026-12-18,2026-04-20,current
+Guntur,Dry Ginger,0,0,,,no_observation
+Guntur,Dry Grapes,0,0,,,no_observation
+Guntur,Elephant Yam,0,0,,,no_observation
+Guntur,Fenugreek Leaves,0,0,,,no_observation
+Guntur,Fenugreek Seed,0,0,,,no_observation
+Guntur,Field Pea,0,0,,,no_observation
+Guntur,Fig,0,0,,,no_observation
+Guntur,Foxtail Millet,0,0,,,no_observation
+Guntur,Galgal,0,0,,,no_observation
+Guntur,Garlic,0,0,,,no_observation
+Guntur,Grapes,0,0,,,no_observation
+Guntur,Green Chilli,0,0,,2010-09-29,historical_only
+Guntur,Green Ginger,0,0,,,no_observation
+Guntur,Green Gram,0,0,,2017-02-01,historical_only
+Guntur,Green Gram Dal,0,0,,,no_observation
+Guntur,Green Peas,0,0,,,no_observation
+Guntur,Groundnut,0,0,,2008-02-19,historical_only
+Guntur,Groundnut Kernels,0,0,,2007-04-21,historical_only
+Guntur,Groundnut Pods,0,0,,,no_observation
+Guntur,Groundnut Split,0,0,,,no_observation
+Guntur,Guar Seed,0,0,,,no_observation
+Guntur,Guava,0,0,,,no_observation
+Guntur,Horse Gram,0,0,,,no_observation
+Guntur,Indian Beans,0,0,,,no_observation
+Guntur,Indian Colza,0,0,,,no_observation
+Guntur,Isabgol,0,0,,,no_observation
+Guntur,Ivy Gourd,0,0,,2004-03-01,historical_only
+Guntur,Jack Fruit,0,0,,,no_observation
+Guntur,Jaggery,0,0,,,no_observation
+Guntur,Jowar,0,0,,,no_observation
+Guntur,Jute,0,0,,,no_observation
+Guntur,Jute Seed,0,0,,,no_observation
+Guntur,Kabuli Chana,0,0,,,no_observation
+Guntur,Kakada,0,0,,,no_observation
+Guntur,Kanakambaram,0,0,,,no_observation
+Guntur,Kinnow,0,0,,,no_observation
+Guntur,Leafy Vegetables,0,0,,,no_observation
+Guntur,Lemon,0,2,2026-05-12,2026-04-20,live_older
+Guntur,Lentil,0,0,,,no_observation
+Guntur,Lime,1,1,2026-12-18,2025-12-08,current
+Guntur,Linseed,0,0,,,no_observation
+Guntur,Long Melon,0,0,,,no_observation
+Guntur,Mace,0,0,,,no_observation
+Guntur,Mahua,0,0,,2010-05-05,historical_only
+Guntur,Maize,1,1,2026-12-18,2017-12-21,current
+Guntur,Mango,0,0,,,no_observation
+Guntur,Marigold,0,0,,,no_observation
+Guntur,Masur Dal,0,0,,,no_observation
+Guntur,Millets,0,0,,,no_observation
+Guntur,Moth Dal,0,0,,,no_observation
+Guntur,Muskmelon,0,0,,,no_observation
+Guntur,Mustard,0,0,,,no_observation
+Guntur,Myrobalan,0,0,,,no_observation
+Guntur,Neem Seed,0,0,,,no_observation
+Guntur,Niger Seed,0,0,,,no_observation
+Guntur,Nutmeg,0,0,,,no_observation
+Guntur,Onion,0,0,,2011-01-27,historical_only
+Guntur,Orange,0,0,,,no_observation
+Guntur,Paddy,1,3,2026-12-16,2017-12-21,current
+Guntur,Paddy (Fine),1,1,2026-12-18,,current
+Guntur,Papaya,0,0,,,no_observation
+Guntur,Pear,0,0,,,no_observation
+Guntur,Pineapple,0,0,,,no_observation
+Guntur,Pointed Gourd,0,0,,,no_observation
+Guntur,Pomegranate,0,0,,,no_observation
+Guntur,Potato,0,0,,2007-12-15,historical_only
+Guntur,Pumpkin,0,0,,,no_observation
+Guntur,Radish,0,0,,,no_observation
+Guntur,Ragi,0,0,,,no_observation
+Guntur,Raw Banana,0,0,,,no_observation
+Guntur,Raw Turmeric,0,0,,,no_observation
+Guntur,Red Chilli,0,0,,2005-07-22,historical_only
+Guntur,Red Gram,0,1,2026-10-28,2011-02-23,live_older
+Guntur,Red Gram Dal,0,0,,,no_observation
+Guntur,Rice,0,1,2026-12-10,2014-07-01,live_older
+Guntur,Ridge Gourd,0,0,,2007-12-14,historical_only
+Guntur,Safflower,0,0,,,no_observation
+Guntur,Sapota,0,0,,,no_observation
+Guntur,Sesame,0,0,,,no_observation
+Guntur,Snake Gourd,0,0,,,no_observation
+Guntur,Soapnut,0,0,,,no_observation
+Guntur,Soyabean,0,0,,,no_observation
+Guntur,Spring Onion,0,0,,,no_observation
+Guntur,Sunflower,0,0,,,no_observation
+Guntur,Sunflower Seed,0,0,,,no_observation
+Guntur,Sunhemp,0,0,,,no_observation
+Guntur,Sweet Lime,0,0,,,no_observation
+Guntur,Sweet Potato,0,0,,,no_observation
+Guntur,Tamarind,0,0,,2010-03-29,historical_only
+Guntur,Tamarind Seed,0,0,,,no_observation
+Guntur,Tapioca,0,0,,,no_observation
+Guntur,Taramira,0,0,,,no_observation
+Guntur,Tender Coconut,0,0,,,no_observation
+Guntur,Tinda,0,0,,,no_observation
+Guntur,Tobacco,0,0,,,no_observation
+Guntur,Tomato,0,0,,2009-11-11,historical_only
+Guntur,Tube Flower,0,0,,,no_observation
+Guntur,Turmeric,1,2,2026-12-17,2026-04-17,current
+Guntur,Watermelon,0,0,,,no_observation
+Guntur,Wheat,0,0,,,no_observation
+Kakinada,Ajwain,0,0,,,no_observation
+Kakinada,Amla,0,0,,,no_observation
+Kakinada,Apple,0,0,,,no_observation
+Kakinada,Arecanut,0,0,,2014-06-16,historical_only
+Kakinada,Aster,0,0,,,no_observation
+Kakinada,Bajra,0,0,,2003-11-25,historical_only
+Kakinada,Banana,0,0,,2014-06-16,historical_only
+Kakinada,Barley,0,0,,,no_observation
+Kakinada,Beans,0,0,,2008-09-02,historical_only
+Kakinada,Beetroot,0,0,,,no_observation
+Kakinada,Bengal Gram,0,0,,2011-11-24,historical_only
+Kakinada,Bengal Gram Dal,0,0,,,no_observation
+Kakinada,Betel Leaves,0,0,,,no_observation
+Kakinada,Bhindi,0,0,,2008-11-28,historical_only
+Kakinada,Bitter Gourd,0,0,,2008-11-28,historical_only
+Kakinada,Black Gram,0,0,,2011-11-21,historical_only
+Kakinada,Black Gram Dal,0,0,,,no_observation
+Kakinada,Bottle Gourd,0,0,,2008-11-28,historical_only
+Kakinada,Brinjal,0,0,,2008-11-28,historical_only
+Kakinada,Cabbage,0,0,,2008-11-28,historical_only
+Kakinada,Capsicum,0,0,,,no_observation
+Kakinada,Carrot,0,0,,2008-11-06,historical_only
+Kakinada,Cashew,1,1,2026-12-18,2025-01-23,current
+Kakinada,Cashew Kernel,0,0,,2006-01-30,historical_only
+Kakinada,Castor Seed,0,0,,,no_observation
+Kakinada,Cauliflower,0,0,,2008-11-28,historical_only
+Kakinada,Chow Chow,0,0,,,no_observation
+Kakinada,Cluster Beans,0,0,,2008-11-28,historical_only
+Kakinada,Cocoa,0,0,,,no_observation
+Kakinada,Coconut,0,0,,2012-12-12,historical_only
+Kakinada,Coffee,0,0,,,no_observation
+Kakinada,Colocasia,0,0,,2013-10-01,historical_only
+Kakinada,Copra,0,0,,2011-12-05,historical_only
+Kakinada,Coriander Leaves,0,0,,,no_observation
+Kakinada,Coriander Seed,0,0,,,no_observation
+Kakinada,Cotton,0,0,,2018-02-01,historical_only
+Kakinada,Cotton Lint,0,0,,,no_observation
+Kakinada,Cotton Seed,0,0,,,no_observation
+Kakinada,Cowpea,0,0,,,no_observation
+Kakinada,Cowpea Pods,0,0,,,no_observation
+Kakinada,Cucumber,0,0,,2008-11-28,historical_only
+Kakinada,Cumin,0,0,,,no_observation
+Kakinada,Custard Apple,0,0,,,no_observation
+Kakinada,Dill Seed,0,0,,,no_observation
+Kakinada,Drumstick,0,0,,,no_observation
+Kakinada,Dry Chillies,0,0,,,no_observation
+Kakinada,Dry Ginger,0,0,,2014-06-16,historical_only
+Kakinada,Dry Grapes,0,0,,,no_observation
+Kakinada,Elephant Yam,0,0,,2014-06-16,historical_only
+Kakinada,Fenugreek Leaves,0,0,,,no_observation
+Kakinada,Fenugreek Seed,0,0,,,no_observation
+Kakinada,Field Pea,0,0,,,no_observation
+Kakinada,Fig,0,0,,,no_observation
+Kakinada,Foxtail Millet,0,0,,,no_observation
+Kakinada,Galgal,0,0,,,no_observation
+Kakinada,Garlic,0,0,,,no_observation
+Kakinada,Grapes,0,0,,,no_observation
+Kakinada,Green Chilli,0,0,,2008-11-28,historical_only
+Kakinada,Green Ginger,0,0,,,no_observation
+Kakinada,Green Gram,0,0,,2011-11-05,historical_only
+Kakinada,Green Gram Dal,0,0,,2011-11-24,historical_only
+Kakinada,Green Peas,0,0,,,no_observation
+Kakinada,Groundnut,0,0,,,no_observation
+Kakinada,Groundnut Kernels,0,0,,,no_observation
+Kakinada,Groundnut Pods,0,0,,,no_observation
+Kakinada,Groundnut Split,0,0,,,no_observation
+Kakinada,Guar Seed,0,0,,,no_observation
+Kakinada,Guava,0,0,,,no_observation
+Kakinada,Horse Gram,0,0,,2003-11-25,historical_only
+Kakinada,Indian Beans,0,0,,,no_observation
+Kakinada,Indian Colza,0,0,,,no_observation
+Kakinada,Isabgol,0,0,,,no_observation
+Kakinada,Ivy Gourd,0,0,,2004-01-31,historical_only
+Kakinada,Jack Fruit,0,0,,,no_observation
+Kakinada,Jaggery,0,0,,2018-02-05,historical_only
+Kakinada,Jowar,0,0,,2003-11-25,historical_only
+Kakinada,Jute,0,0,,,no_observation
+Kakinada,Jute Seed,0,0,,,no_observation
+Kakinada,Kabuli Chana,0,0,,,no_observation
+Kakinada,Kakada,0,0,,,no_observation
+Kakinada,Kanakambaram,0,0,,,no_observation
+Kakinada,Kinnow,0,0,,,no_observation
+Kakinada,Leafy Vegetables,0,0,,2008-08-02,historical_only
+Kakinada,Lemon,0,0,,,no_observation
+Kakinada,Lentil,0,0,,,no_observation
+Kakinada,Lime,0,0,,2014-06-16,historical_only
+Kakinada,Linseed,0,0,,,no_observation
+Kakinada,Long Melon,0,0,,,no_observation
+Kakinada,Mace,0,0,,,no_observation
+Kakinada,Mahua,0,0,,,no_observation
+Kakinada,Maize,0,0,,2011-12-01,historical_only
+Kakinada,Mango,0,0,,,no_observation
+Kakinada,Marigold,0,0,,,no_observation
+Kakinada,Masur Dal,0,0,,2003-11-25,historical_only
+Kakinada,Millets,0,0,,,no_observation
+Kakinada,Moth Dal,0,0,,,no_observation
+Kakinada,Muskmelon,0,0,,,no_observation
+Kakinada,Mustard,0,0,,,no_observation
+Kakinada,Myrobalan,0,0,,,no_observation
+Kakinada,Neem Seed,0,0,,,no_observation
+Kakinada,Niger Seed,0,0,,,no_observation
+Kakinada,Nutmeg,0,0,,,no_observation
+Kakinada,Onion,0,0,,2008-11-28,historical_only
+Kakinada,Orange,0,0,,,no_observation
+Kakinada,Paddy,7,9,2026-12-18,2026-04-20,current
+Kakinada,Paddy (Fine),1,1,2026-12-18,2025-03-10,current
+Kakinada,Papaya,0,0,,2013-04-07,historical_only
+Kakinada,Pear,0,0,,,no_observation
+Kakinada,Pineapple,0,0,,2013-10-01,historical_only
+Kakinada,Pointed Gourd,0,0,,,no_observation
+Kakinada,Pomegranate,0,0,,,no_observation
+Kakinada,Potato,0,0,,2008-11-28,historical_only
+Kakinada,Pumpkin,0,0,,2006-05-07,historical_only
+Kakinada,Radish,0,0,,,no_observation
+Kakinada,Ragi,0,0,,2003-11-25,historical_only
+Kakinada,Raw Banana,0,0,,,no_observation
+Kakinada,Raw Turmeric,0,0,,,no_observation
+Kakinada,Red Chilli,0,0,,,no_observation
+Kakinada,Red Gram,0,0,,2016-01-13,historical_only
+Kakinada,Red Gram Dal,0,0,,,no_observation
+Kakinada,Rice,0,0,,2012-07-20,historical_only
+Kakinada,Ridge Gourd,0,0,,2008-11-28,historical_only
+Kakinada,Safflower,0,0,,,no_observation
+Kakinada,Sapota,0,0,,,no_observation
+Kakinada,Sesame,0,0,,2024-09-23,historical_only
+Kakinada,Snake Gourd,0,0,,,no_observation
+Kakinada,Soapnut,0,0,,,no_observation
+Kakinada,Soyabean,0,0,,,no_observation
+Kakinada,Spring Onion,0,0,,,no_observation
+Kakinada,Sunflower,0,0,,,no_observation
+Kakinada,Sunflower Seed,0,0,,,no_observation
+Kakinada,Sunhemp,0,0,,,no_observation
+Kakinada,Sweet Lime,0,0,,,no_observation
+Kakinada,Sweet Potato,0,0,,,no_observation
+Kakinada,Tamarind,0,0,,,no_observation
+Kakinada,Tamarind Seed,0,0,,,no_observation
+Kakinada,Tapioca,0,0,,2014-06-16,historical_only
+Kakinada,Taramira,0,0,,,no_observation
+Kakinada,Tender Coconut,0,0,,,no_observation
+Kakinada,Tinda,0,0,,,no_observation
+Kakinada,Tobacco,0,0,,,no_observation
+Kakinada,Tomato,0,0,,2008-11-28,historical_only
+Kakinada,Tube Flower,0,0,,,no_observation
+Kakinada,Turmeric,0,0,,,no_observation
+Kakinada,Watermelon,0,0,,,no_observation
+Kakinada,Wheat,0,0,,,no_observation
+Krishna,Ajwain,0,0,,,no_observation
+Krishna,Amla,0,0,,,no_observation
+Krishna,Apple,0,0,,,no_observation
+Krishna,Arecanut,0,0,,,no_observation
+Krishna,Aster,0,0,,,no_observation
+Krishna,Bajra,0,0,,2015-10-27,historical_only
+Krishna,Banana,0,0,,,no_observation
+Krishna,Barley,0,0,,,no_observation
+Krishna,Beans,0,0,,2010-03-30,historical_only
+Krishna,Beetroot,0,0,,,no_observation
+Krishna,Bengal Gram,0,1,2026-07-29,2015-11-21,live_older
+Krishna,Bengal Gram Dal,0,0,,,no_observation
+Krishna,Betel Leaves,0,0,,,no_observation
+Krishna,Bhindi,0,0,,2015-11-21,historical_only
+Krishna,Bitter Gourd,0,0,,2010-03-30,historical_only
+Krishna,Black Gram,5,6,2026-12-18,2018-02-26,current
+Krishna,Black Gram Dal,3,3,2026-12-18,2015-08-22,current
+Krishna,Bottle Gourd,0,0,,2010-03-30,historical_only
+Krishna,Brinjal,0,0,,2010-03-30,historical_only
+Krishna,Cabbage,0,0,,2015-11-21,historical_only
+Krishna,Capsicum,0,0,,,no_observation
+Krishna,Carrot,0,0,,2015-11-21,historical_only
+Krishna,Cashew,0,0,,,no_observation
+Krishna,Cashew Kernel,0,0,,,no_observation
+Krishna,Castor Seed,0,0,,,no_observation
+Krishna,Cauliflower,0,0,,2009-02-25,historical_only
+Krishna,Chow Chow,0,0,,,no_observation
+Krishna,Cluster Beans,0,0,,2010-03-30,historical_only
+Krishna,Cocoa,0,0,,,no_observation
+Krishna,Coconut,0,0,,,no_observation
+Krishna,Coffee,0,0,,,no_observation
+Krishna,Colocasia,0,0,,,no_observation
+Krishna,Copra,0,0,,,no_observation
+Krishna,Coriander Leaves,0,0,,,no_observation
+Krishna,Coriander Seed,0,0,,,no_observation
+Krishna,Cotton,0,0,,2007-03-14,historical_only
+Krishna,Cotton Lint,0,0,,,no_observation
+Krishna,Cotton Seed,0,0,,,no_observation
+Krishna,Cowpea,0,0,,,no_observation
+Krishna,Cowpea Pods,0,0,,,no_observation
+Krishna,Cucumber,0,0,,2010-03-30,historical_only
+Krishna,Cumin,0,0,,,no_observation
+Krishna,Custard Apple,0,0,,,no_observation
+Krishna,Dill Seed,0,0,,,no_observation
+Krishna,Drumstick,0,0,,,no_observation
+Krishna,Dry Chillies,0,0,,,no_observation
+Krishna,Dry Ginger,0,0,,,no_observation
+Krishna,Dry Grapes,0,0,,,no_observation
+Krishna,Elephant Yam,0,0,,2010-03-10,historical_only
+Krishna,Fenugreek Leaves,0,0,,,no_observation
+Krishna,Fenugreek Seed,0,0,,,no_observation
+Krishna,Field Pea,0,0,,,no_observation
+Krishna,Fig,0,0,,,no_observation
+Krishna,Foxtail Millet,0,0,,,no_observation
+Krishna,Galgal,0,0,,,no_observation
+Krishna,Garlic,0,0,,,no_observation
+Krishna,Grapes,0,0,,,no_observation
+Krishna,Green Chilli,0,0,,2015-11-21,historical_only
+Krishna,Green Ginger,0,0,,,no_observation
+Krishna,Green Gram,0,1,2026-12-01,2017-10-24,live_older
+Krishna,Green Gram Dal,0,0,,2016-07-06,historical_only
+Krishna,Green Peas,0,0,,,no_observation
+Krishna,Groundnut,0,0,,2012-04-03,historical_only
+Krishna,Groundnut Kernels,0,0,,,no_observation
+Krishna,Groundnut Pods,0,0,,,no_observation
+Krishna,Groundnut Split,0,0,,,no_observation
+Krishna,Guar Seed,0,0,,,no_observation
+Krishna,Guava,0,0,,2013-11-28,historical_only
+Krishna,Horse Gram,0,0,,2003-11-25,historical_only
+Krishna,Indian Beans,0,0,,,no_observation
+Krishna,Indian Colza,0,0,,,no_observation
+Krishna,Isabgol,0,0,,,no_observation
+Krishna,Ivy Gourd,0,0,,2004-03-01,historical_only
+Krishna,Jack Fruit,0,0,,,no_observation
+Krishna,Jaggery,0,0,,,no_observation
+Krishna,Jowar,0,0,,2016-09-03,historical_only
+Krishna,Jute,0,0,,,no_observation
+Krishna,Jute Seed,0,0,,,no_observation
+Krishna,Kabuli Chana,0,0,,,no_observation
+Krishna,Kakada,0,0,,,no_observation
+Krishna,Kanakambaram,0,0,,,no_observation
+Krishna,Kinnow,0,0,,,no_observation
+Krishna,Leafy Vegetables,0,0,,2010-03-30,historical_only
+Krishna,Lemon,0,0,,2007-10-04,historical_only
+Krishna,Lentil,0,0,,,no_observation
+Krishna,Lime,0,0,,,no_observation
+Krishna,Linseed,0,0,,,no_observation
+Krishna,Long Melon,0,0,,,no_observation
+Krishna,Mace,0,0,,,no_observation
+Krishna,Mahua,0,0,,,no_observation
+Krishna,Maize,1,1,2026-12-17,2016-11-22,current
+Krishna,Mango,0,0,,2013-06-21,historical_only
+Krishna,Marigold,0,0,,,no_observation
+Krishna,Masur Dal,0,0,,2003-11-25,historical_only
+Krishna,Millets,0,0,,,no_observation
+Krishna,Moth Dal,0,0,,,no_observation
+Krishna,Muskmelon,0,0,,,no_observation
+Krishna,Mustard,0,0,,,no_observation
+Krishna,Myrobalan,0,0,,,no_observation
+Krishna,Neem Seed,0,0,,,no_observation
+Krishna,Niger Seed,0,0,,,no_observation
+Krishna,Nutmeg,0,0,,,no_observation
+Krishna,Onion,0,0,,2010-03-30,historical_only
+Krishna,Orange,0,0,,,no_observation
+Krishna,Paddy,6,13,2026-12-18,2026-02-27,current
+Krishna,Paddy (Fine),3,3,2026-12-18,,current
+Krishna,Papaya,0,0,,,no_observation
+Krishna,Pear,0,0,,,no_observation
+Krishna,Pineapple,0,0,,,no_observation
+Krishna,Pointed Gourd,0,0,,,no_observation
+Krishna,Pomegranate,0,0,,,no_observation
+Krishna,Potato,0,0,,2015-11-21,historical_only
+Krishna,Pumpkin,0,0,,,no_observation
+Krishna,Radish,0,0,,,no_observation
+Krishna,Ragi,0,0,,2003-11-25,historical_only
+Krishna,Raw Banana,0,0,,,no_observation
+Krishna,Raw Turmeric,0,0,,,no_observation
+Krishna,Red Chilli,0,0,,2012-07-17,historical_only
+Krishna,Red Gram,0,0,,2007-03-14,historical_only
+Krishna,Red Gram Dal,0,0,,,no_observation
+Krishna,Rice,1,1,2026-12-18,2018-01-02,current
+Krishna,Ridge Gourd,0,0,,2015-11-21,historical_only
+Krishna,Safflower,0,0,,,no_observation
+Krishna,Sapota,0,0,,,no_observation
+Krishna,Sesame,0,0,,,no_observation
+Krishna,Snake Gourd,0,0,,2012-10-31,historical_only
+Krishna,Soapnut,0,0,,,no_observation
+Krishna,Soyabean,0,0,,,no_observation
+Krishna,Spring Onion,0,0,,,no_observation
+Krishna,Sunflower,0,0,,,no_observation
+Krishna,Sunflower Seed,0,0,,,no_observation
+Krishna,Sunhemp,0,0,,,no_observation
+Krishna,Sweet Lime,0,0,,2012-09-17,historical_only
+Krishna,Sweet Potato,0,0,,,no_observation
+Krishna,Tamarind,0,0,,,no_observation
+Krishna,Tamarind Seed,0,0,,,no_observation
+Krishna,Tapioca,0,0,,,no_observation
+Krishna,Taramira,0,0,,,no_observation
+Krishna,Tender Coconut,0,0,,,no_observation
+Krishna,Tinda,0,0,,,no_observation
+Krishna,Tobacco,0,0,,,no_observation
+Krishna,Tomato,0,0,,2015-11-21,historical_only
+Krishna,Tube Flower,0,0,,,no_observation
+Krishna,Turmeric,0,0,,2014-11-21,historical_only
+Krishna,Watermelon,0,0,,,no_observation
+Krishna,Wheat,0,0,,,no_observation
+Kurnool,Ajwain,0,2,2026-09-18,2026-04-20,live_older
+Kurnool,Amla,0,0,,,no_observation
+Kurnool,Apple,0,0,,,no_observation
+Kurnool,Arecanut,0,0,,,no_observation
+Kurnool,Aster,0,0,,,no_observation
+Kurnool,Bajra,1,2,2026-12-16,2026-04-20,current
+Kurnool,Banana,0,0,,2013-05-04,historical_only
+Kurnool,Barley,0,0,,,no_observation
+Kurnool,Beans,0,0,,2015-11-07,historical_only
+Kurnool,Beetroot,0,0,,2022-01-28,historical_only
+Kurnool,Bengal Gram,1,3,2026-12-18,2026-04-20,current
+Kurnool,Bengal Gram Dal,0,1,2026-04-09,2026-03-04,live_older
+Kurnool,Betel Leaves,0,0,,,no_observation
+Kurnool,Bhindi,0,0,,2022-01-28,historical_only
+Kurnool,Bitter Gourd,0,0,,2022-01-28,historical_only
+Kurnool,Black Gram,1,2,2026-12-18,2026-04-16,current
+Kurnool,Black Gram Dal,0,0,,,no_observation
+Kurnool,Bottle Gourd,0,0,,2022-01-28,historical_only
+Kurnool,Brinjal,0,0,,2015-11-11,historical_only
+Kurnool,Cabbage,0,0,,2022-01-28,historical_only
+Kurnool,Capsicum,0,0,,,no_observation
+Kurnool,Carrot,0,0,,2015-11-11,historical_only
+Kurnool,Cashew,0,0,,,no_observation
+Kurnool,Cashew Kernel,0,0,,,no_observation
+Kurnool,Castor Seed,3,6,2026-12-18,2026-03-02,current
+Kurnool,Cauliflower,0,0,,2015-11-11,historical_only
+Kurnool,Chow Chow,0,0,,,no_observation
+Kurnool,Cluster Beans,0,0,,2015-11-07,historical_only
+Kurnool,Cocoa,0,0,,,no_observation
+Kurnool,Coconut,0,0,,2013-01-18,historical_only
+Kurnool,Coffee,0,0,,,no_observation
+Kurnool,Colocasia,0,0,,,no_observation
+Kurnool,Copra,0,0,,2012-03-29,historical_only
+Kurnool,Coriander Leaves,0,0,,2009-10-10,historical_only
+Kurnool,Coriander Seed,0,0,,,no_observation
+Kurnool,Cotton,3,4,2026-12-18,2026-04-18,current
+Kurnool,Cotton Lint,0,0,,2010-04-09,historical_only
+Kurnool,Cotton Seed,0,0,,2017-09-18,historical_only
+Kurnool,Cowpea,0,0,,2012-10-13,historical_only
+Kurnool,Cowpea Pods,0,0,,,no_observation
+Kurnool,Cucumber,0,0,,2015-11-07,historical_only
+Kurnool,Cumin,0,0,,,no_observation
+Kurnool,Custard Apple,0,0,,,no_observation
+Kurnool,Dill Seed,0,0,,,no_observation
+Kurnool,Drumstick,0,0,,2015-11-07,historical_only
+Kurnool,Dry Chillies,1,2,2026-12-18,2026-04-20,current
+Kurnool,Dry Ginger,0,0,,2014-03-13,historical_only
+Kurnool,Dry Grapes,0,0,,2008-03-17,historical_only
+Kurnool,Elephant Yam,0,0,,2009-06-17,historical_only
+Kurnool,Fenugreek Leaves,0,0,,,no_observation
+Kurnool,Fenugreek Seed,0,0,,,no_observation
+Kurnool,Field Pea,0,0,,2008-12-12,historical_only
+Kurnool,Fig,0,0,,,no_observation
+Kurnool,Foxtail Millet,1,2,2026-12-18,2026-04-06,current
+Kurnool,Galgal,0,0,,,no_observation
+Kurnool,Garlic,0,0,,,no_observation
+Kurnool,Grapes,0,0,,,no_observation
+Kurnool,Green Chilli,0,0,,2015-11-11,historical_only
+Kurnool,Green Ginger,0,0,,2012-02-18,historical_only
+Kurnool,Green Gram,0,0,,2012-08-06,historical_only
+Kurnool,Green Gram Dal,0,0,,,no_observation
+Kurnool,Green Peas,0,0,,,no_observation
+Kurnool,Groundnut,3,8,2026-12-18,2026-04-18,current
+Kurnool,Groundnut Kernels,0,1,2026-06-01,2012-04-17,live_older
+Kurnool,Groundnut Pods,0,0,,2013-02-04,historical_only
+Kurnool,Groundnut Split,0,0,,2016-01-14,historical_only
+Kurnool,Guar Seed,0,0,,,no_observation
+Kurnool,Guava,0,0,,,no_observation
+Kurnool,Horse Gram,0,0,,2013-09-18,historical_only
+Kurnool,Indian Beans,0,0,,,no_observation
+Kurnool,Indian Colza,0,0,,,no_observation
+Kurnool,Isabgol,0,0,,,no_observation
+Kurnool,Ivy Gourd,0,0,,2004-03-01,historical_only
+Kurnool,Jack Fruit,0,0,,,no_observation
+Kurnool,Jaggery,0,0,,2012-03-04,historical_only
+Kurnool,Jowar,1,1,2026-12-18,2024-05-29,current
+Kurnool,Jute,0,0,,,no_observation
+Kurnool,Jute Seed,0,0,,,no_observation
+Kurnool,Kabuli Chana,0,0,,,no_observation
+Kurnool,Kakada,0,0,,,no_observation
+Kurnool,Kanakambaram,0,0,,,no_observation
+Kurnool,Kinnow,0,0,,,no_observation
+Kurnool,Leafy Vegetables,0,0,,2015-11-07,historical_only
+Kurnool,Lemon,0,0,,2008-01-18,historical_only
+Kurnool,Lentil,0,0,,,no_observation
+Kurnool,Lime,0,0,,,no_observation
+Kurnool,Linseed,0,0,,,no_observation
+Kurnool,Long Melon,0,0,,2008-04-25,historical_only
+Kurnool,Mace,0,0,,,no_observation
+Kurnool,Mahua,0,0,,,no_observation
+Kurnool,Maize,1,5,2026-12-18,2026-04-18,current
+Kurnool,Mango,0,0,,2013-04-16,historical_only
+Kurnool,Marigold,0,0,,,no_observation
+Kurnool,Masur Dal,0,0,,2003-11-25,historical_only
+Kurnool,Millets,0,0,,,no_observation
+Kurnool,Moth Dal,0,0,,,no_observation
+Kurnool,Muskmelon,0,0,,,no_observation
+Kurnool,Mustard,0,0,,2013-05-03,historical_only
+Kurnool,Myrobalan,0,0,,,no_observation
+Kurnool,Neem Seed,0,0,,,no_observation
+Kurnool,Niger Seed,0,0,,,no_observation
+Kurnool,Nutmeg,0,0,,,no_observation
+Kurnool,Onion,1,2,2026-12-18,2026-04-10,current
+Kurnool,Orange,0,0,,2017-10-26,historical_only
+Kurnool,Paddy,0,0,,2025-05-14,historical_only
+Kurnool,Paddy (Fine),0,0,,,no_observation
+Kurnool,Papaya,0,0,,2013-07-05,historical_only
+Kurnool,Pear,0,0,,,no_observation
+Kurnool,Pineapple,0,0,,,no_observation
+Kurnool,Pointed Gourd,0,0,,,no_observation
+Kurnool,Pomegranate,0,0,,2012-04-15,historical_only
+Kurnool,Potato,0,0,,2015-11-11,historical_only
+Kurnool,Pumpkin,0,0,,2012-11-07,historical_only
+Kurnool,Radish,0,0,,,no_observation
+Kurnool,Ragi,0,0,,2014-11-16,historical_only
+Kurnool,Raw Banana,0,0,,2009-02-09,historical_only
+Kurnool,Raw Turmeric,0,0,,,no_observation
+Kurnool,Red Chilli,0,0,,2005-04-16,historical_only
+Kurnool,Red Gram,1,5,2026-12-18,2026-04-10,current
+Kurnool,Red Gram Dal,0,0,,,no_observation
+Kurnool,Rice,0,1,2026-07-23,2013-01-27,live_older
+Kurnool,Ridge Gourd,0,0,,2010-01-05,historical_only
+Kurnool,Safflower,0,0,,2015-08-18,historical_only
+Kurnool,Sapota,0,0,,,no_observation
+Kurnool,Sesame,0,0,,,no_observation
+Kurnool,Snake Gourd,0,0,,2015-11-07,historical_only
+Kurnool,Soapnut,0,0,,2013-06-04,historical_only
+Kurnool,Soyabean,0,2,2026-11-24,2026-03-25,live_older
+Kurnool,Spring Onion,0,0,,,no_observation
+Kurnool,Sunflower,2,4,2026-12-18,2026-04-04,current
+Kurnool,Sunflower Seed,0,2,2026-04-13,2026-03-26,live_older
+Kurnool,Sunhemp,0,0,,,no_observation
+Kurnool,Sweet Lime,0,0,,2013-08-15,historical_only
+Kurnool,Sweet Potato,0,0,,2008-11-24,historical_only
+Kurnool,Tamarind,0,0,,2013-04-16,historical_only
+Kurnool,Tamarind Seed,0,0,,2012-01-31,historical_only
+Kurnool,Tapioca,0,0,,,no_observation
+Kurnool,Taramira,0,0,,,no_observation
+Kurnool,Tender Coconut,0,0,,,no_observation
+Kurnool,Tinda,0,0,,,no_observation
+Kurnool,Tobacco,0,0,,,no_observation
+Kurnool,Tomato,1,2,2026-12-18,2026-02-01,current
+Kurnool,Tube Flower,0,0,,,no_observation
+Kurnool,Turmeric,0,0,,2013-06-25,historical_only
+Kurnool,Watermelon,0,0,,,no_observation
+Kurnool,Wheat,0,0,,,no_observation
+Markapuram,Ajwain,0,0,,,no_observation
+Markapuram,Amla,0,0,,,no_observation
+Markapuram,Apple,0,0,,,no_observation
+Markapuram,Arecanut,0,0,,,no_observation
+Markapuram,Aster,0,0,,,no_observation
+Markapuram,Bajra,0,0,,2018-02-01,historical_only
+Markapuram,Banana,0,0,,,no_observation
+Markapuram,Barley,0,0,,,no_observation
+Markapuram,Beans,0,0,,,no_observation
+Markapuram,Beetroot,0,0,,,no_observation
+Markapuram,Bengal Gram,2,3,2026-12-18,2018-01-03,current
+Markapuram,Bengal Gram Dal,0,1,2026-08-07,2016-11-28,live_older
+Markapuram,Betel Leaves,0,0,,,no_observation
+Markapuram,Bhindi,0,0,,,no_observation
+Markapuram,Bitter Gourd,0,0,,,no_observation
+Markapuram,Black Gram,0,0,,2016-03-16,historical_only
+Markapuram,Black Gram Dal,0,0,,,no_observation
+Markapuram,Bottle Gourd,0,0,,,no_observation
+Markapuram,Brinjal,0,0,,,no_observation
+Markapuram,Cabbage,0,0,,,no_observation
+Markapuram,Capsicum,0,0,,,no_observation
+Markapuram,Carrot,0,0,,,no_observation
+Markapuram,Cashew,0,0,,2016-02-23,historical_only
+Markapuram,Cashew Kernel,0,0,,,no_observation
+Markapuram,Castor Seed,0,0,,2008-06-17,historical_only
+Markapuram,Cauliflower,0,0,,,no_observation
+Markapuram,Chow Chow,0,0,,,no_observation
+Markapuram,Cluster Beans,0,0,,,no_observation
+Markapuram,Cocoa,0,0,,,no_observation
+Markapuram,Coconut,0,0,,2012-10-25,historical_only
+Markapuram,Coffee,0,0,,,no_observation
+Markapuram,Colocasia,0,0,,,no_observation
+Markapuram,Copra,0,0,,2012-10-16,historical_only
+Markapuram,Coriander Leaves,0,0,,,no_observation
+Markapuram,Coriander Seed,0,0,,2006-07-23,historical_only
+Markapuram,Cotton,3,3,2026-12-18,2015-09-26,current
+Markapuram,Cotton Lint,0,0,,,no_observation
+Markapuram,Cotton Seed,0,0,,,no_observation
+Markapuram,Cowpea,0,0,,,no_observation
+Markapuram,Cowpea Pods,0,0,,,no_observation
+Markapuram,Cucumber,0,0,,,no_observation
+Markapuram,Cumin,0,0,,,no_observation
+Markapuram,Custard Apple,0,0,,,no_observation
+Markapuram,Dill Seed,0,0,,,no_observation
+Markapuram,Drumstick,0,0,,,no_observation
+Markapuram,Dry Chillies,0,0,,,no_observation
+Markapuram,Dry Ginger,0,0,,,no_observation
+Markapuram,Dry Grapes,0,0,,,no_observation
+Markapuram,Elephant Yam,0,0,,,no_observation
+Markapuram,Fenugreek Leaves,0,0,,,no_observation
+Markapuram,Fenugreek Seed,0,0,,,no_observation
+Markapuram,Field Pea,0,0,,,no_observation
+Markapuram,Fig,0,0,,,no_observation
+Markapuram,Foxtail Millet,0,0,,,no_observation
+Markapuram,Galgal,0,0,,,no_observation
+Markapuram,Garlic,0,0,,,no_observation
+Markapuram,Grapes,0,0,,,no_observation
+Markapuram,Green Chilli,0,0,,,no_observation
+Markapuram,Green Ginger,0,0,,,no_observation
+Markapuram,Green Gram,0,0,,2015-08-17,historical_only
+Markapuram,Green Gram Dal,0,0,,2006-05-28,historical_only
+Markapuram,Green Peas,0,0,,,no_observation
+Markapuram,Groundnut,0,0,,,no_observation
+Markapuram,Groundnut Kernels,0,0,,2003-11-27,historical_only
+Markapuram,Groundnut Pods,0,0,,,no_observation
+Markapuram,Groundnut Split,0,0,,,no_observation
+Markapuram,Guar Seed,0,0,,,no_observation
+Markapuram,Guava,0,0,,,no_observation
+Markapuram,Horse Gram,0,0,,,no_observation
+Markapuram,Indian Beans,0,0,,,no_observation
+Markapuram,Indian Colza,0,0,,,no_observation
+Markapuram,Isabgol,0,0,,,no_observation
+Markapuram,Ivy Gourd,0,0,,,no_observation
+Markapuram,Jack Fruit,0,0,,,no_observation
+Markapuram,Jaggery,0,0,,,no_observation
+Markapuram,Jowar,0,0,,2015-08-24,historical_only
+Markapuram,Jute,0,0,,,no_observation
+Markapuram,Jute Seed,0,0,,,no_observation
+Markapuram,Kabuli Chana,0,0,,,no_observation
+Markapuram,Kakada,0,0,,,no_observation
+Markapuram,Kanakambaram,0,0,,,no_observation
+Markapuram,Kinnow,0,0,,,no_observation
+Markapuram,Leafy Vegetables,0,0,,,no_observation
+Markapuram,Lemon,0,0,,2007-07-27,historical_only
+Markapuram,Lentil,0,0,,,no_observation
+Markapuram,Lime,0,0,,2008-07-05,historical_only
+Markapuram,Linseed,0,0,,,no_observation
+Markapuram,Long Melon,0,0,,,no_observation
+Markapuram,Mace,0,0,,,no_observation
+Markapuram,Mahua,0,0,,,no_observation
+Markapuram,Maize,0,0,,2015-07-08,historical_only
+Markapuram,Mango,0,0,,,no_observation
+Markapuram,Marigold,0,0,,,no_observation
+Markapuram,Masur Dal,0,0,,,no_observation
+Markapuram,Millets,0,0,,,no_observation
+Markapuram,Moth Dal,0,0,,,no_observation
+Markapuram,Muskmelon,0,0,,,no_observation
+Markapuram,Mustard,0,0,,,no_observation
+Markapuram,Myrobalan,0,0,,,no_observation
+Markapuram,Neem Seed,0,0,,,no_observation
+Markapuram,Niger Seed,0,0,,,no_observation
+Markapuram,Nutmeg,0,0,,,no_observation
+Markapuram,Onion,0,0,,,no_observation
+Markapuram,Orange,0,0,,,no_observation
+Markapuram,Paddy,0,0,,2016-07-23,historical_only
+Markapuram,Paddy (Fine),0,0,,,no_observation
+Markapuram,Papaya,0,0,,,no_observation
+Markapuram,Pear,0,0,,,no_observation
+Markapuram,Pineapple,0,0,,,no_observation
+Markapuram,Pointed Gourd,0,0,,,no_observation
+Markapuram,Pomegranate,0,0,,,no_observation
+Markapuram,Potato,0,0,,,no_observation
+Markapuram,Pumpkin,0,0,,,no_observation
+Markapuram,Radish,0,0,,,no_observation
+Markapuram,Ragi,0,0,,2017-11-28,historical_only
+Markapuram,Raw Banana,0,0,,2016-04-06,historical_only
+Markapuram,Raw Turmeric,0,0,,,no_observation
+Markapuram,Red Chilli,0,0,,,no_observation
+Markapuram,Red Gram,2,4,2026-12-18,2018-02-01,current
+Markapuram,Red Gram Dal,0,0,,,no_observation
+Markapuram,Rice,0,0,,2017-09-29,historical_only
+Markapuram,Ridge Gourd,0,0,,,no_observation
+Markapuram,Safflower,0,0,,2007-03-02,historical_only
+Markapuram,Sapota,0,0,,,no_observation
+Markapuram,Sesame,0,0,,,no_observation
+Markapuram,Snake Gourd,0,0,,,no_observation
+Markapuram,Soapnut,0,0,,,no_observation
+Markapuram,Soyabean,0,0,,,no_observation
+Markapuram,Spring Onion,0,0,,,no_observation
+Markapuram,Sunflower,0,0,,2009-08-06,historical_only
+Markapuram,Sunflower Seed,0,0,,2006-04-29,historical_only
+Markapuram,Sunhemp,0,0,,2006-03-10,historical_only
+Markapuram,Sweet Lime,0,0,,2007-12-21,historical_only
+Markapuram,Sweet Potato,0,0,,,no_observation
+Markapuram,Tamarind,0,0,,,no_observation
+Markapuram,Tamarind Seed,0,0,,,no_observation
+Markapuram,Tapioca,0,0,,,no_observation
+Markapuram,Taramira,0,0,,,no_observation
+Markapuram,Tender Coconut,0,0,,,no_observation
+Markapuram,Tinda,0,0,,,no_observation
+Markapuram,Tobacco,0,0,,,no_observation
+Markapuram,Tomato,0,0,,,no_observation
+Markapuram,Tube Flower,0,0,,,no_observation
+Markapuram,Turmeric,0,0,,,no_observation
+Markapuram,Watermelon,0,0,,,no_observation
+Markapuram,Wheat,0,0,,,no_observation
+Nandyal,Ajwain,0,0,,,no_observation
+Nandyal,Amla,0,0,,,no_observation
+Nandyal,Apple,0,0,,2013-07-29,historical_only
+Nandyal,Arecanut,0,0,,,no_observation
+Nandyal,Aster,0,0,,2013-07-19,historical_only
+Nandyal,Bajra,0,0,,2016-02-10,historical_only
+Nandyal,Banana,0,0,,2015-12-03,historical_only
+Nandyal,Barley,0,0,,,no_observation
+Nandyal,Beans,0,0,,2009-09-12,historical_only
+Nandyal,Beetroot,0,0,,2009-09-12,historical_only
+Nandyal,Bengal Gram,1,4,2026-12-18,2025-12-31,current
+Nandyal,Bengal Gram Dal,0,0,,,no_observation
+Nandyal,Betel Leaves,0,0,,2005-10-04,historical_only
+Nandyal,Bhindi,0,0,,2009-09-12,historical_only
+Nandyal,Bitter Gourd,0,0,,2009-09-12,historical_only
+Nandyal,Black Gram,0,1,2025-09-25,2025-09-25,live_older
+Nandyal,Black Gram Dal,0,1,2026-07-23,2025-12-31,live_older
+Nandyal,Bottle Gourd,0,0,,2009-09-12,historical_only
+Nandyal,Brinjal,0,0,,2009-09-12,historical_only
+Nandyal,Cabbage,0,0,,2009-09-12,historical_only
+Nandyal,Capsicum,0,0,,2014-07-05,historical_only
+Nandyal,Carrot,0,0,,2009-09-12,historical_only
+Nandyal,Cashew,0,0,,,no_observation
+Nandyal,Cashew Kernel,0,0,,,no_observation
+Nandyal,Castor Seed,0,0,,2016-02-07,historical_only
+Nandyal,Cauliflower,0,0,,2009-09-12,historical_only
+Nandyal,Chow Chow,0,0,,,no_observation
+Nandyal,Cluster Beans,0,0,,2009-09-12,historical_only
+Nandyal,Cocoa,0,0,,,no_observation
+Nandyal,Coconut,0,0,,2013-05-24,historical_only
+Nandyal,Coffee,0,0,,,no_observation
+Nandyal,Colocasia,0,0,,,no_observation
+Nandyal,Copra,0,0,,,no_observation
+Nandyal,Coriander Leaves,0,0,,2015-10-19,historical_only
+Nandyal,Coriander Seed,0,0,,,no_observation
+Nandyal,Cotton,0,0,,2025-04-03,historical_only
+Nandyal,Cotton Lint,0,0,,,no_observation
+Nandyal,Cotton Seed,0,0,,2006-09-04,historical_only
+Nandyal,Cowpea,0,0,,,no_observation
+Nandyal,Cowpea Pods,0,0,,,no_observation
+Nandyal,Cucumber,0,0,,2009-09-12,historical_only
+Nandyal,Cumin,0,0,,,no_observation
+Nandyal,Custard Apple,0,0,,,no_observation
+Nandyal,Dill Seed,0,0,,,no_observation
+Nandyal,Drumstick,0,0,,,no_observation
+Nandyal,Dry Chillies,0,0,,2013-05-16,historical_only
+Nandyal,Dry Ginger,0,0,,2013-03-15,historical_only
+Nandyal,Dry Grapes,0,0,,,no_observation
+Nandyal,Elephant Yam,0,0,,,no_observation
+Nandyal,Fenugreek Leaves,0,0,,,no_observation
+Nandyal,Fenugreek Seed,0,0,,,no_observation
+Nandyal,Field Pea,0,0,,,no_observation
+Nandyal,Fig,0,0,,,no_observation
+Nandyal,Foxtail Millet,0,0,,,no_observation
+Nandyal,Galgal,0,0,,,no_observation
+Nandyal,Garlic,0,0,,,no_observation
+Nandyal,Grapes,0,0,,,no_observation
+Nandyal,Green Chilli,0,0,,2009-09-12,historical_only
+Nandyal,Green Ginger,0,0,,2013-02-23,historical_only
+Nandyal,Green Gram,0,0,,2015-09-10,historical_only
+Nandyal,Green Gram Dal,0,0,,2003-11-27,historical_only
+Nandyal,Green Peas,0,0,,,no_observation
+Nandyal,Groundnut,0,1,2026-11-28,2018-09-14,live_older
+Nandyal,Groundnut Kernels,1,1,2026-12-18,2014-08-08,current
+Nandyal,Groundnut Pods,0,0,,2015-03-10,historical_only
+Nandyal,Groundnut Split,0,0,,,no_observation
+Nandyal,Guar Seed,0,0,,2010-10-24,historical_only
+Nandyal,Guava,0,0,,,no_observation
+Nandyal,Horse Gram,0,0,,2003-11-25,historical_only
+Nandyal,Indian Beans,0,0,,,no_observation
+Nandyal,Indian Colza,0,0,,,no_observation
+Nandyal,Isabgol,0,0,,,no_observation
+Nandyal,Ivy Gourd,0,0,,2004-02-03,historical_only
+Nandyal,Jack Fruit,0,0,,,no_observation
+Nandyal,Jaggery,0,0,,2013-07-06,historical_only
+Nandyal,Jowar,2,4,2026-12-18,2026-01-31,current
+Nandyal,Jute,0,0,,,no_observation
+Nandyal,Jute Seed,0,0,,,no_observation
+Nandyal,Kabuli Chana,0,0,,,no_observation
+Nandyal,Kakada,0,0,,,no_observation
+Nandyal,Kanakambaram,0,0,,,no_observation
+Nandyal,Kinnow,0,0,,,no_observation
+Nandyal,Leafy Vegetables,0,0,,,no_observation
+Nandyal,Lemon,0,0,,,no_observation
+Nandyal,Lentil,0,0,,,no_observation
+Nandyal,Lime,0,0,,,no_observation
+Nandyal,Linseed,0,0,,,no_observation
+Nandyal,Long Melon,0,0,,,no_observation
+Nandyal,Mace,0,0,,,no_observation
+Nandyal,Mahua,0,0,,,no_observation
+Nandyal,Maize,5,7,2026-12-18,2026-02-02,current
+Nandyal,Mango,0,0,,2015-05-18,historical_only
+Nandyal,Marigold,0,0,,,no_observation
+Nandyal,Masur Dal,0,0,,2003-11-25,historical_only
+Nandyal,Millets,0,0,,2015-12-01,historical_only
+Nandyal,Moth Dal,0,0,,,no_observation
+Nandyal,Muskmelon,0,0,,,no_observation
+Nandyal,Mustard,0,0,,2013-06-28,historical_only
+Nandyal,Myrobalan,0,0,,,no_observation
+Nandyal,Neem Seed,0,0,,,no_observation
+Nandyal,Niger Seed,0,0,,,no_observation
+Nandyal,Nutmeg,0,0,,,no_observation
+Nandyal,Onion,0,0,,2015-10-26,historical_only
+Nandyal,Orange,0,0,,2013-07-31,historical_only
+Nandyal,Paddy,3,5,2026-12-18,2026-02-02,current
+Nandyal,Paddy (Fine),1,1,2026-12-15,,current
+Nandyal,Papaya,0,0,,,no_observation
+Nandyal,Pear,0,0,,,no_observation
+Nandyal,Pineapple,0,0,,,no_observation
+Nandyal,Pointed Gourd,0,0,,,no_observation
+Nandyal,Pomegranate,0,0,,,no_observation
+Nandyal,Potato,0,0,,2009-09-12,historical_only
+Nandyal,Pumpkin,0,0,,,no_observation
+Nandyal,Radish,0,0,,,no_observation
+Nandyal,Ragi,0,0,,2003-11-25,historical_only
+Nandyal,Raw Banana,0,0,,,no_observation
+Nandyal,Raw Turmeric,0,0,,,no_observation
+Nandyal,Red Chilli,0,0,,,no_observation
+Nandyal,Red Gram,1,3,2026-12-16,2026-01-30,current
+Nandyal,Red Gram Dal,0,0,,,no_observation
+Nandyal,Rice,0,0,,2023-12-31,historical_only
+Nandyal,Ridge Gourd,0,0,,2009-09-12,historical_only
+Nandyal,Safflower,0,0,,2010-10-25,historical_only
+Nandyal,Sapota,0,0,,,no_observation
+Nandyal,Sesame,0,0,,2007-05-18,historical_only
+Nandyal,Snake Gourd,0,0,,,no_observation
+Nandyal,Soapnut,0,0,,,no_observation
+Nandyal,Soyabean,0,0,,,no_observation
+Nandyal,Spring Onion,0,0,,,no_observation
+Nandyal,Sunflower,0,0,,2018-03-07,historical_only
+Nandyal,Sunflower Seed,0,0,,2013-04-14,historical_only
+Nandyal,Sunhemp,0,0,,,no_observation
+Nandyal,Sweet Lime,0,0,,2013-05-14,historical_only
+Nandyal,Sweet Potato,0,0,,,no_observation
+Nandyal,Tamarind,0,0,,2013-06-24,historical_only
+Nandyal,Tamarind Seed,0,0,,2013-06-10,historical_only
+Nandyal,Tapioca,0,0,,,no_observation
+Nandyal,Taramira,0,0,,,no_observation
+Nandyal,Tender Coconut,0,0,,,no_observation
+Nandyal,Tinda,0,0,,,no_observation
+Nandyal,Tobacco,0,0,,,no_observation
+Nandyal,Tomato,0,0,,2014-02-15,historical_only
+Nandyal,Tube Flower,0,0,,,no_observation
+Nandyal,Turmeric,0,0,,2025-04-15,historical_only
+Nandyal,Watermelon,0,0,,2015-06-01,historical_only
+Nandyal,Wheat,0,0,,,no_observation
+NTR,Ajwain,0,0,,2010-06-26,historical_only
+NTR,Amla,0,0,,,no_observation
+NTR,Apple,0,0,,,no_observation
+NTR,Arecanut,0,0,,,no_observation
+NTR,Aster,0,0,,,no_observation
+NTR,Bajra,0,0,,2003-11-25,historical_only
+NTR,Banana,0,0,,2011-08-11,historical_only
+NTR,Barley,0,0,,,no_observation
+NTR,Beans,0,0,,2011-03-09,historical_only
+NTR,Beetroot,0,0,,2012-08-21,historical_only
+NTR,Bengal Gram,0,0,,2006-11-07,historical_only
+NTR,Bengal Gram Dal,0,0,,,no_observation
+NTR,Betel Leaves,0,0,,,no_observation
+NTR,Bhindi,0,0,,2017-11-03,historical_only
+NTR,Bitter Gourd,0,0,,2012-08-22,historical_only
+NTR,Black Gram,0,0,,2017-11-19,historical_only
+NTR,Black Gram Dal,0,0,,,no_observation
+NTR,Bottle Gourd,0,0,,2010-03-06,historical_only
+NTR,Brinjal,0,0,,2017-11-03,historical_only
+NTR,Cabbage,0,0,,2017-11-03,historical_only
+NTR,Capsicum,0,0,,2010-08-24,historical_only
+NTR,Carrot,0,0,,2017-11-03,historical_only
+NTR,Cashew,0,0,,,no_observation
+NTR,Cashew Kernel,0,0,,,no_observation
+NTR,Castor Seed,0,0,,,no_observation
+NTR,Cauliflower,0,0,,2011-01-20,historical_only
+NTR,Chow Chow,0,0,,2008-04-04,historical_only
+NTR,Cluster Beans,0,0,,2010-12-25,historical_only
+NTR,Cocoa,0,0,,,no_observation
+NTR,Coconut,0,0,,2011-07-22,historical_only
+NTR,Coffee,0,0,,,no_observation
+NTR,Colocasia,0,0,,2005-12-12,historical_only
+NTR,Copra,0,0,,,no_observation
+NTR,Coriander Leaves,0,0,,,no_observation
+NTR,Coriander Seed,0,0,,,no_observation
+NTR,Cotton,1,4,2026-12-18,2025-11-05,current
+NTR,Cotton Lint,0,0,,,no_observation
+NTR,Cotton Seed,0,0,,,no_observation
+NTR,Cowpea,0,0,,,no_observation
+NTR,Cowpea Pods,0,0,,,no_observation
+NTR,Cucumber,0,0,,2017-11-03,historical_only
+NTR,Cumin,0,0,,,no_observation
+NTR,Custard Apple,0,0,,,no_observation
+NTR,Dill Seed,0,0,,,no_observation
+NTR,Drumstick,0,0,,2009-02-02,historical_only
+NTR,Dry Chillies,2,3,2026-12-18,2025-12-08,current
+NTR,Dry Ginger,0,0,,2005-12-31,historical_only
+NTR,Dry Grapes,0,0,,,no_observation
+NTR,Elephant Yam,0,0,,2017-11-03,historical_only
+NTR,Fenugreek Leaves,0,0,,,no_observation
+NTR,Fenugreek Seed,0,0,,,no_observation
+NTR,Field Pea,0,0,,,no_observation
+NTR,Fig,0,0,,,no_observation
+NTR,Foxtail Millet,0,0,,,no_observation
+NTR,Galgal,0,0,,,no_observation
+NTR,Garlic,0,0,,2011-09-06,historical_only
+NTR,Grapes,0,0,,,no_observation
+NTR,Green Chilli,0,0,,2017-11-03,historical_only
+NTR,Green Ginger,0,0,,,no_observation
+NTR,Green Gram,0,1,2026-09-09,2017-11-20,live_older
+NTR,Green Gram Dal,0,0,,2005-10-14,historical_only
+NTR,Green Peas,0,0,,,no_observation
+NTR,Groundnut,0,0,,,no_observation
+NTR,Groundnut Kernels,0,0,,,no_observation
+NTR,Groundnut Pods,0,0,,,no_observation
+NTR,Groundnut Split,0,0,,,no_observation
+NTR,Guar Seed,0,0,,,no_observation
+NTR,Guava,0,0,,,no_observation
+NTR,Horse Gram,0,0,,2003-11-25,historical_only
+NTR,Indian Beans,0,0,,2005-12-19,historical_only
+NTR,Indian Colza,0,0,,,no_observation
+NTR,Isabgol,0,0,,,no_observation
+NTR,Ivy Gourd,0,0,,2004-03-01,historical_only
+NTR,Jack Fruit,0,0,,,no_observation
+NTR,Jaggery,0,0,,2013-12-16,historical_only
+NTR,Jowar,0,0,,2003-11-25,historical_only
+NTR,Jute,0,0,,,no_observation
+NTR,Jute Seed,0,0,,,no_observation
+NTR,Kabuli Chana,0,0,,,no_observation
+NTR,Kakada,0,0,,,no_observation
+NTR,Kanakambaram,0,0,,,no_observation
+NTR,Kinnow,0,0,,,no_observation
+NTR,Leafy Vegetables,0,0,,2010-12-13,historical_only
+NTR,Lemon,0,0,,2005-12-27,historical_only
+NTR,Lentil,0,0,,,no_observation
+NTR,Lime,0,0,,,no_observation
+NTR,Linseed,0,0,,,no_observation
+NTR,Long Melon,0,0,,2005-12-27,historical_only
+NTR,Mace,0,0,,,no_observation
+NTR,Mahua,0,0,,,no_observation
+NTR,Maize,5,6,2026-12-18,2025-12-09,current
+NTR,Mango,0,0,,2023-06-07,historical_only
+NTR,Marigold,0,0,,,no_observation
+NTR,Masur Dal,0,0,,2003-11-25,historical_only
+NTR,Millets,0,0,,,no_observation
+NTR,Moth Dal,0,0,,,no_observation
+NTR,Muskmelon,0,0,,,no_observation
+NTR,Mustard,0,0,,,no_observation
+NTR,Myrobalan,0,0,,,no_observation
+NTR,Neem Seed,0,0,,,no_observation
+NTR,Niger Seed,0,0,,,no_observation
+NTR,Nutmeg,0,0,,,no_observation
+NTR,Onion,0,0,,2016-07-27,historical_only
+NTR,Orange,0,0,,,no_observation
+NTR,Paddy,1,6,2026-12-18,2025-12-08,current
+NTR,Paddy (Fine),3,3,2026-12-18,,current
+NTR,Papaya,0,0,,2012-09-15,historical_only
+NTR,Pear,0,0,,,no_observation
+NTR,Pineapple,0,0,,,no_observation
+NTR,Pointed Gourd,0,0,,,no_observation
+NTR,Pomegranate,0,0,,,no_observation
+NTR,Potato,0,0,,2017-11-03,historical_only
+NTR,Pumpkin,0,0,,,no_observation
+NTR,Radish,0,0,,,no_observation
+NTR,Ragi,0,0,,2003-11-25,historical_only
+NTR,Raw Banana,0,0,,2006-01-09,historical_only
+NTR,Raw Turmeric,0,0,,,no_observation
+NTR,Red Chilli,0,0,,2013-04-01,historical_only
+NTR,Red Gram,0,0,,2017-10-30,historical_only
+NTR,Red Gram Dal,0,0,,,no_observation
+NTR,Rice,0,2,2026-11-13,2025-12-09,live_older
+NTR,Ridge Gourd,0,0,,2017-11-03,historical_only
+NTR,Safflower,0,0,,,no_observation
+NTR,Sapota,0,0,,,no_observation
+NTR,Sesame,0,0,,2005-05-29,historical_only
+NTR,Snake Gourd,0,0,,2012-01-29,historical_only
+NTR,Soapnut,0,0,,,no_observation
+NTR,Soyabean,0,0,,,no_observation
+NTR,Spring Onion,0,0,,,no_observation
+NTR,Sunflower,0,0,,,no_observation
+NTR,Sunflower Seed,0,0,,,no_observation
+NTR,Sunhemp,0,0,,,no_observation
+NTR,Sweet Lime,0,0,,,no_observation
+NTR,Sweet Potato,0,0,,2005-12-31,historical_only
+NTR,Tamarind,0,0,,2013-12-27,historical_only
+NTR,Tamarind Seed,0,0,,,no_observation
+NTR,Tapioca,0,0,,,no_observation
+NTR,Taramira,0,0,,,no_observation
+NTR,Tender Coconut,0,0,,,no_observation
+NTR,Tinda,0,0,,2004-02-28,historical_only
+NTR,Tobacco,0,0,,,no_observation
+NTR,Tomato,0,0,,2017-11-03,historical_only
+NTR,Tube Flower,0,0,,,no_observation
+NTR,Turmeric,0,0,,,no_observation
+NTR,Watermelon,0,0,,,no_observation
+NTR,Wheat,0,0,,,no_observation
+Palnadu,Ajwain,0,0,,,no_observation
+Palnadu,Amla,0,0,,,no_observation
+Palnadu,Apple,0,0,,,no_observation
+Palnadu,Arecanut,0,0,,,no_observation
+Palnadu,Aster,0,0,,,no_observation
+Palnadu,Bajra,0,1,2026-10-22,2016-10-01,live_older
+Palnadu,Banana,0,0,,,no_observation
+Palnadu,Barley,0,0,,,no_observation
+Palnadu,Beans,0,0,,2004-03-01,historical_only
+Palnadu,Beetroot,0,0,,,no_observation
+Palnadu,Bengal Gram,2,2,2026-12-18,2017-11-20,current
+Palnadu,Bengal Gram Dal,0,0,,,no_observation
+Palnadu,Betel Leaves,0,0,,,no_observation
+Palnadu,Bhindi,0,0,,2007-09-05,historical_only
+Palnadu,Bitter Gourd,0,0,,2004-03-01,historical_only
+Palnadu,Black Gram,2,2,2026-12-18,2017-05-02,current
+Palnadu,Black Gram Dal,0,0,,,no_observation
+Palnadu,Bottle Gourd,0,0,,,no_observation
+Palnadu,Brinjal,0,0,,2007-09-05,historical_only
+Palnadu,Cabbage,0,0,,2004-03-01,historical_only
+Palnadu,Capsicum,0,0,,,no_observation
+Palnadu,Carrot,0,0,,2004-03-01,historical_only
+Palnadu,Cashew,0,0,,,no_observation
+Palnadu,Cashew Kernel,0,0,,,no_observation
+Palnadu,Castor Seed,0,0,,,no_observation
+Palnadu,Cauliflower,0,0,,,no_observation
+Palnadu,Chow Chow,0,0,,,no_observation
+Palnadu,Cluster Beans,0,0,,,no_observation
+Palnadu,Cocoa,0,0,,,no_observation
+Palnadu,Coconut,0,0,,,no_observation
+Palnadu,Coffee,0,0,,2017-03-09,historical_only
+Palnadu,Colocasia,0,0,,,no_observation
+Palnadu,Copra,0,0,,,no_observation
+Palnadu,Coriander Leaves,0,0,,2004-03-02,historical_only
+Palnadu,Coriander Seed,0,0,,,no_observation
+Palnadu,Cotton,6,8,2026-12-18,2023-05-02,current
+Palnadu,Cotton Lint,0,0,,,no_observation
+Palnadu,Cotton Seed,0,0,,2014-07-05,historical_only
+Palnadu,Cowpea,0,0,,,no_observation
+Palnadu,Cowpea Pods,0,0,,,no_observation
+Palnadu,Cucumber,0,0,,,no_observation
+Palnadu,Cumin,0,0,,,no_observation
+Palnadu,Custard Apple,0,0,,,no_observation
+Palnadu,Dill Seed,0,0,,,no_observation
+Palnadu,Drumstick,0,0,,,no_observation
+Palnadu,Dry Chillies,0,1,2026-10-09,2025-11-05,live_older
+Palnadu,Dry Ginger,0,0,,,no_observation
+Palnadu,Dry Grapes,0,0,,,no_observation
+Palnadu,Elephant Yam,0,0,,,no_observation
+Palnadu,Fenugreek Leaves,0,0,,,no_observation
+Palnadu,Fenugreek Seed,0,0,,,no_observation
+Palnadu,Field Pea,0,0,,,no_observation
+Palnadu,Fig,0,0,,,no_observation
+Palnadu,Foxtail Millet,0,0,,,no_observation
+Palnadu,Galgal,0,0,,,no_observation
+Palnadu,Garlic,0,0,,,no_observation
+Palnadu,Grapes,0,0,,,no_observation
+Palnadu,Green Chilli,0,0,,2004-03-01,historical_only
+Palnadu,Green Ginger,0,0,,,no_observation
+Palnadu,Green Gram,1,2,2026-12-18,2017-08-30,current
+Palnadu,Green Gram Dal,0,0,,2009-07-01,historical_only
+Palnadu,Green Peas,0,0,,,no_observation
+Palnadu,Groundnut,0,0,,2023-05-02,historical_only
+Palnadu,Groundnut Kernels,0,0,,,no_observation
+Palnadu,Groundnut Pods,0,0,,,no_observation
+Palnadu,Groundnut Split,0,0,,,no_observation
+Palnadu,Guar Seed,0,0,,,no_observation
+Palnadu,Guava,0,0,,,no_observation
+Palnadu,Horse Gram,0,0,,2007-03-16,historical_only
+Palnadu,Indian Beans,0,0,,,no_observation
+Palnadu,Indian Colza,0,0,,,no_observation
+Palnadu,Isabgol,0,0,,,no_observation
+Palnadu,Ivy Gourd,0,0,,2004-03-01,historical_only
+Palnadu,Jack Fruit,0,0,,,no_observation
+Palnadu,Jaggery,0,0,,,no_observation
+Palnadu,Jowar,0,0,,2014-07-21,historical_only
+Palnadu,Jute,0,0,,,no_observation
+Palnadu,Jute Seed,0,0,,,no_observation
+Palnadu,Kabuli Chana,0,0,,,no_observation
+Palnadu,Kakada,0,0,,,no_observation
+Palnadu,Kanakambaram,0,0,,,no_observation
+Palnadu,Kinnow,0,0,,,no_observation
+Palnadu,Leafy Vegetables,0,0,,,no_observation
+Palnadu,Lemon,0,0,,,no_observation
+Palnadu,Lentil,0,0,,,no_observation
+Palnadu,Lime,0,0,,,no_observation
+Palnadu,Linseed,0,0,,,no_observation
+Palnadu,Long Melon,0,0,,,no_observation
+Palnadu,Mace,0,0,,,no_observation
+Palnadu,Mahua,0,0,,,no_observation
+Palnadu,Maize,2,3,2026-12-18,2005-10-01,current
+Palnadu,Mango,0,0,,,no_observation
+Palnadu,Marigold,0,0,,,no_observation
+Palnadu,Masur Dal,0,0,,,no_observation
+Palnadu,Millets,0,0,,,no_observation
+Palnadu,Moth Dal,0,0,,,no_observation
+Palnadu,Muskmelon,0,0,,,no_observation
+Palnadu,Mustard,0,0,,,no_observation
+Palnadu,Myrobalan,0,0,,,no_observation
+Palnadu,Neem Seed,0,0,,,no_observation
+Palnadu,Niger Seed,0,0,,,no_observation
+Palnadu,Nutmeg,0,0,,,no_observation
+Palnadu,Onion,0,0,,2006-01-01,historical_only
+Palnadu,Orange,0,0,,,no_observation
+Palnadu,Paddy,7,10,2026-12-18,2019-11-19,current
+Palnadu,Paddy (Fine),3,3,2026-12-18,,current
+Palnadu,Papaya,0,0,,,no_observation
+Palnadu,Pear,0,0,,,no_observation
+Palnadu,Pineapple,0,0,,,no_observation
+Palnadu,Pointed Gourd,0,0,,,no_observation
+Palnadu,Pomegranate,0,0,,,no_observation
+Palnadu,Potato,0,0,,2004-03-01,historical_only
+Palnadu,Pumpkin,0,0,,,no_observation
+Palnadu,Radish,0,0,,,no_observation
+Palnadu,Ragi,0,0,,,no_observation
+Palnadu,Raw Banana,0,0,,,no_observation
+Palnadu,Raw Turmeric,0,0,,,no_observation
+Palnadu,Red Chilli,1,1,2026-12-18,2026-04-17,current
+Palnadu,Red Gram,2,4,2026-12-18,2025-01-18,current
+Palnadu,Red Gram Dal,1,1,2026-12-17,2016-03-30,current
+Palnadu,Rice,1,3,2026-12-18,2018-03-19,current
+Palnadu,Ridge Gourd,0,0,,2007-09-05,historical_only
+Palnadu,Safflower,0,0,,,no_observation
+Palnadu,Sapota,0,0,,,no_observation
+Palnadu,Sesame,0,1,2026-07-29,2006-11-30,live_older
+Palnadu,Snake Gourd,0,0,,,no_observation
+Palnadu,Soapnut,0,0,,,no_observation
+Palnadu,Soyabean,0,0,,,no_observation
+Palnadu,Spring Onion,0,0,,,no_observation
+Palnadu,Sunflower,0,0,,,no_observation
+Palnadu,Sunflower Seed,0,0,,,no_observation
+Palnadu,Sunhemp,0,0,,,no_observation
+Palnadu,Sweet Lime,0,0,,,no_observation
+Palnadu,Sweet Potato,0,0,,,no_observation
+Palnadu,Tamarind,0,0,,,no_observation
+Palnadu,Tamarind Seed,0,0,,,no_observation
+Palnadu,Tapioca,0,0,,,no_observation
+Palnadu,Taramira,0,0,,,no_observation
+Palnadu,Tender Coconut,0,0,,,no_observation
+Palnadu,Tinda,0,0,,,no_observation
+Palnadu,Tobacco,0,0,,,no_observation
+Palnadu,Tomato,0,0,,2004-03-01,historical_only
+Palnadu,Tube Flower,0,0,,,no_observation
+Palnadu,Turmeric,0,0,,,no_observation
+Palnadu,Watermelon,0,0,,,no_observation
+Palnadu,Wheat,0,0,,,no_observation
+Parvathipuram Manyam,Ajwain,0,0,,,no_observation
+Parvathipuram Manyam,Amla,0,0,,,no_observation
+Parvathipuram Manyam,Apple,0,0,,,no_observation
+Parvathipuram Manyam,Arecanut,0,0,,,no_observation
+Parvathipuram Manyam,Aster,0,0,,,no_observation
+Parvathipuram Manyam,Bajra,0,0,,2017-02-27,historical_only
+Parvathipuram Manyam,Banana,0,0,,2017-11-23,historical_only
+Parvathipuram Manyam,Barley,0,0,,,no_observation
+Parvathipuram Manyam,Beans,0,0,,2004-03-01,historical_only
+Parvathipuram Manyam,Beetroot,0,0,,,no_observation
+Parvathipuram Manyam,Bengal Gram,0,0,,2006-06-16,historical_only
+Parvathipuram Manyam,Bengal Gram Dal,0,0,,,no_observation
+Parvathipuram Manyam,Betel Leaves,0,0,,,no_observation
+Parvathipuram Manyam,Bhindi,0,0,,2004-03-01,historical_only
+Parvathipuram Manyam,Bitter Gourd,0,0,,2004-03-01,historical_only
+Parvathipuram Manyam,Black Gram,1,1,2026-12-18,2018-01-04,current
+Parvathipuram Manyam,Black Gram Dal,0,0,,,no_observation
+Parvathipuram Manyam,Bottle Gourd,0,0,,,no_observation
+Parvathipuram Manyam,Brinjal,0,0,,2016-12-30,historical_only
+Parvathipuram Manyam,Cabbage,0,0,,2017-11-24,historical_only
+Parvathipuram Manyam,Capsicum,0,0,,,no_observation
+Parvathipuram Manyam,Carrot,0,0,,2004-03-01,historical_only
+Parvathipuram Manyam,Cashew,0,1,2026-09-03,2017-12-19,live_older
+Parvathipuram Manyam,Cashew Kernel,0,0,,,no_observation
+Parvathipuram Manyam,Castor Seed,0,0,,,no_observation
+Parvathipuram Manyam,Cauliflower,0,0,,2017-04-10,historical_only
+Parvathipuram Manyam,Chow Chow,0,0,,2013-01-04,historical_only
+Parvathipuram Manyam,Cluster Beans,0,0,,,no_observation
+Parvathipuram Manyam,Cocoa,0,0,,,no_observation
+Parvathipuram Manyam,Coconut,0,0,,2017-07-21,historical_only
+Parvathipuram Manyam,Coffee,0,0,,,no_observation
+Parvathipuram Manyam,Colocasia,0,0,,,no_observation
+Parvathipuram Manyam,Copra,0,0,,,no_observation
+Parvathipuram Manyam,Coriander Leaves,0,0,,,no_observation
+Parvathipuram Manyam,Coriander Seed,0,0,,,no_observation
+Parvathipuram Manyam,Cotton,0,0,,2017-12-27,historical_only
+Parvathipuram Manyam,Cotton Lint,0,0,,,no_observation
+Parvathipuram Manyam,Cotton Seed,0,0,,,no_observation
+Parvathipuram Manyam,Cowpea,0,0,,,no_observation
+Parvathipuram Manyam,Cowpea Pods,0,0,,,no_observation
+Parvathipuram Manyam,Cucumber,0,0,,,no_observation
+Parvathipuram Manyam,Cumin,0,0,,,no_observation
+Parvathipuram Manyam,Custard Apple,0,0,,2017-11-06,historical_only
+Parvathipuram Manyam,Dill Seed,0,0,,,no_observation
+Parvathipuram Manyam,Drumstick,0,0,,2016-04-06,historical_only
+Parvathipuram Manyam,Dry Chillies,0,0,,2008-04-30,historical_only
+Parvathipuram Manyam,Dry Ginger,0,0,,,no_observation
+Parvathipuram Manyam,Dry Grapes,0,0,,,no_observation
+Parvathipuram Manyam,Elephant Yam,0,0,,2013-01-15,historical_only
+Parvathipuram Manyam,Fenugreek Leaves,0,0,,,no_observation
+Parvathipuram Manyam,Fenugreek Seed,0,0,,,no_observation
+Parvathipuram Manyam,Field Pea,0,0,,,no_observation
+Parvathipuram Manyam,Fig,0,0,,,no_observation
+Parvathipuram Manyam,Foxtail Millet,0,0,,,no_observation
+Parvathipuram Manyam,Galgal,0,0,,,no_observation
+Parvathipuram Manyam,Garlic,0,0,,,no_observation
+Parvathipuram Manyam,Grapes,0,0,,,no_observation
+Parvathipuram Manyam,Green Chilli,0,0,,2004-03-01,historical_only
+Parvathipuram Manyam,Green Ginger,0,0,,,no_observation
+Parvathipuram Manyam,Green Gram,1,1,2026-12-18,2017-06-30,current
+Parvathipuram Manyam,Green Gram Dal,0,0,,,no_observation
+Parvathipuram Manyam,Green Peas,0,0,,,no_observation
+Parvathipuram Manyam,Groundnut,0,0,,2010-08-30,historical_only
+Parvathipuram Manyam,Groundnut Kernels,0,0,,2008-08-25,historical_only
+Parvathipuram Manyam,Groundnut Pods,0,0,,2007-10-22,historical_only
+Parvathipuram Manyam,Groundnut Split,0,0,,2006-05-24,historical_only
+Parvathipuram Manyam,Guar Seed,0,0,,,no_observation
+Parvathipuram Manyam,Guava,0,0,,,no_observation
+Parvathipuram Manyam,Horse Gram,0,0,,2017-09-06,historical_only
+Parvathipuram Manyam,Indian Beans,0,0,,,no_observation
+Parvathipuram Manyam,Indian Colza,0,0,,,no_observation
+Parvathipuram Manyam,Isabgol,0,0,,,no_observation
+Parvathipuram Manyam,Ivy Gourd,0,0,,2004-03-01,historical_only
+Parvathipuram Manyam,Jack Fruit,0,0,,,no_observation
+Parvathipuram Manyam,Jaggery,0,0,,2015-12-05,historical_only
+Parvathipuram Manyam,Jowar,0,1,2026-08-01,2017-11-10,live_older
+Parvathipuram Manyam,Jute,0,0,,2017-09-04,historical_only
+Parvathipuram Manyam,Jute Seed,0,0,,2015-10-03,historical_only
+Parvathipuram Manyam,Kabuli Chana,0,0,,,no_observation
+Parvathipuram Manyam,Kakada,0,0,,,no_observation
+Parvathipuram Manyam,Kanakambaram,0,0,,,no_observation
+Parvathipuram Manyam,Kinnow,0,0,,,no_observation
+Parvathipuram Manyam,Leafy Vegetables,0,0,,,no_observation
+Parvathipuram Manyam,Lemon,0,0,,,no_observation
+Parvathipuram Manyam,Lentil,0,0,,,no_observation
+Parvathipuram Manyam,Lime,0,0,,,no_observation
+Parvathipuram Manyam,Linseed,0,0,,,no_observation
+Parvathipuram Manyam,Long Melon,0,0,,,no_observation
+Parvathipuram Manyam,Mace,0,0,,,no_observation
+Parvathipuram Manyam,Mahua,0,0,,,no_observation
+Parvathipuram Manyam,Maize,4,4,2026-12-18,2018-01-04,current
+Parvathipuram Manyam,Mango,0,0,,2017-06-17,historical_only
+Parvathipuram Manyam,Marigold,0,0,,,no_observation
+Parvathipuram Manyam,Masur Dal,0,0,,,no_observation
+Parvathipuram Manyam,Millets,0,0,,,no_observation
+Parvathipuram Manyam,Moth Dal,0,0,,,no_observation
+Parvathipuram Manyam,Muskmelon,0,0,,,no_observation
+Parvathipuram Manyam,Mustard,0,0,,,no_observation
+Parvathipuram Manyam,Myrobalan,0,0,,2012-01-07,historical_only
+Parvathipuram Manyam,Neem Seed,0,0,,,no_observation
+Parvathipuram Manyam,Niger Seed,0,0,,2013-02-18,historical_only
+Parvathipuram Manyam,Nutmeg,0,0,,,no_observation
+Parvathipuram Manyam,Onion,0,0,,2015-10-12,historical_only
+Parvathipuram Manyam,Orange,0,0,,,no_observation
+Parvathipuram Manyam,Paddy,1,1,2026-12-18,2018-03-19,current
+Parvathipuram Manyam,Paddy (Fine),0,0,,,no_observation
+Parvathipuram Manyam,Papaya,0,0,,2017-07-24,historical_only
+Parvathipuram Manyam,Pear,0,0,,,no_observation
+Parvathipuram Manyam,Pineapple,0,0,,,no_observation
+Parvathipuram Manyam,Pointed Gourd,0,0,,,no_observation
+Parvathipuram Manyam,Pomegranate,0,0,,,no_observation
+Parvathipuram Manyam,Potato,0,0,,2006-05-12,historical_only
+Parvathipuram Manyam,Pumpkin,0,0,,,no_observation
+Parvathipuram Manyam,Radish,0,0,,,no_observation
+Parvathipuram Manyam,Ragi,0,0,,2017-12-22,historical_only
+Parvathipuram Manyam,Raw Banana,0,0,,2016-02-01,historical_only
+Parvathipuram Manyam,Raw Turmeric,0,0,,2011-11-10,historical_only
+Parvathipuram Manyam,Red Chilli,0,0,,2006-05-03,historical_only
+Parvathipuram Manyam,Red Gram,0,0,,2017-03-27,historical_only
+Parvathipuram Manyam,Red Gram Dal,0,0,,,no_observation
+Parvathipuram Manyam,Rice,0,0,,2017-11-21,historical_only
+Parvathipuram Manyam,Ridge Gourd,0,0,,2004-03-01,historical_only
+Parvathipuram Manyam,Safflower,0,0,,,no_observation
+Parvathipuram Manyam,Sapota,0,0,,,no_observation
+Parvathipuram Manyam,Sesame,1,1,2026-12-18,2016-02-18,current
+Parvathipuram Manyam,Snake Gourd,0,0,,,no_observation
+Parvathipuram Manyam,Soapnut,0,0,,2017-04-23,historical_only
+Parvathipuram Manyam,Soyabean,0,0,,,no_observation
+Parvathipuram Manyam,Spring Onion,0,0,,,no_observation
+Parvathipuram Manyam,Sunflower,0,0,,,no_observation
+Parvathipuram Manyam,Sunflower Seed,0,0,,2016-06-06,historical_only
+Parvathipuram Manyam,Sunhemp,0,0,,,no_observation
+Parvathipuram Manyam,Sweet Lime,0,0,,,no_observation
+Parvathipuram Manyam,Sweet Potato,0,0,,,no_observation
+Parvathipuram Manyam,Tamarind,0,0,,2018-01-04,historical_only
+Parvathipuram Manyam,Tamarind Seed,0,0,,2017-05-03,historical_only
+Parvathipuram Manyam,Tapioca,0,0,,,no_observation
+Parvathipuram Manyam,Taramira,0,0,,,no_observation
+Parvathipuram Manyam,Tender Coconut,0,0,,,no_observation
+Parvathipuram Manyam,Tinda,0,0,,,no_observation
+Parvathipuram Manyam,Tobacco,0,0,,,no_observation
+Parvathipuram Manyam,Tomato,0,0,,2017-03-30,historical_only
+Parvathipuram Manyam,Tube Flower,0,0,,,no_observation
+Parvathipuram Manyam,Turmeric,0,0,,2017-11-23,historical_only
+Parvathipuram Manyam,Watermelon,0,0,,2017-05-23,historical_only
+Parvathipuram Manyam,Wheat,0,0,,2012-01-30,historical_only
+Polavaram,Ajwain,0,0,,,no_observation
+Polavaram,Amla,0,0,,,no_observation
+Polavaram,Apple,0,0,,,no_observation
+Polavaram,Arecanut,0,0,,,no_observation
+Polavaram,Aster,0,0,,,no_observation
+Polavaram,Bajra,0,0,,,no_observation
+Polavaram,Banana,0,0,,,no_observation
+Polavaram,Barley,0,0,,,no_observation
+Polavaram,Beans,0,0,,,no_observation
+Polavaram,Beetroot,0,0,,,no_observation
+Polavaram,Bengal Gram,0,0,,,no_observation
+Polavaram,Bengal Gram Dal,0,0,,,no_observation
+Polavaram,Betel Leaves,0,0,,,no_observation
+Polavaram,Bhindi,0,0,,,no_observation
+Polavaram,Bitter Gourd,0,0,,,no_observation
+Polavaram,Black Gram,0,0,,,no_observation
+Polavaram,Black Gram Dal,0,0,,,no_observation
+Polavaram,Bottle Gourd,0,0,,,no_observation
+Polavaram,Brinjal,0,0,,,no_observation
+Polavaram,Cabbage,0,0,,,no_observation
+Polavaram,Capsicum,0,0,,,no_observation
+Polavaram,Carrot,0,0,,,no_observation
+Polavaram,Cashew,0,1,2026-06-08,2026-04-20,live_older
+Polavaram,Cashew Kernel,0,0,,,no_observation
+Polavaram,Castor Seed,0,0,,,no_observation
+Polavaram,Cauliflower,0,0,,,no_observation
+Polavaram,Chow Chow,0,0,,,no_observation
+Polavaram,Cluster Beans,0,0,,,no_observation
+Polavaram,Cocoa,0,0,,,no_observation
+Polavaram,Coconut,0,0,,,no_observation
+Polavaram,Coffee,0,0,,,no_observation
+Polavaram,Colocasia,0,0,,,no_observation
+Polavaram,Copra,0,0,,,no_observation
+Polavaram,Coriander Leaves,0,0,,,no_observation
+Polavaram,Coriander Seed,0,0,,,no_observation
+Polavaram,Cotton,0,0,,,no_observation
+Polavaram,Cotton Lint,0,0,,,no_observation
+Polavaram,Cotton Seed,0,0,,,no_observation
+Polavaram,Cowpea,0,0,,,no_observation
+Polavaram,Cowpea Pods,0,0,,,no_observation
+Polavaram,Cucumber,0,0,,,no_observation
+Polavaram,Cumin,0,0,,,no_observation
+Polavaram,Custard Apple,0,0,,,no_observation
+Polavaram,Dill Seed,0,0,,,no_observation
+Polavaram,Drumstick,0,0,,,no_observation
+Polavaram,Dry Chillies,0,0,,,no_observation
+Polavaram,Dry Ginger,0,0,,,no_observation
+Polavaram,Dry Grapes,0,0,,,no_observation
+Polavaram,Elephant Yam,0,0,,,no_observation
+Polavaram,Fenugreek Leaves,0,0,,,no_observation
+Polavaram,Fenugreek Seed,0,0,,,no_observation
+Polavaram,Field Pea,0,0,,,no_observation
+Polavaram,Fig,0,0,,,no_observation
+Polavaram,Foxtail Millet,0,0,,,no_observation
+Polavaram,Galgal,0,0,,,no_observation
+Polavaram,Garlic,0,0,,,no_observation
+Polavaram,Grapes,0,0,,,no_observation
+Polavaram,Green Chilli,0,0,,,no_observation
+Polavaram,Green Ginger,0,0,,,no_observation
+Polavaram,Green Gram,0,0,,,no_observation
+Polavaram,Green Gram Dal,0,0,,,no_observation
+Polavaram,Green Peas,0,0,,,no_observation
+Polavaram,Groundnut,0,0,,,no_observation
+Polavaram,Groundnut Kernels,0,0,,,no_observation
+Polavaram,Groundnut Pods,0,0,,,no_observation
+Polavaram,Groundnut Split,0,0,,,no_observation
+Polavaram,Guar Seed,0,0,,,no_observation
+Polavaram,Guava,0,0,,,no_observation
+Polavaram,Horse Gram,0,0,,,no_observation
+Polavaram,Indian Beans,0,0,,,no_observation
+Polavaram,Indian Colza,0,0,,,no_observation
+Polavaram,Isabgol,0,0,,,no_observation
+Polavaram,Ivy Gourd,0,0,,,no_observation
+Polavaram,Jack Fruit,0,0,,,no_observation
+Polavaram,Jaggery,0,0,,,no_observation
+Polavaram,Jowar,0,0,,,no_observation
+Polavaram,Jute,0,0,,,no_observation
+Polavaram,Jute Seed,0,0,,,no_observation
+Polavaram,Kabuli Chana,0,0,,,no_observation
+Polavaram,Kakada,0,0,,,no_observation
+Polavaram,Kanakambaram,0,0,,,no_observation
+Polavaram,Kinnow,0,0,,,no_observation
+Polavaram,Leafy Vegetables,0,0,,,no_observation
+Polavaram,Lemon,0,0,,,no_observation
+Polavaram,Lentil,0,0,,,no_observation
+Polavaram,Lime,0,0,,,no_observation
+Polavaram,Linseed,0,0,,,no_observation
+Polavaram,Long Melon,0,0,,,no_observation
+Polavaram,Mace,0,0,,,no_observation
+Polavaram,Mahua,0,0,,,no_observation
+Polavaram,Maize,0,1,2026-08-25,,live_older
+Polavaram,Mango,0,0,,,no_observation
+Polavaram,Marigold,0,0,,,no_observation
+Polavaram,Masur Dal,0,0,,,no_observation
+Polavaram,Millets,0,0,,,no_observation
+Polavaram,Moth Dal,0,0,,,no_observation
+Polavaram,Muskmelon,0,0,,,no_observation
+Polavaram,Mustard,0,0,,,no_observation
+Polavaram,Myrobalan,0,0,,,no_observation
+Polavaram,Neem Seed,0,0,,,no_observation
+Polavaram,Niger Seed,0,0,,,no_observation
+Polavaram,Nutmeg,0,0,,,no_observation
+Polavaram,Onion,0,0,,,no_observation
+Polavaram,Orange,0,0,,,no_observation
+Polavaram,Paddy,0,1,2026-10-29,2026-02-09,live_older
+Polavaram,Paddy (Fine),1,1,2026-12-18,,current
+Polavaram,Papaya,0,0,,,no_observation
+Polavaram,Pear,0,0,,,no_observation
+Polavaram,Pineapple,0,0,,,no_observation
+Polavaram,Pointed Gourd,0,0,,,no_observation
+Polavaram,Pomegranate,0,0,,,no_observation
+Polavaram,Potato,0,0,,,no_observation
+Polavaram,Pumpkin,0,0,,,no_observation
+Polavaram,Radish,0,0,,,no_observation
+Polavaram,Ragi,0,0,,,no_observation
+Polavaram,Raw Banana,0,0,,,no_observation
+Polavaram,Raw Turmeric,0,0,,,no_observation
+Polavaram,Red Chilli,0,0,,,no_observation
+Polavaram,Red Gram,0,0,,,no_observation
+Polavaram,Red Gram Dal,0,0,,,no_observation
+Polavaram,Rice,0,0,,,no_observation
+Polavaram,Ridge Gourd,0,0,,,no_observation
+Polavaram,Safflower,0,0,,,no_observation
+Polavaram,Sapota,0,0,,,no_observation
+Polavaram,Sesame,0,0,,,no_observation
+Polavaram,Snake Gourd,0,0,,,no_observation
+Polavaram,Soapnut,0,0,,,no_observation
+Polavaram,Soyabean,0,0,,,no_observation
+Polavaram,Spring Onion,0,0,,,no_observation
+Polavaram,Sunflower,0,0,,,no_observation
+Polavaram,Sunflower Seed,0,0,,,no_observation
+Polavaram,Sunhemp,0,0,,,no_observation
+Polavaram,Sweet Lime,0,0,,,no_observation
+Polavaram,Sweet Potato,0,0,,,no_observation
+Polavaram,Tamarind,0,0,,,no_observation
+Polavaram,Tamarind Seed,0,0,,,no_observation
+Polavaram,Tapioca,0,0,,,no_observation
+Polavaram,Taramira,0,0,,,no_observation
+Polavaram,Tender Coconut,0,0,,,no_observation
+Polavaram,Tinda,0,0,,,no_observation
+Polavaram,Tobacco,0,0,,,no_observation
+Polavaram,Tomato,0,0,,,no_observation
+Polavaram,Tube Flower,0,0,,,no_observation
+Polavaram,Turmeric,0,0,,,no_observation
+Polavaram,Watermelon,0,0,,,no_observation
+Polavaram,Wheat,0,0,,,no_observation
+Prakasam,Ajwain,0,0,,,no_observation
+Prakasam,Amla,0,0,,,no_observation
+Prakasam,Apple,0,0,,,no_observation
+Prakasam,Arecanut,0,0,,,no_observation
+Prakasam,Aster,0,0,,,no_observation
+Prakasam,Bajra,1,1,2026-12-18,2010-10-19,current
+Prakasam,Banana,0,0,,2016-11-21,historical_only
+Prakasam,Barley,0,0,,,no_observation
+Prakasam,Beans,0,0,,2017-02-10,historical_only
+Prakasam,Beetroot,0,0,,2017-05-02,historical_only
+Prakasam,Bengal Gram,3,3,2026-12-18,2018-01-11,current
+Prakasam,Bengal Gram Dal,0,0,,,no_observation
+Prakasam,Betel Leaves,0,0,,,no_observation
+Prakasam,Bhindi,0,0,,2017-05-08,historical_only
+Prakasam,Bitter Gourd,0,0,,2017-02-22,historical_only
+Prakasam,Black Gram,0,0,,2017-12-23,historical_only
+Prakasam,Black Gram Dal,0,0,,,no_observation
+Prakasam,Bottle Gourd,0,0,,2017-05-10,historical_only
+Prakasam,Brinjal,0,0,,2017-03-01,historical_only
+Prakasam,Cabbage,0,0,,2017-02-27,historical_only
+Prakasam,Capsicum,0,0,,2004-03-26,historical_only
+Prakasam,Carrot,0,0,,2017-05-06,historical_only
+Prakasam,Cashew,0,0,,,no_observation
+Prakasam,Cashew Kernel,0,0,,,no_observation
+Prakasam,Castor Seed,0,0,,,no_observation
+Prakasam,Cauliflower,0,0,,2017-02-10,historical_only
+Prakasam,Chow Chow,0,0,,,no_observation
+Prakasam,Cluster Beans,0,0,,2017-02-22,historical_only
+Prakasam,Cocoa,0,0,,,no_observation
+Prakasam,Coconut,0,0,,,no_observation
+Prakasam,Coffee,0,0,,,no_observation
+Prakasam,Colocasia,0,0,,,no_observation
+Prakasam,Copra,0,0,,,no_observation
+Prakasam,Coriander Leaves,0,0,,,no_observation
+Prakasam,Coriander Seed,0,0,,,no_observation
+Prakasam,Cotton,1,1,2026-12-18,2017-12-31,current
+Prakasam,Cotton Lint,0,0,,,no_observation
+Prakasam,Cotton Seed,0,0,,,no_observation
+Prakasam,Cowpea,0,0,,,no_observation
+Prakasam,Cowpea Pods,0,0,,,no_observation
+Prakasam,Cucumber,0,0,,2017-02-22,historical_only
+Prakasam,Cumin,0,0,,,no_observation
+Prakasam,Custard Apple,0,0,,,no_observation
+Prakasam,Dill Seed,0,0,,,no_observation
+Prakasam,Drumstick,0,0,,2017-02-22,historical_only
+Prakasam,Dry Chillies,0,0,,,no_observation
+Prakasam,Dry Ginger,0,0,,2017-02-10,historical_only
+Prakasam,Dry Grapes,0,0,,,no_observation
+Prakasam,Elephant Yam,0,0,,,no_observation
+Prakasam,Fenugreek Leaves,0,0,,,no_observation
+Prakasam,Fenugreek Seed,0,0,,,no_observation
+Prakasam,Field Pea,0,0,,,no_observation
+Prakasam,Fig,0,0,,,no_observation
+Prakasam,Foxtail Millet,0,0,,,no_observation
+Prakasam,Galgal,0,0,,,no_observation
+Prakasam,Garlic,0,0,,,no_observation
+Prakasam,Grapes,0,0,,,no_observation
+Prakasam,Green Chilli,0,0,,2017-05-12,historical_only
+Prakasam,Green Ginger,0,0,,,no_observation
+Prakasam,Green Gram,0,0,,2017-12-23,historical_only
+Prakasam,Green Gram Dal,0,0,,2006-08-18,historical_only
+Prakasam,Green Peas,0,0,,,no_observation
+Prakasam,Groundnut,0,0,,2006-09-07,historical_only
+Prakasam,Groundnut Kernels,0,0,,,no_observation
+Prakasam,Groundnut Pods,0,0,,,no_observation
+Prakasam,Groundnut Split,0,0,,,no_observation
+Prakasam,Guar Seed,0,0,,,no_observation
+Prakasam,Guava,0,0,,,no_observation
+Prakasam,Horse Gram,0,0,,2003-11-25,historical_only
+Prakasam,Indian Beans,0,0,,,no_observation
+Prakasam,Indian Colza,0,0,,,no_observation
+Prakasam,Isabgol,0,0,,,no_observation
+Prakasam,Ivy Gourd,0,0,,2004-01-31,historical_only
+Prakasam,Jack Fruit,0,0,,,no_observation
+Prakasam,Jaggery,0,0,,,no_observation
+Prakasam,Jowar,0,0,,2010-02-11,historical_only
+Prakasam,Jute,0,0,,,no_observation
+Prakasam,Jute Seed,0,0,,,no_observation
+Prakasam,Kabuli Chana,0,0,,,no_observation
+Prakasam,Kakada,0,0,,,no_observation
+Prakasam,Kanakambaram,0,0,,,no_observation
+Prakasam,Kinnow,0,0,,,no_observation
+Prakasam,Leafy Vegetables,0,0,,2017-02-16,historical_only
+Prakasam,Lemon,0,0,,2015-03-05,historical_only
+Prakasam,Lentil,0,0,,,no_observation
+Prakasam,Lime,0,0,,2015-10-30,historical_only
+Prakasam,Linseed,0,0,,,no_observation
+Prakasam,Long Melon,0,0,,,no_observation
+Prakasam,Mace,0,0,,,no_observation
+Prakasam,Mahua,0,0,,,no_observation
+Prakasam,Maize,2,2,2026-12-18,2014-07-03,current
+Prakasam,Mango,0,0,,,no_observation
+Prakasam,Marigold,0,0,,,no_observation
+Prakasam,Masur Dal,0,0,,2003-11-25,historical_only
+Prakasam,Millets,0,0,,,no_observation
+Prakasam,Moth Dal,0,0,,,no_observation
+Prakasam,Muskmelon,0,0,,,no_observation
+Prakasam,Mustard,0,0,,,no_observation
+Prakasam,Myrobalan,0,0,,,no_observation
+Prakasam,Neem Seed,0,0,,,no_observation
+Prakasam,Niger Seed,0,0,,,no_observation
+Prakasam,Nutmeg,0,0,,,no_observation
+Prakasam,Onion,0,0,,2017-05-07,historical_only
+Prakasam,Orange,0,0,,,no_observation
+Prakasam,Paddy,2,6,2026-12-18,2018-01-11,current
+Prakasam,Paddy (Fine),4,4,2026-12-18,,current
+Prakasam,Papaya,0,0,,,no_observation
+Prakasam,Pear,0,0,,,no_observation
+Prakasam,Pineapple,0,0,,,no_observation
+Prakasam,Pointed Gourd,0,0,,,no_observation
+Prakasam,Pomegranate,0,0,,,no_observation
+Prakasam,Potato,0,0,,2017-02-22,historical_only
+Prakasam,Pumpkin,0,0,,2016-11-13,historical_only
+Prakasam,Radish,0,0,,2017-02-17,historical_only
+Prakasam,Ragi,0,0,,2010-02-11,historical_only
+Prakasam,Raw Banana,0,0,,2015-10-30,historical_only
+Prakasam,Raw Turmeric,0,0,,,no_observation
+Prakasam,Red Chilli,0,0,,,no_observation
+Prakasam,Red Gram,0,0,,2017-12-31,historical_only
+Prakasam,Red Gram Dal,0,0,,,no_observation
+Prakasam,Rice,0,0,,2018-01-11,historical_only
+Prakasam,Ridge Gourd,0,0,,2017-02-22,historical_only
+Prakasam,Safflower,0,0,,,no_observation
+Prakasam,Sapota,0,0,,,no_observation
+Prakasam,Sesame,0,0,,,no_observation
+Prakasam,Snake Gourd,0,0,,2017-02-22,historical_only
+Prakasam,Soapnut,0,0,,,no_observation
+Prakasam,Soyabean,0,0,,,no_observation
+Prakasam,Spring Onion,0,0,,,no_observation
+Prakasam,Sunflower,0,0,,2008-04-26,historical_only
+Prakasam,Sunflower Seed,0,0,,,no_observation
+Prakasam,Sunhemp,0,0,,,no_observation
+Prakasam,Sweet Lime,0,0,,,no_observation
+Prakasam,Sweet Potato,0,0,,2015-04-29,historical_only
+Prakasam,Tamarind,0,0,,,no_observation
+Prakasam,Tamarind Seed,0,0,,,no_observation
+Prakasam,Tapioca,0,0,,,no_observation
+Prakasam,Taramira,0,0,,,no_observation
+Prakasam,Tender Coconut,0,0,,,no_observation
+Prakasam,Tinda,0,0,,,no_observation
+Prakasam,Tobacco,0,0,,,no_observation
+Prakasam,Tomato,0,0,,2017-05-13,historical_only
+Prakasam,Tube Flower,0,0,,,no_observation
+Prakasam,Turmeric,0,0,,,no_observation
+Prakasam,Watermelon,0,0,,,no_observation
+Prakasam,Wheat,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Ajwain,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Amla,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Apple,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Arecanut,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Aster,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Bajra,0,1,2025-09-10,2025-09-10,live_older
+Sri Potti Sriramulu Nellore,Banana,0,0,,2014-11-01,historical_only
+Sri Potti Sriramulu Nellore,Barley,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Beans,0,0,,2004-03-01,historical_only
+Sri Potti Sriramulu Nellore,Beetroot,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Bengal Gram,0,0,,2014-10-10,historical_only
+Sri Potti Sriramulu Nellore,Bengal Gram Dal,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Betel Leaves,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Bhindi,0,0,,2017-09-11,historical_only
+Sri Potti Sriramulu Nellore,Bitter Gourd,0,0,,2004-03-01,historical_only
+Sri Potti Sriramulu Nellore,Black Gram,0,0,,2025-05-19,historical_only
+Sri Potti Sriramulu Nellore,Black Gram Dal,0,0,,2025-02-24,historical_only
+Sri Potti Sriramulu Nellore,Bottle Gourd,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Brinjal,0,0,,2004-03-01,historical_only
+Sri Potti Sriramulu Nellore,Cabbage,0,0,,2004-03-01,historical_only
+Sri Potti Sriramulu Nellore,Capsicum,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Carrot,0,0,,2004-03-01,historical_only
+Sri Potti Sriramulu Nellore,Cashew,0,0,,2007-01-02,historical_only
+Sri Potti Sriramulu Nellore,Cashew Kernel,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Castor Seed,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Cauliflower,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Chow Chow,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Cluster Beans,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Cocoa,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Coconut,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Coffee,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Colocasia,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Copra,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Coriander Leaves,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Coriander Seed,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Cotton,0,0,,2025-09-12,historical_only
+Sri Potti Sriramulu Nellore,Cotton Lint,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Cotton Seed,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Cowpea,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Cowpea Pods,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Cucumber,0,0,,2003-11-04,historical_only
+Sri Potti Sriramulu Nellore,Cumin,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Custard Apple,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Dill Seed,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Drumstick,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Dry Chillies,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Dry Ginger,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Dry Grapes,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Elephant Yam,0,0,,2014-02-26,historical_only
+Sri Potti Sriramulu Nellore,Fenugreek Leaves,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Fenugreek Seed,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Field Pea,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Fig,0,0,,2006-04-12,historical_only
+Sri Potti Sriramulu Nellore,Foxtail Millet,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Galgal,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Garlic,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Grapes,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Green Chilli,0,0,,2004-03-01,historical_only
+Sri Potti Sriramulu Nellore,Green Ginger,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Green Gram,0,0,,2006-07-11,historical_only
+Sri Potti Sriramulu Nellore,Green Gram Dal,0,0,,2006-03-23,historical_only
+Sri Potti Sriramulu Nellore,Green Peas,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Groundnut,0,2,2026-08-03,2025-09-10,live_older
+Sri Potti Sriramulu Nellore,Groundnut Kernels,0,0,,2007-10-10,historical_only
+Sri Potti Sriramulu Nellore,Groundnut Pods,0,0,,2005-09-10,historical_only
+Sri Potti Sriramulu Nellore,Groundnut Split,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Guar Seed,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Guava,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Horse Gram,0,0,,2003-11-25,historical_only
+Sri Potti Sriramulu Nellore,Indian Beans,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Indian Colza,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Isabgol,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Ivy Gourd,0,0,,2004-03-01,historical_only
+Sri Potti Sriramulu Nellore,Jack Fruit,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Jaggery,0,0,,2013-12-19,historical_only
+Sri Potti Sriramulu Nellore,Jowar,0,0,,2003-11-25,historical_only
+Sri Potti Sriramulu Nellore,Jute,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Jute Seed,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Kabuli Chana,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Kakada,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Kanakambaram,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Kinnow,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Leafy Vegetables,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Lemon,0,0,,2018-03-19,historical_only
+Sri Potti Sriramulu Nellore,Lentil,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Lime,1,1,2026-12-18,2026-04-18,current
+Sri Potti Sriramulu Nellore,Linseed,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Long Melon,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Mace,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Mahua,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Maize,0,2,2026-11-14,2025-12-18,live_older
+Sri Potti Sriramulu Nellore,Mango,0,0,,2014-07-28,historical_only
+Sri Potti Sriramulu Nellore,Marigold,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Masur Dal,0,0,,2003-11-25,historical_only
+Sri Potti Sriramulu Nellore,Millets,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Moth Dal,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Muskmelon,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Mustard,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Myrobalan,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Neem Seed,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Niger Seed,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Nutmeg,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Onion,0,0,,2014-11-21,historical_only
+Sri Potti Sriramulu Nellore,Orange,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Paddy,5,11,2026-12-18,2026-04-20,current
+Sri Potti Sriramulu Nellore,Paddy (Fine),1,1,2026-12-18,,current
+Sri Potti Sriramulu Nellore,Papaya,0,0,,2014-07-03,historical_only
+Sri Potti Sriramulu Nellore,Pear,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Pineapple,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Pointed Gourd,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Pomegranate,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Potato,0,0,,2004-03-01,historical_only
+Sri Potti Sriramulu Nellore,Pumpkin,0,0,,2014-02-25,historical_only
+Sri Potti Sriramulu Nellore,Radish,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Ragi,0,0,,2003-11-25,historical_only
+Sri Potti Sriramulu Nellore,Raw Banana,0,0,,2014-05-02,historical_only
+Sri Potti Sriramulu Nellore,Raw Turmeric,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Red Chilli,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Red Gram,0,0,,2005-01-14,historical_only
+Sri Potti Sriramulu Nellore,Red Gram Dal,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Rice,0,1,2026-10-05,2026-02-19,live_older
+Sri Potti Sriramulu Nellore,Ridge Gourd,0,0,,2004-03-01,historical_only
+Sri Potti Sriramulu Nellore,Safflower,0,0,,2007-09-26,historical_only
+Sri Potti Sriramulu Nellore,Sapota,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Sesame,0,0,,2014-05-26,historical_only
+Sri Potti Sriramulu Nellore,Snake Gourd,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Soapnut,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Soyabean,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Spring Onion,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Sunflower,0,0,,2007-09-28,historical_only
+Sri Potti Sriramulu Nellore,Sunflower Seed,0,0,,2005-10-06,historical_only
+Sri Potti Sriramulu Nellore,Sunhemp,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Sweet Lime,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Sweet Potato,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Tamarind,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Tamarind Seed,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Tapioca,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Taramira,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Tender Coconut,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Tinda,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Tobacco,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Tomato,0,0,,2009-08-07,historical_only
+Sri Potti Sriramulu Nellore,Tube Flower,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Turmeric,0,0,,,no_observation
+Sri Potti Sriramulu Nellore,Watermelon,0,0,,2014-06-30,historical_only
+Sri Potti Sriramulu Nellore,Wheat,0,0,,,no_observation
+Sri Sathya Sai,Ajwain,0,0,,,no_observation
+Sri Sathya Sai,Amla,0,0,,,no_observation
+Sri Sathya Sai,Apple,0,0,,,no_observation
+Sri Sathya Sai,Arecanut,0,0,,,no_observation
+Sri Sathya Sai,Aster,0,0,,,no_observation
+Sri Sathya Sai,Bajra,0,0,,,no_observation
+Sri Sathya Sai,Banana,0,0,,,no_observation
+Sri Sathya Sai,Barley,0,0,,,no_observation
+Sri Sathya Sai,Beans,0,0,,2004-03-01,historical_only
+Sri Sathya Sai,Beetroot,0,0,,,no_observation
+Sri Sathya Sai,Bengal Gram,0,0,,2013-05-20,historical_only
+Sri Sathya Sai,Bengal Gram Dal,0,0,,2024-11-12,historical_only
+Sri Sathya Sai,Betel Leaves,0,0,,,no_observation
+Sri Sathya Sai,Bhindi,0,0,,2004-03-01,historical_only
+Sri Sathya Sai,Bitter Gourd,0,0,,2004-03-01,historical_only
+Sri Sathya Sai,Black Gram,0,0,,,no_observation
+Sri Sathya Sai,Black Gram Dal,0,0,,,no_observation
+Sri Sathya Sai,Bottle Gourd,0,0,,,no_observation
+Sri Sathya Sai,Brinjal,0,0,,2004-03-01,historical_only
+Sri Sathya Sai,Cabbage,0,0,,2004-03-01,historical_only
+Sri Sathya Sai,Capsicum,0,0,,,no_observation
+Sri Sathya Sai,Carrot,0,0,,2004-03-01,historical_only
+Sri Sathya Sai,Cashew,0,0,,,no_observation
+Sri Sathya Sai,Cashew Kernel,0,0,,,no_observation
+Sri Sathya Sai,Castor Seed,0,0,,,no_observation
+Sri Sathya Sai,Cauliflower,0,0,,,no_observation
+Sri Sathya Sai,Chow Chow,0,0,,,no_observation
+Sri Sathya Sai,Cluster Beans,0,0,,,no_observation
+Sri Sathya Sai,Cocoa,0,0,,,no_observation
+Sri Sathya Sai,Coconut,0,0,,,no_observation
+Sri Sathya Sai,Coffee,0,0,,,no_observation
+Sri Sathya Sai,Colocasia,0,0,,,no_observation
+Sri Sathya Sai,Copra,0,0,,,no_observation
+Sri Sathya Sai,Coriander Leaves,0,0,,2009-06-16,historical_only
+Sri Sathya Sai,Coriander Seed,0,0,,,no_observation
+Sri Sathya Sai,Cotton,0,0,,2009-06-16,historical_only
+Sri Sathya Sai,Cotton Lint,0,0,,,no_observation
+Sri Sathya Sai,Cotton Seed,0,0,,,no_observation
+Sri Sathya Sai,Cowpea,0,0,,,no_observation
+Sri Sathya Sai,Cowpea Pods,0,0,,,no_observation
+Sri Sathya Sai,Cucumber,0,0,,,no_observation
+Sri Sathya Sai,Cumin,0,0,,,no_observation
+Sri Sathya Sai,Custard Apple,0,0,,,no_observation
+Sri Sathya Sai,Dill Seed,0,0,,,no_observation
+Sri Sathya Sai,Drumstick,0,0,,,no_observation
+Sri Sathya Sai,Dry Chillies,1,2,2026-12-18,2026-01-09,current
+Sri Sathya Sai,Dry Ginger,0,0,,,no_observation
+Sri Sathya Sai,Dry Grapes,0,0,,,no_observation
+Sri Sathya Sai,Elephant Yam,0,0,,,no_observation
+Sri Sathya Sai,Fenugreek Leaves,0,0,,,no_observation
+Sri Sathya Sai,Fenugreek Seed,0,0,,,no_observation
+Sri Sathya Sai,Field Pea,0,0,,,no_observation
+Sri Sathya Sai,Fig,0,0,,,no_observation
+Sri Sathya Sai,Foxtail Millet,0,0,,,no_observation
+Sri Sathya Sai,Galgal,0,0,,,no_observation
+Sri Sathya Sai,Garlic,0,0,,,no_observation
+Sri Sathya Sai,Grapes,0,0,,,no_observation
+Sri Sathya Sai,Green Chilli,0,0,,2004-03-01,historical_only
+Sri Sathya Sai,Green Ginger,0,0,,,no_observation
+Sri Sathya Sai,Green Gram,0,0,,,no_observation
+Sri Sathya Sai,Green Gram Dal,0,0,,2024-11-18,historical_only
+Sri Sathya Sai,Green Peas,0,0,,,no_observation
+Sri Sathya Sai,Groundnut,4,5,2026-12-18,2025-01-21,current
+Sri Sathya Sai,Groundnut Kernels,0,1,2026-07-03,2018-01-17,live_older
+Sri Sathya Sai,Groundnut Pods,0,0,,2012-03-03,historical_only
+Sri Sathya Sai,Groundnut Split,0,0,,2017-09-22,historical_only
+Sri Sathya Sai,Guar Seed,0,0,,,no_observation
+Sri Sathya Sai,Guava,0,0,,,no_observation
+Sri Sathya Sai,Horse Gram,0,0,,2024-11-20,historical_only
+Sri Sathya Sai,Indian Beans,0,0,,,no_observation
+Sri Sathya Sai,Indian Colza,0,0,,,no_observation
+Sri Sathya Sai,Isabgol,0,0,,,no_observation
+Sri Sathya Sai,Ivy Gourd,0,0,,2004-03-01,historical_only
+Sri Sathya Sai,Jack Fruit,0,0,,,no_observation
+Sri Sathya Sai,Jaggery,0,0,,2004-12-23,historical_only
+Sri Sathya Sai,Jowar,0,0,,2007-03-13,historical_only
+Sri Sathya Sai,Jute,0,0,,,no_observation
+Sri Sathya Sai,Jute Seed,0,0,,,no_observation
+Sri Sathya Sai,Kabuli Chana,0,0,,,no_observation
+Sri Sathya Sai,Kakada,0,0,,,no_observation
+Sri Sathya Sai,Kanakambaram,0,0,,,no_observation
+Sri Sathya Sai,Kinnow,0,0,,,no_observation
+Sri Sathya Sai,Leafy Vegetables,0,0,,,no_observation
+Sri Sathya Sai,Lemon,0,0,,,no_observation
+Sri Sathya Sai,Lentil,0,0,,,no_observation
+Sri Sathya Sai,Lime,0,0,,2009-06-16,historical_only
+Sri Sathya Sai,Linseed,0,0,,,no_observation
+Sri Sathya Sai,Long Melon,0,0,,,no_observation
+Sri Sathya Sai,Mace,0,0,,,no_observation
+Sri Sathya Sai,Mahua,0,0,,,no_observation
+Sri Sathya Sai,Maize,3,4,2026-12-18,2025-01-21,current
+Sri Sathya Sai,Mango,0,0,,,no_observation
+Sri Sathya Sai,Marigold,0,0,,,no_observation
+Sri Sathya Sai,Masur Dal,0,0,,,no_observation
+Sri Sathya Sai,Millets,0,0,,,no_observation
+Sri Sathya Sai,Moth Dal,0,0,,,no_observation
+Sri Sathya Sai,Muskmelon,0,0,,,no_observation
+Sri Sathya Sai,Mustard,0,0,,,no_observation
+Sri Sathya Sai,Myrobalan,0,0,,,no_observation
+Sri Sathya Sai,Neem Seed,0,0,,,no_observation
+Sri Sathya Sai,Niger Seed,0,0,,,no_observation
+Sri Sathya Sai,Nutmeg,0,0,,,no_observation
+Sri Sathya Sai,Onion,0,0,,2008-02-26,historical_only
+Sri Sathya Sai,Orange,0,0,,,no_observation
+Sri Sathya Sai,Paddy,0,1,2026-10-29,2018-02-12,live_older
+Sri Sathya Sai,Paddy (Fine),0,0,,,no_observation
+Sri Sathya Sai,Papaya,0,0,,,no_observation
+Sri Sathya Sai,Pear,0,0,,,no_observation
+Sri Sathya Sai,Pineapple,0,0,,,no_observation
+Sri Sathya Sai,Pointed Gourd,0,0,,,no_observation
+Sri Sathya Sai,Pomegranate,0,0,,,no_observation
+Sri Sathya Sai,Potato,0,0,,2004-03-01,historical_only
+Sri Sathya Sai,Pumpkin,0,0,,,no_observation
+Sri Sathya Sai,Radish,0,0,,,no_observation
+Sri Sathya Sai,Ragi,1,1,2026-12-18,2017-10-03,current
+Sri Sathya Sai,Raw Banana,0,0,,,no_observation
+Sri Sathya Sai,Raw Turmeric,0,0,,,no_observation
+Sri Sathya Sai,Red Chilli,0,1,2026-02-03,2009-04-26,live_older
+Sri Sathya Sai,Red Gram,1,1,2026-12-18,2018-01-17,current
+Sri Sathya Sai,Red Gram Dal,0,0,,,no_observation
+Sri Sathya Sai,Rice,0,0,,2016-11-01,historical_only
+Sri Sathya Sai,Ridge Gourd,0,0,,2004-03-01,historical_only
+Sri Sathya Sai,Safflower,0,0,,2017-08-04,historical_only
+Sri Sathya Sai,Sapota,0,0,,,no_observation
+Sri Sathya Sai,Sesame,0,0,,,no_observation
+Sri Sathya Sai,Snake Gourd,0,0,,,no_observation
+Sri Sathya Sai,Soapnut,0,0,,,no_observation
+Sri Sathya Sai,Soyabean,0,0,,,no_observation
+Sri Sathya Sai,Spring Onion,0,0,,,no_observation
+Sri Sathya Sai,Sunflower,0,1,2026-06-11,2018-01-02,live_older
+Sri Sathya Sai,Sunflower Seed,0,0,,2018-01-17,historical_only
+Sri Sathya Sai,Sunhemp,0,0,,,no_observation
+Sri Sathya Sai,Sweet Lime,0,0,,,no_observation
+Sri Sathya Sai,Sweet Potato,0,0,,,no_observation
+Sri Sathya Sai,Tamarind,3,5,2026-12-18,2026-02-23,current
+Sri Sathya Sai,Tamarind Seed,0,1,2026-02-16,2025-03-10,live_older
+Sri Sathya Sai,Tapioca,0,0,,,no_observation
+Sri Sathya Sai,Taramira,0,0,,2017-06-13,historical_only
+Sri Sathya Sai,Tender Coconut,0,0,,,no_observation
+Sri Sathya Sai,Tinda,0,0,,,no_observation
+Sri Sathya Sai,Tobacco,0,0,,,no_observation
+Sri Sathya Sai,Tomato,0,0,,2004-03-01,historical_only
+Sri Sathya Sai,Tube Flower,0,0,,,no_observation
+Sri Sathya Sai,Turmeric,0,0,,,no_observation
+Sri Sathya Sai,Watermelon,0,0,,,no_observation
+Sri Sathya Sai,Wheat,0,0,,,no_observation
+Srikakulam,Ajwain,0,0,,,no_observation
+Srikakulam,Amla,0,0,,,no_observation
+Srikakulam,Apple,0,0,,,no_observation
+Srikakulam,Arecanut,0,0,,,no_observation
+Srikakulam,Aster,0,0,,,no_observation
+Srikakulam,Bajra,0,0,,2016-01-22,historical_only
+Srikakulam,Banana,0,0,,2017-09-05,historical_only
+Srikakulam,Barley,0,0,,,no_observation
+Srikakulam,Beans,0,0,,2015-09-28,historical_only
+Srikakulam,Beetroot,0,0,,2008-04-19,historical_only
+Srikakulam,Bengal Gram,0,0,,,no_observation
+Srikakulam,Bengal Gram Dal,0,0,,,no_observation
+Srikakulam,Betel Leaves,0,0,,,no_observation
+Srikakulam,Bhindi,0,0,,2008-04-19,historical_only
+Srikakulam,Bitter Gourd,0,0,,2008-04-19,historical_only
+Srikakulam,Black Gram,0,0,,2017-07-12,historical_only
+Srikakulam,Black Gram Dal,0,0,,,no_observation
+Srikakulam,Bottle Gourd,0,0,,2008-04-19,historical_only
+Srikakulam,Brinjal,0,0,,2008-04-19,historical_only
+Srikakulam,Cabbage,0,0,,2016-10-04,historical_only
+Srikakulam,Capsicum,0,0,,,no_observation
+Srikakulam,Carrot,0,0,,2008-04-19,historical_only
+Srikakulam,Cashew,1,1,2026-12-17,2018-03-12,current
+Srikakulam,Cashew Kernel,0,0,,2018-02-15,historical_only
+Srikakulam,Castor Seed,0,0,,,no_observation
+Srikakulam,Cauliflower,0,0,,2008-04-09,historical_only
+Srikakulam,Chow Chow,0,0,,,no_observation
+Srikakulam,Cluster Beans,0,0,,2008-04-19,historical_only
+Srikakulam,Cocoa,0,0,,,no_observation
+Srikakulam,Coconut,0,0,,2016-12-20,historical_only
+Srikakulam,Coffee,0,0,,,no_observation
+Srikakulam,Colocasia,0,0,,,no_observation
+Srikakulam,Copra,0,0,,,no_observation
+Srikakulam,Coriander Leaves,0,0,,,no_observation
+Srikakulam,Coriander Seed,0,0,,2006-05-15,historical_only
+Srikakulam,Cotton,0,0,,2018-03-18,historical_only
+Srikakulam,Cotton Lint,0,0,,,no_observation
+Srikakulam,Cotton Seed,0,0,,,no_observation
+Srikakulam,Cowpea,0,0,,,no_observation
+Srikakulam,Cowpea Pods,0,0,,2005-12-21,historical_only
+Srikakulam,Cucumber,0,0,,2008-04-19,historical_only
+Srikakulam,Cumin,0,0,,,no_observation
+Srikakulam,Custard Apple,0,0,,,no_observation
+Srikakulam,Dill Seed,0,0,,,no_observation
+Srikakulam,Drumstick,0,0,,2008-04-19,historical_only
+Srikakulam,Dry Chillies,0,0,,2007-08-26,historical_only
+Srikakulam,Dry Ginger,0,0,,2016-07-10,historical_only
+Srikakulam,Dry Grapes,0,0,,,no_observation
+Srikakulam,Elephant Yam,0,0,,2015-11-17,historical_only
+Srikakulam,Fenugreek Leaves,0,0,,,no_observation
+Srikakulam,Fenugreek Seed,0,0,,,no_observation
+Srikakulam,Field Pea,0,0,,2007-10-16,historical_only
+Srikakulam,Fig,0,0,,,no_observation
+Srikakulam,Foxtail Millet,0,0,,,no_observation
+Srikakulam,Galgal,0,0,,,no_observation
+Srikakulam,Garlic,0,0,,,no_observation
+Srikakulam,Grapes,0,0,,,no_observation
+Srikakulam,Green Chilli,0,0,,2008-04-19,historical_only
+Srikakulam,Green Ginger,0,0,,,no_observation
+Srikakulam,Green Gram,0,0,,2017-06-30,historical_only
+Srikakulam,Green Gram Dal,0,0,,2006-12-21,historical_only
+Srikakulam,Green Peas,0,0,,2015-10-08,historical_only
+Srikakulam,Groundnut,0,0,,2017-09-15,historical_only
+Srikakulam,Groundnut Kernels,0,0,,2017-10-15,historical_only
+Srikakulam,Groundnut Pods,0,0,,2006-06-12,historical_only
+Srikakulam,Groundnut Split,0,0,,2006-12-14,historical_only
+Srikakulam,Guar Seed,0,0,,,no_observation
+Srikakulam,Guava,0,0,,,no_observation
+Srikakulam,Horse Gram,0,0,,2017-04-28,historical_only
+Srikakulam,Indian Beans,0,0,,,no_observation
+Srikakulam,Indian Colza,0,0,,,no_observation
+Srikakulam,Isabgol,0,0,,,no_observation
+Srikakulam,Ivy Gourd,0,0,,2004-03-01,historical_only
+Srikakulam,Jack Fruit,0,0,,2017-04-25,historical_only
+Srikakulam,Jaggery,0,0,,2016-11-04,historical_only
+Srikakulam,Jowar,0,0,,2011-08-02,historical_only
+Srikakulam,Jute,0,0,,2011-03-17,historical_only
+Srikakulam,Jute Seed,0,0,,2018-03-11,historical_only
+Srikakulam,Kabuli Chana,0,0,,,no_observation
+Srikakulam,Kakada,0,0,,,no_observation
+Srikakulam,Kanakambaram,0,0,,,no_observation
+Srikakulam,Kinnow,0,0,,,no_observation
+Srikakulam,Leafy Vegetables,0,0,,2008-04-17,historical_only
+Srikakulam,Lemon,0,0,,2016-02-09,historical_only
+Srikakulam,Lentil,0,0,,,no_observation
+Srikakulam,Lime,0,0,,,no_observation
+Srikakulam,Linseed,0,0,,,no_observation
+Srikakulam,Long Melon,0,0,,,no_observation
+Srikakulam,Mace,0,0,,,no_observation
+Srikakulam,Mahua,0,0,,,no_observation
+Srikakulam,Maize,3,4,2026-12-18,2017-10-29,current
+Srikakulam,Mango,0,0,,2017-05-14,historical_only
+Srikakulam,Marigold,0,0,,,no_observation
+Srikakulam,Masur Dal,0,0,,,no_observation
+Srikakulam,Millets,0,0,,,no_observation
+Srikakulam,Moth Dal,0,0,,,no_observation
+Srikakulam,Muskmelon,0,0,,,no_observation
+Srikakulam,Mustard,0,0,,2012-06-01,historical_only
+Srikakulam,Myrobalan,0,0,,,no_observation
+Srikakulam,Neem Seed,0,0,,,no_observation
+Srikakulam,Niger Seed,0,0,,,no_observation
+Srikakulam,Nutmeg,0,0,,,no_observation
+Srikakulam,Onion,0,0,,2017-11-08,historical_only
+Srikakulam,Orange,0,0,,,no_observation
+Srikakulam,Paddy,8,11,2026-12-18,2018-03-19,current
+Srikakulam,Paddy (Fine),3,3,2026-12-18,,current
+Srikakulam,Papaya,0,0,,2018-01-03,historical_only
+Srikakulam,Pear,0,0,,,no_observation
+Srikakulam,Pineapple,0,0,,,no_observation
+Srikakulam,Pointed Gourd,0,0,,,no_observation
+Srikakulam,Pomegranate,0,0,,,no_observation
+Srikakulam,Potato,0,0,,2018-03-15,historical_only
+Srikakulam,Pumpkin,0,0,,2016-09-14,historical_only
+Srikakulam,Radish,0,0,,,no_observation
+Srikakulam,Ragi,0,0,,2016-11-29,historical_only
+Srikakulam,Raw Banana,0,0,,2015-12-12,historical_only
+Srikakulam,Raw Turmeric,0,0,,,no_observation
+Srikakulam,Red Chilli,0,0,,2009-03-20,historical_only
+Srikakulam,Red Gram,0,0,,2017-04-28,historical_only
+Srikakulam,Red Gram Dal,0,0,,,no_observation
+Srikakulam,Rice,0,0,,2018-03-13,historical_only
+Srikakulam,Ridge Gourd,0,0,,2008-04-19,historical_only
+Srikakulam,Safflower,0,0,,2015-07-02,historical_only
+Srikakulam,Sapota,0,0,,,no_observation
+Srikakulam,Sesame,0,0,,2016-03-09,historical_only
+Srikakulam,Snake Gourd,0,0,,2008-04-19,historical_only
+Srikakulam,Soapnut,0,0,,,no_observation
+Srikakulam,Soyabean,0,0,,,no_observation
+Srikakulam,Spring Onion,0,0,,,no_observation
+Srikakulam,Sunflower,0,0,,2006-09-29,historical_only
+Srikakulam,Sunflower Seed,0,0,,2015-08-18,historical_only
+Srikakulam,Sunhemp,0,0,,,no_observation
+Srikakulam,Sweet Lime,0,0,,2017-10-29,historical_only
+Srikakulam,Sweet Potato,0,0,,2008-04-09,historical_only
+Srikakulam,Tamarind,0,0,,2018-03-19,historical_only
+Srikakulam,Tamarind Seed,0,0,,2017-06-20,historical_only
+Srikakulam,Tapioca,0,0,,,no_observation
+Srikakulam,Taramira,0,0,,,no_observation
+Srikakulam,Tender Coconut,0,0,,,no_observation
+Srikakulam,Tinda,0,0,,,no_observation
+Srikakulam,Tobacco,0,0,,,no_observation
+Srikakulam,Tomato,0,0,,2017-04-07,historical_only
+Srikakulam,Tube Flower,0,0,,,no_observation
+Srikakulam,Turmeric,0,0,,2017-10-13,historical_only
+Srikakulam,Watermelon,0,0,,2016-03-01,historical_only
+Srikakulam,Wheat,0,0,,2012-06-01,historical_only
+Tirupati,Ajwain,0,0,,,no_observation
+Tirupati,Amla,0,0,,,no_observation
+Tirupati,Apple,0,0,,2008-09-14,historical_only
+Tirupati,Arecanut,0,0,,,no_observation
+Tirupati,Aster,0,0,,,no_observation
+Tirupati,Bajra,0,0,,2012-01-01,historical_only
+Tirupati,Banana,2,3,2026-12-18,2025-11-05,current
+Tirupati,Barley,0,0,,2008-07-23,historical_only
+Tirupati,Beans,0,0,,2016-02-11,historical_only
+Tirupati,Beetroot,0,0,,2016-02-11,historical_only
+Tirupati,Bengal Gram,0,0,,2009-02-10,historical_only
+Tirupati,Bengal Gram Dal,0,0,,,no_observation
+Tirupati,Betel Leaves,0,0,,,no_observation
+Tirupati,Bhindi,0,0,,2016-02-16,historical_only
+Tirupati,Bitter Gourd,0,0,,2016-02-11,historical_only
+Tirupati,Black Gram,1,1,2026-12-18,2017-11-28,current
+Tirupati,Black Gram Dal,0,0,,,no_observation
+Tirupati,Bottle Gourd,0,0,,2016-02-16,historical_only
+Tirupati,Brinjal,0,0,,2016-02-16,historical_only
+Tirupati,Cabbage,0,0,,2016-02-15,historical_only
+Tirupati,Capsicum,0,0,,,no_observation
+Tirupati,Carrot,0,0,,2016-02-16,historical_only
+Tirupati,Cashew,0,0,,,no_observation
+Tirupati,Cashew Kernel,0,0,,,no_observation
+Tirupati,Castor Seed,0,0,,,no_observation
+Tirupati,Cauliflower,0,0,,2015-08-20,historical_only
+Tirupati,Chow Chow,0,0,,,no_observation
+Tirupati,Cluster Beans,0,0,,,no_observation
+Tirupati,Cocoa,0,0,,,no_observation
+Tirupati,Coconut,0,0,,,no_observation
+Tirupati,Coffee,0,0,,,no_observation
+Tirupati,Colocasia,0,0,,2008-08-05,historical_only
+Tirupati,Copra,0,0,,,no_observation
+Tirupati,Coriander Leaves,0,0,,,no_observation
+Tirupati,Coriander Seed,0,0,,2010-07-19,historical_only
+Tirupati,Cotton,0,0,,2008-03-24,historical_only
+Tirupati,Cotton Lint,0,0,,,no_observation
+Tirupati,Cotton Seed,0,0,,,no_observation
+Tirupati,Cowpea,0,0,,,no_observation
+Tirupati,Cowpea Pods,0,0,,,no_observation
+Tirupati,Cucumber,0,0,,,no_observation
+Tirupati,Cumin,0,0,,,no_observation
+Tirupati,Custard Apple,0,0,,,no_observation
+Tirupati,Dill Seed,0,0,,,no_observation
+Tirupati,Drumstick,0,0,,2015-08-24,historical_only
+Tirupati,Dry Chillies,0,0,,,no_observation
+Tirupati,Dry Ginger,0,0,,,no_observation
+Tirupati,Dry Grapes,0,0,,,no_observation
+Tirupati,Elephant Yam,0,0,,,no_observation
+Tirupati,Fenugreek Leaves,0,0,,,no_observation
+Tirupati,Fenugreek Seed,0,0,,,no_observation
+Tirupati,Field Pea,0,0,,,no_observation
+Tirupati,Fig,0,0,,,no_observation
+Tirupati,Foxtail Millet,0,0,,,no_observation
+Tirupati,Galgal,0,0,,,no_observation
+Tirupati,Garlic,0,0,,2018-03-02,historical_only
+Tirupati,Grapes,0,0,,2008-05-01,historical_only
+Tirupati,Green Chilli,0,0,,2015-08-24,historical_only
+Tirupati,Green Ginger,0,0,,,no_observation
+Tirupati,Green Gram,0,0,,,no_observation
+Tirupati,Green Gram Dal,0,0,,,no_observation
+Tirupati,Green Peas,0,0,,2008-08-28,historical_only
+Tirupati,Groundnut,2,2,2026-12-18,2024-08-19,current
+Tirupati,Groundnut Kernels,0,0,,2018-08-29,historical_only
+Tirupati,Groundnut Pods,0,0,,2008-08-26,historical_only
+Tirupati,Groundnut Split,0,0,,2018-08-29,historical_only
+Tirupati,Guar Seed,0,0,,2008-09-12,historical_only
+Tirupati,Guava,0,0,,2008-09-14,historical_only
+Tirupati,Horse Gram,0,0,,,no_observation
+Tirupati,Indian Beans,0,0,,,no_observation
+Tirupati,Indian Colza,0,0,,2008-09-05,historical_only
+Tirupati,Isabgol,0,0,,,no_observation
+Tirupati,Ivy Gourd,0,0,,2004-02-03,historical_only
+Tirupati,Jack Fruit,0,0,,,no_observation
+Tirupati,Jaggery,2,2,2026-12-18,2018-03-12,current
+Tirupati,Jowar,0,0,,,no_observation
+Tirupati,Jute,0,0,,,no_observation
+Tirupati,Jute Seed,0,0,,,no_observation
+Tirupati,Kabuli Chana,0,0,,,no_observation
+Tirupati,Kakada,0,0,,,no_observation
+Tirupati,Kanakambaram,0,0,,,no_observation
+Tirupati,Kinnow,0,0,,2008-03-05,historical_only
+Tirupati,Leafy Vegetables,0,0,,2015-08-17,historical_only
+Tirupati,Lemon,0,0,,2015-04-23,historical_only
+Tirupati,Lentil,0,0,,,no_observation
+Tirupati,Lime,0,0,,2012-02-10,historical_only
+Tirupati,Linseed,0,0,,,no_observation
+Tirupati,Long Melon,0,0,,,no_observation
+Tirupati,Mace,0,0,,,no_observation
+Tirupati,Mahua,0,0,,,no_observation
+Tirupati,Maize,0,0,,,no_observation
+Tirupati,Mango,1,3,2026-12-18,2025-07-08,current
+Tirupati,Marigold,0,0,,,no_observation
+Tirupati,Masur Dal,0,0,,2010-10-23,historical_only
+Tirupati,Millets,0,0,,,no_observation
+Tirupati,Moth Dal,0,0,,,no_observation
+Tirupati,Muskmelon,0,0,,,no_observation
+Tirupati,Mustard,0,0,,,no_observation
+Tirupati,Myrobalan,0,0,,,no_observation
+Tirupati,Neem Seed,0,0,,,no_observation
+Tirupati,Niger Seed,0,0,,,no_observation
+Tirupati,Nutmeg,0,0,,,no_observation
+Tirupati,Onion,0,0,,2016-02-16,historical_only
+Tirupati,Orange,0,0,,2008-03-20,historical_only
+Tirupati,Paddy,3,7,2026-12-18,2024-12-10,current
+Tirupati,Paddy (Fine),4,4,2026-12-18,,current
+Tirupati,Papaya,0,1,2026-10-25,2017-12-22,live_older
+Tirupati,Pear,0,0,,,no_observation
+Tirupati,Pineapple,0,0,,,no_observation
+Tirupati,Pointed Gourd,0,0,,,no_observation
+Tirupati,Pomegranate,0,0,,2008-09-12,historical_only
+Tirupati,Potato,0,0,,2016-02-11,historical_only
+Tirupati,Pumpkin,0,0,,,no_observation
+Tirupati,Radish,0,0,,2016-02-15,historical_only
+Tirupati,Ragi,0,0,,,no_observation
+Tirupati,Raw Banana,0,1,2026-11-21,2017-12-22,live_older
+Tirupati,Raw Turmeric,0,0,,,no_observation
+Tirupati,Red Chilli,0,0,,2010-07-19,historical_only
+Tirupati,Red Gram,0,0,,,no_observation
+Tirupati,Red Gram Dal,0,0,,,no_observation
+Tirupati,Rice,0,0,,,no_observation
+Tirupati,Ridge Gourd,0,0,,2016-02-15,historical_only
+Tirupati,Safflower,0,0,,2006-06-17,historical_only
+Tirupati,Sapota,0,0,,,no_observation
+Tirupati,Sesame,0,0,,,no_observation
+Tirupati,Snake Gourd,0,0,,,no_observation
+Tirupati,Soapnut,0,0,,,no_observation
+Tirupati,Soyabean,0,0,,,no_observation
+Tirupati,Spring Onion,0,0,,2008-03-24,historical_only
+Tirupati,Sunflower,0,0,,2017-10-04,historical_only
+Tirupati,Sunflower Seed,0,0,,2013-04-30,historical_only
+Tirupati,Sunhemp,0,0,,,no_observation
+Tirupati,Sweet Lime,0,0,,2009-05-01,historical_only
+Tirupati,Sweet Potato,0,0,,,no_observation
+Tirupati,Tamarind,0,0,,2006-04-04,historical_only
+Tirupati,Tamarind Seed,0,0,,,no_observation
+Tirupati,Tapioca,0,0,,,no_observation
+Tirupati,Taramira,0,0,,,no_observation
+Tirupati,Tender Coconut,0,0,,,no_observation
+Tirupati,Tinda,0,0,,,no_observation
+Tirupati,Tobacco,0,0,,,no_observation
+Tirupati,Tomato,0,0,,2016-02-16,historical_only
+Tirupati,Tube Flower,0,0,,,no_observation
+Tirupati,Turmeric,0,0,,,no_observation
+Tirupati,Watermelon,0,0,,2006-03-29,historical_only
+Tirupati,Wheat,0,0,,2008-08-23,historical_only
+Visakhapatnam,Ajwain,0,0,,,no_observation
+Visakhapatnam,Amla,0,0,,,no_observation
+Visakhapatnam,Apple,0,0,,,no_observation
+Visakhapatnam,Arecanut,0,0,,,no_observation
+Visakhapatnam,Aster,0,0,,,no_observation
+Visakhapatnam,Bajra,0,1,2026-10-02,2003-11-25,live_older
+Visakhapatnam,Banana,0,0,,,no_observation
+Visakhapatnam,Barley,0,0,,,no_observation
+Visakhapatnam,Beans,0,0,,2004-03-01,historical_only
+Visakhapatnam,Beetroot,0,0,,,no_observation
+Visakhapatnam,Bengal Gram,0,0,,2015-12-11,historical_only
+Visakhapatnam,Bengal Gram Dal,0,0,,,no_observation
+Visakhapatnam,Betel Leaves,0,0,,,no_observation
+Visakhapatnam,Bhindi,0,0,,2004-03-01,historical_only
+Visakhapatnam,Bitter Gourd,0,0,,2004-03-01,historical_only
+Visakhapatnam,Black Gram,0,0,,,no_observation
+Visakhapatnam,Black Gram Dal,0,1,2026-10-03,,live_older
+Visakhapatnam,Bottle Gourd,0,0,,,no_observation
+Visakhapatnam,Brinjal,0,0,,2004-03-01,historical_only
+Visakhapatnam,Cabbage,0,0,,2016-05-13,historical_only
+Visakhapatnam,Capsicum,0,0,,,no_observation
+Visakhapatnam,Carrot,0,0,,2004-03-01,historical_only
+Visakhapatnam,Cashew,0,0,,2017-06-15,historical_only
+Visakhapatnam,Cashew Kernel,0,0,,,no_observation
+Visakhapatnam,Castor Seed,0,0,,,no_observation
+Visakhapatnam,Cauliflower,0,0,,,no_observation
+Visakhapatnam,Chow Chow,0,0,,,no_observation
+Visakhapatnam,Cluster Beans,0,0,,,no_observation
+Visakhapatnam,Cocoa,0,0,,,no_observation
+Visakhapatnam,Coconut,0,0,,2010-02-24,historical_only
+Visakhapatnam,Coffee,0,0,,,no_observation
+Visakhapatnam,Colocasia,0,0,,,no_observation
+Visakhapatnam,Copra,0,0,,,no_observation
+Visakhapatnam,Coriander Leaves,0,0,,,no_observation
+Visakhapatnam,Coriander Seed,0,0,,,no_observation
+Visakhapatnam,Cotton,0,0,,2015-12-06,historical_only
+Visakhapatnam,Cotton Lint,0,0,,,no_observation
+Visakhapatnam,Cotton Seed,0,0,,,no_observation
+Visakhapatnam,Cowpea,0,0,,,no_observation
+Visakhapatnam,Cowpea Pods,0,0,,,no_observation
+Visakhapatnam,Cucumber,0,0,,,no_observation
+Visakhapatnam,Cumin,0,0,,,no_observation
+Visakhapatnam,Custard Apple,0,0,,,no_observation
+Visakhapatnam,Dill Seed,0,0,,,no_observation
+Visakhapatnam,Drumstick,0,0,,,no_observation
+Visakhapatnam,Dry Chillies,0,0,,,no_observation
+Visakhapatnam,Dry Ginger,0,0,,2017-05-08,historical_only
+Visakhapatnam,Dry Grapes,0,0,,,no_observation
+Visakhapatnam,Elephant Yam,0,0,,,no_observation
+Visakhapatnam,Fenugreek Leaves,0,0,,,no_observation
+Visakhapatnam,Fenugreek Seed,0,0,,,no_observation
+Visakhapatnam,Field Pea,0,0,,,no_observation
+Visakhapatnam,Fig,0,0,,,no_observation
+Visakhapatnam,Foxtail Millet,0,0,,,no_observation
+Visakhapatnam,Galgal,0,0,,,no_observation
+Visakhapatnam,Garlic,0,0,,2017-04-13,historical_only
+Visakhapatnam,Grapes,0,0,,,no_observation
+Visakhapatnam,Green Chilli,0,0,,2004-03-01,historical_only
+Visakhapatnam,Green Ginger,0,0,,,no_observation
+Visakhapatnam,Green Gram,0,0,,2008-07-14,historical_only
+Visakhapatnam,Green Gram Dal,0,0,,,no_observation
+Visakhapatnam,Green Peas,0,0,,2017-12-05,historical_only
+Visakhapatnam,Groundnut,0,1,2026-08-05,,live_older
+Visakhapatnam,Groundnut Kernels,0,0,,,no_observation
+Visakhapatnam,Groundnut Pods,0,0,,2015-12-16,historical_only
+Visakhapatnam,Groundnut Split,0,0,,,no_observation
+Visakhapatnam,Guar Seed,0,0,,,no_observation
+Visakhapatnam,Guava,0,0,,,no_observation
+Visakhapatnam,Horse Gram,0,0,,2003-11-25,historical_only
+Visakhapatnam,Indian Beans,0,0,,,no_observation
+Visakhapatnam,Indian Colza,0,0,,,no_observation
+Visakhapatnam,Isabgol,0,0,,,no_observation
+Visakhapatnam,Ivy Gourd,0,0,,2003-12-05,historical_only
+Visakhapatnam,Jack Fruit,0,0,,,no_observation
+Visakhapatnam,Jaggery,0,0,,2015-09-10,historical_only
+Visakhapatnam,Jowar,0,0,,2003-11-25,historical_only
+Visakhapatnam,Jute,0,0,,,no_observation
+Visakhapatnam,Jute Seed,0,0,,,no_observation
+Visakhapatnam,Kabuli Chana,0,0,,,no_observation
+Visakhapatnam,Kakada,0,0,,,no_observation
+Visakhapatnam,Kanakambaram,0,0,,,no_observation
+Visakhapatnam,Kinnow,0,0,,,no_observation
+Visakhapatnam,Leafy Vegetables,0,0,,2017-12-06,historical_only
+Visakhapatnam,Lemon,0,0,,,no_observation
+Visakhapatnam,Lentil,0,0,,,no_observation
+Visakhapatnam,Lime,0,0,,,no_observation
+Visakhapatnam,Linseed,0,0,,,no_observation
+Visakhapatnam,Long Melon,0,0,,,no_observation
+Visakhapatnam,Mace,0,0,,,no_observation
+Visakhapatnam,Mahua,0,0,,,no_observation
+Visakhapatnam,Maize,0,1,2026-08-03,2017-09-22,live_older
+Visakhapatnam,Mango,0,0,,,no_observation
+Visakhapatnam,Marigold,0,0,,,no_observation
+Visakhapatnam,Masur Dal,0,0,,2015-12-28,historical_only
+Visakhapatnam,Millets,0,0,,,no_observation
+Visakhapatnam,Moth Dal,0,0,,,no_observation
+Visakhapatnam,Muskmelon,0,0,,,no_observation
+Visakhapatnam,Mustard,0,0,,,no_observation
+Visakhapatnam,Myrobalan,0,0,,,no_observation
+Visakhapatnam,Neem Seed,0,0,,,no_observation
+Visakhapatnam,Niger Seed,0,0,,,no_observation
+Visakhapatnam,Nutmeg,0,0,,,no_observation
+Visakhapatnam,Onion,0,0,,2017-06-17,historical_only
+Visakhapatnam,Orange,0,0,,,no_observation
+Visakhapatnam,Paddy,1,2,2026-12-18,2018-01-03,current
+Visakhapatnam,Paddy (Fine),0,0,,,no_observation
+Visakhapatnam,Papaya,0,0,,,no_observation
+Visakhapatnam,Pear,0,0,,,no_observation
+Visakhapatnam,Pineapple,0,0,,,no_observation
+Visakhapatnam,Pointed Gourd,0,0,,,no_observation
+Visakhapatnam,Pomegranate,0,0,,,no_observation
+Visakhapatnam,Potato,0,0,,2016-12-09,historical_only
+Visakhapatnam,Pumpkin,0,0,,,no_observation
+Visakhapatnam,Radish,0,0,,,no_observation
+Visakhapatnam,Ragi,1,1,2026-12-18,2003-11-25,current
+Visakhapatnam,Raw Banana,0,0,,,no_observation
+Visakhapatnam,Raw Turmeric,0,0,,,no_observation
+Visakhapatnam,Red Chilli,0,0,,2016-01-19,historical_only
+Visakhapatnam,Red Gram,0,0,,2003-11-25,historical_only
+Visakhapatnam,Red Gram Dal,0,0,,,no_observation
+Visakhapatnam,Rice,1,1,2026-12-18,2017-12-22,current
+Visakhapatnam,Ridge Gourd,0,0,,2004-01-30,historical_only
+Visakhapatnam,Safflower,0,0,,,no_observation
+Visakhapatnam,Sapota,0,0,,,no_observation
+Visakhapatnam,Sesame,0,0,,,no_observation
+Visakhapatnam,Snake Gourd,0,0,,,no_observation
+Visakhapatnam,Soapnut,0,0,,,no_observation
+Visakhapatnam,Soyabean,0,0,,,no_observation
+Visakhapatnam,Spring Onion,0,0,,,no_observation
+Visakhapatnam,Sunflower,0,0,,,no_observation
+Visakhapatnam,Sunflower Seed,0,0,,,no_observation
+Visakhapatnam,Sunhemp,0,0,,,no_observation
+Visakhapatnam,Sweet Lime,0,0,,,no_observation
+Visakhapatnam,Sweet Potato,0,0,,,no_observation
+Visakhapatnam,Tamarind,0,0,,2016-04-06,historical_only
+Visakhapatnam,Tamarind Seed,0,0,,,no_observation
+Visakhapatnam,Tapioca,0,0,,,no_observation
+Visakhapatnam,Taramira,0,0,,,no_observation
+Visakhapatnam,Tender Coconut,0,0,,,no_observation
+Visakhapatnam,Tinda,0,0,,,no_observation
+Visakhapatnam,Tobacco,0,0,,,no_observation
+Visakhapatnam,Tomato,0,0,,2017-02-11,historical_only
+Visakhapatnam,Tube Flower,0,0,,,no_observation
+Visakhapatnam,Turmeric,0,0,,2015-12-13,historical_only
+Visakhapatnam,Watermelon,0,0,,,no_observation
+Visakhapatnam,Wheat,0,0,,2017-09-22,historical_only
+Vizianagaram,Ajwain,0,0,,2005-07-27,historical_only
+Vizianagaram,Amla,0,0,,,no_observation
+Vizianagaram,Apple,0,0,,,no_observation
+Vizianagaram,Arecanut,0,0,,,no_observation
+Vizianagaram,Aster,0,0,,,no_observation
+Vizianagaram,Bajra,0,0,,2012-04-01,historical_only
+Vizianagaram,Banana,0,2,2026-12-08,2025-11-05,live_older
+Vizianagaram,Barley,0,0,,2008-05-24,historical_only
+Vizianagaram,Beans,0,0,,2017-12-06,historical_only
+Vizianagaram,Beetroot,0,0,,,no_observation
+Vizianagaram,Bengal Gram,0,0,,2016-04-23,historical_only
+Vizianagaram,Bengal Gram Dal,0,0,,,no_observation
+Vizianagaram,Betel Leaves,0,0,,,no_observation
+Vizianagaram,Bhindi,0,0,,2017-07-12,historical_only
+Vizianagaram,Bitter Gourd,0,0,,2004-03-01,historical_only
+Vizianagaram,Black Gram,0,0,,2018-01-01,historical_only
+Vizianagaram,Black Gram Dal,0,0,,,no_observation
+Vizianagaram,Bottle Gourd,0,0,,,no_observation
+Vizianagaram,Brinjal,0,0,,2011-08-13,historical_only
+Vizianagaram,Cabbage,0,0,,2016-12-24,historical_only
+Vizianagaram,Capsicum,0,0,,,no_observation
+Vizianagaram,Carrot,0,0,,2004-03-01,historical_only
+Vizianagaram,Cashew,0,0,,2017-11-27,historical_only
+Vizianagaram,Cashew Kernel,0,0,,2017-03-27,historical_only
+Vizianagaram,Castor Seed,0,0,,2015-05-02,historical_only
+Vizianagaram,Cauliflower,0,0,,,no_observation
+Vizianagaram,Chow Chow,0,0,,2015-07-10,historical_only
+Vizianagaram,Cluster Beans,0,0,,2015-08-16,historical_only
+Vizianagaram,Cocoa,0,0,,,no_observation
+Vizianagaram,Coconut,0,0,,2013-12-30,historical_only
+Vizianagaram,Coffee,0,0,,,no_observation
+Vizianagaram,Colocasia,0,0,,,no_observation
+Vizianagaram,Copra,0,0,,,no_observation
+Vizianagaram,Coriander Leaves,0,0,,,no_observation
+Vizianagaram,Coriander Seed,0,0,,,no_observation
+Vizianagaram,Cotton,0,0,,2018-03-16,historical_only
+Vizianagaram,Cotton Lint,0,0,,,no_observation
+Vizianagaram,Cotton Seed,0,0,,,no_observation
+Vizianagaram,Cowpea,0,0,,2005-07-27,historical_only
+Vizianagaram,Cowpea Pods,0,0,,,no_observation
+Vizianagaram,Cucumber,0,0,,,no_observation
+Vizianagaram,Cumin,0,0,,,no_observation
+Vizianagaram,Custard Apple,0,0,,,no_observation
+Vizianagaram,Dill Seed,0,0,,,no_observation
+Vizianagaram,Drumstick,0,0,,,no_observation
+Vizianagaram,Dry Chillies,0,0,,2017-12-12,historical_only
+Vizianagaram,Dry Ginger,0,0,,2012-09-20,historical_only
+Vizianagaram,Dry Grapes,0,0,,,no_observation
+Vizianagaram,Elephant Yam,0,0,,2014-11-25,historical_only
+Vizianagaram,Fenugreek Leaves,0,0,,2008-05-24,historical_only
+Vizianagaram,Fenugreek Seed,0,0,,,no_observation
+Vizianagaram,Field Pea,0,0,,2015-04-02,historical_only
+Vizianagaram,Fig,0,0,,2005-07-27,historical_only
+Vizianagaram,Foxtail Millet,0,0,,,no_observation
+Vizianagaram,Galgal,0,0,,,no_observation
+Vizianagaram,Garlic,0,0,,,no_observation
+Vizianagaram,Grapes,0,0,,2014-04-19,historical_only
+Vizianagaram,Green Chilli,0,0,,2004-03-01,historical_only
+Vizianagaram,Green Ginger,0,0,,,no_observation
+Vizianagaram,Green Gram,0,0,,2017-10-18,historical_only
+Vizianagaram,Green Gram Dal,0,0,,,no_observation
+Vizianagaram,Green Peas,0,0,,,no_observation
+Vizianagaram,Groundnut,0,0,,2017-08-08,historical_only
+Vizianagaram,Groundnut Kernels,0,0,,2009-10-07,historical_only
+Vizianagaram,Groundnut Pods,0,0,,2012-10-11,historical_only
+Vizianagaram,Groundnut Split,0,0,,2017-04-29,historical_only
+Vizianagaram,Guar Seed,0,0,,2008-05-24,historical_only
+Vizianagaram,Guava,0,0,,2016-09-03,historical_only
+Vizianagaram,Horse Gram,0,0,,2017-09-11,historical_only
+Vizianagaram,Indian Beans,0,0,,,no_observation
+Vizianagaram,Indian Colza,0,0,,,no_observation
+Vizianagaram,Isabgol,0,0,,,no_observation
+Vizianagaram,Ivy Gourd,0,0,,2004-03-01,historical_only
+Vizianagaram,Jack Fruit,0,0,,,no_observation
+Vizianagaram,Jaggery,0,0,,2018-01-03,historical_only
+Vizianagaram,Jowar,0,0,,2017-02-14,historical_only
+Vizianagaram,Jute,0,0,,2018-09-20,historical_only
+Vizianagaram,Jute Seed,0,0,,,no_observation
+Vizianagaram,Kabuli Chana,0,0,,,no_observation
+Vizianagaram,Kakada,0,0,,,no_observation
+Vizianagaram,Kanakambaram,0,0,,,no_observation
+Vizianagaram,Kinnow,0,0,,,no_observation
+Vizianagaram,Leafy Vegetables,0,0,,2015-07-15,historical_only
+Vizianagaram,Lemon,0,0,,,no_observation
+Vizianagaram,Lentil,0,0,,,no_observation
+Vizianagaram,Lime,0,0,,,no_observation
+Vizianagaram,Linseed,0,0,,,no_observation
+Vizianagaram,Long Melon,0,0,,,no_observation
+Vizianagaram,Mace,0,0,,,no_observation
+Vizianagaram,Mahua,0,0,,,no_observation
+Vizianagaram,Maize,7,7,2026-12-18,2018-03-09,current
+Vizianagaram,Mango,0,0,,2017-06-23,historical_only
+Vizianagaram,Marigold,0,0,,,no_observation
+Vizianagaram,Masur Dal,0,0,,,no_observation
+Vizianagaram,Millets,0,0,,,no_observation
+Vizianagaram,Moth Dal,0,0,,,no_observation
+Vizianagaram,Muskmelon,0,0,,,no_observation
+Vizianagaram,Mustard,0,0,,2008-05-24,historical_only
+Vizianagaram,Myrobalan,0,0,,,no_observation
+Vizianagaram,Neem Seed,0,0,,,no_observation
+Vizianagaram,Niger Seed,0,0,,,no_observation
+Vizianagaram,Nutmeg,0,0,,,no_observation
+Vizianagaram,Onion,0,0,,2016-09-30,historical_only
+Vizianagaram,Orange,0,0,,,no_observation
+Vizianagaram,Paddy,1,1,2026-12-18,2018-03-19,current
+Vizianagaram,Paddy (Fine),0,0,,,no_observation
+Vizianagaram,Papaya,0,0,,2015-10-14,historical_only
+Vizianagaram,Pear,0,0,,,no_observation
+Vizianagaram,Pineapple,0,0,,2016-07-14,historical_only
+Vizianagaram,Pointed Gourd,0,0,,,no_observation
+Vizianagaram,Pomegranate,0,0,,,no_observation
+Vizianagaram,Potato,0,0,,2011-08-13,historical_only
+Vizianagaram,Pumpkin,0,0,,,no_observation
+Vizianagaram,Radish,0,0,,,no_observation
+Vizianagaram,Ragi,0,0,,2017-11-01,historical_only
+Vizianagaram,Raw Banana,0,0,,2016-09-22,historical_only
+Vizianagaram,Raw Turmeric,0,0,,,no_observation
+Vizianagaram,Red Chilli,0,0,,2017-11-30,historical_only
+Vizianagaram,Red Gram,0,0,,2014-02-21,historical_only
+Vizianagaram,Red Gram Dal,0,0,,,no_observation
+Vizianagaram,Rice,0,0,,2017-10-17,historical_only
+Vizianagaram,Ridge Gourd,0,0,,2017-07-23,historical_only
+Vizianagaram,Safflower,0,0,,,no_observation
+Vizianagaram,Sapota,0,0,,,no_observation
+Vizianagaram,Sesame,0,0,,2016-01-13,historical_only
+Vizianagaram,Snake Gourd,0,0,,,no_observation
+Vizianagaram,Soapnut,0,0,,2017-12-28,historical_only
+Vizianagaram,Soyabean,0,0,,,no_observation
+Vizianagaram,Spring Onion,0,0,,,no_observation
+Vizianagaram,Sunflower,0,0,,,no_observation
+Vizianagaram,Sunflower Seed,0,0,,,no_observation
+Vizianagaram,Sunhemp,0,0,,2013-08-03,historical_only
+Vizianagaram,Sweet Lime,0,0,,,no_observation
+Vizianagaram,Sweet Potato,0,0,,,no_observation
+Vizianagaram,Tamarind,0,0,,2018-01-03,historical_only
+Vizianagaram,Tamarind Seed,0,0,,2017-07-04,historical_only
+Vizianagaram,Tapioca,0,0,,,no_observation
+Vizianagaram,Taramira,0,0,,,no_observation
+Vizianagaram,Tender Coconut,0,0,,,no_observation
+Vizianagaram,Tinda,0,0,,,no_observation
+Vizianagaram,Tobacco,0,0,,,no_observation
+Vizianagaram,Tomato,0,0,,2016-12-20,historical_only
+Vizianagaram,Tube Flower,0,0,,,no_observation
+Vizianagaram,Turmeric,0,0,,2017-12-05,historical_only
+Vizianagaram,Watermelon,0,0,,2016-04-21,historical_only
+Vizianagaram,Wheat,0,0,,2008-05-24,historical_only
+West Godavari,Ajwain,0,0,,,no_observation
+West Godavari,Amla,0,0,,,no_observation
+West Godavari,Apple,0,0,,,no_observation
+West Godavari,Arecanut,0,0,,,no_observation
+West Godavari,Aster,0,0,,,no_observation
+West Godavari,Bajra,0,0,,2007-07-16,historical_only
+West Godavari,Banana,0,0,,2016-07-23,historical_only
+West Godavari,Barley,0,0,,,no_observation
+West Godavari,Beans,0,0,,2004-03-01,historical_only
+West Godavari,Beetroot,0,0,,,no_observation
+West Godavari,Bengal Gram,0,0,,2016-04-15,historical_only
+West Godavari,Bengal Gram Dal,0,0,,2016-04-18,historical_only
+West Godavari,Betel Leaves,0,0,,,no_observation
+West Godavari,Bhindi,0,0,,2004-03-01,historical_only
+West Godavari,Bitter Gourd,0,0,,2004-03-01,historical_only
+West Godavari,Black Gram,0,0,,2016-08-11,historical_only
+West Godavari,Black Gram Dal,0,0,,,no_observation
+West Godavari,Bottle Gourd,0,0,,,no_observation
+West Godavari,Brinjal,0,0,,2004-03-01,historical_only
+West Godavari,Cabbage,0,0,,2004-03-01,historical_only
+West Godavari,Capsicum,0,0,,,no_observation
+West Godavari,Carrot,0,0,,2004-03-01,historical_only
+West Godavari,Cashew,0,0,,,no_observation
+West Godavari,Cashew Kernel,0,0,,,no_observation
+West Godavari,Castor Seed,0,0,,,no_observation
+West Godavari,Cauliflower,0,0,,,no_observation
+West Godavari,Chow Chow,0,0,,,no_observation
+West Godavari,Cluster Beans,0,0,,,no_observation
+West Godavari,Cocoa,0,0,,,no_observation
+West Godavari,Coconut,0,0,,2019-03-31,historical_only
+West Godavari,Coffee,0,0,,,no_observation
+West Godavari,Colocasia,0,0,,,no_observation
+West Godavari,Copra,0,0,,,no_observation
+West Godavari,Coriander Leaves,0,0,,,no_observation
+West Godavari,Coriander Seed,0,0,,,no_observation
+West Godavari,Cotton,0,0,,,no_observation
+West Godavari,Cotton Lint,0,0,,,no_observation
+West Godavari,Cotton Seed,0,0,,,no_observation
+West Godavari,Cowpea,0,0,,,no_observation
+West Godavari,Cowpea Pods,0,0,,,no_observation
+West Godavari,Cucumber,0,0,,,no_observation
+West Godavari,Cumin,0,0,,,no_observation
+West Godavari,Custard Apple,0,0,,,no_observation
+West Godavari,Dill Seed,0,0,,,no_observation
+West Godavari,Drumstick,0,0,,,no_observation
+West Godavari,Dry Chillies,0,0,,2017-04-11,historical_only
+West Godavari,Dry Ginger,0,0,,,no_observation
+West Godavari,Dry Grapes,0,0,,,no_observation
+West Godavari,Elephant Yam,0,0,,,no_observation
+West Godavari,Fenugreek Leaves,0,0,,,no_observation
+West Godavari,Fenugreek Seed,0,0,,,no_observation
+West Godavari,Field Pea,0,0,,,no_observation
+West Godavari,Fig,0,0,,,no_observation
+West Godavari,Foxtail Millet,0,0,,,no_observation
+West Godavari,Galgal,0,0,,,no_observation
+West Godavari,Garlic,0,0,,,no_observation
+West Godavari,Grapes,0,0,,,no_observation
+West Godavari,Green Chilli,0,0,,2011-08-17,historical_only
+West Godavari,Green Ginger,0,0,,,no_observation
+West Godavari,Green Gram,0,0,,2016-04-18,historical_only
+West Godavari,Green Gram Dal,0,0,,2015-12-18,historical_only
+West Godavari,Green Peas,0,0,,,no_observation
+West Godavari,Groundnut,0,0,,,no_observation
+West Godavari,Groundnut Kernels,0,0,,,no_observation
+West Godavari,Groundnut Pods,0,0,,,no_observation
+West Godavari,Groundnut Split,0,0,,,no_observation
+West Godavari,Guar Seed,0,0,,,no_observation
+West Godavari,Guava,0,0,,,no_observation
+West Godavari,Horse Gram,0,0,,2006-12-07,historical_only
+West Godavari,Indian Beans,0,0,,,no_observation
+West Godavari,Indian Colza,0,0,,,no_observation
+West Godavari,Isabgol,0,0,,,no_observation
+West Godavari,Ivy Gourd,0,0,,2004-03-01,historical_only
+West Godavari,Jack Fruit,0,0,,,no_observation
+West Godavari,Jaggery,0,0,,2016-04-18,historical_only
+West Godavari,Jowar,0,0,,2007-05-16,historical_only
+West Godavari,Jute,0,0,,,no_observation
+West Godavari,Jute Seed,0,0,,,no_observation
+West Godavari,Kabuli Chana,0,0,,,no_observation
+West Godavari,Kakada,0,0,,,no_observation
+West Godavari,Kanakambaram,0,0,,,no_observation
+West Godavari,Kinnow,0,0,,,no_observation
+West Godavari,Leafy Vegetables,0,0,,,no_observation
+West Godavari,Lemon,0,0,,,no_observation
+West Godavari,Lentil,0,0,,,no_observation
+West Godavari,Lime,0,0,,,no_observation
+West Godavari,Linseed,0,0,,,no_observation
+West Godavari,Long Melon,0,0,,,no_observation
+West Godavari,Mace,0,0,,,no_observation
+West Godavari,Mahua,0,0,,,no_observation
+West Godavari,Maize,0,0,,2016-04-30,historical_only
+West Godavari,Mango,0,0,,,no_observation
+West Godavari,Marigold,0,0,,,no_observation
+West Godavari,Masur Dal,0,0,,2003-11-25,historical_only
+West Godavari,Millets,0,0,,,no_observation
+West Godavari,Moth Dal,0,0,,,no_observation
+West Godavari,Muskmelon,0,0,,,no_observation
+West Godavari,Mustard,0,0,,,no_observation
+West Godavari,Myrobalan,0,0,,,no_observation
+West Godavari,Neem Seed,0,0,,,no_observation
+West Godavari,Niger Seed,0,0,,,no_observation
+West Godavari,Nutmeg,0,0,,,no_observation
+West Godavari,Onion,0,0,,2019-09-11,historical_only
+West Godavari,Orange,0,0,,,no_observation
+West Godavari,Paddy,10,10,2026-12-18,2023-12-30,current
+West Godavari,Paddy (Fine),0,0,,,no_observation
+West Godavari,Papaya,0,0,,,no_observation
+West Godavari,Pear,0,0,,,no_observation
+West Godavari,Pineapple,0,0,,,no_observation
+West Godavari,Pointed Gourd,0,0,,,no_observation
+West Godavari,Pomegranate,0,0,,,no_observation
+West Godavari,Potato,0,0,,2004-03-01,historical_only
+West Godavari,Pumpkin,0,0,,,no_observation
+West Godavari,Radish,0,0,,,no_observation
+West Godavari,Ragi,0,0,,2006-01-24,historical_only
+West Godavari,Raw Banana,0,0,,,no_observation
+West Godavari,Raw Turmeric,0,0,,2005-07-21,historical_only
+West Godavari,Red Chilli,0,0,,2010-02-20,historical_only
+West Godavari,Red Gram,0,0,,2007-07-16,historical_only
+West Godavari,Red Gram Dal,0,0,,,no_observation
+West Godavari,Rice,0,0,,2019-03-25,historical_only
+West Godavari,Ridge Gourd,0,0,,2004-03-01,historical_only
+West Godavari,Safflower,0,0,,,no_observation
+West Godavari,Sapota,0,0,,,no_observation
+West Godavari,Sesame,0,0,,2007-12-12,historical_only
+West Godavari,Snake Gourd,0,0,,,no_observation
+West Godavari,Soapnut,0,0,,,no_observation
+West Godavari,Soyabean,0,0,,,no_observation
+West Godavari,Spring Onion,0,0,,,no_observation
+West Godavari,Sunflower,0,0,,,no_observation
+West Godavari,Sunflower Seed,0,0,,,no_observation
+West Godavari,Sunhemp,0,0,,,no_observation
+West Godavari,Sweet Lime,0,0,,,no_observation
+West Godavari,Sweet Potato,0,0,,,no_observation
+West Godavari,Tamarind,0,0,,2007-08-12,historical_only
+West Godavari,Tamarind Seed,0,0,,2007-03-31,historical_only
+West Godavari,Tapioca,0,0,,,no_observation
+West Godavari,Taramira,0,0,,,no_observation
+West Godavari,Tender Coconut,0,0,,,no_observation
+West Godavari,Tinda,0,0,,,no_observation
+West Godavari,Tobacco,0,0,,,no_observation
+West Godavari,Tomato,0,0,,2004-03-01,historical_only
+West Godavari,Tube Flower,0,0,,,no_observation
+West Godavari,Turmeric,0,0,,2007-03-26,historical_only
+West Godavari,Watermelon,0,0,,,no_observation
+West Godavari,Wheat,0,0,,,no_observation
+YSR Kadapa,Ajwain,0,0,,2005-03-17,historical_only
+YSR Kadapa,Amla,0,0,,,no_observation
+YSR Kadapa,Apple,0,0,,2006-11-11,historical_only
+YSR Kadapa,Arecanut,0,0,,,no_observation
+YSR Kadapa,Aster,0,0,,,no_observation
+YSR Kadapa,Bajra,0,0,,2016-04-21,historical_only
+YSR Kadapa,Banana,2,2,2026-12-18,2025-01-21,current
+YSR Kadapa,Barley,0,0,,2008-08-06,historical_only
+YSR Kadapa,Beans,0,0,,2005-09-26,historical_only
+YSR Kadapa,Beetroot,0,0,,,no_observation
+YSR Kadapa,Bengal Gram,2,2,2026-12-18,2018-01-06,current
+YSR Kadapa,Bengal Gram Dal,0,0,,,no_observation
+YSR Kadapa,Betel Leaves,0,0,,2016-06-10,historical_only
+YSR Kadapa,Bhindi,0,0,,2005-12-05,historical_only
+YSR Kadapa,Bitter Gourd,0,0,,2005-09-27,historical_only
+YSR Kadapa,Black Gram,0,0,,2017-12-21,historical_only
+YSR Kadapa,Black Gram Dal,0,0,,,no_observation
+YSR Kadapa,Bottle Gourd,0,0,,2005-09-27,historical_only
+YSR Kadapa,Brinjal,0,0,,2008-09-15,historical_only
+YSR Kadapa,Cabbage,0,0,,2005-12-07,historical_only
+YSR Kadapa,Capsicum,0,0,,2005-12-07,historical_only
+YSR Kadapa,Carrot,0,0,,2005-12-07,historical_only
+YSR Kadapa,Cashew,0,0,,,no_observation
+YSR Kadapa,Cashew Kernel,0,0,,2005-03-17,historical_only
+YSR Kadapa,Castor Seed,0,0,,2017-05-31,historical_only
+YSR Kadapa,Cauliflower,0,0,,2005-12-07,historical_only
+YSR Kadapa,Chow Chow,0,0,,,no_observation
+YSR Kadapa,Cluster Beans,0,0,,2013-11-05,historical_only
+YSR Kadapa,Cocoa,0,0,,,no_observation
+YSR Kadapa,Coconut,0,0,,2014-07-23,historical_only
+YSR Kadapa,Coffee,0,0,,,no_observation
+YSR Kadapa,Colocasia,0,0,,2005-09-27,historical_only
+YSR Kadapa,Copra,0,0,,2011-11-10,historical_only
+YSR Kadapa,Coriander Leaves,0,0,,2017-12-18,historical_only
+YSR Kadapa,Coriander Seed,0,0,,2007-10-08,historical_only
+YSR Kadapa,Cotton,0,1,2026-11-06,2018-01-24,live_older
+YSR Kadapa,Cotton Lint,0,0,,,no_observation
+YSR Kadapa,Cotton Seed,0,0,,2017-12-06,historical_only
+YSR Kadapa,Cowpea,0,0,,,no_observation
+YSR Kadapa,Cowpea Pods,0,0,,,no_observation
+YSR Kadapa,Cucumber,0,0,,2013-04-30,historical_only
+YSR Kadapa,Cumin,0,0,,2007-08-07,historical_only
+YSR Kadapa,Custard Apple,0,0,,,no_observation
+YSR Kadapa,Dill Seed,0,0,,2007-06-08,historical_only
+YSR Kadapa,Drumstick,0,0,,,no_observation
+YSR Kadapa,Dry Chillies,0,0,,2016-10-15,historical_only
+YSR Kadapa,Dry Ginger,0,0,,2017-02-08,historical_only
+YSR Kadapa,Dry Grapes,0,0,,,no_observation
+YSR Kadapa,Elephant Yam,0,0,,,no_observation
+YSR Kadapa,Fenugreek Leaves,0,0,,2005-12-07,historical_only
+YSR Kadapa,Fenugreek Seed,0,0,,2007-06-29,historical_only
+YSR Kadapa,Field Pea,0,0,,,no_observation
+YSR Kadapa,Fig,0,0,,,no_observation
+YSR Kadapa,Foxtail Millet,0,0,,2011-06-21,historical_only
+YSR Kadapa,Galgal,0,0,,,no_observation
+YSR Kadapa,Garlic,0,0,,2007-06-27,historical_only
+YSR Kadapa,Grapes,0,0,,2005-12-07,historical_only
+YSR Kadapa,Green Chilli,0,0,,2011-09-15,historical_only
+YSR Kadapa,Green Ginger,0,0,,2005-12-07,historical_only
+YSR Kadapa,Green Gram,0,0,,2017-09-01,historical_only
+YSR Kadapa,Green Gram Dal,0,0,,2011-06-30,historical_only
+YSR Kadapa,Green Peas,0,0,,2005-09-27,historical_only
+YSR Kadapa,Groundnut,3,5,2026-12-18,2026-04-20,current
+YSR Kadapa,Groundnut Kernels,0,0,,2017-12-23,historical_only
+YSR Kadapa,Groundnut Pods,0,0,,2018-03-19,historical_only
+YSR Kadapa,Groundnut Split,0,0,,2017-06-13,historical_only
+YSR Kadapa,Guar Seed,0,0,,2014-05-15,historical_only
+YSR Kadapa,Guava,0,0,,2005-12-05,historical_only
+YSR Kadapa,Horse Gram,0,0,,2014-06-17,historical_only
+YSR Kadapa,Indian Beans,0,0,,,no_observation
+YSR Kadapa,Indian Colza,0,0,,2005-09-27,historical_only
+YSR Kadapa,Isabgol,0,0,,2005-11-24,historical_only
+YSR Kadapa,Ivy Gourd,0,0,,2008-09-13,historical_only
+YSR Kadapa,Jack Fruit,0,0,,,no_observation
+YSR Kadapa,Jaggery,0,0,,2014-09-05,historical_only
+YSR Kadapa,Jowar,1,1,2026-12-18,2018-01-24,current
+YSR Kadapa,Jute,0,0,,2011-06-30,historical_only
+YSR Kadapa,Jute Seed,0,0,,,no_observation
+YSR Kadapa,Kabuli Chana,0,0,,2007-10-31,historical_only
+YSR Kadapa,Kakada,0,0,,,no_observation
+YSR Kadapa,Kanakambaram,0,0,,,no_observation
+YSR Kadapa,Kinnow,0,0,,,no_observation
+YSR Kadapa,Leafy Vegetables,0,0,,2006-05-30,historical_only
+YSR Kadapa,Lemon,0,0,,2017-05-10,historical_only
+YSR Kadapa,Lentil,0,0,,2007-06-26,historical_only
+YSR Kadapa,Lime,0,0,,2017-01-17,historical_only
+YSR Kadapa,Linseed,0,0,,2007-06-25,historical_only
+YSR Kadapa,Long Melon,0,0,,2012-04-11,historical_only
+YSR Kadapa,Mace,0,0,,,no_observation
+YSR Kadapa,Mahua,0,0,,,no_observation
+YSR Kadapa,Maize,1,2,2026-12-18,2025-01-22,current
+YSR Kadapa,Mango,0,1,2026-07-27,2024-05-29,live_older
+YSR Kadapa,Marigold,0,0,,,no_observation
+YSR Kadapa,Masur Dal,0,0,,2011-06-30,historical_only
+YSR Kadapa,Millets,0,0,,2017-05-30,historical_only
+YSR Kadapa,Moth Dal,0,0,,2014-03-05,historical_only
+YSR Kadapa,Muskmelon,0,0,,,no_observation
+YSR Kadapa,Mustard,0,0,,2014-05-10,historical_only
+YSR Kadapa,Myrobalan,0,0,,,no_observation
+YSR Kadapa,Neem Seed,0,0,,,no_observation
+YSR Kadapa,Niger Seed,0,0,,,no_observation
+YSR Kadapa,Nutmeg,0,0,,,no_observation
+YSR Kadapa,Onion,1,1,2026-12-18,2017-12-11,current
+YSR Kadapa,Orange,0,0,,2017-01-02,historical_only
+YSR Kadapa,Paddy,4,4,2026-12-18,2025-01-21,current
+YSR Kadapa,Paddy (Fine),0,0,,,no_observation
+YSR Kadapa,Papaya,2,2,2026-12-18,2018-02-14,current
+YSR Kadapa,Pear,0,0,,,no_observation
+YSR Kadapa,Pineapple,0,0,,2005-12-07,historical_only
+YSR Kadapa,Pointed Gourd,0,0,,2005-08-30,historical_only
+YSR Kadapa,Pomegranate,0,0,,2006-01-03,historical_only
+YSR Kadapa,Potato,0,0,,2011-06-30,historical_only
+YSR Kadapa,Pumpkin,0,0,,2005-09-27,historical_only
+YSR Kadapa,Radish,0,0,,2005-09-27,historical_only
+YSR Kadapa,Ragi,0,0,,2016-10-06,historical_only
+YSR Kadapa,Raw Banana,0,0,,2018-02-17,historical_only
+YSR Kadapa,Raw Turmeric,0,0,,2016-07-18,historical_only
+YSR Kadapa,Red Chilli,0,0,,2015-02-06,historical_only
+YSR Kadapa,Red Gram,0,0,,2017-11-02,historical_only
+YSR Kadapa,Red Gram Dal,0,0,,,no_observation
+YSR Kadapa,Rice,0,0,,2016-11-25,historical_only
+YSR Kadapa,Ridge Gourd,0,0,,2004-03-01,historical_only
+YSR Kadapa,Safflower,0,0,,2008-01-07,historical_only
+YSR Kadapa,Sapota,0,0,,2005-12-05,historical_only
+YSR Kadapa,Sesame,0,0,,2015-09-16,historical_only
+YSR Kadapa,Snake Gourd,0,0,,,no_observation
+YSR Kadapa,Soapnut,0,0,,,no_observation
+YSR Kadapa,Soyabean,0,0,,2007-10-31,historical_only
+YSR Kadapa,Spring Onion,0,0,,,no_observation
+YSR Kadapa,Sunflower,0,0,,2017-01-02,historical_only
+YSR Kadapa,Sunflower Seed,0,0,,2017-12-24,historical_only
+YSR Kadapa,Sunhemp,0,0,,,no_observation
+YSR Kadapa,Sweet Lime,1,1,2026-12-18,2026-02-07,current
+YSR Kadapa,Sweet Potato,0,0,,,no_observation
+YSR Kadapa,Tamarind,0,0,,,no_observation
+YSR Kadapa,Tamarind Seed,0,0,,,no_observation
+YSR Kadapa,Tapioca,0,0,,,no_observation
+YSR Kadapa,Taramira,0,0,,2006-04-04,historical_only
+YSR Kadapa,Tender Coconut,0,0,,,no_observation
+YSR Kadapa,Tinda,0,0,,,no_observation
+YSR Kadapa,Tobacco,0,0,,,no_observation
+YSR Kadapa,Tomato,0,0,,2014-01-10,historical_only
+YSR Kadapa,Tube Flower,0,0,,,no_observation
+YSR Kadapa,Turmeric,1,3,2026-12-18,2026-04-13,current
+YSR Kadapa,Watermelon,0,0,,2018-02-17,historical_only
+YSR Kadapa,Wheat,0,0,,2017-07-29,historical_only

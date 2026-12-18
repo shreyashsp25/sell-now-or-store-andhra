@@ -88,3 +88,16 @@ Castor Seed (4 w) · Brinjal (4 w) · Green Chilli (4 w). Medians over all teste
 | Variety-level models | NOT STARTED | variety history week counts not loaded yet (KNOWN_ISSUES #1); eligibility rule: ≥ 500 weeks and ≥ 150 since 2018 |
 | Model version registry, drift monitoring, rollback | NOT STARTED | plan A2 |
 | Arrival-based features | BLOCKED | no arrival quantities in the feeds |
+
+## 6. Part 3.5B data notes for the next model work (18 Dec 2026)
+
+- **Production models unchanged:** 13 older districts, weekly medians, archive + live after 20 Apr 2026.
+- **The 10-year backfill fills `mandi_prices` with daily rows from the same Agmarknet resource as the archive.** The build reads live weeks only after the archive's end (`week >= panel_last`) and master data reads rows ≥ 21 Apr 2026, so nothing is counted twice.
+- **Variety-level data is now queryable:** `price_history_summary` (12,045 rows), `variety_coverage`, and `matrix_commodity_variety.csv` (241 of 743 entries have ≥ 104 observations).
+- **Training targets:** nearby or reference quotes (levels C–F) and model estimates are never stored as observations.
+- **Before forecasting by current district or mandi** (planned in Part 8), a model needs:
+  - market → current district (done: `market_id_of`, `markets.district_lgd`);
+  - enough history per current district (Polavaram has none under its new name);
+  - a walk-forward test against the current 13-district models.
+
+  The current models stay in use until such a test passes.

@@ -25,11 +25,24 @@ Open items only; move fixed ones to the bottom with the date. Updated **18 Dec 2
 | 20 | Market committee list predates Dec 2025 (191 of the 214 the department states); the full list of 324 yards / sub-yards, Rythu Bazars, e-NAM membership, addresses and coordinates are not available to us (market.ap.nic.in and the e-NAM page did not load) | Directory incomplete: Polavaram district shows 1 yard and 0 committees | BLOCKED | Get the department's yard list (PDF/Excel) or access to market.ap.nic.in; add rows through Admin or the master file |
 | 21 | 14 markets and 1 committee have no current district (urban Rythu Bazars named only by locality, archive-only villages) | They are in the directory under their old district but not in any current-district list | Open | Admin → Districts & mandis review queue |
 | 22 | Telugu district names written from standard spellings (`te_checked = false`) | Possible spelling differences | Open | Telugu reader to confirm; mark `te_checked` |
-| 23 | 323 variety labels unresolved by the classifier (mostly local names) | Shown in the main list with no class | Open | Admin → Varieties: set the kind |
+| 23 | 105 variety labels still unresolved (was 323; 218 classified by rules in 3.5B, all marked for review) | Shown in the main list with no class | Open | Admin → Varieties: set the kind; check the 218 rule-classified labels |
 | 24 | Forecast models still on the 13 older districts; a current district formed from two older districts uses its larger part (labelled) | Bapatla's Prakasam half sees the Guntur-area forecast | By design for now | District-level models need enough history per current district |
 | 19 | 11 older unused exports (knip) | None at run time | Open | Clean up in a refactor phase |
 
+| 25 | Andhra history on data.gov.in is thin before 22 Jul 2026 (20–60 markets a day) | Older prices exist for fewer markets | Provider limit | Agmarknet 2.0 reports need an authorised token (CAPTCHA); CEDA API needs the owner's registration (non-commercial) |
+| 26 | 10-year backfill still running (267 / 3,411 days on 18 Dec 23:03 IST) | Daily history before Jul 2025 not yet in the table | In progress | Automatic; Admin → Price sources & jobs shows progress |
+| 27 | Supabase backups and storage limit could not be read through the connection | Unknown recovery point; backfill adds ~175 MB | Open | Owner: check the plan's backups and the 500 MB limit (database ~86 MB now, ~260 MB after the backfill) |
+| 28 | No verified market coordinates or addresses | No distance or route features | Blocked | Admin verifies OSM candidates; official yard list needed |
+| 29 | Receipt upload / OCR not built; contributions_v2 off | Only the simple price report form works | Open | Storage bucket with private access, upload UI, OCR service |
+| 30 | e-NAM flags as of 30 Jul 2024 | Newer e-NAM additions not flagged | Open | Re-check with each new parliamentary answer |
+| 31 | 10 scheduled jobs have not reached their first run (weekly / new) | Their automation is NOT VERIFIED | Open | Check AUTOMATED_INGESTION_REPORT.md jobs after 21 Dec |
+
 ## Fixed
+- 18 Dec 2026 (3.5B): only 6,000 of 12,045 archive summary rows were loaded (no Rice) → full import, count-checked, weekly.
+- 18 Dec 2026 (3.5B): coverage table never refreshed (BPT 5204 not "current") → refresh after each feed + hourly.
+- 18 Dec 2026 (3.5B): alerts, variety list and Admin lists cut at 1,000 rows → crop_quotes() / fetchAll().
+- 18 Dec 2026 (3.5B): "Jaggery" rows (271) not mapped to the crop → mapped.
+- 18 Dec 2026 (3.5B): price_discovery failed from the app ("DELETE requires a WHERE clause") and took 8 s → fixed, 0.33 s.
 - 18 Dec 2026 (verification): prices under ₹100 shown without paise; SQL/TS edge mismatch; working panel duplicated `steps()`; page wider than the phone after the stamp animation (taps missed); offline crop data not kept (other-origin rule, first-visit timing, copy choice); empty Supabase setting crashed the app; Telugu board title / admin rows / sheet Close target.
 - 18 Dec 2026: build dropped crops without a recent report (101 of 146) → now kept with dated last prices.
 - 18 Dec 2026: CI data check failed (a district offered without a price series) → every offered district has a series.

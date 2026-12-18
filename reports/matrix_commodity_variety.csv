@@ -1,0 +1,744 @@
+crop,key,name_en,kind,kind_basis,identity_status,n_live,last_live,markets_live,n_archive,last_arch,markets_archive,recovery_status,ml_obs_ge_104
+Ajwain,ajwan,Ajwan,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,44,2026-08-28,1,14,2026-04-20,2,last price only,False
+Apple,kasmir-shimla-ii,Kasmir/Shimla - II,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,3,2006-11-11,1,nearby state price,False
+Apple,rich-red,Rich Red,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,1,2013-07-29,1,last price only,False
+Bajra,bold,Bold,size_colour,colour or size word,curated,149,2026-12-18,1,10024,2018-09-14,18,current,True
+Bajra,deshi,Deshi,hybrid_class,"rule 3.5B: seed class (hybrid / HYV / desi / local), not one cultivar",reported,0,,0,49,2017-09-11,10,last price only,False
+Bajra,hybrid,Hybrid,commercial_class,market class word,reported,0,,0,239,2011-11-14,5,nearby state price,True
+Bajra,hybrid-2,Hybrid-2,hybrid_class,"rule 3.5B: seed class (hybrid / HYV / desi / local), not one cultivar",reported,0,,0,2,2011-01-02,2,last price only,False
+Bajra,jawari,Jawari,hybrid_class,"rule 3.5B: seed class (hybrid / HYV / desi / local), not one cultivar",reported,0,,0,1,2005-10-10,1,last price only,False
+Bajra,local,Local,local,local / desi type,curated,208,2026-12-16,5,3956,2026-04-20,33,current,True
+Bajra,mh-179,MH-179,cultivar,breeder code pattern,reported,0,,0,2,2007-10-30,1,last price only,False
+Bajra,small,Small,size_colour,colour or size word,reported,36,2025-11-04,2,47,2025-11-04,4,last price only,False
+Banana,amruthapani,Amruthapani,cultivar,curated catalogue entry,curated,474,2026-12-18,3,2128,2026-04-20,5,current,True
+Banana,besrai,Besrai,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,3,2017-09-13,2,nearby state price,False
+Banana,bhushavali,Bhushavali (green),cultivar,curated catalogue entry,curated,599,2026-12-18,7,2287,2026-04-19,4,current,True
+Banana,bontha,Desi (Bontha),cultivar,curated catalogue entry,curated,470,2026-12-18,3,2098,2026-04-20,6,current,True
+Banana,chakkarakeli-red,Chakkarakeli (red),cultivar,curated catalogue entry,curated,471,2026-12-18,3,2833,2026-04-12,4,current,True
+Banana,chakkarakeli-white,Chakkarakeli (white),cultivar,curated catalogue entry,curated,471,2026-12-18,3,2303,2026-04-20,2,current,True
+Banana,champa,Champa,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,8,2017-12-01,1,last price only,False
+Banana,elakki-bale,Elakki Bale,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,2,2017-08-02,1,nearby state price,False
+Banana,harichal,Harichal,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,12,2017-05-16,2,last price only,False
+Banana,karpura,Karpura,cultivar,curated catalogue entry,curated,542,2026-12-18,4,3107,2026-04-20,6,current,True
+Banana,medium,Medium,commercial_class,market class word,curated,259,2026-12-18,2,2631,2017-01-02,22,current,True
+Banana,ordinary-big,Ordinary Big,grade,rule 3.5B: sort / grade wording,reported,0,,0,1235,2017-11-23,10,last price only,True
+Banana,pachha-bale,Pachha Bale,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,3,2005-10-27,2,nearby state price,False
+Banana,ripe,Ripe (mixed),cultivar,curated catalogue entry,curated,662,2026-12-18,6,2942,2026-04-08,19,current,True
+Barley,deshi,Deshi,hybrid_class,"rule 3.5B: seed class (hybrid / HYV / desi / local), not one cultivar",reported,0,,0,31,2008-08-06,1,last price only,False
+Barley,local,Local,local,local / desi type,reported,0,,0,2,2017-01-10,2,last price only,False
+Barley,pl-172,PL-172,cultivar,breeder code pattern,reported,0,,0,1,2007-10-09,1,last price only,False
+Beans,hybrid,Hybrid,commercial_class,market class word,reported,0,,0,172,2015-09-04,8,last price only,True
+Beans,local,Local,local,local / desi type,reported,2,2026-08-25,1,669,2018-02-02,15,last price only,True
+Bengal Gram,999,999,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,436,2019-12-31,2,last price only,True
+Bengal Gram,average,Average (whole),cultivar,curated catalogue entry,curated,380,2026-12-18,8,5380,2018-01-03,36,current,True
+Bengal Gram,bidar,Bidar,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,32,2014-06-13,7,last price only,False
+Bengal Gram,c-235,C-235,cultivar,breeder code pattern,reported,0,,0,5,2008-08-25,4,last price only,False
+Bengal Gram,chapa,Chapa,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,2,2013-07-05,2,last price only,False
+Bengal Gram,cpf-2,CPF-2,cultivar,breeder code pattern,reported,0,,0,4,2015-12-22,2,last price only,False
+Bengal Gram,desi,Desi (whole),cultivar,curated catalogue entry,curated,534,2026-12-18,9,18850,2026-04-20,28,current,True
+Bengal Gram,desi-f-a-q-split,Desi (F.A.Q. Split),grade,rule 3.5B: sort / grade wording,reported,0,,0,263,2018-03-19,15,last price only,True
+Bengal Gram,gadag,Gadag,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,6,2014-01-07,4,last price only,False
+Bengal Gram,gl-769,GL-769,cultivar,breeder code pattern,reported,0,,0,16,2014-03-18,5,last price only,False
+Bengal Gram,gulabi,Gulabi,cultivar,curated catalogue entry,curated,637,2026-12-18,7,32745,2024-05-30,40,current,True
+Bengal Gram,gulbarga-imp,Gulbarga Imp,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,24,2016-08-16,8,last price only,False
+Bengal Gram,ii-sort-split,II Sort (Split),grade,rule 3.5B: sort / grade wording,reported,0,,0,12,2017-11-15,7,last price only,False
+Bengal Gram,jawari,Jawari / local,cultivar,curated catalogue entry,curated,118,2026-12-18,3,7611,2025-05-23,22,current,True
+Bengal Gram,kabal-split,Kabal (Split),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,33,2018-01-04,3,last price only,False
+Bengal Gram,kabul-extra-bold,Kabul Extra Bold,size_colour,rule 3.5B: size / colour / shape wording,reported,0,,0,28,2007-10-31,2,last price only,False
+Bengal Gram,kabul-small,Kabul Small,size_colour,rule 3.5B: size / colour / shape wording,reported,0,,0,4,2008-07-30,3,last price only,False
+Bengal Gram,kabuli,Kabuli,cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Bengal Gram,kanta,Kanta,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,12,2013-06-30,2,last price only,False
+Bengal Gram,l-550,L-550,cultivar,breeder code pattern,reported,0,,0,161,2017-03-04,10,last price only,True
+Bengal Gram,medium,Medium,commercial_class,market class word,reported,0,,0,3,2025-04-03,1,last price only,False
+Bengal Gram,ordinary-split,Ordinary (Split),size_colour,colour or size word,reported,0,,0,2352,2017-01-24,24,last price only,True
+Bengal Gram,pbc-1,PBC-1,cultivar,breeder code pattern,reported,0,,0,1,2009-11-22,1,last price only,False
+Bengal Gram,small-split,Small (Split),size_colour,colour or size word,reported,0,,0,9,2015-09-10,7,last price only,False
+Bengal Gram,split,Split (dal),cultivar,curated catalogue entry,curated,108,2026-12-18,4,6176,2016-09-25,37,current,True
+Bengal Gram,superior-whole,Superior (Whole),grade,rule 3.5B: sort / grade wording,reported,0,,0,1,2006-04-20,1,last price only,False
+Bengal Gram,white-whole,White (Whole),unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,47,2017-12-22,9,last price only,False
+Bengal Gram Dal,bengal-gram-split,Bengal Gram (Split),generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,4,2024-11-12,1,last price only,False
+Bengal Gram Dal,small-split,Small (Split),size_colour,colour or size word,reported,0,,0,4,2024-11-12,1,last price only,False
+Betel Leaves,local,Local,local,local / desi type,reported,0,,0,1,2005-10-04,1,nearby state price,False
+Black Gram,d-horse-indoor,D. Horse Indoor,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,2,2016-01-12,2,last price only,False
+Black Gram,desi,Desi,local,local / desi type,curated,240,2026-12-18,3,12868,2018-01-02,43,current,True
+Black Gram,fine,Fine,commercial_class,market class word,reported,0,,0,509,2017-05-02,3,last price only,True
+Black Gram,fq-burma,FQ (Burma),regional,rule 3.5B: trade origin / regional market category,reported,0,,0,248,2012-12-30,15,last price only,True
+Black Gram,hanuman-a1,Hanuman A1,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,1,2017-12-25,1,last price only,False
+Black Gram,hybrid,Hybrid,commercial_class,market class word,reported,0,,0,738,2018-01-04,12,last price only,True
+Black Gram,imported,Imported,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,1,2017-10-18,1,last price only,False
+Black Gram,jalgaon,Jalgaon,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,5,2016-12-21,3,last price only,False
+Black Gram,khamgaon-akola,Khamgaon (Akola),regional,rule 3.5B: trade origin / regional market category,reported,0,,0,18,2017-07-25,9,last price only,False
+Black Gram,local,Local,local,local / desi type,curated,583,2026-12-18,13,31813,2018-03-08,77,current,True
+Black Gram,medium,Medium,commercial_class,market class word,reported,0,,0,35,2017-02-13,13,last price only,False
+Black Gram,mogan-best,Mogan Best,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,80,2009-12-03,6,last price only,False
+Black Gram,mogan-medium,Mogan Medium,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,20,2017-04-15,7,last price only,False
+Black Gram,rajkot-t-9,Rajkot T-9,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,577,2017-12-23,4,last price only,True
+Black Gram,sq-burma,SQ (Burma),regional,rule 3.5B: trade origin / regional market category,reported,0,,0,102,2009-03-16,5,last price only,False
+Black Gram,urid-gola-deer-double,Urid Gola Deer Double,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,6,2015-12-16,1,last price only,False
+Black Gram,urid-gola-g-deer,Urid Gola G. Deer,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2015-11-26,1,last price only,False
+Black Gram,whole,Whole,cultivar,curated catalogue entry,curated,957,2026-12-18,13,14126,2026-04-16,61,current,True
+Black Gram Dal,local,Local,local,local / desi type,reported,286,2026-12-18,2,4,2015-08-22,3,current,True
+Brinjal,arkasheela-mattigulla,Arkasheela Mattigulla,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,14,2018-11-08,5,nearby state price,False
+Brinjal,irangeri,Irangeri,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,21,2016-05-02,4,last price only,False
+Brinjal,round,Round,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2006-10-22,1,nearby state price,False
+Brinjal,round-long,Round/Long,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,332,2005-02-26,1,nearby state price,True
+Capsicum,chilly-capsicum,Chilly Capsicum,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,15,2010-12-17,4,nearby state price,False
+Cashew,american-raw-without-shell,American (Raw) without Shell,product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,2075,2013-05-27,2,last price only,True
+Cashew,jambu,Jambu,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,616,2017-12-28,1,last price only,True
+Cashew,kernel,Kernel,product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,26,2016-09-26,8,last price only,False
+Cashew,l-w-p,L.W.P.,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,2,2018-03-04,2,last price only,False
+Cashew,local,Local,local,local / desi type,curated,140,2026-12-18,1,0,,0,current,True
+Cashew,raw,Raw nuts (local),cultivar,curated catalogue entry,curated,436,2026-12-18,5,17337,2025-01-23,33,current,True
+Cashew,s-w,S.W.,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,3,2013-04-07,1,last price only,False
+Cashew,w320,Kernels W320,cultivar,curated catalogue entry,curated,140,2026-12-17,2,13,2026-04-20,6,current,True
+Cashew Kernel,cashew-kernnel,Cashew Kernnel,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,70,2018-02-15,5,last price only,False
+Cashew Kernel,cashewnut,Cashewnut,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,1,2007-12-28,1,last price only,False
+Castor Seed,caster,Caster,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,770,2017-10-10,9,last price only,True
+Cauliflower,african-sarson,African Sarson,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,2,2015-11-06,2,nearby state price,False
+Cauliflower,local,Local,local,local / desi type,reported,0,,0,9,2017-07-01,7,nearby state price,False
+Coconut,big,Big,size_colour,colour or size word,reported,0,,0,599,2017-12-27,14,last price only,True
+Coconut,grade-i,Grade-I,grade,rule 3.5B: sort / grade wording,reported,0,,0,11254,2013-05-28,32,last price only,True
+Coconut,grade-ii,Grade- II,grade,rule 3.5B: sort / grade wording,reported,0,,0,438,2017-11-26,12,last price only,True
+Coconut,grade-iii,Grade-III,grade,rule 3.5B: sort / grade wording,reported,0,,0,2366,2017-04-29,24,last price only,True
+Coconut,iisort-without-husk,IISort without Husk,grade,rule 3.5B: sort / grade wording,reported,0,,0,2,2007-04-09,2,last price only,False
+Coconut,medium,Medium,commercial_class,market class word,reported,310,2026-12-18,3,2235,2018-01-17,28,current,True
+Coconut,small,Small,size_colour,colour or size word,reported,0,,0,298,2012-12-11,5,nearby state price,True
+Copra,medium,Medium,commercial_class,market class word,reported,0,,0,12,2014-04-25,3,last price only,False
+Copra,small,Small,size_colour,colour or size word,reported,0,,0,3,2011-10-25,1,last price only,False
+Coriander Leaves,i-sort,I Sort,grade,rule 3.5B: sort / grade wording,reported,0,,0,240,2014-09-07,4,nearby state price,True
+Coriander Leaves,local,Local,local,local / desi type,reported,0,,0,4867,2017-12-23,14,last price only,True
+Coriander Leaves,mota-small,"Mota, Small",grade,rule 3.5B: sort / grade wording,reported,0,,0,1,2009-09-12,1,last price only,False
+Cotton,170-c2,170-C2 (ginned),cultivar,curated catalogue entry,curated,134,2026-12-18,2,14,2017-07-01,7,current,True
+Cotton,170-co2-unginned,170-CO2 (Unginned),cultivar,breeder code pattern,reported,0,,0,71,2016-02-03,9,nearby state price,False
+Cotton,320f,320F,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,6,2015-08-17,6,last price only,False
+Cotton,a-51-9-24mm-fine,A-51-9 24mm. FIne,cultivar,breeder code pattern,reported,0,,0,2,2007-12-29,2,last price only,False
+Cotton,a-c-122-h4,A.C. 122- H4,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,5,2008-07-05,4,last price only,False
+Cotton,a-k-235-ginned,A.K. 235 (Ginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,5,2011-09-09,1,last price only,False
+Cotton,a-k-235-unginned,A.K. 235 (Unginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,3,2011-09-04,3,last price only,False
+Cotton,aka-1-unginned,Aka-1 (Unginned),cultivar,breeder code pattern,reported,0,,0,1,2008-06-24,1,last price only,False
+Cotton,american,American,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,66,2015-04-02,6,last price only,False
+Cotton,bengal-deshi-a-fine,Bengal Deshi (A) FIne,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,129,2014-03-18,7,last price only,True
+Cotton,bramha,Bramha,cultivar,curated catalogue entry,curated,730,2026-12-18,6,94,2026-04-18,4,current,True
+Cotton,bunny,Bunny,cultivar,curated catalogue entry,curated,727,2026-12-18,10,1485,2025-11-05,10,current,True
+Cotton,cj-73-22mm-fine,CJ 73 22mm FIne,cultivar,breeder code pattern,reported,0,,0,1,2013-11-27,1,last price only,False
+Cotton,co-2-unginned,CO-2 (Unginned),cultivar,breeder code pattern,reported,2,2026-12-14,2,40,2017-12-20,10,current,False
+Cotton,co2-ginned,CO2 (Ginned),cultivar,breeder code pattern,reported,0,,0,8,2016-03-07,3,last price only,False
+Cotton,dch-32-ginned,DCH-32 (Ginned),cultivar,breeder code pattern,reported,0,,0,13,2017-11-01,5,last price only,False
+Cotton,dch-32-unginned,DCH-32 (Unginned),cultivar,breeder code pattern,reported,0,,0,27,2017-11-09,6,last price only,False
+Cotton,desi,Desi,local,local / desi type,curated,342,2026-12-18,4,6613,2018-03-07,30,current,True
+Cotton,digvijay-24mm-superfine,"DIGVIJAY 24mm, Superfine",cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,13,2015-07-03,4,last price only,False
+Cotton,f-1054,F-1054,cultivar,breeder code pattern,reported,0,,0,5,2014-03-22,4,last price only,False
+Cotton,f-505,F-505,cultivar,breeder code pattern,reported,0,,0,3,2014-04-10,3,last price only,False
+Cotton,f-846,F-846,cultivar,breeder code pattern,reported,0,,0,1,2014-06-16,1,last price only,False
+Cotton,farm-ginned,Farm (Ginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,7,2014-08-19,2,last price only,False
+Cotton,farm-unginned,Farm (Unginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,9,2011-09-19,2,last price only,False
+Cotton,g-6,G-6,cultivar,breeder code pattern,reported,0,,0,9,2014-12-08,2,last price only,False
+Cotton,gch,GCH,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,2,2014-05-06,2,last price only,False
+Cotton,h-4-a-27mm-fine,H-4 (A) 27mm FIne,cultivar,breeder code pattern,reported,0,,0,523,2016-12-30,7,last price only,True
+Cotton,h-420,H 420,cultivar,breeder code pattern,reported,0,,0,214,2014-04-12,9,last price only,True
+Cotton,h-b-ginned,H.B (Ginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,9,2016-08-23,5,last price only,False
+Cotton,h-b-unginned,H.B (Unginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,3,2016-08-03,3,last price only,False
+Cotton,h4,H4,cultivar,breeder code pattern,reported,0,,0,87,2015-01-26,7,nearby state price,False
+Cotton,hb6,HB6,cultivar,breeder code pattern,reported,0,,0,3,2010-08-17,2,last price only,False
+Cotton,j3h,J3H,cultivar,breeder code pattern,reported,0,,0,2,2005-11-14,1,last price only,False
+Cotton,jarilla-ginned,Jarilla (Ginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,2,2009-10-25,2,last price only,False
+Cotton,jayadhar,Jayadhar,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,117,2017-07-26,3,last price only,True
+Cotton,jayadhar-23mm-fine,Jayadhar 23mm-FIne,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,1,2005-02-27,1,last price only,False
+Cotton,jayadhar-ginned,Jayadhar (Ginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,3,2009-11-21,1,last price only,False
+Cotton,jayadhar-unginned,Jayadhar (Unginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,33,2010-08-06,1,last price only,False
+Cotton,jayalakshmi-unginned,Jayalakshmi (Unginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,1,2005-08-22,1,last price only,False
+Cotton,jkh-25,JKH 25,cultivar,breeder code pattern,reported,0,,0,30,2013-04-06,2,last price only,False
+Cotton,kapas-adoni,Kapas (Adoni),regional,rule 3.5B: trade origin / regional market category,reported,0,,0,5891,2018-03-17,11,last price only,True
+Cotton,krishna,Krishna,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,6,2013-12-10,3,last price only,False
+Cotton,l-147,L 147,cultivar,breeder code pattern,reported,0,,0,134,2017-11-19,3,last price only,True
+Cotton,l-k,L-K,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,32,2006-11-09,2,last price only,False
+Cotton,laxmi,Laxmi,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,7,2011-06-17,3,last price only,False
+Cotton,laxmi-ginned,Laxmi (Ginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,1,2008-01-22,1,last price only,False
+Cotton,ld-230,LD-230,cultivar,breeder code pattern,reported,0,,0,5,2005-02-04,4,last price only,False
+Cotton,ld-327,LD-327,cultivar,breeder code pattern,reported,0,,0,4,2016-10-06,4,last price only,False
+Cotton,ld-491,LD-491,cultivar,breeder code pattern,reported,0,,0,1,2004-11-16,1,last price only,False
+Cotton,lh-1134,Lh-1134,cultivar,breeder code pattern,reported,0,,0,1,2006-07-10,1,last price only,False
+Cotton,local,Local,local,local / desi type,curated,118,2026-12-17,2,75,2025-09-12,1,current,True
+Cotton,lra,LRA,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,2,2006-02-16,2,last price only,False
+Cotton,lra-unginned,lra (Unginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,1,2009-06-14,1,last price only,False
+Cotton,mcu,MCU,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,4,2026-11-16,2,229,2017-08-16,12,last price only,True
+Cotton,mcu-5-a-31mm-fine,MCU-5 (A) 31mm FIne,cultivar,breeder code pattern,reported,0,,0,990,2012-10-13,11,last price only,True
+Cotton,mcu-7,MCU-7,cultivar,breeder code pattern,reported,0,,0,3,2017-03-03,3,last price only,False
+Cotton,mcu5,MCU 5,cultivar,breeder code pattern,curated,6,2026-11-03,2,12284,2018-03-19,22,last price only,True
+Cotton,mech-1,MECH-1,cultivar,breeder code pattern,reported,3,2026-12-14,1,18,2025-01-23,4,current,False
+Cotton,mungari,Mungari (ginned),cultivar,curated catalogue entry,curated,26,2026-11-24,1,854,2016-01-28,8,last price only,True
+Cotton,mungari-unginned,Mungari (Unginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,1115,2012-07-21,10,last price only,True
+Cotton,n-44,N-44,cultivar,breeder code pattern,reported,0,,0,1633,2015-12-21,19,nearby state price,True
+Cotton,pco2,PCO2,cultivar,breeder code pattern,reported,0,,0,112,2016-08-10,2,last price only,True
+Cotton,r-51-ginned,R-51 (Ginned),cultivar,breeder code pattern,reported,0,,0,1,2007-09-27,1,last price only,False
+Cotton,r-51-unginned,R-51 (Unginned),cultivar,breeder code pattern,reported,0,,0,1,2008-01-11,1,last price only,False
+Cotton,r-g-j-34-24mm-fine,R.G.J-34 24mm-Fine,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2005-02-28,1,last price only,False
+Cotton,rch-2,RCH-2,cultivar,breeder code pattern,reported,0,,0,14,2025-04-03,2,last price only,False
+Cotton,surabi,Surabi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2005-09-30,1,last price only,False
+Cotton,suvin-40mm-f,Suvin 40mm (F),cultivar,breeder code pattern,reported,0,,0,1,2005-02-20,1,last price only,False
+Cotton,suyodhar-ginned,Suyodhar (Ginned),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,1,2008-08-28,1,last price only,False
+Cotton,unginned,Kapas (unginned),cultivar,curated catalogue entry,curated,249,2026-12-18,6,9842,2018-09-30,42,current,True
+Cotton,varalaxmi,Varalaxmi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2010-07-23,1,last price only,False
+Cotton,varalaxmi-a-36mm-1-13-32-f,Varalaxmi (A) 36mm (1-13/32)F,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (not listed) and ANGRAU paddy releases,reported,0,,0,1,2008-10-10,1,last price only,False
+Cotton Lint,jaydhar,Jaydhar,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2007-07-03,1,last price only,False
+Cowpea,alasande-gram,Alasande Gram,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,2,2011-11-08,2,nearby state price,False
+Cowpea,jawari-local,Jawari/Local,hybrid_class,"rule 3.5B: seed class (hybrid / HYV / desi / local), not one cultivar",reported,0,,0,1,2012-10-13,1,last price only,False
+Cucumber,cucumbar,Cucumbar,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,6149,2022-03-09,31,nearby state price,True
+Cumin,medium,Medium,commercial_class,market class word,reported,0,,0,1,2006-03-02,1,last price only,False
+Custard Apple,seethaphal,Seethaphal,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,135,2017-11-06,2,nearby state price,True
+Dry Chillies,2nd-sort,2nd Sort,grade,rule 3.5B: sort / grade wording,reported,0,,0,3159,2018-02-21,7,nearby state price,True
+Dry Chillies,334,334 (Sannam),cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Dry Chillies,341,341,cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Dry Chillies,bcl,BCL,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2006-02-24,1,last price only,False
+Dry Chillies,bold-1,Bold 1,cultivar,breeder code pattern,reported,0,,0,319,2017-04-11,3,last price only,True
+Dry Chillies,bold-2,Bold 2,cultivar,breeder code pattern,reported,0,,0,1,2006-10-13,1,last price only,False
+Dry Chillies,byadgi,Byadgi,cultivar,curated catalogue entry,curated,112,2026-10-13,4,175,2025-11-05,2,last price only,True
+Dry Chillies,chincholi,Chincholi,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,1,2017-02-21,1,last price only,False
+Dry Chillies,dabbi,Dabbi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,4,2005-04-08,2,last price only,False
+Dry Chillies,dcl,DCL,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2011-11-08,1,last price only,False
+Dry Chillies,desi,Desi,local,local / desi type,reported,1,2026-04-15,1,80,2026-04-15,6,last price only,False
+Dry Chillies,dry-1st-sort,Dry 1st Sort,cultivar,breeder code pattern,reported,1,2026-06-06,1,93,2016-10-15,4,last price only,False
+Dry Chillies,dry-2nd-sort,Dry 2nd Sort,cultivar,breeder code pattern,reported,0,,0,73,2009-06-12,3,last price only,False
+Dry Chillies,fine-2,Fine 2,cultivar,breeder code pattern,reported,0,,0,1,2006-05-15,1,last price only,False
+Dry Chillies,fine-variety-1,Fine Variety 1,grade,rule 3.5B: sort / grade wording,reported,0,,0,2,2007-03-28,2,last price only,False
+Dry Chillies,first-sort,1st sort,cultivar,curated catalogue entry,curated,214,2026-12-18,3,3908,2025-11-05,8,current,True
+Dry Chillies,g-i-2,G. I. 2,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,1,2009-03-06,1,last price only,False
+Dry Chillies,guntur,Guntur,cultivar,curated catalogue entry,curated,275,2026-12-18,2,1303,2026-03-11,4,current,True
+Dry Chillies,hybrid,Hybrid,commercial_class,market class word,curated,3,2026-11-29,2,1279,2015-02-05,8,last price only,True
+Dry Chillies,kiran,Kiran,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,1,2008-04-10,1,last price only,False
+Dry Chillies,local,Local,local,local / desi type,curated,219,2026-12-18,4,2461,2026-04-20,12,current,True
+Dry Chillies,mankattu,Mankattu,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,2,2013-02-01,2,last price only,False
+Dry Chillies,red,Red,size_colour,colour or size word,curated,394,2026-12-18,6,4205,2026-04-20,8,current,True
+Dry Chillies,red-new,Red (new crop),cultivar,curated catalogue entry,curated,310,2026-12-18,2,3197,2026-04-17,2,current,True
+Dry Chillies,red-top,Red Top,cultivar,curated catalogue entry,curated,276,2026-12-18,2,2769,2026-02-20,2,current,True
+Dry Chillies,sankeswara,Sankeswara,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,3,2008-01-06,2,last price only,False
+Dry Chillies,talu,Talu,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,13,2016-02-18,2,nearby state price,False
+Dry Chillies,teja,Teja,cultivar,known cultivar / cultivar-group name,curated,0,,0,0,,0,not found,False
+Dry Chillies,white,White (discoloured),cultivar,curated catalogue entry,curated,309,2026-12-18,2,3660,2026-04-16,2,current,True
+Dry Ginger,fresh,Fresh unbleached,cultivar,curated catalogue entry,curated,11,2026-10-09,1,201,2017-10-21,4,last price only,True
+Dry Ginger,fresh-assam,Fresh (Assam),regional,rule 3.5B: trade origin / regional market category,reported,0,,0,8,2017-02-03,2,last price only,False
+Dry Ginger,hybrid,Hybrid,commercial_class,market class word,reported,0,,0,18,2016-08-25,5,last price only,False
+Dry Ginger,organic,Organic,cultivar,curated catalogue entry,curated,31,2026-11-21,1,0,,0,last price only,False
+Dry Ginger,small,Small,size_colour,colour or size word,reported,0,,0,4,2016-12-01,2,last price only,False
+Dry Ginger,unbleached,Unbleached,product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,2,2015-07-02,2,last price only,False
+Elephant Yam,yam,Yam,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,2,2026-09-18,1,3975,2017-11-03,14,last price only,True
+Foxtail Millet,navane-hybrid,Navane Hybrid,hybrid_class,"rule 3.5B: seed class (hybrid / HYV / desi / local), not one cultivar",reported,0,,0,1,2025-01-17,1,nearby state price,False
+Galgal,d-galgal-lemon-,Galgal(Lemon),unresolved,not recognised,discovered,0,,0,0,,0,not found,False
+Garlic,average,Average,grade,rule 3.5B: sort / grade wording,reported,0,,0,1,2016-04-13,1,last price only,False
+Garlic,desi,Desi,local,local / desi type,reported,0,,0,1,2016-10-17,1,last price only,False
+Grapes,green,Green,size_colour,colour or size word,reported,0,,0,1,2012-01-10,1,nearby state price,False
+Grapes,white,White,size_colour,colour or size word,reported,0,,0,1,2014-04-19,1,last price only,False
+Green Chilli,green-chilly,Green Chilly,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,396,2026-12-18,2,9192,2026-04-20,41,current,True
+Green Gram,bold,Bold,size_colour,colour or size word,reported,0,,0,142,2015-08-17,6,last price only,True
+Green Gram,extra-bold-imp,Extra Bold Imp,size_colour,rule 3.5B: size / colour / shape wording,reported,0,,0,1,2015-12-25,1,last price only,False
+Green Gram,green-whole,Green (whole),cultivar,curated catalogue entry,curated,116,2026-12-18,1,5585,2017-10-30,27,current,True
+Green Gram,hybrid,Hybrid,commercial_class,market class word,curated,2,2026-07-27,1,165,2016-11-02,8,last price only,True
+Green Gram,krishna-whole,Krishna (Whole),local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,1,2009-06-22,1,last price only,False
+Green Gram,local-whole,Local (whole),cultivar,curated catalogue entry,curated,202,2026-12-18,5,6415,2017-12-23,52,current,True
+Green Gram,mangalore-split,Mangalore (Split),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,6,2016-04-17,1,last price only,False
+Green Gram,medium,Medium,commercial_class,market class word,reported,0,,0,6694,2017-11-15,11,last price only,True
+Green Gram,ml-267,ML-267,cultivar,breeder code pattern,reported,0,,0,44,2013-02-18,4,last price only,False
+Green Gram,ordinary-split,Ordinary (Split),size_colour,colour or size word,reported,0,,0,347,2017-11-20,4,nearby state price,True
+Green Gram,small,Small,size_colour,colour or size word,reported,0,,0,2,2012-07-07,2,last price only,False
+Green Gram,small-split,Small (Split),size_colour,colour or size word,reported,0,,0,5,2003-12-15,1,last price only,False
+Green Gram,sml-32,SML-32,cultivar,breeder code pattern,reported,0,,0,1,2004-12-06,1,last price only,False
+Green Gram Dal,bold,Bold,size_colour,colour or size word,reported,0,,0,1,2005-08-30,1,last price only,False
+Green Gram Dal,green-gram,Green gram,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,5,2024-11-18,1,last price only,False
+Green Gram Dal,jalagan-ganesh,Jalagan Ganesh,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,1,2005-10-03,1,last price only,False
+Green Gram Dal,local,Local,local,local / desi type,reported,0,,0,372,2016-03-16,13,last price only,True
+Green Peas,peas-wet,Peas Wet,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,5,2010-08-19,2,nearby state price,False
+Groundnut,balli,Balli / Habbu,cultivar,curated catalogue entry,curated,230,2026-12-17,5,1336,2025-11-05,10,current,True
+Groundnut,big,Big pods (with shell),cultivar,curated catalogue entry,curated,241,2026-12-18,3,416,2026-04-20,13,current,True
+Groundnut,bold-kernel,Bold kernel,cultivar,curated catalogue entry,curated,135,2026-12-17,6,3724,2026-04-18,26,current,True
+Groundnut,dmv-7,DMV-7,cultivar,breeder code pattern,reported,0,,0,9,2011-12-11,3,last price only,False
+Groundnut,faq,FAQ (average quality),cultivar,curated catalogue entry,curated,186,2026-12-18,3,1035,2013-02-14,10,current,True
+Groundnut,gejje,Gejje,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,6,2015-07-22,4,nearby state price,False
+Groundnut,gungri-with-shell,Gungri (With Shell),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,405,2025-05-20,11,last price only,True
+Groundnut,hybrid,Hybrid,commercial_class,market class word,reported,0,,0,155,2017-09-11,21,nearby state price,True
+Groundnut,hyderabad-red,Hyderabad (Red),regional,rule 3.5B: trade origin / regional market category,reported,1,2026-11-14,1,2,2016-07-27,2,last price only,False
+Groundnut,javeri,Javeri,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,15,2015-06-09,6,last price only,False
+Groundnut,jl-24,JL-24,cultivar,breeder code pattern,reported,0,,0,8827,2018-03-15,26,last price only,True
+Groundnut,k-134,K-134,cultivar,breeder code pattern,reported,1,2026-11-05,1,15,2016-06-28,6,last price only,False
+Groundnut,k6,Kadiri 6 (K-6),cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Groundnut,kadiri-3,Kadiri-3,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,446,2025-01-21,16,last price only,True
+Groundnut,local,Local,local,local / desi type,curated,2738,2026-12-18,23,48325,2026-04-16,71,current,True
+Groundnut,m-335,M-335,cultivar,breeder code pattern,reported,0,,0,197,2017-04-15,6,last price only,True
+Groundnut,m-37,M-37,cultivar,breeder code pattern,reported,0,,0,10,2010-05-20,2,last price only,False
+Groundnut,m-522,M-522,cultivar,breeder code pattern,reported,0,,0,206,2010-05-28,5,last price only,True
+Groundnut,m13,M-13,cultivar,breeder code pattern,curated,1,2026-07-22,1,37,2017-10-05,18,last price only,False
+Groundnut,madras,Madras,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,2,2014-08-11,2,last price only,False
+Groundnut,mg-84,MG-84,cultivar,breeder code pattern,reported,0,,0,54,2010-05-28,5,last price only,False
+Groundnut,natte,Natte,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,6,2017-04-20,6,nearby state price,False
+Groundnut,seed,Seed,product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,325,2012-02-27,12,last price only,True
+Groundnut,shelled-bunch,Shelled (Bunch),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,153,2015-06-28,13,nearby state price,True
+Groundnut,tmv-2,TMV-2,cultivar,breeder code pattern,reported,63,2025-11-05,2,17430,2025-11-05,21,last price only,True
+Groundnut,vri-1,VRI - 1,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,16,2013-11-20,9,last price only,False
+Groundnut Kernels,ground-nut-seed,Ground Nut Seed,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,279,2026-12-18,5,21188,2018-08-29,55,current,True
+Groundnut Split,groundnut-split,Groundnut (Split),generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,2385,2018-08-29,7,last price only,True
+Groundnut Split,jl-24,JL-24,cultivar,breeder code pattern,reported,0,,0,1555,2013-07-18,5,last price only,True
+Groundnut Split,local,Local,local,local / desi type,reported,0,,0,50,2017-09-22,12,last price only,False
+Groundnut Split,tmv-2,TMV-2,cultivar,breeder code pattern,reported,0,,0,2,2007-12-29,2,last price only,False
+Horse Gram,fine,Fine,commercial_class,market class word,reported,0,,0,7,2024-10-29,5,last price only,False
+Horse Gram,medium,Medium,commercial_class,market class word,reported,0,,0,217,2017-09-11,9,last price only,True
+Horse Gram,small,Small,size_colour,colour or size word,reported,0,,0,1,2012-03-15,1,last price only,False
+Jaggery,achhu,Achhu,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,22,2025-11-05,2,4777,2025-11-05,16,nearby state price,True
+Jaggery,anakapalli,Anakapalli,cultivar,curated catalogue entry,curated,917,2026-12-18,2,68,2026-04-20,8,current,True
+Jaggery,bharakari,Bharakari,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,13,2013-08-23,2,last price only,False
+Jaggery,black,Black,size_colour,colour or size word,curated,111,2026-12-18,3,3932,2025-01-21,16,current,True
+Jaggery,mattikari,Mattikari,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,2,2012-09-06,2,last price only,False
+Jaggery,mudde,Mudde,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,18,2017-03-16,6,nearby state price,False
+Jaggery,nizamabad,Nizamabad,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,9,2016-10-11,6,last price only,False
+Jaggery,no1,No. 1 (best),cultivar,breeder code pattern,curated,85,2026-12-17,3,7009,2025-11-05,21,current,True
+Jaggery,no2,No. 2,cultivar,breeder code pattern,curated,548,2026-12-18,5,9296,2026-04-14,30,current,True
+Jaggery,no3,No. 3,cultivar,breeder code pattern,curated,579,2026-12-18,7,31229,2025-11-05,27,current,True
+Jaggery,red,Red,size_colour,colour or size word,reported,0,,0,54,2014-03-21,7,last price only,False
+Jaggery,unde,Unde,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,12,2010-08-21,2,last price only,False
+Jaggery,yellow,Yellow,size_colour,colour or size word,reported,0,,0,205,2016-11-04,8,nearby state price,True
+Jowar,annigeri,Annigeri,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,4,2018-09-14,1,last price only,False
+Jowar,bijapur,Bijapur,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,1,2013-06-20,1,last price only,False
+Jowar,h-y-v,H.Y.V.,hybrid_class,"rule 3.5B: seed class (hybrid / HYV / desi / local), not one cultivar",reported,0,,0,2,2009-06-26,2,last price only,False
+Jowar,hybrid,Hybrid,commercial_class,market class word,curated,190,2026-12-18,3,459,2026-01-01,15,current,True
+Jowar,kesari,Kesari,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,12,2011-06-30,4,last price only,False
+Jowar,local,Local,local,local / desi type,curated,115,2026-12-18,2,4251,2018-01-24,31,current,True
+Jowar,mungari,Mungari,season,"rule 3.5B: season name, not a cultivar",reported,0,,0,4,2015-11-13,3,last price only,False
+Jowar,rabi,Rabi,season,"rule 3.5B: season name, not a cultivar",reported,0,,0,8,2018-12-30,2,last price only,False
+Jowar,red,Red,size_colour,colour or size word,reported,0,,0,33,2015-06-10,3,last price only,False
+Jowar,renuka,Renuka,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,3,2009-11-29,1,last price only,False
+Jowar,white,White,size_colour,colour or size word,curated,299,2026-12-18,3,24556,2024-05-29,28,current,True
+Jowar,yellow,Yellow,size_colour,colour or size word,reported,0,,0,852,2018-03-18,9,nearby state price,True
+Jute,td-5,TD-5,cultivar,breeder code pattern,reported,0,,0,95,2011-06-30,6,last price only,False
+Jute,w-5,W-5,cultivar,breeder code pattern,reported,0,,0,301,2005-10-04,1,last price only,True
+Jute,w-5-td-5,W-5/TD-5,cultivar,breeder code pattern,reported,0,,0,14,2002-06-26,1,last price only,False
+Maize,deshi-red,Deshi red,cultivar,curated catalogue entry,curated,26,2026-10-07,3,920,2025-11-05,17,last price only,True
+Maize,deshi-white,Deshi white,cultivar,curated catalogue entry,curated,155,2026-12-18,4,112,2018-07-27,9,current,True
+Maize,feed,Red (cattle feed),cultivar,curated catalogue entry,curated,8,2026-08-03,1,212,2017-11-20,10,last price only,True
+Maize,fine,Fine,commercial_class,market class word,curated,240,2026-12-18,4,1646,2017-12-21,9,current,True
+Maize,gajjar,Gajjar,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2007-12-27,1,last price only,False
+Maize,h-y-v,H.Y.V.,hybrid_class,"rule 3.5B: seed class (hybrid / HYV / desi / local), not one cultivar",reported,1,2026-10-05,1,11,2016-07-13,5,last price only,False
+Maize,h-y-v-white,H.Y.V.(White),hybrid_class,"rule 3.5B: seed class (hybrid / HYV / desi / local), not one cultivar",reported,0,,0,5,2015-12-11,3,last price only,False
+Maize,hybrid,Hybrid,commercial_class,market class word,curated,1064,2026-12-18,9,15590,2025-12-09,25,current,True
+Maize,hybrid-local,Hybrid / local mixed,cultivar,curated catalogue entry,curated,1165,2026-12-18,16,7304,2025-10-23,21,current,True
+Maize,hybrid-sartaj,Hybrid Sartaj,hybrid_class,"rule 3.5B: seed class (hybrid / HYV / desi / local), not one cultivar",reported,0,,0,1,2017-09-20,1,last price only,False
+Maize,hybrid-yellow-cattle-feed,Hybrid Yellow (Cattle Feed),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,156,2005-03-01,2,last price only,True
+Maize,jawari,Jawari,hybrid_class,"rule 3.5B: seed class (hybrid / HYV / desi / local), not one cultivar",reported,0,,0,36,2017-12-20,4,last price only,False
+Maize,kesari,Kesari,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,35,2018-02-13,10,last price only,False
+Maize,local,Local,local,local / desi type,curated,3359,2026-12-18,36,32745,2026-04-18,75,current,True
+Maize,maize-corn-organic,Maize/Corn-Organic,product_form,rule 3.5B: processing stage or product form in the label,reported,2,2025-10-18,1,2,2025-10-18,1,last price only,False
+Maize,medium,Medium,commercial_class,market class word,curated,251,2026-12-18,3,1401,2017-10-20,35,current,True
+Maize,navjot,Navjot,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,1,2015-05-07,1,last price only,False
+Maize,new-rajasthani,New Rajasthani,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,9,2016-10-07,4,last price only,False
+Maize,paras,Paras,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,6,2017-09-10,2,last price only,False
+Maize,pearl,Pearl,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,3,2004-12-06,3,last price only,False
+Maize,poultry-feed-ex-gujarat,Poultry Feed (Ex Gujarat),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,8,2012-09-13,2,last price only,False
+Maize,prakash,Prakash,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,2,2012-10-13,1,last price only,False
+Maize,pratap-1,Pratap-1,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,4,2013-01-27,1,last price only,False
+Maize,punjab-sathi-1,Punjab Sathi-1,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,1,2003-09-20,1,last price only,False
+Maize,red,Red,size_colour,colour or size word,reported,1,2026-10-12,1,642,2014-07-03,9,last price only,True
+Maize,white-local,White Local,hybrid_class,"rule 3.5B: seed class (hybrid / HYV / desi / local), not one cultivar",reported,0,,0,3,2016-06-10,3,last price only,False
+Maize,yellow,Yellow,size_colour,colour or size word,reported,0,,0,130,2025-01-21,14,nearby state price,True
+Mango,badami,Badami,cultivar,curated catalogue entry,curated,197,2026-07-20,5,1053,2025-07-01,14,nearby state price,True
+Mango,banganapalli,Banganapalli (Safeda),cultivar,curated catalogue entry,curated,60,2026-07-08,1,167,2025-07-17,2,nearby state price,True
+Mango,chausa,Chausa,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,35,2016-06-24,2,last price only,False
+Mango,cheruku-rasalu,Cheruku Rasalu,cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Mango,dusheri,Dusheri,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,4,2015-07-01,1,last price only,False
+Mango,hapus-alphaso,Hapus (Alphaso),local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,154,2019-06-09,6,last price only,True
+Mango,keshar,Keshar,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,405,2017-06-27,9,last price only,True
+Mango,langra,Langra,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,9,2015-07-24,1,last price only,False
+Mango,malgoa,Malgoa,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,85,2017-06-13,7,last price only,False
+Mango,neelam,Neelam,cultivar,curated catalogue entry,curated,57,2026-08-14,4,1171,2025-07-18,15,last price only,True
+Mango,raspuri,Raspuri,cultivar,curated catalogue entry,curated,52,2026-07-01,1,249,2025-07-17,4,last price only,True
+Mango,saroli,Saroli,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,2,2015-07-10,1,last price only,False
+Mango,surkha,Surkha,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,6,2017-07-05,2,last price only,False
+Mango,totapuri,Totapuri,cultivar,curated catalogue entry,curated,191,2026-07-18,5,2187,2025-07-18,16,last price only,True
+Masur Dal,masoor-gola,Masoor Gola,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,2,2011-06-30,1,last price only,False
+Moth Dal,moath-dal,Moath Dal,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,166,2006-10-13,1,last price only,True
+Muskmelon,karbhuja,Karbhuja,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,2,2025-08-12,1,44,2025-08-12,1,nearby state price,False
+Mustard,lohi-black,Lohi Black,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2006-08-15,1,last price only,False
+Mustard,sarson-black,Sarson (Black),unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (not listed) and ANGRAU paddy releases,reported,0,,0,87,2006-10-12,2,last price only,False
+Onion,1st-sort,1st Sort,grade,rule 3.5B: sort / grade wording,reported,0,,0,95,2019-08-21,6,nearby state price,False
+Onion,2nd-sort,2nd Sort,grade,rule 3.5B: sort / grade wording,reported,0,,0,147,2016-10-04,2,nearby state price,True
+Onion,bangalore-samall,Bangalore-Samall,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,59,2015-08-12,5,nearby state price,False
+Onion,beelary-red,Beelary-Red,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,2825,2017-08-09,6,last price only,True
+Onion,bellary,Bellary,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,2721,2012-12-15,17,nearby state price,True
+Onion,big,Big,size_colour,colour or size word,reported,0,,0,339,2007-12-24,6,last price only,True
+Onion,bombay-u-p,Bombay (U.P.),regional,rule 3.5B: trade origin / regional market category,reported,0,,0,2,2007-02-19,2,last price only,False
+Onion,dry-f-a-q,Dry F.A.Q.,grade,rule 3.5B: sort / grade wording,reported,0,,0,362,2008-10-10,4,last price only,True
+Onion,hybrid,Hybrid,commercial_class,market class word,reported,0,,0,48,2018-03-08,3,last price only,False
+Onion,local,Local,local,local / desi type,reported,435,2026-12-18,3,11523,2026-04-10,45,current,True
+Onion,medium,Medium,commercial_class,market class word,reported,0,,0,1932,2017-02-06,18,last price only,True
+Onion,nasik,Nasik,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,2,2012-10-22,1,last price only,False
+Onion,new-pune,New Pune,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,4,2015-07-20,2,last price only,False
+Onion,pole,Pole,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,7,2010-08-05,1,last price only,False
+Onion,puna,Puna,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,3,2009-11-28,1,nearby state price,False
+Onion,pusa-red,Pusa-Red,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,3,2009-02-05,1,nearby state price,False
+Onion,red,Red,size_colour,colour or size word,reported,0,,0,906,2013-12-28,8,nearby state price,True
+Onion,small,Small,size_colour,colour or size word,reported,0,,0,350,2013-03-11,7,last price only,True
+Onion,small-i,Small - I,grade,rule 3.5B: sort / grade wording,reported,0,,0,240,2005-10-04,1,last price only,True
+Onion,tripur,Tripur,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,1,2011-03-15,1,last price only,False
+Onion,white,White,size_colour,colour or size word,reported,0,,0,5,2010-12-15,2,last price only,False
+Orange,medium,Medium,commercial_class,market class word,reported,0,,0,2772,2017-10-26,5,last price only,True
+Orange,nagpuri,Nagpuri,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,2,2011-08-22,2,nearby state price,False
+Paddy,1121,1121,cultivar,curated catalogue entry,curated,336,2026-10-29,4,19,2018-10-01,1,last price only,True
+Paddy,2067,2067,cultivar,curated catalogue entry,curated,7,2026-11-27,1,32,2016-03-15,8,last price only,False
+Paddy,2716,2716,cultivar,curated catalogue entry,curated,219,2026-12-18,4,8605,2018-02-02,17,current,True
+Paddy,5001,5001,cultivar,curated catalogue entry,curated,19,2026-12-17,1,34,2017-11-29,24,current,False
+Paddy,930,930,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,5,2013-12-19,4,last price only,False
+Paddy,a-ponni,A. Ponni,cultivar,known cultivar / cultivar-group name,reported,0,,0,30,2017-11-23,13,last price only,False
+Paddy,adt-37,ADT 37,cultivar,breeder code pattern,reported,0,,0,7008,2018-08-29,21,nearby state price,True
+Paddy,adt-38,ADT 38,cultivar,breeder code pattern,reported,0,,0,6,2016-09-24,4,last price only,False
+Paddy,adt-39,ADT 39,cultivar,breeder code pattern,reported,0,,0,4,2017-10-21,4,last price only,False
+Paddy,adt-42,ADT 42,cultivar,breeder code pattern,reported,0,,0,4,2016-06-27,3,last price only,False
+Paddy,adt-43,ADT 43,cultivar,breeder code pattern,reported,0,,0,5,2014-03-29,4,last price only,False
+Paddy,adt36,ADT 36,cultivar,breeder code pattern,curated,7,2026-11-23,2,51,2016-12-08,8,last price only,False
+Paddy,akkullu,Akkullu,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,3,2017-11-11,3,last price only,False
+Paddy,alur-sanna,Alur Sanna,cultivar,known cultivar / cultivar-group name,reported,0,,0,5,2015-04-18,5,last price only,False
+Paddy,andrasanna,andrasanna,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,2,2016-12-24,2,last price only,False
+Paddy,anekombu-sanna,Anekombu Sanna,cultivar,known cultivar / cultivar-group name,reported,0,,0,2,2013-07-25,2,last price only,False
+Paddy,anekowe,Anekowe,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,3,2014-04-26,3,last price only,False
+Paddy,annapoorna,Annapoorna,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,1,2026-12-08,1,54,2016-05-29,20,last price only,False
+Paddy,ast-16,AST 16,cultivar,breeder code pattern,reported,0,,0,4,2016-02-05,4,last price only,False
+Paddy,ast-17,AST 17,cultivar,breeder code pattern,reported,0,,0,1,2015-09-08,1,last price only,False
+Paddy,ast-18,AST 18,cultivar,breeder code pattern,reported,0,,0,4,2016-06-23,4,last price only,False
+Paddy,ast-19,AST 19,cultivar,breeder code pattern,reported,0,,0,4,2013-10-25,3,last price only,False
+Paddy,ast-20,AST 20,cultivar,breeder code pattern,reported,0,,0,5,2016-01-14,4,last price only,False
+Paddy,ast-40,AST 40,cultivar,breeder code pattern,reported,0,,0,2,2012-08-01,2,last price only,False
+Paddy,b-a-m-3,B.A.M. 3,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,4,2012-12-25,4,last price only,False
+Paddy,b-c-p-2,B.C.P. 2,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,3,2014-02-25,2,last price only,False
+Paddy,balesuli,Balesuli,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2014-02-28,1,last price only,False
+Paddy,bangarasanna,Bangarasanna,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2013-09-17,1,last price only,False
+Paddy,basumathi,Basumathi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (not listed) and ANGRAU paddy releases,reported,0,,0,1,2011-03-22,1,last price only,False
+Paddy,batana,Batana,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2013-11-29,1,last price only,False
+Paddy,bellarysanna,Bellarysanna,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,1,2005-07-23,1,last price only,False
+Paddy,bpt5204,BPT 5204 (Samba Masuri),cultivar,breeder code pattern,curated,2189,2026-10-29,35,126924,2026-02-27,135,last price only,True
+Paddy,bt,B. T.,cultivar,curated catalogue entry,curated,99,2026-12-18,6,43,2018-03-08,25,current,True
+Paddy,buduma,Buduma,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2013-12-11,1,last price only,False
+Paddy,c-9672,C - 9672,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,3,2011-06-15,3,last price only,False
+Paddy,c-o-2,C.O. 2,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,2,2011-06-14,2,last price only,False
+Paddy,co-34,Co. 34,cultivar,breeder code pattern,reported,0,,0,2,2007-02-24,2,last price only,False
+Paddy,co-42,Co. 42,cultivar,breeder code pattern,reported,0,,0,1,2007-02-24,1,last price only,False
+Paddy,co-43,Co. 43,cultivar,breeder code pattern,reported,0,,0,90,2008-02-12,2,last price only,False
+Paddy,co-72,Co. 72,cultivar,breeder code pattern,reported,0,,0,295,2008-05-20,6,last price only,True
+Paddy,coarse,Coarse (dodlu),cultivar,curated catalogue entry,curated,20,2026-10-21,1,10695,2018-02-02,14,nearby state price,True
+Paddy,common,Common,commercial_class,market class word,curated,652,2026-10-29,9,199,2026-04-20,6,last price only,True
+Paddy,culture,Culture,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,4,2013-08-04,2,last price only,False
+Paddy,dehradun,Dehradun,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,2,2011-11-07,2,last price only,False
+Paddy,farm-kaddi,Farm Kaddi,cultivar,known cultivar / cultivar-group name,reported,0,,0,10,2017-03-25,7,last price only,False
+Paddy,g-e-b,G.E.B.,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2006-04-06,1,last price only,False
+Paddy,g-r-11,G. R. 11,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,1,2005-10-19,1,last price only,False
+Paddy,gowri-sanna,Gowri Sanna,cultivar,known cultivar / cultivar-group name,reported,0,,0,1,2013-12-05,1,last price only,False
+Paddy,halubbulu-h-137,Halubbulu (H 137),cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,1,2005-09-06,1,last price only,False
+Paddy,hansa,Hansa,cultivar,known cultivar / cultivar-group name,reported,0,,0,2365,2013-06-18,11,nearby state price,True
+Paddy,hassan-dappa,Hassan Dappa,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,1,2006-07-18,1,last price only,False
+Paddy,i-r-20,I.R. 20,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,1390,2014-09-29,6,last price only,True
+Paddy,i-r-36,I.R. 36,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,132,2013-12-30,9,last price only,True
+Paddy,i-r-43,I.R. 43,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,1,2006-10-09,1,last price only,False
+Paddy,i-r-49,I.R. 49,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,2,2011-01-24,1,last price only,False
+Paddy,i-r-50,I.R. 50,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,1,2007-10-06,1,last price only,False
+Paddy,i-r-8,I.R. 8,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,1,2013-07-04,1,last price only,False
+Paddy,i-r-80,I.R. 80,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,2,2017-02-07,1,last price only,False
+Paddy,iet-1444,IET 1444,cultivar,breeder code pattern,reported,0,,0,387,2016-09-08,5,last price only,True
+Paddy,intan,Intan,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,2,2015-07-11,2,last price only,False
+Paddy,ir64,IR 64,cultivar,breeder code pattern,curated,54,2026-09-25,1,897,2012-10-04,21,nearby state price,True
+Paddy,j-13,J 13,cultivar,breeder code pattern,reported,0,,0,18,2011-05-28,2,last price only,False
+Paddy,jaganath,Jaganath,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,1,2005-05-27,1,last price only,False
+Paddy,jawahar,Jawahar,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,2,2016-05-11,2,last price only,False
+Paddy,jaya,Jaya,cultivar,known cultivar / cultivar-group name,reported,0,,0,323,2016-01-02,5,last price only,True
+Paddy,jenugudu,Jenugudu,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,8,2017-03-19,5,last price only,False
+Paddy,kalabhu,Kalabhu,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,17,2009-07-16,2,last price only,False
+Paddy,kandhagiri,Kandhagiri,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,7,2014-04-08,3,last price only,False
+Paddy,karekagga,Karekagga,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,3,2017-08-05,3,last price only,False
+Paddy,kavya,Kavya,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,15,2011-12-26,4,last price only,False
+Paddy,kesari-coorg,Kesari (Coorg),regional,rule 3.5B: trade origin / regional market category,reported,0,,0,1,2010-10-22,1,last price only,False
+Paddy,kichadi,Kichadi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,11,2014-05-04,4,last price only,False
+Paddy,kipila-sanna,Kipila Sanna,cultivar,known cultivar / cultivar-group name,reported,0,,0,13,2013-05-16,8,last price only,False
+Paddy,madhu-mr-136,Madhu (MR 136),cultivar,breeder code pattern,reported,0,,0,3,2013-05-13,2,last price only,False
+Paddy,madurai,Madurai,regional,rule 3.5B: trade origin / regional market category,reported,2,2026-08-13,1,15,2017-11-06,10,last price only,False
+Paddy,mandyavani,Mandyavani,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,2,2017-06-13,2,last price only,False
+Paddy,mangala-mr-272,Mangala (MR 272),cultivar,breeder code pattern,reported,0,,0,2,2014-06-26,2,last price only,False
+Paddy,manila,Manila,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,26,2017-07-14,9,last price only,False
+Paddy,masuri,Masuri,cultivar,known cultivar / cultivar-group name,curated,234,2026-10-29,4,20337,2018-01-24,51,last price only,True
+Paddy,medium,Medium grain,cultivar,curated catalogue entry,curated,97,2026-10-29,3,3723,2017-09-20,21,nearby state price,True
+Paddy,molagolukulu,Molagolukulu,cultivar,curated catalogue entry,curated,40,2026-12-18,1,2962,2017-12-23,7,current,True
+Paddy,mtu-1008,MTU-1008,cultivar,breeder code pattern,reported,1,2026-11-02,1,118,2018-03-07,27,nearby state price,True
+Paddy,mtu1001,MTU 1001 (Vijetha),cultivar,breeder code pattern,curated,3378,2026-12-18,45,60599,2026-02-09,117,current,True
+Paddy,mtu1010,MTU 1010 (Cottondora Sannalu),cultivar,breeder code pattern,curated,568,2026-10-29,10,100206,2025-10-15,67,last price only,True
+Paddy,mtu2077,MTU 2077,cultivar,breeder code pattern,curated,46,2026-12-18,2,11960,2018-01-08,29,current,True
+Paddy,mtu7029,MTU 7029 (Swarna),cultivar,breeder code pattern,curated,0,,0,0,,0,not found,False
+Paddy,mughulu,Mughulu,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,36,2013-01-25,2,last price only,False
+Paddy,mull-bhatte,Mull - Bhatte,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,3,2012-11-19,3,last price only,False
+Paddy,nellore-sanna,Nellore Sannalu,cultivar,curated catalogue entry,curated,228,2026-12-18,4,645,2026-04-20,17,current,True
+Paddy,no-104,NO. 104,cultivar,breeder code pattern,reported,0,,0,5,2016-04-12,5,last price only,False
+Paddy,no-2508,NO. 2508,cultivar,breeder code pattern,reported,0,,0,9,2017-08-31,7,last price only,False
+Paddy,no-4-14,NO. 4 - 14,cultivar,breeder code pattern,reported,0,,0,6,2012-09-18,6,last price only,False
+Paddy,no-8089,NO. 8089,cultivar,breeder code pattern,reported,0,,0,18,2012-12-18,10,last price only,False
+Paddy,numberlu,Numberlu,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,13,2016-01-17,8,last price only,False
+Paddy,padma,Padma,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2004-05-21,1,last price only,False
+Paddy,papatla,Papatla,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2006-03-16,1,last price only,False
+Paddy,phalguna,Phalguna,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,4,2005-10-13,1,last price only,False
+Paddy,ponni,Ponni,cultivar,known cultivar / cultivar-group name,reported,0,,0,4,2007-02-12,1,nearby state price,False
+Paddy,puspa-mr-301,Puspa (MR 301),cultivar,breeder code pattern,reported,0,,0,2,2011-08-04,2,last price only,False
+Paddy,py-03,PY. 03,cultivar,breeder code pattern,reported,0,,0,71,2017-02-08,21,last price only,False
+Paddy,py01,PY 01,cultivar,breeder code pattern,curated,5,2026-12-02,1,53,2018-01-21,27,last price only,False
+Paddy,r-d-r,R.D.R,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,3,2003-11-07,1,last price only,False
+Paddy,rajahamsa,Rajahamsa,cultivar,known cultivar / cultivar-group name,reported,0,,0,2,2010-10-06,2,nearby state price,False
+Paddy,rasi,Rasi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,4,2012-08-18,2,last price only,False
+Paddy,rasulu,Rasulu,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2011-04-15,1,last price only,False
+Paddy,ratna,Ratna,cultivar,curated catalogue entry,curated,12,2026-11-27,1,4,2017-09-19,3,last price only,False
+Paddy,ratnachudi-5-718-5-749,RatnaChudi (5-718 5-749),unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (not listed) and ANGRAU paddy releases,reported,0,,0,2,2011-10-23,2,last price only,False
+Paddy,red,Red,size_colour,colour or size word,reported,0,,0,7,2013-08-31,4,last price only,False
+Paddy,s-i-o-19,S. I. O. 19,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,19,2018-02-01,10,last price only,False
+Paddy,sambar,Sambar,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,13,2017-05-18,7,last price only,False
+Paddy,sanna-anekal,Sanna Anekal,cultivar,known cultivar / cultivar-group name,reported,0,,0,4,2011-07-09,3,last price only,False
+Paddy,sanna-bhatta,Sanna Bhatta,cultivar,known cultivar / cultivar-group name,reported,0,,0,6,2012-12-05,2,last price only,False
+Paddy,sanna-honsu,Sanna Honsu,cultivar,known cultivar / cultivar-group name,reported,0,,0,2,2012-07-17,2,last price only,False
+Paddy,sannalu,Sannalu (fine),cultivar,curated catalogue entry,curated,189,2026-12-18,3,2974,2016-09-14,30,current,True
+Paddy,shakti,Shakti,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,3,2011-11-13,3,last price only,False
+Paddy,sinna-ponni,Sinna Ponni,cultivar,known cultivar / cultivar-group name,reported,0,,0,6,2016-04-13,3,last price only,False
+Paddy,sona-masuri,Sona Masuri,cultivar,known cultivar / cultivar-group name,curated,786,2026-12-18,11,48714,2026-02-02,79,current,True
+Paddy,super-ponni,Super Ponni,cultivar,known cultivar / cultivar-group name,reported,0,,0,3,2017-06-11,1,last price only,False
+Paddy,surekha,Surekha,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,28,2017-10-14,5,last price only,False
+Paddy,swarna-masuri-new,Swarna Masuri (New),cultivar,known cultivar / cultivar-group name,reported,0,,0,31055,2025-07-04,58,last price only,True
+Paddy,swarna-masuri-old,Swarna Masuri (OLD),cultivar,known cultivar / cultivar-group name,reported,1,2026-07-22,1,6412,2019-12-03,56,last price only,True
+Paddy,thulasi,Thulasi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,2,2008-04-27,2,last price only,False
+Paddy,tkm-9,TKM 9,cultivar,breeder code pattern,reported,0,,0,4,2009-11-22,2,last price only,False
+Paddy,vaigai,Vaigai,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,3,2015-05-30,2,last price only,False
+Paddy,vijaya-masuri,Vijaya Masuri,cultivar,known cultivar / cultivar-group name,reported,0,,0,1,2009-07-25,1,last price only,False
+Paddy,white-ponni,White Ponni,cultivar,known cultivar / cultivar-group name,reported,0,,0,2,2013-03-11,2,last price only,False
+Paddy (Fine),1121,1121,cultivar,curated catalogue entry,curated,8,2026-12-18,2,2,2025-03-10,1,current,False
+Paddy (Fine),2067,2067,cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Paddy (Fine),2716,2716,cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Paddy (Fine),5001,5001,cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Paddy (Fine),adt36,ADT 36,cultivar,breeder code pattern,curated,0,,0,0,,0,not found,False
+Paddy (Fine),bpt5204,BPT 5204 (Samba Masuri),cultivar,breeder code pattern,curated,59,2026-12-18,15,0,,0,current,False
+Paddy (Fine),bt,B. T.,cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Paddy (Fine),coarse,Coarse (dodlu),cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Paddy (Fine),common,Common,commercial_class,market class word,curated,10,2026-12-18,3,0,,0,current,False
+Paddy (Fine),ir64,IR 64,cultivar,breeder code pattern,curated,0,,0,0,,0,nearby state price,False
+Paddy (Fine),masuri,Masuri,cultivar,known cultivar / cultivar-group name,curated,0,,0,0,,0,not found,False
+Paddy (Fine),medium,Medium grain,cultivar,curated catalogue entry,curated,3,2026-12-18,1,0,,0,current,False
+Paddy (Fine),molagolukulu,Molagolukulu,cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Paddy (Fine),mtu1001,MTU 1001 (Vijetha),cultivar,breeder code pattern,curated,21,2026-12-18,6,0,,0,current,False
+Paddy (Fine),mtu1010,MTU 1010 (Cottondora Sannalu),cultivar,breeder code pattern,curated,8,2026-12-18,2,0,,0,current,False
+Paddy (Fine),mtu2077,MTU 2077,cultivar,breeder code pattern,curated,0,,0,0,,0,not found,False
+Paddy (Fine),mtu7029,MTU 7029 (Swarna),cultivar,breeder code pattern,curated,0,,0,0,,0,not found,False
+Paddy (Fine),nellore-sanna,Nellore Sannalu,cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Paddy (Fine),py01,PY 01,cultivar,breeder code pattern,curated,0,,0,0,,0,not found,False
+Paddy (Fine),ratna,Ratna,cultivar,curated catalogue entry,curated,0,,0,0,,0,not found,False
+Paddy (Fine),sannalu,Sannalu (fine),cultivar,curated catalogue entry,curated,0,,0,0,,0,nearby state price,False
+Paddy (Fine),sona-masuri,Sona Masuri,cultivar,known cultivar / cultivar-group name,curated,6,2026-12-18,3,0,,0,current,False
+Pineapple,pine-apple,Pine Apple,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,65,2017-07-17,4,nearby state price,False
+Pomegranate,pomogranate,Pomogranate,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,2,2012-04-15,1,nearby state price,False
+Potato,badshah,Badshah,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,220,2016-03-12,2,last price only,True
+Potato,big,Big,size_colour,colour or size word,reported,0,,0,5,2015-11-30,4,last price only,False
+Potato,chandermukhi,Chandermukhi,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,15,2016-09-28,1,last price only,False
+Potato,chips,Chips,product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,252,2016-10-04,1,last price only,True
+Potato,desi,Desi,local,local / desi type,reported,0,,0,1576,2016-12-03,12,last price only,True
+Potato,f-a-q,F.A.Q.,grade,rule 3.5B: sort / grade wording,reported,0,,0,2,2008-01-04,2,last price only,False
+Potato,haldwani,Haldwani,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,1,2006-11-11,1,last price only,False
+Potato,kuber,Kuber,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,3,2015-05-21,2,last price only,False
+Potato,kufri-giriraj,Kufri Giriraj,cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,18,2006-02-16,1,last price only,False
+Potato,local,Local,local,local / desi type,reported,0,,0,143,2017-02-22,12,nearby state price,True
+Potato,red,Red,size_colour,colour or size word,reported,0,,0,1,2005-10-29,1,last price only,False
+Potato,red-nanital,Red Nanital,cultivar,curated catalogue entry,curated,95,2026-08-31,2,865,2025-11-05,2,nearby state price,True
+Potato,shimla,Shimla,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,1,2006-11-11,1,last price only,False
+Potato,sinduri,Sinduri,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,1,2008-03-15,1,last price only,False
+Radish,raddish,Raddish,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,1,2025-09-21,1,1372,2025-09-21,5,nearby state price,True
+Ragi,fine,Fine,commercial_class,market class word,reported,0,,0,221,2005-06-19,1,nearby state price,True
+Ragi,hybrid,Hybrid,commercial_class,market class word,reported,0,,0,12,2015-12-23,2,last price only,False
+Ragi,kusume,Kusume,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,6,2017-10-03,4,last price only,False
+Ragi,local,Local,local,local / desi type,reported,295,2026-12-18,2,2660,2025-01-28,17,current,True
+Ragi,medium,Medium,commercial_class,market class word,reported,0,,0,51,2017-12-16,7,nearby state price,False
+Ragi,medium-fine,Medium Fine,grade,rule 3.5B: sort / grade wording,reported,0,,0,4,2017-10-03,2,last price only,False
+Ragi,red,Red,size_colour,colour or size word,reported,0,,0,23,2017-07-13,3,last price only,False
+Raw Banana,banana-green,Banana - Green,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,1,2026-11-21,1,12013,2018-02-17,23,nearby state price,True
+Red Chilli,bold,Bold,size_colour,colour or size word,reported,0,,0,27,2010-07-19,5,nearby state price,False
+Red Chilli,dry,Dry,cultivar,curated catalogue entry,curated,106,2026-12-18,1,0,,0,current,True
+Red Chilli,dry-sup,Dry Sup,size_colour,rule 3.5B: size / colour / shape wording,reported,0,,0,371,2012-09-26,6,last price only,True
+Red Chilli,grade-ii,Grade II,grade,quality grade word,reported,0,,0,39,2009-04-26,3,last price only,False
+Red Chilli,red,Red,size_colour,colour or size word,curated,611,2026-12-18,1,1206,2026-04-17,14,current,True
+Red Gram,777-new-ind,777 New Ind,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,9,2025-10-13,2,1035,2025-10-13,6,last price only,True
+Red Gram,al-15,AL-15,cultivar,breeder code pattern,reported,0,,0,8,2015-12-22,7,last price only,False
+Red Gram,al-201,AL-201,cultivar,breeder code pattern,reported,0,,0,6,2017-07-19,2,last price only,False
+Red Gram,arhar-dal-tur,Arhar Dal (Tur),generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,19,2017-08-09,6,last price only,False
+Red Gram,big-bhopal-split,Big (Bhopal) (Split),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,8,2016-04-18,4,last price only,False
+Red Gram,hybrid,Hybrid,commercial_class,market class word,curated,1,2026-07-23,1,1408,2018-03-13,22,last price only,True
+Red Gram,local,Local,local,local / desi type,curated,1169,2026-12-18,15,20770,2026-04-10,67,current,True
+Red Gram,malka,Malka,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,7,2014-01-09,6,last price only,False
+Red Gram,ordinary-split,Ordinary (Split),size_colour,colour or size word,reported,0,,0,317,2017-03-25,14,last price only,True
+Red Gram,ppii-4,PPII-4,cultivar,breeder code pattern,reported,0,,0,2,2017-06-18,2,last price only,False
+Red Gram,small-whole,Small (Whole),unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,7,2018-01-09,6,last price only,False
+Red Gram,t-21,T-21,cultivar,breeder code pattern,reported,0,,0,1,2004-11-23,1,last price only,False
+Red Gram,u-p-split,U.P. (Split),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,1,2005-12-11,1,last price only,False
+Red Gram,whole,Whole (arhar),cultivar,curated catalogue entry,curated,320,2026-12-18,8,21454,2026-02-11,46,current,True
+Red Gram Dal,arhar-dal-tur,Arhar Dal (Tur),generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,104,2026-12-17,1,3,2015-12-12,1,current,True
+Red Gram Dal,medium,Medium,commercial_class,market class word,reported,0,,0,1,2015-11-28,1,last price only,False
+Rice,1009-kar,1009 Kar,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,79,2025-11-06,2,254,2025-11-05,18,last price only,True
+Rice,adt39,ADT 39,cultivar,breeder code pattern,curated,1,2026-07-23,1,0,,0,last price only,False
+Rice,alur-sanna,Alur Sanna,cultivar,known cultivar / cultivar-group name,reported,0,,0,1,2011-05-17,1,last price only,False
+Rice,ambemohor-basmati,Ambemohor Basmati,cultivar,known cultivar / cultivar-group name,reported,0,,0,2,2016-04-12,1,last price only,False
+Rice,amira-mogra-basmati,Amira Mogra Basmati,brand,trade brand word,reported,0,,0,56,2017-11-18,1,last price only,False
+Rice,amira-tibar-basmati,Amira Tibar Basmati,brand,trade brand word,reported,0,,0,11,2017-11-01,2,last price only,False
+Rice,amire-full-basmati,Amire Full Basmati,cultivar,known cultivar / cultivar-group name,reported,0,,0,4,2016-03-16,1,last price only,False
+Rice,amras-non-basmati,Amras Non Basmati,brand,trade brand word,reported,0,,0,160,2005-03-01,1,last price only,True
+Rice,andra-sanna,andra Sanna,cultivar,known cultivar / cultivar-group name,reported,0,,0,1,2012-06-01,1,last price only,False
+Rice,ap-raw-rice-1001,AP Raw Rice-1001,product_form,processing / product form word,reported,0,,0,8729,2017-11-21,27,last price only,True
+Rice,ap-raw-rice-5293,AP Raw Rice 5293,product_form,processing / product form word,reported,0,,0,21,2016-07-01,8,last price only,False
+Rice,ap-raw-rice-baptla-ponni,AP Raw Rice Baptla Ponni,product_form,processing / product form word,reported,0,,0,4,2015-11-27,3,last price only,False
+Rice,ap-raw-rice-plr-soma,AP Raw Rice PLR Soma,product_form,processing / product form word,reported,0,,0,4,2016-11-08,3,last price only,False
+Rice,ap-raw-rice-silkyraw,AP Raw Rice SilkyRaw,product_form,processing / product form word,reported,0,,0,16,2016-04-04,7,last price only,False
+Rice,ap-raw-rice-sona-ponni,AP Raw-Rice Sona Ponni,product_form,processing / product form word,reported,0,,0,525,2017-12-22,8,last price only,True
+Rice,arcot-kichikdi,Arcot Kichikdi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2017-06-16,1,last price only,False
+Rice,arti-mashuri,Arti Mashuri,cultivar,known cultivar / cultivar-group name,reported,0,,0,25,2017-11-24,11,last price only,False
+Rice,bangar-kaddi,Bangar Kaddi,cultivar,known cultivar / cultivar-group name,reported,0,,0,2,2012-10-25,2,last price only,False
+Rice,bangarkhovi,Bangarkhovi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2006-02-04,1,last price only,False
+Rice,bangarsanna,Bangarsanna,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2009-07-03,1,last price only,False
+Rice,basamti-dawat,Basamti Dawat,brand,trade brand word,reported,0,,0,1,2015-12-04,1,last price only,False
+Rice,basmati-370,Basmati-370,cultivar,known cultivar / cultivar-group name,reported,0,,0,1,2003-10-17,1,last price only,False
+Rice,basmati-385,Basmati-385,cultivar,known cultivar / cultivar-group name,reported,0,,0,3,2005-07-21,2,last price only,False
+Rice,basmati-386,Basmati-386,cultivar,known cultivar / cultivar-group name,reported,0,,0,1,2004-09-14,1,last price only,False
+Rice,basmati-car,Basmati Car,cultivar,known cultivar / cultivar-group name,reported,0,,0,3,2015-12-26,3,last price only,False
+Rice,basmati-charmi,Basmati Charmi,cultivar,known cultivar / cultivar-group name,reported,0,,0,5,2016-02-10,1,last price only,False
+Rice,basmati-golden-sela-new,Basmati Golden Sela New,brand,trade brand word,reported,0,,0,3,2016-02-09,2,last price only,False
+Rice,basmati-golden-sela-old,Basmati Golden Sela Old,brand,trade brand word,reported,0,,0,2,2015-12-28,1,last price only,False
+Rice,basmati-mogra-raw-new,Basmati Mogra (Raw/New),product_form,processing / product form word,reported,0,,0,1,2005-03-03,1,last price only,False
+Rice,basmati-paddy,Basmati Paddy,cultivar,known cultivar / cultivar-group name,reported,0,,0,2,2016-07-19,1,last price only,False
+Rice,basmati-rose,Basmati (Rose),brand,trade brand word,reported,0,,0,3,2015-12-18,2,last price only,False
+Rice,basmati-super-kohinoor,Basmati Super Kohinoor,brand,trade brand word,reported,0,,0,1,2015-12-17,1,last price only,False
+Rice,basmati-u-p-old,Basmati U.P. (Old),cultivar,known cultivar / cultivar-group name,reported,0,,0,2,2004-11-03,1,last price only,False
+Rice,basmatibar-raw-new,Basmatibar (Raw/New),product_form,processing / product form word,reported,0,,0,1,2013-10-26,1,last price only,False
+Rice,basmatibar-raw-old,Basmatibar (Raw/Old),product_form,processing / product form word,reported,0,,0,1,2004-08-26,1,last price only,False
+Rice,basmatidubar-raw-new,Basmatidubar Raw/New,product_form,processing / product form word,reported,0,,0,1,2005-03-08,1,last price only,False
+Rice,basmatidubar-raw-old,Basmatidubar Raw/Old,product_form,processing / product form word,reported,0,,0,2,2004-12-16,1,last price only,False
+Rice,basumathi,Basumathi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (not listed) and ANGRAU paddy releases,reported,0,,0,2,2011-10-10,2,last price only,False
+Rice,boiled,Boiled rice,product_form,processing / product form word,curated,9,2026-10-15,1,670,2012-09-25,2,nearby state price,True
+Rice,bpt5204,BPT 5204 (Samba Masuri),cultivar,breeder code pattern,curated,300,2026-12-18,7,49952,2018-03-19,71,current,True
+Rice,broken-rice,Broken Rice,product_form,processing / product form word,reported,0,,0,1,2010-12-04,1,nearby state price,False
+Rice,bt-sona,BT Sona,cultivar,known cultivar / cultivar-group name,reported,0,,0,138,2017-09-25,17,last price only,True
+Rice,co-36,CO 36,cultivar,breeder code pattern,reported,0,,0,1,2007-10-16,1,last price only,False
+Rice,coarse,Coarse,commercial_class,market class word,reported,0,,0,2570,2017-12-13,6,nearby state price,True
+Rice,coarse-i-r-20,Coarse (I.R.20),unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2004-12-17,1,last price only,False
+Rice,common,Common,commercial_class,market class word,curated,92,2026-10-05,3,5327,2026-02-19,20,nearby state price,True
+Rice,cr-1009-coarse-boiled,CR 1009 (Coarse) Boiled,cultivar,breeder code pattern,reported,0,,0,1,2005-02-26,1,nearby state price,False
+Rice,dappa,Dappa,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,2,2013-07-21,1,nearby state price,False
+Rice,dawat-mogra,Dawat Mogra,brand,trade brand word,reported,0,,0,1,2017-02-14,1,last price only,False
+Rice,doon-kinki-basmati,Doon Kinki Basmati,brand,trade brand word,reported,0,,0,1,2005-02-07,1,last price only,False
+Rice,farm-kaddi,Farm Kaddi,cultivar,known cultivar / cultivar-group name,reported,0,,0,5,2012-06-18,2,last price only,False
+Rice,fci-non-basmati,FCI Non Basmati,cultivar,known cultivar / cultivar-group name,reported,0,,0,1,2008-11-27,1,last price only,False
+Rice,fci-parmal,FCI Parmal,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,3,2011-05-04,3,last price only,False
+Rice,fine-basmati,Fine (Basmati),commercial_class,market class word,reported,0,,0,2,2009-03-06,2,last price only,False
+Rice,govt-quality,Govt. Quality,grade,quality grade word,reported,0,,0,1,2005-10-01,1,last price only,False
+Rice,gowrisanna,Gowrisanna,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2005-07-26,1,last price only,False
+Rice,hansa,Hansa,cultivar,known cultivar / cultivar-group name,reported,0,,0,222,2005-06-19,1,last price only,True
+Rice,hmt-fine-raw,HMT Fine Raw,product_form,processing / product form word,reported,0,,0,1,2004-10-23,1,last price only,False
+Rice,ir-8,IR-8,cultivar,breeder code pattern,reported,0,,0,6,2006-02-24,1,last price only,False
+Rice,ir-8-raw-new,IR-8 Raw (New),cultivar,breeder code pattern,reported,0,,0,2,2004-11-09,1,last price only,False
+Rice,ir-8-wand,IR-8 Wand,cultivar,breeder code pattern,reported,0,,0,2,2004-11-11,1,last price only,False
+Rice,jaya,Jaya,cultivar,known cultivar / cultivar-group name,reported,0,,0,3,2016-08-24,3,nearby state price,False
+Rice,kapila-sanna,Kapila Sanna,cultivar,known cultivar / cultivar-group name,reported,0,,0,2,2006-09-28,1,last price only,False
+Rice,madhu-mr-136,Madhu (MR 136),cultivar,breeder code pattern,reported,0,,0,3,2015-12-02,3,last price only,False
+Rice,masoori-non-basmti,Masoori-Non Basmti,cultivar,known cultivar / cultivar-group name,reported,0,,0,1,2012-04-04,1,last price only,False
+Rice,masuri,Masuri,cultivar,known cultivar / cultivar-group name,reported,0,,0,2085,2016-11-25,21,last price only,True
+Rice,medium,Medium,commercial_class,market class word,reported,0,,0,387,2016-09-14,11,nearby state price,True
+Rice,nellore-sanna,Nellore Sanna,cultivar,known cultivar / cultivar-group name,reported,0,,0,6,2006-08-25,2,last price only,False
+Rice,non-basmati-kalimunch,Non Basmati Kalimunch,brand,trade brand word,reported,0,,0,3,2010-12-03,1,last price only,False
+Rice,original-basmati,Original Basmati,cultivar,known cultivar / cultivar-group name,reported,0,,0,2,2005-12-21,2,last price only,False
+Rice,parmal,Parmal,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2004-12-01,1,last price only,False
+Rice,parmal-selas-new,Parmal Selas (New),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,1,2004-11-24,1,last price only,False
+Rice,parmal-wand,Parmal Wand,product_form,processing / product form word,reported,0,,0,2,2005-02-09,1,last price only,False
+Rice,ponni-fine-boiled,Ponni (Fine) Boiled,product_form,processing / product form word,reported,0,,0,1,2005-02-08,1,last price only,False
+Rice,pr-108,PR-108,cultivar,breeder code pattern,reported,0,,0,1,2004-02-12,1,last price only,False
+Rice,pr-111,PR-111,cultivar,breeder code pattern,reported,0,,0,2,2004-02-15,1,last price only,False
+Rice,pusa-basmati-raw-new,Pusa Basmati Raw (New),product_form,processing / product form word,reported,0,,0,3,2006-04-29,2,last price only,False
+Rice,pusa-basmati-sela-new,Pusa Basmati Sela (New),product_form,processing / product form word,reported,0,,0,1,2004-11-29,1,last price only,False
+Rice,putta-bhatta-white-rice,Putta Bhatta (White Rice),product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,1,2015-11-27,1,last price only,False
+Rice,rajahamsa,Rajahamsa,cultivar,known cultivar / cultivar-group name,reported,0,,0,1,2014-09-10,1,last price only,False
+Rice,ratnachudi-718-5-749,Ratnachudi (718 5-749),cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,14,2005-10-21,2,last price only,False
+Rice,sadharan,Sadharan,commercial_class,market class word,reported,0,,0,2,2006-05-03,2,last price only,False
+Rice,sambar,Sambar,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,165,2013-03-11,4,last price only,True
+Rice,sanna-honsu,Sanna Honsu,cultivar,known cultivar / cultivar-group name,reported,0,,0,1,2009-06-29,1,last price only,False
+Rice,sarbati-raw,Sarbati Raw,product_form,processing / product form word,reported,0,,0,7,2014-01-21,7,last price only,False
+Rice,sarbati-raw-new,Sarbati Raw (New),product_form,processing / product form word,reported,0,,0,3,2006-05-10,3,last price only,False
+Rice,sarbati-sela-old,Sarbati Sela (Old),product_form,processing / product form word,reported,0,,0,2,2006-05-15,1,last price only,False
+Rice,shakti,Shakti,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,1,2006-07-17,1,last price only,False
+Rice,sharbati-paddy,Sharbati (Paddy),unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,3,2012-11-26,3,last price only,False
+Rice,sona-boiled,Sona Boiled,product_form,processing / product form word,reported,0,,0,5,2013-06-01,4,last price only,False
+Rice,sona-coarse,Sona Coarse,commercial_class,market class word,reported,0,,0,2,2006-06-23,2,last price only,False
+Rice,sona-fine,Sona Fine,commercial_class,market class word,reported,0,,0,4798,2019-12-31,18,last price only,True
+Rice,sona-mansoori-non-basmati,Sona Mansoori Non Basmati,cultivar,known cultivar / cultivar-group name,reported,0,,0,5129,2019-03-25,21,last price only,True
+Rice,sona-masuri,Sona Masuri,cultivar,known cultivar / cultivar-group name,curated,152,2026-10-29,1,9092,2025-12-08,35,nearby state price,True
+Rice,sona-medium,Sona Medium,commercial_class,market class word,reported,0,,0,15,2016-05-23,11,last price only,False
+Rice,sona-raw-new,Sona Raw New,product_form,processing / product form word,reported,0,,0,3,2017-10-16,2,last price only,False
+Rice,sona-raw-old,Sona Raw Old,product_form,processing / product form word,reported,0,,0,3,2017-04-22,2,last price only,False
+Rice,sujatha-b-t,Sujatha (B. T),local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,1,2007-06-08,1,last price only,False
+Rice,super-fine,Super Fine,commercial_class,market class word,reported,0,,0,95,2016-06-15,10,last price only,False
+Rice,suvarna-best,Suvarna Best,brand,trade brand word,reported,0,,0,649,2010-12-08,7,nearby state price,True
+Rice,suvarna-medium,Suvarna Medium,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,84,2011-04-12,6,last price only,False
+Rice,swadras-non-basmati,Swadras Non Basmati,brand,trade brand word,reported,0,,0,2,2008-02-05,1,last price only,False
+Rice,white-car,White Car,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2008-05-10,1,last price only,False
+Ridge Gourd,ridgeguard-tori,Ridgeguard (Tori),generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,384,2026-12-18,2,7218,2026-04-20,29,current,True
+Safflower,f-a-q-bold,F.A.Q. Bold,grade,rule 3.5B: sort / grade wording,reported,0,,0,10,2007-09-26,6,last price only,False
+Safflower,n-q,N.Q.,grade,rule 3.5B: sort / grade wording,reported,0,,0,1,2007-02-26,1,last price only,False
+Safflower,small,Small,size_colour,colour or size word,reported,0,,0,4,2010-08-08,4,last price only,False
+Sesame,95-5,95/5,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,78,2016-03-10,5,last price only,False
+Sesame,black,Black,size_colour,colour or size word,curated,122,2026-12-18,2,5421,2024-09-23,30,current,True
+Sesame,crushing,Crushing,product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,163,2005-03-13,2,last price only,True
+Sesame,white,White,size_colour,colour or size word,curated,0,,0,372,2015-05-26,11,nearby state price,True
+Sesame,whitish,Whitish,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,95,2014-03-01,3,last price only,False
+Snake Gourd,snakeguard,Snakeguard,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,1219,2017-02-22,10,nearby state price,True
+Soapnut,medium,Medium,commercial_class,market class word,reported,0,,0,76,2017-12-28,4,last price only,False
+Soyabean,black,Black,size_colour,colour or size word,reported,0,,0,1,2006-02-17,1,last price only,False
+Soyabean,local,Local,local,local / desi type,reported,0,,0,3,2015-12-07,3,nearby state price,False
+Soyabean,soyabeen,Soyabeen,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,13,2026-08-22,2,139,2026-03-25,3,nearby state price,True
+Soyabean,yellow,Yellow,size_colour,colour or size word,reported,0,,0,397,2007-06-29,2,nearby state price,True
+Sunflower,bold,Bold,size_colour,colour or size word,curated,57,2026-12-01,2,1606,2025-11-05,18,last price only,True
+Sunflower,f-a-q,F.A.Q.,grade,rule 3.5B: sort / grade wording,reported,0,,0,585,2016-04-05,9,last price only,True
+Sunflower,gkfsh-2002,GKFSH-2002,cultivar,breeder code pattern,reported,0,,0,7,2011-03-04,5,last price only,False
+Sunflower,hybrid,Hybrid,commercial_class,market class word,reported,0,,0,6538,2018-03-07,18,nearby state price,True
+Sunflower,jawalamukhi,JawalaMukhi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,37,2014-06-17,13,last price only,False
+Sunflower,local,Local,local,local / desi type,curated,89,2026-12-18,2,13211,2026-04-04,43,current,True
+Sunflower,mega-363,Mega 363,cultivar,breeder code pattern,reported,0,,0,2,2004-10-04,1,last price only,False
+Sunflower,msfh-8,MSFH 8,cultivar,breeder code pattern,reported,0,,0,6,2014-02-19,3,last price only,False
+Sunflower,nsfh-592,NSFH-592,cultivar,breeder code pattern,reported,0,,0,2,2013-06-24,2,last price only,False
+Sunflower,psfh-6,PSFH-6,cultivar,breeder code pattern,reported,0,,0,3,2013-08-26,1,last price only,False
+Sunflower,sh-3322,SH-3322,cultivar,breeder code pattern,reported,0,,0,48,2017-03-11,9,last price only,False
+Sweet Lime,mousambi,Mousambi,cultivar,curated catalogue entry,curated,498,2026-12-18,3,1273,2026-04-18,15,current,True
+Sweet Potato,hosur-green,Hosur Green,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,1,2015-04-13,1,last price only,False
+Sweet Potato,hosur-red,Hosur Red,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,117,2018-01-16,1,nearby state price,True
+Tamarind,chapathi,Chapathi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,1,2026-02-23,1,669,2026-02-23,6,last price only,True
+Tamarind,fine,Fine (not cold-stored),cultivar,curated catalogue entry,curated,178,2026-12-16,4,5164,2026-04-03,11,current,True
+Tamarind,flower,Flower (not cold-stored),cultivar,curated catalogue entry,curated,188,2026-12-16,6,8925,2026-04-15,13,current,True
+Tamarind,flower-ac,Flower (cold-stored),cultivar,curated catalogue entry,curated,50,2026-12-18,1,2301,2018-01-30,5,current,True
+Tamarind,karpuli-a-c-medium,Karpuli A/c Medium,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,1,2026-02-12,1,845,2026-02-12,6,last price only,True
+Tamarind,karpuli-fine,Karpuli fine (cold-stored),cultivar,curated catalogue entry,curated,57,2026-12-18,1,2030,2025-12-18,6,current,True
+Tamarind,old-fine,Old Fine,grade,rule 3.5B: sort / grade wording,reported,0,,0,2,2014-04-12,1,last price only,False
+Tamarind,old-medium,Old Medium,grade,rule 3.5B: sort / grade wording,reported,0,,0,1,2013-10-24,1,last price only,False
+Tamarind,seedless,Seedless,cultivar,curated catalogue entry,curated,2,2026-06-11,1,784,2025-04-03,10,nearby state price,True
+Tamarind,seedless-2variety,Seedless 2Variety,size_colour,rule 3.5B: size / colour / shape wording,reported,0,,0,50,2017-03-20,8,nearby state price,False
+Tamarind,with-seed,With seed,cultivar,curated catalogue entry,curated,9,2026-06-12,2,4449,2025-03-15,15,nearby state price,True
+Tomato,hybrid,Hybrid,commercial_class,market class word,curated,1579,2026-12-18,10,10754,2026-04-20,28,current,True
+Tomato,local,Local (desi),cultivar,curated catalogue entry,curated,1403,2026-12-18,14,36807,2026-04-20,42,current,True
+Tomato,sankar,Sankar,local,rule 3.5B: named variety in public references (not checked against a release notice),reported,0,,0,14,2016-04-02,5,last price only,False
+Turmeric,bulb,Bulb,cultivar,curated catalogue entry,curated,440,2026-12-18,5,13319,2026-04-17,12,current,True
+Turmeric,erode-k-k-s,Erode K.K.S.,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,1,2010-12-06,1,last price only,False
+Turmeric,finger,Finger,cultivar,curated catalogue entry,curated,524,2026-12-18,8,14563,2026-04-17,21,current,True
+Turmeric,local,Local,local,local / desi type,curated,121,2026-12-10,2,459,2026-01-24,19,nearby state price,True
+Turmeric,rajmundhry,Rajmundhry,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,101,2004-02-25,1,last price only,False
+Turmeric,root,Root,product_form,rule 3.5B: processing stage or product form in the label,reported,0,,0,1,2015-08-03,1,last price only,False
+Watermelon,water-melon,Water Melon,generic,rule 3.5B: commodity name used as variety (spelling of the commodity),reported,0,,0,442,2018-02-15,15,nearby state price,True
+Wheat,147-best,147 Best,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2015-12-28,1,last price only,False
+Wheat,1482,1482,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,6,2006-03-13,1,last price only,False
+Wheat,2189-no-1,2189 No. 1,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2006-03-02,1,last price only,False
+Wheat,2189-no-2,2189 No. 2,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,1,2016-03-31,1,last price only,False
+Wheat,dara,Dara,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,17,2016-04-21,2,last price only,False
+Wheat,farmi,Farmi,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,30,2008-08-06,1,last price only,False
+Wheat,local,Local,local,local / desi type,reported,0,,0,32,2015-10-10,1,nearby state price,False
+Wheat,lok-1,Lok-1,cultivar,breeder code pattern,reported,0,,0,2679,2017-09-22,3,last price only,True
+Wheat,lok-1-best,Lok-1 Best,cultivar,breeder code pattern,reported,0,,0,1,2005-12-11,1,last price only,False
+Wheat,lok-1-nilami-rate,Lok -1 (Nilami Rate),cultivar,rule 3.5B: variety code in the name (not checked against a release notice),reported,0,,0,1,2011-12-10,1,last price only,False
+Wheat,lokwan,Lokwan,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,30,2008-08-06,1,last price only,False
+Wheat,medium-fine,Medium Fine,grade,rule 3.5B: sort / grade wording,reported,0,,0,1,2012-01-30,1,last price only,False
+Wheat,mexican,Mexican,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,218,2007-06-29,1,last price only,True
+Wheat,mp-lokwan,MP Lokwan,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,169,2006-10-13,1,last price only,True
+Wheat,mp-sharbati,MP Sharbati,regional,rule 3.5B: trade origin / regional market category,reported,0,,0,137,2006-10-10,1,last price only,True
+Wheat,sharbati,Sharbati,unresolved,unresolved after 3.5B: no rule matched; checked against Agmarknet 2.0 official variety list (listed) and ANGRAU paddy releases,reported,0,,0,127,2007-06-29,1,nearby state price,True
+Wheat,super-fine,Super Fine,commercial_class,market class word,reported,0,,0,1,2005-10-18,1,last price only,False

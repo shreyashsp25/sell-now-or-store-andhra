@@ -22,21 +22,25 @@ returns text language sql immutable as $$
     when current_date - d <= 365 then '365d' else 'older' end;
 $$;
 
-create or replace function public.price_discovery(p_crop text, p_variety_key text default null, p_lgd text default null,
-                                                  p_market_id text default null)
-returns jsonb language plpgsql volatile security definer set search_path = public, private as $$
+-- as deployed (read back from the database after the performance fix: 8.1 s -> 0.33 s for Paddy)
+CREATE OR REPLACE FUNCTION public.price_discovery(p_crop text, p_variety_key text DEFAULT NULL::text, p_lgd text DEFAULT NULL::text, p_market_id text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'private'
+AS $function$
 declare
-  names text[];      -- the mandis' own spellings of this variety (live feed and archive)
-  near_lgd text[];   -- districts sharing a former district with p_lgd
+  names text[];
+  near_lgd text[];
   out jsonb := '[]'::jsonb;
   r record;
 begin
   if p_crop is null then return jsonb_build_object('best', 'I', 'quotes', '[]'::jsonb); end if;
   if p_variety_key is not null then
-    select array_agg(distinct v) into names from (
-      select distinct variety v from public.mandi_prices where crop = p_crop
-      union select distinct variety from public.price_history_summary where crop = p_crop) x
-    where public.variety_key(p_crop, v) = p_variety_key;
+    -- distinct spellings first, then one variety_key() call per spelling (not per row)
+    with v as materialized (select distinct variety v from public.mandi_prices where crop = p_crop
+                            union select distinct variety from public.price_history_summary where crop = p_crop)
+    select array_agg(v) into names from v where public.variety_key(p_crop, v) = p_variety_key;
     names := coalesce(names, '{}');
   end if;
   select array_agg(distinct l2.district_lgd) into near_lgd
@@ -44,14 +48,21 @@ begin
    where l1.district_lgd = p_lgd and l2.district_lgd <> p_lgd;
 
   create temp table if not exists _q (d date, market text, district text, lgd text, market_id text, mn numeric, mx numeric, md numeric) on commit drop;
-  delete from _q;
+  delete from _q where true;
+  -- market id / district once per distinct (market, district), not once per row (the view did it per row: 8 s for Paddy)
+  create temp table if not exists _all (d date, market text, district text, variety text, mn numeric, mx numeric, md numeric) on commit drop;
+  delete from _all where true;
+  insert into _all select c.arrival_date, c.market, c.district, c.variety, c.min_price, c.max_price, c.modal_price
+    from public.mandi_prices_clean c where c.crop = p_crop and c.modal_price >= 100 and c.arrival_date >= current_date - 365;
+  create temp table if not exists _mk (market text, district text, market_id text, lgd text) on commit drop;
+  delete from _mk where true;
+  insert into _mk select x.market, x.district, x.id, m.district_lgd
+    from (select distinct market, district, public.market_id_of(market, district) id from _all) x left join public.markets m on m.id = x.id;
   insert into _q
-  select g.arrival_date, g.market, g.district, g.market_district_lgd, g.market_id, g.min_price, g.max_price, g.modal_price
-  from public.mandi_prices_geo g
-  where g.crop = p_crop and g.modal_price >= 100 and g.arrival_date >= current_date - 365
-    and (p_variety_key is null or g.variety = any(names));
+  select a.d, a.market, a.district, k.lgd, k.market_id, a.mn, a.mx, a.md
+  from _all a left join _mk k on k.market = a.market and k.district is not distinct from a.district
+  where (p_variety_key is null or a.variety = any(names));
 
-  -- A, B (local), C (nearby), D (Andhra regional): the latest day in scope, median of the markets that day
   for r in
     with scoped as (
       select 'A' lvl, * from _q where d >= current_date - 3
@@ -65,7 +76,6 @@ begin
            (array_agg(s.lgd order by s.md))[1] lgd
     from scoped s join latest l on l.lvl = s.lvl and l.d = s.d group by s.lvl, s.d order by s.lvl
   loop
-    -- B only when it adds something older than A
     if r.lvl = 'B' and exists (select 1 from jsonb_array_elements(out) e where e->>'level' = 'A') then continue; end if;
     out := out || jsonb_build_object('level', r.lvl, 'date', r.d, 'window', private.age_window(r.d), 'modal', round(r.md),
       'min', r.mn, 'max', r.mx, 'markets', to_jsonb(r.markets), 'districts', to_jsonb(r.districts), 'lgd', r.lgd,
@@ -73,7 +83,6 @@ begin
       'scope', case when p_variety_key is null then 'all_varieties' else 'variety' end);
   end loop;
 
-  -- D (neighbouring states) when Andhra had nothing in 30 days
   if p_variety_key is not null and not exists (select 1 from jsonb_array_elements(out) e where e->>'level' = 'D') then
     for r in select rp.state, rp.market, rp.district, rp.arrival_date d, rp.modal_price md, rp.min_price mn, rp.max_price mx
              from public.reference_prices rp
@@ -85,7 +94,6 @@ begin
     end loop;
   end if;
 
-  -- F: last Andhra quote on any date (live table beyond 365 days included, then the archive), and the previous season
   if p_variety_key is not null then
     for r in
       select * from (
@@ -111,11 +119,10 @@ begin
     end loop;
   end if;
 
-  -- H: the whole crop (all varieties), chosen district else Andhra, last 7 days: only as a separate, labelled line
   if p_variety_key is not null then
     for r in
-      with c as (select g.arrival_date d, g.market, g.modal_price md, g.market_district_lgd lgd from public.mandi_prices_geo g
-                 where g.crop = p_crop and g.modal_price >= 100 and g.arrival_date >= current_date - 7),
+      with c as (select a.d, a.market, a.md, k.lgd from _all a left join _mk k on k.market = a.market and k.district is not distinct from a.district
+                 where a.d >= current_date - 7),
       pick as (select case when exists (select 1 from c where lgd = p_lgd) then 'district' else 'state' end sc)
       select (select sc from pick) sc, max(d) d, percentile_cont(0.5) within group (order by md) md, count(distinct market) n
       from c where (select sc from pick) = 'state' or lgd = p_lgd having count(*) > 0 loop
@@ -128,5 +135,6 @@ begin
     'crop', p_crop, 'variety_key', p_variety_key, 'lgd', p_lgd, 'market_id', p_market_id, 'as_of', current_date,
     'best', coalesce((select e->>'level' from jsonb_array_elements(out) e where e->>'level' <> 'H' order by e->>'level' limit 1), 'I'),
     'quotes', out);
-end $$;
+end $function$
+;
 grant execute on function public.price_discovery(text, text, text, text) to anon, authenticated;

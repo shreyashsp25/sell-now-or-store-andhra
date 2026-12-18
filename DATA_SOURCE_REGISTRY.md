@@ -35,6 +35,12 @@ format changes; Low = frequent problems; Unknown = not used yet).
 | 9f | **AP Agricultural Marketing Dept AMC list** (republished copy at indiacustomercare.com; department site market.ap.nic.in not reachable) | 191 market committees under the 13 old districts | AP | Occasional | Static copy, 18 Dec 2026 | Government list (copy) | None | Medium: predates Dec 2025 (department states 214) | **In use** (committees) |
 | 9 | **Farmers using the app** | Prices they were paid, storage rents, bag sizes, lot quality | Where users are | Any time | Instantly; prices/rents/bag sizes used only after an admin approves | Users' own data (privacy policy) | Phone login | Unknown (no reports yet) | **Live** |
 
+| 9g | **Agmarknet 2.0 public catalogue** (`api.agmarknet.gov.in/v1/daily-price-arrival/filters`) | Official commodities (609), varieties (2,153), grades (17), markets (4,179; 220 in Andhra) | All India | When updated | Weekly, Mon 03:35 IST (`agm2-catalogue`) | Government portal | None | High | **In use** (master data; its price reports need a CAPTCHA token: not used) |
+| 9h | **Lok Sabha Unstarred Q.1229 (30 Jul 2024)** | The 33 Andhra e-NAM mandis | Andhra | Each answer | By hand | Government | None | High | **In use** (`markets.enam`) |
+| 9i | **OpenStreetMap Nominatim** | Location candidates for yards | World | Continuous | One search a minute until done | ODbL | None (User-Agent) | Medium | **In use** (candidates only; admin verifies) |
+
+Full benchmark of 25 sources: `DATA_PROVIDER_BENCHMARK.md`. Live registry: table `price_providers`.
+
 ## 2. Checked: planned, blocked or rejected
 
 | # | Source | Would give | Access found | Publishes | Licence | Credentials | Decision |
@@ -78,6 +84,7 @@ format changes; Low = frequent problems; Unknown = not used yet).
    dozen, hundred, thousand), own units (bunch, bundle, lot) and volume (litre) never become kilograms. Quotes about
    10×, 100× or 1000× away from the same series' recent median are flagged as a reporting-unit change and kept out of
    prices, charts, forecasts and alerts until an admin reviews them (`unit_anomalies`, daily job `unit-shift-check`).
+9. Providers (added 18 Dec 2026, 3.5B): a source is "independent" only if it is the origin of its observations. Copies of Agmarknet (UPAg, CEDA, NHB, resellers) never count as extra evidence. Each price keeps its provider and price category (wholesale mandi, retail, Rythu Bazar, procurement, MSP, farmer-reported, model), and categories are never averaged together.
 8. Master data (added 18 Dec 2026): districts, mandals, markets, committees, commodities and varieties live in their own
    tables and never come from "who reported a price recently". A missing price never removes a district, mandi, crop or
    variety; it only changes the order and the message. Every market keeps the names each source used.

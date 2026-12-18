@@ -118,3 +118,15 @@ begin
 end $$;
 revoke all on function public.admin_retry_failed() from public, anon;
 grant execute on function public.admin_retry_failed() to authenticated;
+
+-- Agmarknet 2.0 commodities compared with the app and with Andhra observations (migration commodity_catalogue_review)
+create table if not exists public.commodity_catalogue (
+  source_id text primary key, name text not null, group_name text, app_crop text,
+  ap_obs bigint not null default 0, ap_markets int not null default 0, ap_first date, ap_last date,
+  other_states_last date, status text not null, note text, updated_at timestamptz not null default now());
+alter table public.commodity_catalogue enable row level security;
+drop policy if exists "read" on public.commodity_catalogue;
+create policy "read" on public.commodity_catalogue for select to anon, authenticated using (true);
+grant select on public.commodity_catalogue to anon, authenticated;
+-- private.refresh_commodity_catalogue(): statuses in_app | andhra_candidate | out_of_scope | national_only (see the migration);
+-- weekly cron commodity-catalogue (Mon 03:55 IST). Jaggery: insert into public.crop_names values ('jaggery', 'Jaggery').
