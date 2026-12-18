@@ -31,6 +31,13 @@ export function bestQuote(d: Discovery | null): Quote | null {
   return null;
 }
 
+/** A quote older than a year is history, not a price to act on: it is folded away and never shown as the answer. */
+export const STALE_DAYS = 365;
+export function isStale(q: Quote | null, today = todayIso()): boolean {
+  if (!q) return false;
+  return (Date.parse(today) - Date.parse(q.date)) / 86400000 > STALE_DAYS;
+}
+
 const HEAD: Record<Level, Key> = { A: "lvA", B: "lvB", C: "lvC", D: "lvD", E: "lvD", F: "lvF", G: "lvF", H: "lvH", I: "lvI" };
 
 const WATCH = "varWatch";
@@ -63,21 +70,28 @@ export function PriceFinder({ crop, variety, varietyName, lgd, placeName, market
   }, [crop, variety, lgd, market]);
   if (d === undefined) return <p className="muted small">{t("lvSearching")}</p>;
   const best = bestQuote(d);
+  const stale = isStale(best);
   const where = (q: Quote) => [q.markets?.slice(0, 2).join(", "), q.districts?.[0] && q.state === "Andhra Pradesh" ? distName(q.districts[0]) : q.districts?.[0], q.state !== "Andhra Pradesh" ? q.state : ""]
     .filter(Boolean).join(" · ");
-  const others = (d?.quotes ?? []).filter((q) => q !== best && q.level !== "H");
+  const others = (d?.quotes ?? []).filter((q) => q !== best && q.level !== "H" && !isStale(q));
   const general = d?.quotes.find((q) => q.level === "H");
   return (
     <div className="finder" data-level={best?.level ?? "I"}>
       <p className="small"><b>{varietyName}</b> · {t(best?.level === "A" ? "lvHereNow" : "lvNotHere", { place: placeName })}</p>
-      {best ? (
+      {best && !stale ? (
         <div className={`finder-best lv-${best.level}`}>
           <div className="muted tiny">{t(best.kind === "previous_season" ? "lvSeason" : HEAD[best.level])}</div>
           <div className="finder-price">{inr(best.modal)} <small>{t("perQuintal")}</small></div>
           <div className="small">{where(best)}</div>
           <div className="muted tiny">{dayLabel(best.date, lang)}{best.level === "F" ? ` · ${t("lvOldNote")}` : ""}</div>
         </div>
-      ) : <p className="small">{t("lvI")}</p>}
+      ) : <p className="small finder-none">{t("lvI")}</p>}
+      {best && stale && (
+        <details className="finder-old small">
+          <summary>{t("lvOldShow")}</summary>
+          <span className="muted tiny">{t(HEAD[best.level])}</span><br />
+          {inr(best.modal)} / q · {where(best)} · {dayLabel(best.date, lang)}
+        </details>)}
       {general && <p className="muted tiny">{t("lvHLine", { price: inr(general.modal), date: dayLabel(general.date, lang, false) })}</p>}
       <div className="row-btns wrap">
         {others.length > 0 && <Button variant="ghost" onClick={() => setMore(!more)}>📍 {t("lvCompare")}</Button>}

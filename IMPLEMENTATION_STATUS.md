@@ -91,6 +91,26 @@ Status words as in `CLAUDE.md` §4. Updated **18 Dec 2026**. Evidence: `TESTING_
 **Other price providers (e-NAM, AP Marketing Dept, UPAg, CEDA, Agmarknet 2.0 reports)**
 - **Status:** BLOCKED.
 - **Evidence:** DATA_PROVIDER_BENCHMARK.md §3.
+## Part 3.5C: private sources and real-world prices (19 Dec 2026)
+
+**Private source research**
+- **Status:** PASS (research), PARTIAL (access).
+- **Evidence:** PRIVATE_AGRICULTURAL_SOURCE_DIRECTORY.md, PRIVATE_SOURCE_FEASIBILITY_REPORT.md. 37 provider rows: 7 automated, 8 accessible, 15 discovered, 7 blocked; 0 private sources permitted.
+
+**Private observation store**
+- **Status:** PASS.
+- **Evidence:** `market_observations_private` (18 price categories, evidence, source date, original unit); admin-only RLS (anon: permission denied). 20 rows: ChilliYard 15, news 4, IndiaMART 1, all unverified.
+
+**ChilliYard connector**
+- **Status:** PASS (internal only; not shown to farmers).
+- **Evidence:** cron `private-chilliyard` 12:15 IST; fetch_log 949: HTTP 200, 15 of 15 cards; re-run adds 0 duplicates; parser fails loudly on layout change.
+
+**Old history kept out of the answer**
+- **Status:** PASS.
+- **Evidence:** PriceFinder shows "Price currently unavailable" for quotes older than 365 days; vitest 95/95; test_finder.py 18/18 locally.
+
+**Reports:** REAL_WORLD_PRICE_COMPARISON_REPORT.md, PRIVATE_SOURCE_PILOT_RESULTS.md, DATA_PROVIDER_ACCESS_PLAN.md, CURRENT_PRICE_COVERAGE_AUDIT.md.
+
 ## Farmer app
 | Item | Status | Evidence / note |
 |---|---|---|

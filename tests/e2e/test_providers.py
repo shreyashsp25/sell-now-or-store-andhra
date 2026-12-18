@@ -14,7 +14,8 @@ def req(path, body=None, headers=None):
 # 1. crop_quotes(Paddy, 45) = every eligible row (compare with an exact count of the clean view)
 s, q, _ = req("/rest/v1/rpc/crop_quotes", {"p_crop": "Paddy", "p_days": 45})
 s2, _, h = req("/rest/v1/mandi_prices_clean?select=arrival_date&crop=eq.Paddy&modal_price=gte.100&arrival_date=gte." +
-               __import__("datetime").date.fromordinal(__import__("datetime").date.today().toordinal() - 45).isoformat(),
+               # the database's current_date is UTC; use the same day here (a local date differs around midnight IST)
+               (__import__("datetime").datetime.now(__import__("datetime").timezone.utc).date() - __import__("datetime").timedelta(days=45)).isoformat(),
                headers={"Prefer": "count=exact", "Range": "0-0"})
 total = int(h.get("Content-Range", "*/0").split("/")[-1]) if h else -1
 ok(s == 200 and isinstance(q, list) and len(q) > 1000, f"crop_quotes returns more than 1,000 rows in one request: {len(q) if q else q}")

@@ -132,7 +132,20 @@ Updated 18 Dec 2026, 21:45 IST. Resume from "Next" without repeating "Done".
   - new: test_providers 17/17, test_finder 12/12
 - **Next:** push (2nd commit), live baseline and layout, check the backfill in the morning.
 
-## Next
+## Done (23:45 IST): phase closed apart from the running backfill
+- **Pushed:** 9fb7195 (CI push run 50353267263 succeeded).
+- **Live baseline** (tests/run_baseline.sh on the Pages URL): **ALL PASSED**, including catalogue 12/12, providers 17/17, finder 12/12, layout 0 issues.
+- **Backfill at 23:41 IST:** 501 / 3,411 days, 26,980 rows, oldest 2024-12-06, 0 failures; mandi_prices 74,499. At about 5.4 days a minute it should finish around 19 Dec 08:30–09:00 IST.
+- **coverage-refresh** ran automatically again at 17:50 UTC.
+
+## Remaining (not started / blocked)
+- **Owner:** check Supabase backups and the storage limit (KNOWN_ISSUES #27).
+- **Admin:** review the 218 rule-classified labels, the 5 variety_match items and the location candidates.
+- **Blocked:** Agmarknet 2.0 reports (token), CEDA (registration), e-NAM (SFAC agreement), AP Marketing Dept (site down).
+- **Not built:** receipt upload / OCR.
+- **After 21 Dec:** confirm that the weekly and new jobs ran (AUTOMATED_INGESTION_REPORT §1).
+
+## Next (superseded; kept for the record)
 1. Apply `provider_layer.sql` (after the owner answers the Supabase confirmation).
 2. Seed the providers and run the catalogue once.
 3. Start the backfill.

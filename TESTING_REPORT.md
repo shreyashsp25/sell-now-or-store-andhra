@@ -138,6 +138,23 @@ check is kept (the "Calculated from" line is now checked in "How is this worked 
 is still checked. `layout.py` and `e2e2.py` read/wrote files outside the repository; now they use the repository's
 `audit.js` and a temporary screenshot folder.
 
+## Run of 19 Dec 2026 (Part 3.5C, local build against the live database)
+
+**Commands:**
+- `npx vitest run`: **95/95** (93 + 2 new `PriceFinder.test.ts`).
+- `npx tsc --noEmit -p .`: 0 errors. `npm run build`: OK.
+- `tests/run_baseline.sh http://localhost:4173/`: all suites pass except `test_catalogue.py` 11/12 (known: the local
+  build has 45 crops; passes on the live site), after two test corrections below. `test_finder.py` 18/18 (5 new stale-
+  history checks), `test_varpicker.py` 18/18, `test_providers.py` 17/17, `test_master.py` 46/46, `e2e2.py` 41/41.
+- Corrections (root causes, not weakened):
+  - `test_varpicker.py` expected a 2019 quote to be shown as the variety's price; Part 3.5C requires it folded away.
+    Now checks "Price currently unavailable" and that the dated 2019 quote is still reachable in the details.
+  - `test_providers.py` built its 45-day window from the local (IST) date while the database uses UTC; around
+    midnight IST the counts differed (3,143 vs 3,078). Now uses the UTC date: 3,143 = 3,143.
+
+**Database checks:** `market_observations_private` as `anon`: permission denied (PASS). ChilliYard run: fetch_log 949,
+HTTP 200, 15 rows; a second parse of the same page added 0 rows (dedupe PASS). Secret scan of changed files: clean.
+
 ## Run of 18 Dec 2026 (Part 3.5B)
 
 **Commands:**

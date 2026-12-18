@@ -248,6 +248,7 @@ const T = {
   lvSeason: ["Same month last season (old)", "గత సీజన్ ఇదే నెల ధర (పాతది)"],
   lvH: ["All varieties together", "అన్ని రకాలు కలిపి"],
   lvI: ["Price currently unavailable. The app keeps looking every day.", "ప్రస్తుతం ధర అందుబాటులో లేదు. యాప్ ప్రతిరోజూ వెతుకుతూనే ఉంటుంది."],
+  lvOldShow: ["See the last price on record", "రికార్డులో ఉన్న చివరి ధర చూడండి"],
   lvOldNote: ["use only as a guide", "సుమారుగా మాత్రమే చూడండి"],
   lvHLine: ["All varieties together (not this variety): {price} / q, {date}", "అన్ని రకాలు కలిపి (ఈ రకం కాదు): {price} / క్వి, {date}"],
   lvCompare: ["Compare other mandis", "ఇతర మండీలతో పోల్చండి"],

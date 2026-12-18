@@ -1,6 +1,6 @@
 # Known issues
 
-Open items only; move fixed ones to the bottom with the date. Updated **18 Dec 2026**.
+Open items only; move fixed ones to the bottom with the date. Updated **19 Dec 2026**.
 
 | # | Issue | Impact | Status | Next step |
 |---|---|---|---|---|
@@ -36,8 +36,15 @@ Open items only; move fixed ones to the bottom with the date. Updated **18 Dec 2
 | 29 | Receipt upload / OCR not built; contributions_v2 off | Only the simple price report form works | Open | Storage bucket with private access, upload UI, OCR service |
 | 30 | e-NAM flags as of 30 Jul 2024 | Newer e-NAM additions not flagged | Open | Re-check with each new parliamentary answer |
 | 31 | 10 scheduled jobs have not reached their first run (weekly / new) | Their automation is NOT VERIFIED | Open | Check AUTOMATED_INGESTION_REPORT.md jobs after 21 Dec |
+| 32 | No private price source has granted permission | ChilliYard trade rates are stored admin-only and never shown to farmers | Open | Owner decides whether to ask ChilliYard (DATA_PROVIDER_ACCESS_PLAN.md §1) |
+| 33 | Agmarknet names Guntur chilli by colour, not seed variety; no "Teja", "BPT 5204" or "Banganapalli" rows | Variety prices for these come only from history or trade quotes | Open | Ask AP Marketing / AMCs for variety-level data (access plan §1) |
+| 34 | Gaman Impex prices are filled by page script | Not connected | Open | Needs a browser renderer or a data endpoint with permission |
+| 35 | Commodity Online answers automated requests with a bot check (403) | Not connected (its mandi rows repeat Agmarknet anyway) | Won't fix | — |
+| 36 | Private observations have no Admin screen yet | Admins read them with SQL only | Open | Add a read-only list to Admin → Price sources |
+| 37 | Full Supabase backups not visible from the tools used | Snapshot tables and rollback SQL are not full backups | Open | Owner checks Dashboard → Database → Backups |
 
 ## Fixed
+- 19 Dec 2026 (3.5C): a price older than a year could be shown as the variety's price in the finder (e.g. 2011) → now "Price currently unavailable", old quote folded in a dated details section.
 - 18 Dec 2026 (3.5B): only 6,000 of 12,045 archive summary rows were loaded (no Rice) → full import, count-checked, weekly.
 - 18 Dec 2026 (3.5B): coverage table never refreshed (BPT 5204 not "current") → refresh after each feed + hourly.
 - 18 Dec 2026 (3.5B): alerts, variety list and Admin lists cut at 1,000 rows → crop_quotes() / fetchAll().

@@ -48,6 +48,21 @@ async def main():
         ok("ధర" in t, f"Telugu finder: {t[:80]!r}")
         issues = await pg.evaluate(open("audit.js").read()); ok(not issues, f"Telugu no overlap {issues}")
         await pg.screenshot(path="finder_te.png", full_page=False)
+        await ctx.close()
+        # Part 3.5C item A: Alur Sanna's newest quote is from 2011, so it must not be shown as the answer.
+        ctx, pg, errs = await open_with(b, {"crop": "Rice", "place": "506", "varieties": {"Rice": "alur-sanna"}})
+        try: await pg.wait_for_selector(".finder .finder-none, .finder .finder-best", timeout=30000)
+        except Exception: pass
+        await pg.wait_for_timeout(1000)
+        ok(await pg.locator(".finder .finder-best").count() == 0, "a 2011 quote is not shown as the price")
+        ok("Price currently unavailable" in (await pg.locator(".finder").inner_text() if await pg.locator(".finder").count() else ""), "says 'Price currently unavailable'")
+        old = pg.locator(".finder details.finder-old")
+        ok(await old.count() == 1 and not await old.evaluate("e => e.open"), "the old quote is folded inside history details")
+        if await old.count():
+            await old.locator("summary").click(); await pg.wait_for_timeout(200)
+            ok("2011" in await old.inner_text(), "opening the details shows the dated 2011 quote")
+        issues = await pg.evaluate(open("audit.js").read()); ok(not issues, f"stale case no overlap {issues}")
+        ok(not errs, f"no page errors {errs}")
         await b.close()
     print("SUMMARY", sum(o for o, _ in res), "of", len(res))
 asyncio.run(main())

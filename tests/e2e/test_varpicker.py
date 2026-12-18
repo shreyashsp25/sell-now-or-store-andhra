@@ -51,8 +51,12 @@ async def main():
         cur = await pg.locator(".vp-current").inner_text()
         ok("ADT 36" in cur, f"picked: {cur}")
         card = await pg.locator(".tier-box").inner_text()
-        ok("Last price ever reported" in card and "Tenali" in card and "Showing the price of all Paddy varieties" in card,
-           f"price card: last exact price (old, labelled) shown apart from the general price: {card[:240]!r}")
+        # Part 3.5C: a 2019 quote is history, not the answer: "unavailable", with the dated quote folded away.
+        ok("Price currently unavailable" in card and "Tenali" not in card and "Showing the price of all Paddy varieties" in card,
+           f"price card: a 2019 price is not shown as the answer, general price apart: {card[:240]!r}")
+        await pg.locator(".finder details.finder-old summary").click(); await pg.wait_for_timeout(200)
+        old = await pg.locator(".finder details.finder-old").inner_text()
+        ok("Last price ever reported" in old and "Tenali" in old and "2019" in old, f"old quote still reachable, labelled and dated: {old[:160]!r}")
         ok(await pg.locator(".finder[data-level='F']").count() == 1, "price finder says which level it found (F: historical)")
         await pg.locator(".vp-current").click(); await pg.wait_for_selector(".sheet")
         t2 = await pg.locator(".sheet").inner_text()

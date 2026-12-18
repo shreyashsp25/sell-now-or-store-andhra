@@ -39,6 +39,12 @@ format changes; Low = frequent problems; Unknown = not used yet).
 | 9h | **Lok Sabha Unstarred Q.1229 (30 Jul 2024)** | The 33 Andhra e-NAM mandis | Andhra | Each answer | By hand | Government | None | High | **In use** (`markets.enam`) |
 | 9i | **OpenStreetMap Nominatim** | Location candidates for yards | World | Continuous | One search a minute until done | ODbL | None (User-Agent) | Medium | **In use** (candidates only; admin verifies) |
 
+| 9j | **ChilliYard** (chilliyard.in) | Daily Guntur chilli trade ranges by seed variety | Guntur | Daily | Once a day, one page | "All rights reserved" | None | Medium | **In use internally** (admin-only; not shown to farmers until permitted) |
+
+Part 3.5C added 11 private / redistributor / news entries (gamanimpex, gunturmirchi, commodityonline, napanta,
+kisandeals, bhumiai, indiamart, news_media, bijak, agribazaar, agriwatch): see PRIVATE_AGRICULTURAL_SOURCE_DIRECTORY.md.
+Rule 10: a site that republishes Agmarknet is not a second source.
+
 Full benchmark of 25 sources: `DATA_PROVIDER_BENCHMARK.md`. Live registry: table `price_providers`.
 
 ## 2. Checked: planned, blocked or rejected

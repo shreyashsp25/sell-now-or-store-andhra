@@ -362,6 +362,17 @@ Checklist for this phase:
 - [ ] verified coordinates;
 - [ ] receipt upload / OCR;
 - [ ] a second independent price provider (blocked: credentials / agreements).
+## 15. Private sources (added 19 Dec 2026, Part 3.5C)
+- Private / non-government prices go only to `market_observations_private` (admin-only) with a price category, the
+  source's date, original unit, evidence and a verification level (unverified → corroborated → verified / rejected).
+- They never enter `mandi_prices` and never change a farmer-facing number until the source permits display and the
+  row is at least corroborated by an independent source. Redistributors of Agmarknet are not independent.
+- Connector pattern: `private.queue_<source>()` → `private.fetch_queue` → `private.process_responses()` →
+  `private.ingest_<source>()`, which raises "schema change" instead of guessing. First example: ChilliYard.
+- Prices older than 365 days are history: shown folded with their date, never as the current answer.
+- Checklist: [x] source directory · [x] observation store · [x] ChilliYard connector (internal) · [x] stale-history fix ·
+  [ ] permission from any private source · [ ] Admin list of private observations · [ ] receipt-based farmer reports.
+
 ## 10. Progress checklist
 
 **Done (before this plan)**
