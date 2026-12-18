@@ -3,6 +3,60 @@
 Latest verified results. Commands and status words as in `CLAUDE.md`. Replace this file's tables after every phase;
 keep older runs only as one line in "History".
 
+## Verification of the measurement system phase (18 Dec 2026, evening)
+
+### Step 1: requirement checklist
+| # | Requirement | Status | Files | How verified | Result |
+|---|---|---|---|---|---|
+| 1 | Weight units g, kg, quintal, tonne | PASS | `web/src/lib/units.ts` | unit tests | all convert; g in the engine, farmer sees kg/quintal/tonne |
+| 2 | Packages: bag, sack, gunny bag, crate, box, carton, basket, bale, custom | PASS | `units.ts`, `UnitPicker.tsx`, `Report.tsx`, `unit_reports` check | unit tests; browser: every package × 40 kg on the button; report form lists all 8; DB check refuses others | all pass |
+| 3 | Count units piece, dozen, hundred, thousand, bunch, bundle, lot | PARTIAL | `units.ts` | unit tests (never become kg; bunch ≠ bundle) | engine done; no crop is offered a count unit because no source states that an Andhra crop is reported per count (coconut stays "unverified") |
+| 4 | Volume (litre) | PARTIAL | `units.ts` | unit tests (litre ↔ ml, never kg) | engine only; no litre-priced commodity in the feeds |
+| 5 | Package weights 20…100 kg + custom | PASS | `PACK_SIZES`, `UnitPicker.tsx` | browser: all 13 presets; typed 0 / −5 refused, 600 capped at 500, 12.5 kept | pass |
+| 6 | Research local trading conventions | PARTIAL | `unit_rules`, registry row 9d | 4 sourced tomato rules (Madanapalle 25 kg crate; 15 kg box in 3 markets) | paddy 80 kg hint has no saved source (KNOWN_ISSUES 15); few markets covered |
+| 7 | Location-aware mapping (crop, variety, stage, state, district, market, practice, source unit, farmer preference) | PARTIAL | `unit_rules`, `unit_rule_for`, `pickRule`, `sel.units` | unit + SQL tests: market > district > state, variety > crop, expiry, unverified, duplicates | stage is stored but not used in look-up (the app has no stage input; fresh/dry are separate crops); no "trading practice" / "source unit" columns; preference is per crop, not per variety |
+| 8 | Monitor incoming records for unit changes | PARTIAL | `check_unit_shifts`, `unit_anomalies`, cron `unit-shift-check`, `health_check.py` | manual runs of the job's exact command (13 flags, re-run adds 0); health-check warning | scheduled run itself NOT TESTED (first at 19:50 IST) |
+| 9 | Effective dates + history of rules | PASS | `unit_rules.valid_from/valid_to`, `log_change` trigger | DB test: rule ended → not used after, used before; 2 history rows for insert + update | pass |
+| 10 | Central engine with the owner's examples | PASS | `units.ts` | unit tests + live calculator: ₹3,000/q = ₹30/kg = ₹1,500/50 kg = ₹2,250/75 kg = ₹2,400/80 kg = ₹30,000/t | pass |
+| 11 | Gross / net / tare, package deductions, mixed and loose, custom net | PASS | `packageNet`, `totalKg`, `Calc.tsx` | unit tests; browser: 82 − 1 − 1 = 80 kg; 10×80 + 4×75 + 12.5 = 1,112.5 kg; remove a lot | pass |
+| 12 | Never assume weights; never count → kg; reported vs physical | PASS | `unit()`, `convertPrice`, UI "Done" disabled without weight | unit + browser tests | pass |
+| 13 | Original and normalised prices stored separately | PASS | `mandi_prices.price_unit`, `mandi_prices_clean.price_per_kg` | REST check: per kg × 100 = modal for every row read | original kept; per kg is calculated in a view (not a stored column) |
+| 14 | Same conversion everywhere; unit changes never make artificial moves | PASS | `mandi_weekly` (ML input), `live.ts`, `Market.tsx` (alerts), forecasts | pipeline `fetch_live`: Vemuru maize week of 3 Aug = ₹2,410 (old view gave ₹245, a fake 90 % crash); % move identical in every unit (unit test) | pass |
+| 15 | Simple selector, remembered per crop, details folded | PASS | `UnitPicker.tsx`, `Today.tsx` | browser (6 widths × 2 languages) | pass |
+| 16 | Automated tests and documents | PASS | tests below; all documents | — | pass |
+
+### Steps 2–9: what was run
+| Check | Command / place | Result | Status |
+|---|---|---|---|
+| Type check | `npx tsc --noEmit -p .` | no errors | PASS |
+| Build | `npm run build` | built | PASS |
+| Dependencies | `npm ls --depth=0`, `npm audit --omit=dev` | no missing/invalid packages; 0 vulnerabilities | PASS |
+| Lint | — | no linter configured | NOT APPLICABLE |
+| Static analysis | `npx knip` (one-off, not added) | no broken imports; 2 i18n keys left unused by this phase (fixed); the working panel duplicated `steps()` (fixed); 11 older unused exports (not from this phase, left) | PASS after fixes |
+| Secret scan | grep `eyJhbGciOi`, `sb_secret`, `ghp_`, `gho_`, `PRIVATE KEY`, key prefix | clean | PASS |
+| Unit tests | `npx vitest run` | **74 / 74** (8 files): units 42 (empty, invalid, missing, boundary, 80,000,000.5 kg, decimals, duplicates, text values, edges), translations 3 (all ~600 strings in both languages, same placeholders, unit strings in Telugu script) | PASS |
+| SQL = TypeScript | `unit_shift_guess` at 10^1.15, 10^1.16, 10^-0.85, 4.99, −3, null | same as TS after a fix | PASS |
+| Integration | anon REST: `unit_rules`, `rpc/unit_rule_for`, `mandi_prices_clean`, `rpc/unit_anomaly_list`; pipeline `fetch_live` | rules as numbers; Punganur box = 15; Vemuru maize 11 raw → 7 clean, min ₹2,400; anon admin list empty; anon insert 401 | PASS |
+| Database | DO-block tests rolled back | insert/retrieve/update, 2 history rows, timestamps, 9 constraint violations refused, duplicate flag refused (PK), bad reviewer refused (FK), job re-run adds 0, no stored price changed (0 non-quintal rows) | PASS |
+| Migration re-run | whole `units_schema.sql` in a rolled-back transaction | no error; still 4 rules, 13 flags, 1 job | PASS |
+| Frontend + failures + responsive | `test_units_verify.py` (local build) | **132 / 132**, three runs in a row: keyboard (Enter/Escape), close/outside tap, every unit, package and preset, typed weights, working panel, calculator lots/loose/remove/empty; 320/360/390/430/768/1280 px × EN/TE (no overlap, sheet fits, targets ≥ 36 px, page never wider than the screen, no console errors); rules API 500 / invalid JSON / empty / text weight / expired / 6 s slow; backend unreachable; offline after load + offline reload; admin Units (review, add with source, verify, end, never delete) and report form, EN + TE | PASS |
+| Missing configuration | build with empty Supabase settings | before: blank app (`supabaseUrl is required`); after fix: "The app is not connected to its database" in both languages, no errors | PASS after fix |
+| Regression, local build | `tests/run_baseline.sh http://localhost:4173/` | 20 of 21 files pass (e2e2 41, guest 25, storage 16, variety 18, picker 10, units 38, market 21, board 15, ask 14, unitsize 8, translit, short 13, jump 5, loggedin 18, names 8, help 4, wxlive 13, varpicker 15, units_verify 132, layout 0 issues) | PASS |
+| `test_catalogue.py` local | same | 11/12: local data has 45 crops (CI builds 146) | FAIL (environment; passes on the live site, last run 12/12) |
+| Scheduled job `unit-shift-check` | cron 19:50 IST | not yet run on its own | NOT TESTED |
+
+### Bugs found by this verification and fixed
+1. Prices under ₹100 were shown in whole rupees (₹24 per kg for ₹2,430/q; true ₹24.30): `inr()` always rounded. Now paise below ₹100.
+2. `unitShiftGuess` disagreed with SQL exactly at the edge (float rounding): tolerance added; both tested.
+3. "How is this worked out?" re-implemented the steps instead of using the tested `steps()`: now uses it.
+4. Phones could keep a page wider than the screen (373 px on 360 px) after the verdict stamp's entry animation; taps then missed buttons (seen in about 1 load in 3). Verdict card now clips sideways.
+5. Offline: crop data loaded from the newer GitHub Pages copy was never kept for offline use (Workbox RegExp rule did not apply to another origin); on a first visit nothing was kept because data loaded before the offline helper started; offline, the app then chose the copy it could not read. All three fixed; offline reload now shows the price.
+6. An empty Supabase setting crashed the whole app; now shows the "not connected" message.
+7. Telugu board title touched the line above at 768 px+ on 2× screens; Telugu admin rule rows squeezed text to 31 px; sheet Close button 32 px high. Fixed.
+8. Two translation keys became unused in this phase; removed / used.
+
+**Test changes:** `test_units_verify.py` is new. No existing check was removed or loosened.
+
 ## Run of 18 Dec 2026 (measurement system phase)
 
 | Check | Command / place | Result | Status |

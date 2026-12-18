@@ -152,7 +152,7 @@ export function unitShiftGuess(ratio: number): "x1000" | "x100" | "x10" | "/10" 
   if (!Number.isFinite(ratio) || ratio <= 0) return null;
   const l = Math.log10(ratio);
   const hits: [number, "x1000" | "x100" | "x10" | "/10" | "/100" | "/1000"][] = [[3, "x1000"], [2, "x100"], [1, "x10"], [-1, "/10"], [-2, "/100"], [-3, "/1000"]];
-  for (const [k, g] of hits) if (Math.abs(l - k) <= 0.15) return g;
+  for (const [k, g] of hits) if (Math.abs(l - k) <= 0.15 + 1e-9) return g;   // 1e-9: float rounding at the edge (SQL numeric is exact)
   return ratio >= 5 || ratio <= 0.2 ? "outlier" : null;
 }
 

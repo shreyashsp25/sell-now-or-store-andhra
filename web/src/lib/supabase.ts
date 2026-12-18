@@ -6,7 +6,7 @@ export const configured = Boolean(url && key);
 
 // Public "anon" key: safe in an app because every table is protected by row level security (supabase/*.sql).
 // Implicit flow so a password-reset link works in any browser, not only the one that asked for it.
-export const supabase = createClient(url ?? "http://localhost", key ?? "missing", {
+export const supabase = createClient(url || "http://localhost", key || "missing", {   // || : an empty setting counts as missing
   auth: { flowType: "implicit", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
 

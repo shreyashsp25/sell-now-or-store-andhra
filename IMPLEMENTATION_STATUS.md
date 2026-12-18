@@ -18,11 +18,12 @@ Status words as in `CLAUDE.md` §4. Updated **18 Dec 2026**. Evidence: `TESTING_
 | Coverage matrix (`variety_coverage`, summary view) | NOT TESTED | tables and refresh function exist; first refresh scheduled 20:15 IST 18 Dec 2026; 0 rows now |
 | Daily recovery job (`recover_gaps`) | NOT TESTED | scheduled 20:15 IST; first run pending |
 | Daily discovery job (all-India names + neighbour-state prices) | NOT TESTED | scheduled 19:45 IST; first run pending |
+| Offline use (phone keeps the crop data) | PASS | fixed 18 Dec: offline reload shows the price (`test_units_verify.py`) |
 | Price alerts, bag-size reports, lot quality, change history | PASS | `test_loggedin.py` 18/18 (mocked session), RLS checked |
-| Measurement engine (weight / package / count / own / volume units, presets 20–100 kg, custom, gross−tare−cut, original vs per kg) | PASS | `units.test.ts` 31/31 incl. the owner's ₹3,000/q examples; `test_units.py` 38/38 (local build) |
-| Trading-unit rules with source, place and dates (`unit_rules`, `unit_rule_for`) | PASS | 4 sourced tomato rules; SQL `unit_rule_for('Tomato','crate',null,'Madanapalli APMC')` = 25; anon reads verified only, cannot insert |
+| Measurement engine (weight / package / count / own / volume units, presets 20–100 kg, custom, gross−tare−cut, original vs per kg) | PASS (count and litre: engine only, no crop uses them yet) | `units.test.ts` 31/31 incl. the owner's ₹3,000/q examples; `test_units.py` 38/38 (local build) |
+| Trading-unit rules with source, place and dates (`unit_rules`, `unit_rule_for`) | PARTIAL (crop stage stored but not used in look-up; only 4 sourced rules) | 4 sourced tomato rules; SQL `unit_rule_for('Tomato','crate',null,'Madanapalli APMC')` = 25; anon reads verified only, cannot insert |
 | Original unit kept on every quote; clean prices (`price_unit`, `mandi_prices_clean`, `mandi_weekly`) | PASS | 47,472 raw → 47,464 clean rows; per-kg of a ₹3,000/q quote = 30; weekly view 113 ms as anon |
-| Reporting-unit change monitor (daily 19:50 IST) + Admin → Units review | PARTIAL | first full run flagged 8 likely ÷10 quotes + 5 outliers; same rule in SQL and TS (10 shared cases); daily job not yet run on its own; Admin tab not browser-tested |
+| Reporting-unit change monitor (daily 19:50 IST) + Admin → Units review | PARTIAL | job command run by hand (13 flags; re-run adds 0); SQL = TS at the edges; Admin → Units browser-tested with a mocked admin (`test_units_verify.py`); the scheduled run itself NOT TESTED yet |
 | Weekly snapshot of live history | NOT STARTED | plan A1 |
 | Model run registry / rollback | NOT STARTED | plan A2 |
 

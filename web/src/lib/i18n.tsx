@@ -115,7 +115,6 @@ const T = {
   unitNeedKg: ["Type how many kilos it holds. A bag, crate or box has no fixed weight, so we do not guess it.", "అందులో ఎన్ని కిలోలు ఉంటాయో టైప్ చేయండి. బస్తా, క్రేటు, పెట్టె బరువు ఒకేలా ఉండదు, అందుకే మేము ఊహించము."],
   paddyBag80: ["In Rayalaseema paddy is often sold in 80 kg bags; change it to your bag.", "రాయలసీమలో వడ్లు తరచూ 80 కిలోల బస్తాల్లో అమ్ముతారు; మీ బస్తా బరువుకు మార్చండి."],
   perUnit: ["per {unit}", "{unit}కు"],
-  unitCalcFrom: ["Calculated from the mandi price of {price} per quintal", "క్వింటాల్‌కు {price} మండీ ధర నుండి లెక్కించినది"],
   unitUnverified: ["Mandis report this crop sometimes per nut and sometimes per weight, so we show the price as reported and do not convert it.", "ఈ పంట ధరను మండీలు కొన్నిసార్లు కాయకు, కొన్నిసార్లు బరువుకు చెబుతాయి; అందుకే చెప్పినట్లే చూపిస్తాం, మార్చము."],
   unitEquiv: ["The same price in other units", "ఇదే ధర ఇతర కొలతల్లో"],
   calcOpen: ["How much will I get?", "నాకు ఎంత డబ్బు వస్తుంది?"],
@@ -600,6 +599,8 @@ const T = {
 } as const;
 
 export type Key = keyof typeof T;
+/** All strings (for the translation-completeness test). */
+export const STRINGS: Record<string, readonly [string, string]> = T;
 type TFn = (k: Key, vars?: Record<string, string | number>) => string;
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: TFn; chosen: boolean }>(null!);
 

@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT, type Key } from "../lib/i18n";
-import { UNIT_NAMES, PACKAGES, PACK_SIZES, cropUnits, isPackage, pickRule, convertPrice, unit as mkUnit, rupees, type UnitRule } from "../lib/units";
+import { UNIT_NAMES, PACKAGES, PACK_SIZES, cropUnits, isPackage, pickRule, convertPrice, steps, unit as mkUnit, rupees, type UnitRule } from "../lib/units";
 import { supabase, configured } from "../lib/supabase";
 import { inr } from "../lib/format";
 
@@ -130,22 +130,23 @@ export function UnitWorking({ priceQ, value, crop, market, district, source }: {
   const [rules, setRules] = useState<UnitRule[]>([]);
   useEffect(() => { let on = true; unitRules(crop).then((x) => on && setRules(x)); return () => { on = false; }; }, [crop]);
   const target = mkUnit(value.u, value.kg);
-  if (!target) return null;
-  const perKg = priceQ / 100;
+  const st = steps(priceQ, mkUnit("quintal"), target);
+  if (!target || !st.length) return null;
   const rule = isPackage(value.u) ? pickRule(rules, { commodity: crop, unit: value.u, district, market, day: today() }) : null;
   const fromRule = rule && rule.net_kg === value.kg;
   const others = (["kg", "quintal", "tonne"] as const).filter((u) => u !== value.u);
+  const perKg = st.find((x) => x.k === "perKg")?.price ?? priceQ / 100;
   return (
     <details className="up-work">
       <summary>{t("unitHow")}</summary>
       <ol className="small">
-        <li>{t("unitStepReported", { price: inr(priceQ), source })}</li>
-        <li>{t("unitStepKg", { price: inr(priceQ), perKg: inr(rupees(perKg)) })}</li>
-        {value.u !== "kg" && value.u !== "quintal" && (
-          <li>{t("unitStepTimes", { perKg: inr(rupees(perKg)), kg: target.per, price: inr(rupees(perKg * target.per)), unit: unitLabel(value, lang) })}</li>)}
+        {st.map((x, i) => (
+          <li key={i}>{x.k === "reported" ? t("unitStepReported", { price: inr(x.price), source })
+            : x.k === "perKg" ? t("unitStepKg", { price: inr(priceQ), perKg: inr(rupees(x.price)) })
+            : t("unitStepTimes", { perKg: inr(rupees(perKg)), kg: x.kg ?? 0, price: inr(rupees(x.price)), unit: unitLabel(value, lang) })}</li>))}
       </ol>
       {isPackage(value.u) && <p className="muted tiny">{fromRule ? t("unitKgFromRule", { source: rule!.source }) : t("unitKgFromYou")}</p>}
-      <div className="equiv-list">{others.map((u) => <span key={u}>{inr(rupees(convertPrice(priceQ, mkUnit("quintal"), mkUnit(u))!))} / {unitLabel({ u }, lang)}</span>)}</div>
+      <div className="equiv-list" aria-label={t("unitEquiv")}>{others.map((u) => <span key={u}>{inr(rupees(convertPrice(priceQ, mkUnit("quintal"), mkUnit(u))!))} / {unitLabel({ u }, lang)}</span>)}</div>
     </details>
   );
 }

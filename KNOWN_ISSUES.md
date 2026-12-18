@@ -21,8 +21,11 @@ Open items only; move fixed ones to the bottom with the date. Updated **18 Dec 2
 | 15 | The paddy "80 kg bag in Rayalaseema" starting value (shipped earlier) has no saved source link; a fresh search did not find the article again | The hint may be unsupported | Open | Find the source or replace it with approved farmers' reports; it is not stored as a `unit_rules` row until then |
 | 16 | The monitor compares with the same series' previous 60 days; a series that starts with wrong-unit quotes (Chandragiri jaggery: ₹100 median) makes the right price look like the outlier | Wrong flag of kind "outlier" (kept in the app, review only) | Open | Admin review; consider a district-level median as a second check |
 | 17 | Coconut, tender coconut and copra stay "unverified": no conversion offered | Farmers see per-quintal only | By design | Needs a source stating the unit Agmarknet uses for these |
+| 18 | `unit_rules.stage` is stored but the look-up ignores it; no columns for "trading practice" or "source unit"; unit preference is per crop, not per variety | Two rules for the same crop that differ only by stage would collide | Open | Add stage to the look-up when the app asks for it |
+| 19 | 11 older unused exports (knip) | None at run time | Open | Clean up in a refactor phase |
 
 ## Fixed
+- 18 Dec 2026 (verification): prices under ₹100 shown without paise; SQL/TS edge mismatch; working panel duplicated `steps()`; page wider than the phone after the stamp animation (taps missed); offline crop data not kept (other-origin rule, first-visit timing, copy choice); empty Supabase setting crashed the app; Telugu board title / admin rows / sheet Close target.
 - 18 Dec 2026: build dropped crops without a recent report (101 of 146) → now kept with dated last prices.
 - 18 Dec 2026: CI data check failed (a district offered without a price series) → every offered district has a series.
 - 18 Dec 2026: dal records untagged → mapped to the new dal commodities (1,086 rows re-tagged).

@@ -62,7 +62,7 @@ describe("earnings", () => {
   });
 });
 
-import { PACKAGES, PACK_SIZES, isPackage, normalise, packageNet, pickRule, steps, unitShiftGuess, type UnitRule } from "./units";
+import { rupees, PACKAGES, PACK_SIZES, isPackage, normalise, packageNet, pickRule, steps, unitShiftGuess, type UnitRule } from "./units";
 describe("measurement system: the owner's examples", () => {
   const kg = unit("kg")!, q = unit("quintal")!;
   it("Rs 3,000/q = Rs 30/kg = Rs 1,500/50 kg = Rs 2,250/75 kg = Rs 2,400/80 kg = Rs 30,000/tonne", () => {
@@ -163,5 +163,85 @@ describe("trading-unit rules: most specific valid rule wins", () => {
   it("no rule -> null (the app then asks the farmer)", () => {
     expect(pickRule(rules, { commodity: "Tomato", unit: "box", day })).toBeNull();
     expect(pickRule(rules, { commodity: "Paddy", unit: "crate", day })).toBeNull();
+  });
+});
+
+describe("edge cases (verification pass)", () => {
+  const q = unit("quintal")!, kg = unit("kg")!;
+  it("empty / missing / invalid prices never give a number", () => {
+    for (const p of [NaN, Infinity, -Infinity]) expect(convertPrice(p, q, kg)).toBeNull();
+    expect(convertPrice(3000, null, kg)).toBeNull();
+    expect(convertPrice(3000, q, null)).toBeNull();
+    expect(normalise(NaN, q)).toBeNull();
+    expect(unit("")).toBeNull(); expect(unit("furlong")).toBeNull(); expect(unit("KG")).toBeNull();
+  });
+  it("package weights: zero, negative, NaN, Infinity, string-like values refused", () => {
+    for (const w of [0, -5, NaN, Infinity, null, undefined]) expect(unit("bag", w as number)).toBeNull();
+    expect(unit("bag", "50" as unknown as number)).toBeNull();   // text is refused: callers convert API values with Number() first
+    expect(unit("bag", Number("50"))!.per).toBe(50);
+    expect(unit("bag", Number("abc"))).toBeNull();
+  });
+  it("boundaries: tiny and very large numbers keep precision", () => {
+    expect(convertPrice(0.01, q, kg)).toBeCloseTo(0.0001, 12);
+    expect(convertPrice(1e7, q, unit("tonne"))).toBe(1e8);
+    const k = totalKg([{ count: 1_000_000, netKg: 80 }], 0.5);
+    expect(k).toBe(80_000_000.5);
+    const e = earnings(30, k, { commissionPct: 2 });
+    expect(e.gross).toBeCloseTo(2_400_000_015, 2); expect(e.net).toBeCloseTo(2_400_000_015 * 0.98, 1);
+  });
+  it("decimal precision: odd prices and weights round-trip; display rounding only at the end", () => {
+    const b = unit("bag", 45.5)!;
+    for (const p of [3333.33, 1999.99, 101, 7919]) expect(convertPrice(convertPrice(p, q, b)!, b, q)).toBeCloseTo(p, 9);
+    expect(rupees(convertPrice(3333.33, q, unit("bag", 75))!)).toBe(2500);
+    expect(rupees(33.333333)).toBe(33.33);
+    expect(rupees(99.995)).toBe(100);
+  });
+  it("lots: fractional, negative or non-integer bag counts refused; zero bags ignored", () => {
+    expect(() => totalKg([{ count: 2.5, netKg: 80 }])).toThrow();
+    expect(() => totalKg([{ count: -1, netKg: 80 }])).toThrow();
+    expect(() => totalKg([{ count: 3, netKg: 0 }])).toThrow();
+    expect(() => totalKg([], -1)).toThrow();
+    expect(totalKg([{ count: 0, netKg: 0 }])).toBe(0);
+    expect(totalKg([])).toBe(0);
+  });
+  it("earnings: invalid costs refused, each counted once", () => {
+    expect(() => earnings(0, 100)).toThrow();
+    expect(() => earnings(30, 100, { transport: -1 })).toThrow();
+    expect(() => earnings(30, 100, { commissionPct: 101 })).toThrow();
+    expect(() => earnings(30, 100, { qualityCutKg: 101 })).toThrow();
+    const e = earnings(30, 100, { qualityCutKg: 10, transport: 100 });
+    expect(e.saleKg).toBe(90); expect(e.net).toBe(2700 - 100);
+  });
+  it("unit-change rule at its edges (same as SQL)", () => {
+    expect(unitShiftGuess(10 ** 1.15)).toBe("x10");
+    expect(unitShiftGuess(10 ** 1.16)).toBe("outlier");
+    expect(unitShiftGuess(10 ** -0.85)).toBe("/10");
+    expect(unitShiftGuess(4.99)).toBeNull();
+    expect(unitShiftGuess(-3)).toBeNull();
+    expect(unitShiftGuess(Infinity)).toBeNull();
+  });
+});
+
+describe("rules: duplicates and unexpected formats", () => {
+  const R = (o: Partial<UnitRule>): UnitRule => ({ commodity: "Tomato", unit: "crate", net_kg: 25, valid_from: "2024-01-01", verified: true, source: "src", ...o });
+  const day = "2026-12-18";
+  it("duplicate rules at the same level: the newest start date wins; exact duplicates give the same answer", () => {
+    const rules = [R({ market: "Madanapalli", net_kg: 24, valid_from: "2025-01-01" }), R({ market: "Madanapalli", net_kg: 25, valid_from: "2026-01-01" }),
+      R({ market: "Madanapalli", net_kg: 25, valid_from: "2026-01-01" })];
+    expect(pickRule(rules, { commodity: "Tomato", unit: "crate", market: "Madanapalli", day })?.net_kg).toBe(25);
+    expect(pickRule([...rules].reverse(), { commodity: "Tomato", unit: "crate", market: "Madanapalli", day })?.net_kg).toBe(25);
+  });
+  it("rule starting today applies; ending yesterday does not", () => {
+    expect(pickRule([R({ valid_from: day })], { commodity: "Tomato", unit: "crate", day })).not.toBeNull();
+    expect(pickRule([R({ valid_to: "2026-12-17" })], { commodity: "Tomato", unit: "crate", day })).toBeNull();
+    expect(pickRule([R({ valid_to: day })], { commodity: "Tomato", unit: "crate", day })).not.toBeNull();
+  });
+  it("a rule without a source is never used", () => {
+    expect(pickRule([R({ source: "" })], { commodity: "Tomato", unit: "crate", day })).toBeNull();
+    expect(pickRule([R({ source: undefined as unknown as string })], { commodity: "Tomato", unit: "crate", day })).toBeNull();
+  });
+  it("crop names are exact; empty rule list is fine", () => {
+    expect(pickRule([R({})], { commodity: "tomato", unit: "crate", day })).toBeNull();
+    expect(pickRule([], { commodity: "Tomato", unit: "crate", day })).toBeNull();
   });
 });

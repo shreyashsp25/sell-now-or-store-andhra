@@ -540,3 +540,10 @@ body.sheet-open { overflow: hidden; }
 .up-work { border-top: 1px dashed #d8ccb4; padding-top: 6px; }
 .up-work summary { cursor: pointer; font-weight: 700; line-height: 1.8; min-height: 40px; display: flex; align-items: center; }
 .up-work ol { margin: 4px 0 6px 18px; padding: 0; line-height: 1.7; }
+/* Telugu display font draws taller than its line: room above the board title (found at 768 px+, 2x screens) */
+html[lang="te"] .board-title { margin-top: .45em; }
+/* sheet close button: full touch target */
+.sheet-h .link { min-height: 44px; padding: 0 10px; display: inline-flex; align-items: center; }
+/* the stamp's entry animation starts at 2.2x and briefly overflowed the phone width; phones then keep the page wider
+   (373 px on a 360 px screen) and taps miss. Clip sideways only, inside the verdict card. */
+.verdict-patti { overflow-x: clip; }

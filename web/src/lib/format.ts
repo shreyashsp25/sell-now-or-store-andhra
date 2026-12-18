@@ -1,6 +1,12 @@
 const fmt = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
-export const inr = (v: number | null | undefined, sign = false) =>
-  v == null || !Number.isFinite(v) ? "–" : `${sign ? (v >= 0 ? "+" : "−") : v < 0 ? "−" : ""}₹${fmt.format(Math.abs(Math.round(v)))}`;
+const fmt2 = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Rupees: whole rupees from Rs 100 up; below Rs 100 paise are kept when there are any (Rs 24.30 per kg, not Rs 24). */
+export const inr = (v: number | null | undefined, sign = false) => {
+  if (v == null || !Number.isFinite(v)) return "–";
+  const a = Math.abs(v), p = Math.round(a * 100) / 100;
+  const body = a < 100 && p !== Math.round(p) ? fmt2.format(p) : fmt.format(Math.round(a));
+  return `${sign ? (v >= 0 ? "+" : "−") : v < 0 ? "−" : ""}₹${body}`;
+};
 export const pct = (v: number, sign = true) => `${sign && v >= 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v * 100).toFixed(0)}%`;
 export const num = (v: number, d = 0) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d }).format(v);
 export const dayLabel = (iso: string, lang: "en" | "te" = "en", year = true) =>

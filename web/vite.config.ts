@@ -31,7 +31,9 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
         navigateFallback: "index.html",
         runtimeCaching: [
-          { urlPattern: /\/data\/.*\.json$/, handler: "NetworkFirst",
+          // a function (not a RegExp) so the rule also covers the newer data copy on GitHub Pages (another origin):
+          // Workbox applies a RegExp to other origins only when it matches from the start of the URL
+          { urlPattern: ({ url }) => /\/data\/.*\.json$/.test(url.pathname), handler: "NetworkFirst",
             options: { cacheName: "model-data", networkTimeoutSeconds: 8, expiration: { maxEntries: 40 } } },
         ],
       },

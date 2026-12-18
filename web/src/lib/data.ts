@@ -33,10 +33,10 @@ async function getJson<T>(url: string, timeoutMs = 10000): Promise<T> {
 function pickBase(): Promise<string> {
   base ??= (async () => {
     if (!REMOTE || location.href.startsWith(REMOTE.replace(/data\/?$/, ""))) return LOCAL;
-    try {
-      const [loc, rem] = await Promise.all([getJson<Index>(LOCAL + "index.json"), getJson<Index>(REMOTE + "index.json", 6000)]);
-      return rem.generated_at > loc.generated_at ? REMOTE : LOCAL;
-    } catch { return LOCAL; }
+    // the newer of the two copies; when only one can be read (offline: whichever the phone kept), that one
+    const [loc, rem] = await Promise.allSettled([getJson<Index>(LOCAL + "index.json"), getJson<Index>(REMOTE + "index.json", 6000)]);
+    if (rem.status === "fulfilled" && (loc.status === "rejected" || rem.value.generated_at > loc.value.generated_at)) return REMOTE;
+    return LOCAL;
   })();
   return base;
 }
@@ -46,6 +46,15 @@ export function loadIndex(): Promise<Index> {
     .then((ix) => { ix.crops.forEach((c) => { CROP_ICON[c.name] ??= c.icon; }); return ix; });
   index.catch(() => { index = null; });
   return index;
+}
+
+// First visit: the data is downloaded before the offline helper (service worker) takes over, so it would not be kept
+// for offline use. When the helper takes control, fetch the files already used once more so it stores them.
+if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    pickBase().then((b) => Promise.all([LOCAL + "index.json", b + "index.json", ...[...crops.keys()].map((c) => `${b}crops/${c}.json`)]
+      .map((u) => fetch(u, { cache: "no-cache" }).catch(() => undefined)))).catch(() => undefined);
+  });
 }
 
 export function loadCrop(slug: string): Promise<CropDoc> {

@@ -311,11 +311,11 @@ function Units() {
           <li key={r.id} className="item"><div className="item-h static">
             <div className="grow"><b>{r.commodity}: {r.net_kg} kg {r.unit}</b> · {r.market || r.district || "AP"}
               {!r.verified && <span className="muted"> ({t("urUnverified")})</span>}
-              <div className="muted small">{r.valid_from} → {r.valid_to ?? t("urNow")} · {r.basis} · {r.source}</div></div>
-            <div className="row-btns">
-              {!r.verified && <button className="link" onClick={() => patchRule(r, { verified: true })}>{t("urVerify")}</button>}
-              {!r.valid_to && <button className="link" onClick={() => patchRule(r, { valid_to: today })}>{t("urEnd")}</button>}
-            </div>
+              <div className="muted small">{r.valid_from} → {r.valid_to ?? t("urNow")} · {r.basis} · {r.source}</div>
+              <div className="row-btns">
+                {!r.verified && <button className="link" onClick={() => patchRule(r, { verified: true })}>{t("urVerify")}</button>}
+                {!r.valid_to && <button className="link" onClick={() => patchRule(r, { valid_to: today })}>{t("urEnd")}</button>}
+              </div></div>
           </div></li>))}</ul>)}
     </Card>
   </>);

@@ -347,7 +347,10 @@ a forecast or an alert threshold (alerts store Rs per quintal plus the unit for 
 - [x] `price_unit` on every quote; `mandi_prices_clean`; `mandi_weekly` and the app read clean prices
 - [x] Unit-change monitor (daily job, 8 quotes kept out, admin review, health-check warning)
 - [x] Compact unit selector (Crop / Variety / Unit), per-crop memory, "How is this worked out?"
+- [x] Verification pass (18 Dec): 74 unit tests, 132-check browser verification, DB, integration, offline, 6 widths; 8 bugs fixed
 - [ ] Admin review of the 8 open flags; re-verify the source of the paddy 80 kg hint
+- [ ] Use crop stage in the rule look-up once the app asks for it (or drop the column)
+- [ ] Check the first scheduled `unit-shift-check` run (19:50 IST)
 - [ ] More package rules per market (needs sourced sizes: market notices or farmers' approved reports)
 
 **Next**
