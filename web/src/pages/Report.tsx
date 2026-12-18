@@ -231,6 +231,8 @@ function QualityForm({ idx }: { idx: Index }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; key: Key } | null>(null);
   const [mine, setMine] = useState<Record<string, any>[]>([]); // eslint-disable-line @typescript-eslint/no-explicit-any
+  const [specs, setSpecs] = useState<{ param: string; max_value: number; spec: string; source: string }[]>([]);
+  useEffect(() => { supabase.from("quality_specs").select("*").eq("crop", crop).then(({ data }) => setSpecs(data ?? [])); }, [crop]);
   useEffect(() => {
     let on = true; setParams(null); setVals({});
     supabase.from("quality_params").select("*").in("crop", [crop, "*"]).eq("active", true).order("sort").then(({ data }) => {
@@ -274,6 +276,22 @@ function QualityForm({ idx }: { idx: Index }) {
           })}
             <Field label={t("qlPrice")} hint={t("qlPriceHint")}><Input type="number" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} /></Field>
           </div>)}
+        {specs.length > 0 && params && (() => {
+          const typed = specs.filter((x) => vals[x.param] != null && vals[x.param].trim() !== "" && Number.isFinite(Number(vals[x.param])));
+          const over = typed.filter((x) => Number(vals[x.param]) > x.max_value);
+          return (
+            <div className="faq">
+              <b>{t("faqTitle")}</b>
+              <ul>{specs.map((x) => {
+                const p = params.find((q) => q.key === x.param); const v = vals[x.param];
+                const has = v != null && v.trim() !== "" && Number.isFinite(Number(v));
+                return <li key={x.param} className={!has ? "" : Number(v) > x.max_value ? "bad" : "good"}>
+                  {p ? pname(p) : x.param}: {t("faqMax", { v: x.max_value })}{has ? ` · ${t("faqYours", { v })} ${Number(v) > x.max_value ? "✗" : "✓"}` : ""}</li>;
+              })}</ul>
+              {typed.length > 0 && <p className="small">{over.length ? t("faqOver") : typed.length === specs.length ? t("faqOk") : t("faqSoFar")}</p>}
+              <p className="muted tiny">{t("faqNote", { src: specs[0].source })}</p>
+            </div>);
+        })()}
         <Button onClick={send} busy={busy}>💾 {t("save")}</Button>
         {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
         <p className="muted tiny">{t("qlNoPrice")}</p>

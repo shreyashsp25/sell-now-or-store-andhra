@@ -497,3 +497,11 @@ html[lang="te"] .login-top { font-family: var(--font-te); }
 .ql-tag { display: inline-block; padding: 0 8px; border-radius: 8px; font-size: 12px; line-height: 1.7; background: #eee; } .ql-tag.lab { background: #1b7a3a22; } .ql-tag.self { background: #c79a2b22; }
 .ql-mine .small { display: block; line-height: 1.8; margin-top: 2px; }
 .seg.ranges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; } .seg.ranges button { padding: 8px 4px; }
+.faq { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--bg2, #f5f3ee); line-height: 1.7; }
+.faq ul { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.faq li { line-height: 1.7; } .faq li.good { color: #1b7a3a; } .faq li.bad { color: #b3261e; font-weight: 600; }
+.rc-m { fill: none; stroke-width: 2; } .rc-m.m0, .k-m.m0 { stroke: #1f5fa8; background: #1f5fa8; } .rc-m.m1, .k-m.m1 { stroke: #b3261e; background: #b3261e; } .rc-m.m2, .k-m.m2 { stroke: #7a4fb3; background: #7a4fb3; }
+.rc-m.m1 { stroke-dasharray: 6 3; } .rc-m.m2 { stroke-dasharray: 2 3; }
+.rc-mdot.m0 { fill: #1f5fa8; } .rc-mdot.m1 { fill: #b3261e; } .rc-mdot.m2 { fill: #7a4fb3; }
+.rc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; } .rc-chips .chip { line-height: 1.6; }
+.range-in { margin-top: 8px; }

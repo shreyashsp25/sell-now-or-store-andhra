@@ -8,7 +8,7 @@ import { useAuth } from "../lib/auth";
 import { inr, dayLabel, todayIso } from "../lib/format";
 import { convertPrice, cropUnits, unit as mkUnit } from "../lib/units";
 import { unitLabel } from "../components/UnitPicker";
-import { Card, Field, Select, Spinner, Notice } from "../components/ui";
+import { Card, Field, Input, Select, Spinner, Notice } from "../components/ui";
 import { CropPicker } from "../components/Pickers";
 import Chart from "../components/Chart";
 import { VarietyCard } from "../components/VarietyCard";
@@ -26,6 +26,8 @@ export default function Prices() {
   const [live, setLive] = useState<LivePrice[] | null>(null);
   const [range, setRange] = useState(156);
   const [cmpYear, setCmpYear] = useState(false);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [showMsp, setShowMsp] = useState(false);
   const [err, setErr] = useState(false);
   useEffect(() => { loadIndex().then(setIdx).catch(() => setErr(true)); }, []);
@@ -68,7 +70,10 @@ export default function Prices() {
   const tu = cropUnits(crop.name).offer.includes(uc.u as never) ? mkUnit(uc.u, uc.kg) : null;
   const fx = tu ? convertPrice(1, mkUnit("quintal"), tu)! : 1;
   const unitTxt = tu ? unitLabel(uc, lang) : t("quintalWord");
-  const hist = series.slice(-range).map(([x, v]) => [x, v * fx] as [number, number]);
+  const custom = range === -1;
+  const fromT = custom && from ? Date.parse(from + "-01") : -Infinity;
+  const toT = custom && to ? Date.parse(to + "-01") + 31 * 86400000 : Infinity;
+  const hist = (custom ? series.filter(([x]) => x >= fromT && x < toT) : series.slice(-range)).map(([x, v]) => [x, v * fx] as [number, number]);
   const yearAgo = cmpYear && hist.length ? series.filter(([x]) => x >= hist[0][0] - 364 * 86400000 && x <= hist[hist.length - 1][0] - 364 * 86400000)
     .map(([x, v]) => [x + 364 * 86400000, v * fx] as [number, number]) : [];
   const msp = showMsp ? mspOn(idx, crop.name, todayIso()) : null;
@@ -101,7 +106,16 @@ export default function Prices() {
       })()}
       {doc && district && (
         <Card title={t("priceHistory")} sub={`${lang === "te" ? crop.te : crop.name} · ${distName(district)}`}>
-          <div className="seg ranges">{ranges.map(([l, w]) => <button key={w} className={range === w ? "on" : ""} onClick={() => setRange(w)}>{l}</button>)}</div>
+          <div className="seg ranges">{[...ranges, [t("customRange"), -1] as [string, number]].map(([l, w]) => <button key={w} className={range === w ? "on" : ""} onClick={() => setRange(w)}>{l}</button>)}</div>
+          {custom && (() => {
+            const first = series.length ? new Date(series[0][0]).toISOString().slice(0, 7) : "";
+            const last = series.length ? new Date(series[series.length - 1][0]).toISOString().slice(0, 7) : "";
+            return (
+              <div className="grid2 range-in">
+                <Field label={t("rangeFrom")}><Input type="month" min={first} max={last} value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
+                <Field label={t("rangeTo")}><Input type="month" min={first} max={last} value={to} onChange={(e) => setTo(e.target.value)} /></Field>
+              </div>);
+          })()}
           <div className="chart-opts">
             <label><input type="checkbox" checked={cmpYear} onChange={(e) => setCmpYear(e.target.checked)} /> {t("cmpYear")}</label>
             {mspOn(idx, crop.name, todayIso()) && <label><input type="checkbox" checked={showMsp} onChange={(e) => setShowMsp(e.target.checked)} /> {t("cmpMsp")}</label>}

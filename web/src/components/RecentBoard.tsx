@@ -12,13 +12,20 @@ const W = 330, H = 170, PAD = { l: 44, r: 8, t: 10, b: 24 };
 export function RecentChart({ live, district, place }: { live: LivePrice[]; district: string; place: string }) {
   const { t, lang } = useT();
   const [days, setDays] = useState(30);
+  const [picked, setPicked] = useState<string[]>([]);
   const last = live.reduce((a, r) => (r.date > a ? r.date : a), "");
   const from = last ? new Date(Date.parse(last) - (days - 1) * 86400000).toISOString().slice(0, 10) : "";
   const rows = live.filter((r) => r.date >= from);
   const here = useMemo(() => dailySeries(rows.filter((r) => r.oldDistrict === district)), [rows, district]); // eslint-disable-line react-hooks/exhaustive-deps
   const all = useMemo(() => dailySeries(rows), [rows]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mandis = useMemo(() => {
+    const n = new Map<string, number>();
+    rows.forEach((r) => n.set(r.market, (n.get(r.market) ?? 0) + (r.oldDistrict === district ? 1000 : 1)));
+    return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([m]) => m).slice(0, 12);
+  }, [rows, district]);
+  const lines = picked.filter((m) => mandis.includes(m)).map((m) => ({ m, s: dailySeries(rows.filter((r) => r.market === m)) }));
   if (!last || all.length < 2) return null;
-  const vals = [...here, ...all].map((p) => p[1]);
+  const vals = [...here, ...all, ...lines.flatMap((l) => l.s)].map((p) => p[1]);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (hi - lo < hi * 0.04) { lo -= hi * 0.02; hi += hi * 0.02; }
   const t0 = Date.parse(from), t1 = Date.parse(last);
@@ -36,8 +43,16 @@ export function RecentChart({ live, district, place }: { live: LivePrice[]; dist
         <path d={path(all)} className="rc-all" />
         {here.length > 1 && <path d={path(here)} className="rc-here" />}
         {here.length === 1 && <circle cx={x(here[0][0])} cy={y(here[0][1])} r={4} className="rc-dot" />}
+        {lines.map((l, i) => l.s.length > 1 ? <path key={l.m} d={path(l.s)} className={`rc-m m${i}`} /> : l.s.map((p) => <circle key={l.m} cx={x(p[0])} cy={y(p[1])} r={4} className={`rc-mdot m${i}`} />))}
       </svg>
-      <div className="rc-key"><span><i className="k-here" />{place}{here.length ? `: ${inr(here[here.length - 1][1])}` : ` (${t("rcNoHere")})`}</span><span><i className="k-all" />{t("rcAll")}: {inr(all[all.length - 1][1])}</span></div>
+      <div className="rc-key"><span><i className="k-here" />{place}{here.length ? `: ${inr(here[here.length - 1][1])}` : ` (${t("rcNoHere")})`}</span><span><i className="k-all" />{t("rcAll")}: {inr(all[all.length - 1][1])}</span>
+        {lines.map((l, i) => <span key={l.m}><i className={`k-m m${i}`} />{l.m}{l.s.length ? `: ${inr(l.s[l.s.length - 1][1])}` : ` (${t("rcNoHere")})`}</span>)}</div>
+      <p className="muted tiny">{t("rcPick")}</p>
+      <div className="rc-chips">{mandis.map((m) => {
+        const on = picked.includes(m);
+        return <button key={m} type="button" className={`chip small ${on ? "on" : ""}`} disabled={!on && picked.length >= 3}
+          onClick={() => setPicked(on ? picked.filter((x) => x !== m) : [...picked, m])}>{m}</button>;
+      })}</div>
       <p className="muted tiny">{t("rcNote")}</p>
     </Card>
   );
