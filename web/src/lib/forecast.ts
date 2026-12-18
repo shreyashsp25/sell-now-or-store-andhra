@@ -30,6 +30,9 @@ export interface CropDoc {
   active?: string[];          // districts with recent prices, shown in the district list (default: all codes)
   /** 1/2/4-week forecasts (pipeline/short_term.py): only horizons that beat "no change" on unseen weeks */
   short?: ShortDoc;
+  /** crop with no recent mandi report: its last reported price per district (archive 2001-2026 + live feed) */
+  no_recent?: boolean;
+  last_seen?: Record<string, { date: string; price: number; market: string; variety: string }>;
 }
 export interface ShortCheck { ok: boolean; why?: string; n: number; mae?: number; mae_nochange?: number; direction?: number | null; cover80?: number; wape?: number; gain_vs_nochange?: number }
 export interface ShortItem { lo: number; mid: number; hi: number; base?: number; why?: Record<string, number> }

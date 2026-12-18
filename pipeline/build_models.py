@@ -64,7 +64,7 @@ NEW_TO_OLD = {
     "eastgodavari": "East Godavari", "drbraambedkarkonaseema": "East Godavari", "drbrambedkarkonaseema": "East Godavari", "drbrakonaseema": "East Godavari",
     "konaseema": "East Godavari", "polavaram": "West Godavari", "eluru": "West Godavari", "westgodavari": "West Godavari",
     "ntr": "Krishna", "krishna": "Krishna", "palnadu": "Guntur", "guntur": "Guntur", "bapatla": "Guntur",
-    "prakasam": "Prakasam", "markapuram": "Prakasam", "spsnellore": "Nellore", "sripottisriramulunellore": "Nellore",
+    "prakasam": "Prakasam", "markapuram": "Prakasam", "spsnellore": "Nellore", "spsrnellore": "Nellore", "sripottisriramulunellore": "Nellore",
     "nellore": "Nellore", "kurnool": "Kurnool", "nandyal": "Kurnool", "ananthapuramu": "Anantapur",
     "anantapuramu": "Anantapur", "anantapur": "Anantapur", "srisathyasai": "Anantapur", "ysrkadapa": "Cuddapah",
     "kadapa": "Cuddapah", "cuddapah": "Cuddapah", "annamayya": "Cuddapah", "tirupathi": "Chittor",
@@ -404,6 +404,58 @@ def live_only_doc(crop, lw, now):
     }
 
 
+_ARCHIVE = None
+
+
+def archive_rows(crop):
+    """Agmarknet 2001-Apr 2026 records of a crop (data/andhra_all_years_raw.parquet), district -> the app's 13."""
+    global _ARCHIVE
+    if _ARCHIVE is None:
+        from produce import COMMODITY_TO_CROP, key as ckey
+        r = pd.read_parquet(DATA / "andhra_all_years_raw.parquet", columns=["District", "Market", "Commodity", "Variety", "Arrival_Date", "Modal_Price"])
+        r["crop"] = r["Commodity"].map(lambda c: COMMODITY_TO_CROP.get(ckey(c)))
+        r = r[r["crop"].notna() & (r["Modal_Price"] > 0)].copy()
+        r["old_district"] = r["District"].map(lambda d: NEW_TO_OLD.get(re.sub(r"[^a-z]", "", str(d).lower())))
+        r["date"] = pd.to_datetime(r["Arrival_Date"])
+        _ARCHIVE = r
+    return _ARCHIVE[_ARCHIVE["crop"] == crop]
+
+
+def catalogue_doc(crop, lw, now):
+    """A crop with no mandi report in the last few weeks stays in the app: its last reported price per district (archive
+    2001-2026 and the live feed), clearly dated. No model, no made-up price."""
+    a = archive_rows(crop)
+    rows = []
+    if len(a):
+        rows.append(a[["old_district", "Market", "Variety", "date", "Modal_Price"]].rename(columns={"Market": "market", "Variety": "variety", "Modal_Price": "price"}))
+    if lw is not None and len(lw) and {"old_district", "week", "price"} <= set(lw.columns):
+        rows.append(lw.assign(date=lw["week"], market=lw.get("market", ""), variety="")[["old_district", "market", "variety", "date", "price"]])
+    allr = pd.concat(rows) if rows else pd.DataFrame(columns=["old_district", "market", "variety", "date", "price"])
+    allr = allr[allr["old_district"].notna()]
+    last = {}
+    for dist, g in allr.sort_values("date").groupby("old_district"):
+        x = g.iloc[-1]
+        last[dist] = {"date": str(pd.Timestamp(x["date"]).date()), "price": float(x["price"]), "market": str(x["market"]), "variety": str(x["variety"] or "")}
+    codes = sorted(last, key=lambda c: last[c]["date"], reverse=True)
+    series, start = {}, None
+    if len(allr):
+        allr = allr.assign(week=pd.to_datetime(allr["date"]).dt.to_period("W").dt.start_time)
+        recent = allr[allr["week"] > allr["week"].max() - pd.Timedelta(weeks=260)]
+        d = recent.groupby(["week", "old_district"])["price"].median().unstack()
+        d = d.reindex(pd.date_range(d.index.min(), d.index.max(), freq="W-MON"))
+        start = str(d.index.min().date())
+        series = {c: [None if pd.isna(v) else float(v) for v in d[c].to_numpy()] for c in d.columns}
+    through = max((v["date"] for v in last.values()), default=None)
+    return {
+        "crop": crop, "te": TELUGU[crop], "group": CROP_GROUP[crop], "perishable": crop in PERISHABLE,
+        "tier": "prices", "icon": ICON[crop], "storage_type": None, "harvest_months": [], "cut": "", "codes": list(series) or codes,
+        "active": codes, "growth": 0.0, "adj": {}, "check": {}, "series_start": start, "series": series, "season": {},
+        "calendar": {"state": [None] * 12, "district": {}}, "backtest": [], "models": {},
+        "data_through": through, "live_weeks": int(lw["week"].nunique()) if lw is not None and len(lw) else 0,
+        "no_recent": True, "last_seen": last,
+    }
+
+
 def storage_doc(kind, crop):
     if kind is None:
         return None
@@ -495,7 +547,7 @@ def main():
         index["crops"].append({"name": doc["crop"], "slug": slug(doc["crop"]), "te": doc["te"], "group": doc["group"],
                                "perishable": doc["perishable"], "storage_type": doc["storage_type"], "tier": doc["tier"],
                                "icon": doc["icon"], "districts": doc["active"], "data_through": doc["data_through"],
-                               "live_weeks": doc["live_weeks"]})
+                               "live_weeks": doc["live_weeks"], **({"no_recent": True} if doc.get("no_recent") else {})})
         return (out / "crops" / f"{slug(doc['crop'])}.json").stat().st_size
 
     for crop in model_crops:
@@ -616,7 +668,8 @@ def main():
         lw = live[live["crop"] == crop] if len(live) else pd.DataFrame()
         doc = live_only_doc(crop, lw, now) if len(lw) else None
         if doc is None:
-            continue
+            # never drop a crop from the app: show its last reported prices, dated (catalogue, price and forecast are separate)
+            doc = catalogue_doc(crop, lw, now)
         size = add(doc)
         print(f"{crop:17s} prices  {size / 1e3:6.0f} kB  live weeks {doc['live_weeks']:2d}  districts {len(doc['codes'])}")
     if demoted:

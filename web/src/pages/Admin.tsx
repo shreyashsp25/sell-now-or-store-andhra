@@ -7,8 +7,8 @@ import { Button, Card, Field, Input, Notice, Select, Spinner, Stat } from "../co
 import { loadSupport, saveSupport, digits10 } from "../lib/support";
 
 type Row = Record<string, any>;
-type Tab = "pricesTold" | "rentsTold" | "unitsTold" | "susTitle" | "varTab" | "histTab" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
-const TABS: Tab[] = ["pricesTold", "rentsTold", "unitsTold", "susTitle", "varTab", "histTab", "farmers", "savedAdvice", "feedbackN", "activity"];
+type Tab = "pricesTold" | "rentsTold" | "unitsTold" | "susTitle" | "varTab" | "covTab" | "histTab" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
+const TABS: Tab[] = ["pricesTold", "rentsTold", "unitsTold", "susTitle", "varTab", "covTab", "histTab", "farmers", "savedAdvice", "feedbackN", "activity"];
 
 export default function Admin() {
   const { t } = useT();
@@ -54,6 +54,7 @@ export default function Admin() {
       {tab === "unitsTold" && <Reports who={who} onChange={load} table="unit_reports" />}
       {tab === "susTitle" && <Suspicious />}
       {tab === "varTab" && <Varieties />}
+      {tab === "covTab" && <Coverage />}
       {tab === "histTab" && <History who={who} />}
       {tab === "farmers" && <Farmers rows={profiles} me={session!.user.id} onChange={load} />}
       {tab === "savedAdvice" && <Simple table="saved_decisions" title="savedAdvice" who={who} cols={["created_at", "crop", "district", "decision_date", "price_rs_q", "quantity_q", "recommendation", "expected_gain_rs", "outcome_price_rs_q"]} />}
@@ -305,5 +306,76 @@ function History({ who }: { who: Record<string, string> }) {
             <div className="small hist-diff">{diff(r.old_row, r.new_row)}</div></div></div></li>))}</ul>
       )}
     </Card>
+  );
+}
+
+/** Coverage matrix: every catalogue variety with its price availability, history, sources, forecast eligibility and
+ *  what the daily recovery job found. Plus names the feeds reported that the catalogue does not know yet. */
+function Coverage() {
+  const { t, lang } = useT();
+  const [crops, setCrops] = useState<string[]>([]);
+  const [crop, setCrop] = useState("Paddy");
+  const [only, setOnly] = useState<"all" | "gaps">("all");
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [cells, setCells] = useState<Row[]>([]);
+  const [open, setOpen] = useState<string | null>(null);
+  const [disc, setDisc] = useState<Row[]>([]);
+  useEffect(() => { supabase.from("catalogue_commodities").select("crop").order("crop").then(({ data }) => setCrops((data ?? []).map((r) => r.crop))); }, []);
+  useEffect(() => {
+    setRows(null); setOpen(null);
+    supabase.from("variety_coverage_summary").select("*").eq("crop", crop).order("n_obs", { ascending: false }).range(0, 1999).then(({ data }) => setRows(data ?? []));
+    supabase.from("discovered_names").select("*").eq("status", "new").order("n", { ascending: false }).limit(50).then(({ data }) => setDisc(data ?? []));
+  }, [crop]);
+  useEffect(() => {
+    if (!open) return setCells([]);
+    supabase.from("variety_coverage").select("*").eq("crop", crop).eq("variety_key", open).order("last_date", { ascending: false }).limit(200).then(({ data }) => setCells(data ?? []));
+  }, [open, crop]);
+  const shown = (rows ?? []).filter((r) => only === "all" || !r.current_price);
+  const csv = () => {
+    const cols = ["crop", "variety_key", "name_en", "catalogue_status", "current_price", "n_obs", "first_date", "last_date", "districts", "markets", "sources", "completeness", "n_weeks", "forecast_eligibility", "recovery_status", "recovery_detail"];
+    const esc = (v: unknown) => `"${String(Array.isArray(v) ? v.join("; ") : v ?? "").replace(/"/g, '""')}"`;
+    const text = [cols.join(","), ...(rows ?? []).map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" })); a.download = `coverage-${crop}.csv`; a.click();
+  };
+  const n = rows?.length ?? 0, cur = rows?.filter((r) => r.current_price).length ?? 0, hist = rows?.filter((r) => !r.current_price && r.n_obs > 0).length ?? 0;
+  return (
+    <>
+      <Card title={t("covTab")} sub={t("covSub")}>
+        <div className="grid2">
+          <Field label={t("crop")}><Select value={crop} onChange={(e) => setCrop(e.target.value)}>{crops.map((c) => <option key={c} value={c}>{c}</option>)}</Select></Field>
+          <Field label={t("covShow")}><Select value={only} onChange={(e) => setOnly(e.target.value as "all" | "gaps")}>
+            <option value="all">{t("covAll")}</option><option value="gaps">{t("covGaps")}</option></Select></Field>
+        </div>
+        {rows && <p className="small">{t("covCounts", { n, cur, hist, none: n - cur - hist })}</p>}
+        <Button variant="ghost" onClick={csv}>⬇ {t("covCsv")}</Button>
+        {rows === null ? <Spinner /> : (
+          <div className="table-wrap"><table className="tbl cov">
+            <thead><tr><th>{t("varLabel")}</th><th>{t("covNow")}</th><th>{t("covObs")}</th><th>{t("covLast")}</th><th>{t("covForecast")}</th><th>{t("covRecovery")}</th></tr></thead>
+            <tbody>{shown.map((r) => (
+              <tr key={r.variety_key} className={open === r.variety_key ? "on" : ""} onClick={() => setOpen(open === r.variety_key ? null : r.variety_key)}>
+                <td><b>{r.name_en}</b>{r.needs_review && <span className="muted tiny"> · {t("covReview")}</span>}<div className="muted tiny">{r.catalogue_status} · {(r.sources ?? []).join(", ") || "—"}</div></td>
+                <td className={r.current_price ? "pos" : "neg"}>{r.current_price ? "✓" : "✗"}</td>
+                <td>{r.n_obs}<div className="muted tiny">{r.districts}d · {r.markets}m</div></td>
+                <td>{r.last_date ? dayLabel(r.last_date, lang, false) : "—"}<div className="muted tiny">{r.completeness}</div></td>
+                <td className="small">{r.forecast_eligibility}<div className="muted tiny">{r.n_weeks} wk</div></td>
+                <td className="small">{r.recovery_status ?? "—"}<div className="muted tiny">{r.recovery_detail ?? ""}</div></td>
+              </tr>))}</tbody></table></div>)}
+        {open && cells.length > 0 && (
+          <div className="table-wrap"><table className="tbl">
+            <thead><tr><th>District</th><th>Mandi</th><th>{t("covObs")}</th><th>{t("covLast")}</th><th>₹/q</th><th>{t("covNow")}</th></tr></thead>
+            <tbody>{cells.map((c, i) => (<tr key={i}><td>{c.district}</td><td>{c.market}</td><td>{c.n_obs}</td><td>{c.last_date ? dayLabel(c.last_date, lang, false) : "—"}</td>
+              <td>{c.last_modal ? inr(c.last_modal) : "—"}</td><td>{c.current_price ? "✓" : ""}</td></tr>))}</tbody></table></div>)}
+      </Card>
+      <Card title={t("discTitle")} sub={t("discSub")}>
+        {!disc.length ? <p className="muted">{t("nothingHere")}</p> : (
+          <ul className="list">{disc.map((d, i) => (
+            <li key={i} className="item"><div className="item-h static"><div className="grow">
+              <b>{d.kind === "commodity" ? d.commodity : `${d.crop}: ${d.variety}`}</b>
+              <div className="muted small">{d.kind} · {d.state} · {d.n}× · {dayLabel(d.first_seen, lang, false)} → {dayLabel(d.last_seen, lang, false)}</div></div>
+              <button className="link" onClick={() => supabase.from("discovered_names").update({ status: "ignored" }).match({ kind: d.kind, state: d.state, commodity: d.commodity, variety: d.variety })
+                .then(() => setDisc(disc.filter((x) => x !== d)))}>{t("discIgnore")}</button>
+            </div></li>))}</ul>)}
+      </Card>
+    </>
   );
 }

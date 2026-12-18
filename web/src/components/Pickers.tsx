@@ -7,7 +7,7 @@ import type { CropMeta } from "../lib/data";
 
 /** Crop chooser with pictures: shows the chosen crop; tap "Change" to see all crops as big tiles, in groups
  *  (the farmer's own crops first), with a search box for the long list. */
-const GROUP_ORDER = ["Cereal", "Pulse", "Oilseed", "Spice", "Fibre", "Sugar", "Plantation", "Bulb and tuber", "Vegetable", "Fruit", "Flower", "Other"];
+const GROUP_ORDER = ["Cereal", "Pulse", "Oilseed", "Spice", "Fibre", "Sugar", "Plantation", "Bulb and tuber", "Vegetable", "Fruit", "Flower", "Medicinal", "Other"];
 
 export function CropPicker({ crops, value, onChange, favourites = [] }: { crops: CropMeta[]; value: string; onChange: (c: string) => void; favourites?: string[] }) {
   const { t, lang } = useT();

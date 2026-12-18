@@ -2,7 +2,7 @@
 
 Every external source the app uses or could use, with what it covers, how often it changes, licence, credentials,
 reliability and status. **Update this file whenever a source is added, changes or breaks.**
-Last full review: **18 Dec 2026**.
+Last full review: **18 Dec 2026** (variety-coverage review added the same day).
 
 Status values: **Live** (in production, refreshed automatically) · **Static** (in production, updated by hand) ·
 **Planned** (checked, worth adding, not built) · **Blocked** (checked; needs something we do not have) ·
@@ -23,6 +23,9 @@ format changes; Low = frequent problems; Unknown = not used yet).
 | 6 | **MSP** (CACP recommendation → Cabinet decision, PIB; DES statement) | MSP per crop and marketing season | All MSP crops | Twice a year (kharif May–Jun, rabi Sep–Oct) | By hand in `pipeline/msp.py`; health check warns 30 days before a season runs out | Government publication | None | High | **Static** |
 | 7 | **Storage losses and rents**: CIPHET 2015, NABCONS 2022, CWC / APSWC tariffs | Per-crop monthly storage loss %, warehouse rent | 45 crops | Rarely | By hand (`pipeline/storage_science.py`) | Published reports | None | Medium (studies are old; farmers' own rents now override) | **Static** |
 | 8 | **Uniform specifications of paddy** (Dept of Food & Public Distribution) | MSP purchase quality limits (moisture 17 % etc.) | Paddy | Each kharif season | By hand (`quality_specs` table, admin-editable, with source) | Government publication | None | High | **Static** |
+| 9a | **Agmarknet all-India "today's prices"** (resource 1, no state filter, 8 pages of 5,000) | (a) commodity and variety names the catalogue does not know → `discovered_names`; (b) prices of the same crops in Telangana, Karnataka, Tamil Nadu, Odisha, Chhattisgarh → `reference_prices` (kept 60 days, always labelled "other state") | All India | Daily | 19:45 IST (`catalogue-discover`, pg_cron) | GODL-India | Same key | Unknown (new 18 Dec 2026) | **Live** |
+| 9b | **Agmarknet Andhra archive as a variety source** (`data/andhra_all_years_raw.parquet`) | 939 crop + variety names, observations per district and mandi, first/last date, last price, weeks of history → `variety_archive`, `variety_archive_weeks`, catalogue varieties | Andhra 2001–Apr 2026, 103 commodities | — | Built by `pipeline/catalogue.py` | GODL-India | — | High | **Static** (loading partly done, see DEVELOPMENT_PLAN §11) |
+| 9c | **AP State Seeds Development Corporation variety list** (apseeds.ap.gov.in, Production page) | 43 officially released varieties (paddy, pulses, groundnut, millets): code, common name, release year, duration, grain type | Andhra | When the corporation updates it | By hand (`pipeline/official_varieties.py`) | Government publication | None | High | **Static** (waiting to be loaded) |
 | 9 | **Farmers using the app** | Prices they were paid, storage rents, bag sizes, lot quality | Where users are | Any time | Instantly; prices/rents/bag sizes used only after an admin approves | Users' own data (privacy policy) | Phone login | Unknown (no reports yet) | **Live** |
 
 ## 2. Checked: planned, blocked or rejected
@@ -43,7 +46,13 @@ format changes; Low = frequent problems; Unknown = not used yet).
 | 21 | **NCDEX / MCX** | Futures and spot for some crops | Paid data vendors only | Real time | Exchange licence | Paid | **Blocked** (cost); also not a farmer's mandi price |
 | 22 | **APEDA Agri Exchange** | Export quantity and value | Web reports (DGCIS data), no API | Monthly / yearly | Government | None | **Rejected for now** (too coarse to move a week's mandi price) |
 | 23 | **Commercial news / political news** | Headlines | Publisher sites | Continuous | Copyrighted | Varies | **Rejected**: copyright, and political news is not a reliable price signal; government sources (#19, #20) are used instead |
-| 24 | **Telangana mandi prices** (same Agmarknet feeds) | Prices in Telangana mandis | Same API, state filter | Daily | GODL-India | Same key | **Planned** if the app is opened to Telangana (cheap: same pipeline) |
+| 24 | **Telangana mandi prices** (same Agmarknet feeds) | Prices in Telangana mandis | Same API, state filter | Daily | GODL-India | Same key | **Partly live**: collected as labelled "other state" reference prices (row 9a); full Telangana support only if the app is opened there |
+| 25 | **ANGRAU crop variety booklets** (angrau.ac.in/downloads/CropVarities/*.pdf) | Released varieties per crop with zone, duration, features | PDFs | When new varieties are released | Government university | None | **Planned**: read per crop into `crop_varieties` (variety facts only, no prices) |
+| 26 | **Dr YSR Horticultural University, "Improved Crop Varieties"** | Released horticulture varieties (chilli, mango, banana, cashew …) | PDF book | Occasional | Government university | None | **Planned** (as 25) |
+| 27 | **Spices Board / Guntur Mirchi Yard reports** | Chilli prices by variety (Teja, 334, 341 …) | Variety prices appear in trade reports and the press; no open data feed found | Daily (trade) | Varies | — | **Blocked**: no permitted machine-readable source found; Agmarknet already reports chilli varieties for Guntur |
+| 28 | **Coconut Development Board / COMA** | Copra and coconut oil prices | Weekly reports; copra spot prices announced by the Cochin Oil Merchants' Association | Weekly | Varies | — | **Planned check** (copra is already in Agmarknet for Andhra) |
+| 29 | **FPOs, cooperatives, wholesale market bulletins** | Lot prices by variety | No public machine-readable data found | — | — | — | **Through the app**: farmers' and FPOs' own price reports (row 9), admin-approved |
+| 30 | **Commercial data providers** (scraped Agmarknet/e-NAM resellers, trade-data vendors) | Same government data, or paid trade data | Paid APIs | Daily | Commercial licence | Paid | **Rejected**: costs money and mostly resells the government feeds the app already uses |
 
 ## 3. Rules for every source
 
@@ -53,3 +62,6 @@ format changes; Low = frequent problems; Unknown = not used yet).
 4. A new source is added to the build only after a test that it improves a forecast on unseen data (for model inputs)
    or after an admin check (for facts shown to farmers).
 5. Each live source gets a freshness check in `pipeline/health_check.py` (daily, opens a GitHub issue when late).
+6. Prices from another state, an older date or the whole crop are never shown as today's price of a variety in Andhra:
+   the app labels each kind (exact variety in your district → other Andhra mandis → last price of the variety → other
+   state → general crop price → no price).

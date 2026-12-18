@@ -1,5 +1,8 @@
 () => {
   const issues = [];
+  // an open bottom sheet / dialog covers the page: check only what is inside it
+  const modal = document.querySelector(".sheet");
+  const inScope = (el) => !modal || modal.contains(el);
   const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none" && parseFloat(s.opacity || "1") > 0.05; };
   const name = (el) => (el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : el.tagName.toLowerCase()) + ` "${(el.innerText || el.textContent || "").trim().slice(0, 30)}"`;
@@ -15,8 +18,8 @@
       issues.push(`text too wide for its box: ${name(el)} (${el.scrollWidth}>${el.clientWidth})`);
   }
   // 3. elements sticking out of their card
-  for (const card of document.querySelectorAll(".card, .patti, .board, .auth-card")) {
-    if (!vis(card)) continue;
+  for (const card of document.querySelectorAll(".card, .patti, .board, .auth-card, .sheet")) {
+    if (!vis(card) || !inScope(card)) continue;
     const c = card.getBoundingClientRect();
     for (const el of card.querySelectorAll("*")) {
       if (!vis(el) || el.closest(scrollers) || el.closest("svg") || el.closest(".tag")) continue;
@@ -25,7 +28,7 @@
     }
   }
   // 4. text pieces drawn on top of each other
-  const leaves = [...document.querySelectorAll("body *")].filter((el) => vis(el) && !fixed(el) && !el.closest(scrollers) && !el.closest("svg") &&
+  const leaves = [...document.querySelectorAll("body *")].filter((el) => inScope(el) && vis(el) && !fixed(el) && !el.closest(scrollers) && !el.closest("svg") &&
     [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) );
   // measure the actual text lines (a wrapped sentence is several boxes, not one big box)
   const emojiOnly = (el) => /^[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/u.test(el.textContent);

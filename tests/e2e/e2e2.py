@@ -75,7 +75,7 @@ async def main():
             await pg.wait_for_selector(".rows", timeout=60000); ok(True, "tomato shows price outlook"); await shot(pg, "t06_tomato_te.png")
             # more crops: search, cashew (advice, less sure), banana (mandi prices only)
             await pg.locator(".crop-current").click(); await pg.locator(".crop-search").fill("జీడి")
-            ok(await pg.locator(".tile").count() == 1, "crop search finds cashew by its Telugu name")
+            ok(await pg.locator(".tile").count() == 2 and await pg.get_by_role("option", name="జీడి గింజలు").count() == 1, "crop search finds cashew (and cashew kernels) by the Telugu name")
             await pg.get_by_role("option", name="జీడి గింజలు").click()
             await pg.wait_for_selector(".verdict-patti", timeout=60000); await pg.wait_for_timeout(800)
             ok(await pg.locator(".notice").filter(has_text="అంత ఖచ్చితం కాదు").count() == 1, "cashew: advice with 'less sure' note")

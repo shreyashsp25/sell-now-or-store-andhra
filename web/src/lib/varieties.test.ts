@@ -39,3 +39,28 @@ describe("varieties", () => {
     for (const c of ["Paddy", "Dry Chillies", "Cotton", "Banana", "Mango", "Jaggery"]) for (const d of catalogFor(c)) expect(d.name_te.length).toBeGreaterThan(0);
   });
 });
+
+describe("price tiers keep the kinds of price apart", () => {
+  const vp = (price: number | null, scope: "district" | "state" | null) => ({ key: "k", name_en: "K", name_te: "K", price, date: price ? "2026-12-15" : null, scope, markets: 1, min: null, max: null, latest: [], spellings: [] });
+  const st = (last: number | null, ref: number | null) => ({ variety_key: "k", last_date: last ? "2024-03-01" : null, last_modal: last, last_market: "M", last_district: "Guntur", n_obs: 5,
+    ref_state: ref ? "Telangana" : null, ref_market: ref ? "Warangal" : null, ref_date: ref ? "2026-12-10" : null, ref_modal: ref, recovery: null });
+  it("exact > nearby > last > other state > none", async () => {
+    const { priceTier } = await import("./varieties");
+    expect(priceTier(vp(2400, "district"), st(2000, 2100))).toBe("exact");
+    expect(priceTier(vp(2400, "state"), st(2000, 2100))).toBe("nearby");
+    expect(priceTier(vp(null, null), st(2000, 2100))).toBe("last");
+    expect(priceTier(vp(null, null), st(null, 2100))).toBe("other-state");
+    expect(priceTier(vp(null, null), st(null, null))).toBe("none");
+    expect(priceTier(undefined, undefined)).toBe("none");
+  });
+  it("favourites and recent varieties are kept per crop", async () => {
+    const m = new Map<string, string>();
+    Object.assign(globalThis, { localStorage: { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => m.set(k, v), removeItem: (k: string) => m.delete(k) } });
+    const { toggleFavVariety, favVarieties, rememberVariety, recentVarieties } = await import("./varieties");
+    toggleFavVariety("Paddy", "bpt5204"); toggleFavVariety("Paddy", "mtu1010");
+    expect(favVarieties("Paddy")).toEqual(["mtu1010", "bpt5204"]); expect(favVarieties("Rice")).toEqual([]);
+    toggleFavVariety("Paddy", "mtu1010"); expect(favVarieties("Paddy")).toEqual(["bpt5204"]);
+    for (const k of ["a", "b", "c", "a", "d", "e", "f"]) rememberVariety("Paddy", k);
+    expect(recentVarieties("Paddy")).toEqual(["f", "e", "d", "a", "c"]);
+  });
+});

@@ -134,7 +134,7 @@ Streamlit dashboard (dashboard/) ── Streamlit Cloud, login-protected, for th
 
 ## 5. Coverage gaps
 
-**Commodities.** 49 crops are mapped from 59 Agmarknet commodities seen in Andhra (Fish, Prawn, Ghee, Wood and dals are
+**Commodities.** (Before 18 Dec 2026; see section 11 for the catalogue now.) 49 crops are mapped from 59 Agmarknet commodities seen in Andhra (Fish, Prawn, Ghee, Wood and dals are
 intentionally left out: not farm crops or processed). In the app: 45 crops — 21 with full advice, 10 "less sure",
 14 prices only (too few recent district prices). Gaps: Telangana (not collected), flowers and most fruits beyond those
 reported in Andhra, sugarcane (sold to mills at FRP, not in mandis).
@@ -211,7 +211,7 @@ Each phase: baseline tests first → build → all tests again → publish → u
 
 | Suite | Result |
 |---|---|
-| Unit tests (Vitest: units, conversions, forecasts = Python, storage, varieties, market, ask, transliteration) | 44 / 44 |
+| Unit tests (Vitest: units, conversions, forecasts = Python, storage, varieties, market, ask, transliteration) | 44 / 44 (46 after the variety work) |
 | Type check (tsc) | Pass |
 | Pipeline export check (phone trees = scikit-learn) | Exact (0 difference), runs in every build |
 | Browser tests (`tests/e2e`, 17 files, English + Telugu, 360 px phone) | 248 / 248 checks |
@@ -229,6 +229,66 @@ Run everything with `tests/run_baseline.sh` (live site) or `tests/run_baseline.s
 
 ---
 
+## 11. Catalogue, price availability and forecast availability (added 18 Dec 2026)
+
+**Problem found:** the nightly build dropped every crop with no mandi report since April 2026 (101 of 146 known
+commodities), and varieties appeared only if a mandi named them in the last 45 days or they were in a hand list of 147.
+
+**Now three separate things:**
+
+| | Decided by | A variety/commodity with little data |
+|---|---|---|
+| **Catalogue** (can be found, searched, chosen) | `catalogue_commodities`, `crop_varieties` | always listed |
+| **Price availability** | live feed, archive, neighbouring states | shows the best kind of price it has, labelled |
+| **Forecast availability** | weeks of history, model tests | uses the crop's forecast, or none |
+
+**Catalogue (database-driven).**
+- 146 commodities in 13 categories (cereals, pulses, oilseeds, spices, fibre, sugar, plantation, roots, vegetables,
+  fruits, flowers, medicinal, other): Telugu and English names, botanical name, raw or processed (and what it is made
+  from: paddy → rice, groundnut → kernels, coconut → copra, pulses → dals, cotton → lint …), units, Agmarknet spellings.
+  New commodities need no app change: add a row (or let discovery find it) and the nightly build includes it.
+- Varieties: 147 hand-checked + 595 named by Andhra mandis in 2001–2026 (status "reported", marked for Telugu review)
+  + 43 officially released varieties from the AP State Seeds Development Corporation (code, year, duration, grain type).
+  Columns: code, developed by, release year, region, grain type, notes, source, review flag.
+
+**Kinds of price (never mixed).** On Today the variety line and the price card say which one is shown:
+1. this variety, your district (today / latest report);
+2. this variety, other Andhra mandis;
+3. last price of this variety (any date, from the archive or the live feed, with the date);
+4. this variety, other state (Telangana, Karnataka, Tamil Nadu, Odisha, Chhattisgarh; last 30 days);
+5. general crop price (all varieties) — used for advice, always said so;
+6. no price yet.
+Model estimates of a variety's price are not shown (no tested variety model yet).
+
+**Automatic recovery (`private.recover_gaps`, daily 20:15 IST, then `refresh_coverage`).**
+1. Detect: every active catalogue variety without an Andhra report in the last 7 days.
+2. Spellings: a feed name that differs from a catalogue spelling only by spaces, dots, dashes or "No." becomes its alias.
+3. New names: Andhra variety names the catalogue cannot place become catalogue varieties ("discovered", for review).
+4. Late reports: days of the last 14 with under half the usual records are fetched again.
+5. Archive: last Andhra price and date (2001–2026).
+6. Neighbouring states: latest price of the same variety (labelled other state).
+7. Result per variety in `recovery_state` (current / last price only / nearby state price / not found), retried daily.
+Discovery (`catalogue-discover`, 19:45 IST) reads the all-India feed for unknown commodities and varieties.
+
+**Coverage matrix.** `variety_coverage` (crop × variety × district × mandi: price this week, reports, weeks, first and
+last date, last price, sources, completeness) and `variety_coverage_summary` (one row per variety with forecast
+eligibility and recovery status). Admin → Coverage shows it, drills down to mandis, downloads CSV, and lists new names.
+
+**Farmer UI.** Crop ▼ then Variety ▼ (one line). The variety list: search (English, Telugu, Telugu in English letters),
+"I don't know my variety", favourites ★, chosen recently, then every variety with its kind of price. The Prices tab keeps
+the side-by-side variety comparison. Crops with no recent report show their last reported prices per district, dated,
+"not today's price".
+
+**Still to do here**
+- Load the rest of the catalogue data (`supabase/catalogue_rest.sql`: archive rows 6,001–9,003, week counts, district
+  names) and the official varieties (`supabase/catalogue_official.sql`). Loading through a temporary loader was stopped by
+  a safety check; it needs the owner's go-ahead to apply through the Supabase connection (or paste into the SQL editor).
+- Telugu names for the 595 reported varieties (now shown with the mandi's English name).
+- Variety-level forecasts for varieties with enough history (eligibility is computed; no model yet).
+- ANGRAU and Dr YSRHU variety booklets into the catalogue.
+
+---
+
 ## 10. Progress checklist
 
 **Done (before this plan)**
@@ -242,6 +302,16 @@ Run everything with `tests/run_baseline.sh` (live site) or `tests/run_baseline.s
 - [x] `DEVELOPMENT_PLAN.md` (this file) and `DATA_SOURCE_REGISTRY.md`
 - [x] Browser tests moved into the repo (`tests/e2e`) with `tests/run_baseline.sh`
 - [x] Baseline recorded (section 9)
+
+**Variety coverage (18 Dec 2026)**
+- [x] Catalogue tables (commodities, extended varieties, archive, coverage, recovery, discoveries, neighbour-state prices)
+- [x] 146 commodities; build keeps every commodity (last reported prices when none is recent)
+- [x] 595 mandi-reported varieties added; 43 official varieties prepared
+- [x] Price kinds kept apart in the app (exact / other Andhra / last / other state / general / none)
+- [x] Variety selector: search, favourites, recent, "I don't know my variety"
+- [x] Daily discovery and recovery jobs scheduled; admin Coverage tab with CSV
+- [ ] Finish loading catalogue data (needs owner's go-ahead) and official varieties
+- [ ] Telugu names for reported varieties; variety-level forecasts where eligible
 
 **Next**
 - [ ] A1 Weekly history snapshot of `mandi_prices`

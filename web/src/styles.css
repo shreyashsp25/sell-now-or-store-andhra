@@ -505,3 +505,28 @@ html[lang="te"] .login-top { font-family: var(--font-te); }
 .rc-mdot.m0 { fill: #1f5fa8; } .rc-mdot.m1 { fill: #b3261e; } .rc-mdot.m2 { fill: #7a4fb3; }
 .rc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; } .rc-chips .chip { line-height: 1.6; }
 .range-in { margin-top: 8px; }
+/* variety picker (Today) */
+.vp { margin: 10px 0 4px; }
+.vp-current { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 14px;
+  border: 2px solid #ffffff55; background: #ffffff14; color: inherit; font: inherit; text-align: left; cursor: pointer; line-height: 1.6; }
+.vp-current b { flex: 1; font-size: 1.05rem; }
+.vp-current .muted { color: inherit; opacity: .8; }
+.vp-sub { margin: 4px 2px 0; color: inherit; opacity: .9; line-height: 1.7; }
+.sheet-bg { position: fixed; inset: 0; background: #0007; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--card, #fffdf7); color: var(--ink, #222); width: 100%; max-width: 560px; max-height: 86vh; border-radius: 18px 18px 0 0;
+  display: flex; flex-direction: column; padding: 12px 14px 0; box-shadow: 0 -6px 24px #0003; }
+.sheet-h { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px 8px; line-height: 1.6; }
+.sheet-body { overflow-y: auto; padding: 8px 0 20px; display: grid; gap: 6px; }
+body.sheet-open { overflow: hidden; }
+.vp-h { font-weight: 700; margin: 10px 2px 2px; line-height: 1.6; }
+.vp-dk { display: grid; gap: 2px; text-align: left; padding: 12px; border-radius: 12px; border: 2px dashed #c79a2b; background: #c79a2b14; font: inherit; color: inherit; cursor: pointer; line-height: 1.6; }
+.vp-dk.on, .vp-row.on { outline: 3px solid var(--leaf, #2e6b2e); }
+.vp-row { display: flex; align-items: stretch; gap: 6px; border-radius: 12px; background: var(--bg2, #f5f3ee); }
+.vp-row.off .vp-main b { opacity: .75; }
+.vp-main { flex: 1; display: grid; gap: 2px; text-align: left; padding: 10px 12px; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; min-height: 48px; }
+.vp-main b, .vp-main .tiny { line-height: 1.7; }
+.vp-fav { min-width: 48px; border: 0; background: transparent; font-size: 1.4rem; color: #c79a2b; cursor: pointer; }
+.tier-box { margin-top: 8px; display: grid; gap: 6px; line-height: 1.7; }
+.tier-last, .tier-other-state { color: #8a5a00; } .tier-none { color: #777; }
+.vp-sub[class*="tier-"] { color: inherit; }
+.vp-dk b, .vp-dk .tiny { display: block; line-height: 1.8; }

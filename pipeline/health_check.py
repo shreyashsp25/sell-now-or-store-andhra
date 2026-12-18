@@ -23,11 +23,10 @@ sys.path.insert(0, str(ROOT / "pipeline"))
 from produce import COMMODITY_TO_CROP, key  # noqa: E402
 import msp as MSPS  # noqa: E402
 
-NOT_CROPS = {key(n) for n in ["Fish", "Prawn", "Ghee", "Wood", "Firewood", "Black Gram Dal(Urd Dal)", "Bengal Gram Dal(Chana Dal)",
-                              "Red gram split/Arhar dal/Tur dal", "Green Gram Dal(Moong Dal)", "Other Pulses", "Butter",
+NOT_CROPS = {key(n) for n in ["Fish", "Prawn", "Ghee", "Wood", "Firewood", "Other Pulses", "Butter",
                               "Ground Nut Oil", "Coconut Oil", "Mustard Oil", "Castor Oil", "Sugar", "Dalda", "Maida Atta",
                               "Wheat Atta", "Soji", "Beaten Rice", "Sabu Dan", "Bull", "Calf", "Cow", "Goat", "He Buffalo",
-                              "Ox", "Pigs", "She Buffalo", "She Goat", "Sheep", "Skin And Hide", "Lint", "Cotton Seed"]}
+                              "Ox", "Pigs", "She Buffalo", "She Goat", "Sheep", "Skin And Hide"]}
 APP = os.environ.get("APP_URL", "https://shreyashsp25.github.io/sell-now-or-store-andhra/")
 
 

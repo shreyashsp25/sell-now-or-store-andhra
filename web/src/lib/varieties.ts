@@ -36,7 +36,7 @@ export async function loadVarietyCatalog(): Promise<void> {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
     if (s && Date.now() - s.at < 86400000) return;
   } catch { /* read again */ }
-  const { data, error } = await supabase.from("crop_varieties").select("crop,key,name_en,name_te,aliases,sort").eq("active", true).order("sort");
+  const { data, error } = await supabase.from("crop_varieties").select("crop,key,name_en,name_te,aliases,sort").eq("active", true).order("sort").range(0, 9999);
   if (error || !data?.length) return;
   const cat: Catalog = {};
   for (const r of data) (cat[r.crop] ??= []).push({ key: r.key, name_en: r.name_en, name_te: r.name_te, aliases: r.aliases ?? [] });
@@ -102,4 +102,40 @@ export function varietyPrices(live: LivePrice[], crop: string, district: string 
 /** Only the reports of one variety (all reports when no variety is chosen). */
 export function onlyVariety(live: LivePrice[], crop: string, key: string | null | undefined, defs = catalogFor(crop)): LivePrice[] {
   return key ? live.filter((x) => varietyKey(crop, x.variety, defs) === key) : live;
+}
+
+/** What is known about each variety of a crop beyond the last 45 days (from the coverage tables):
+ *  the last Andhra price on any date, and a recent price from a neighbouring state. Never a made-up number. */
+export interface VarietyStatus {
+  variety_key: string; last_date: string | null; last_modal: number | null; last_market: string | null; last_district: string | null;
+  n_obs: number | null; ref_state: string | null; ref_market: string | null; ref_date: string | null; ref_modal: number | null; recovery: string | null;
+}
+const statusCache = new Map<string, Promise<Record<string, VarietyStatus>>>();
+export function varietyStatus(crop: string): Promise<Record<string, VarietyStatus>> {
+  if (!configured) return Promise.resolve({});
+  if (!statusCache.has(crop))
+    statusCache.set(crop, Promise.resolve(supabase.rpc("variety_status", { p_crop: crop }))
+      .then(({ data }) => Object.fromEntries(((data as VarietyStatus[]) ?? []).map((r) => [r.variety_key, r])))
+      .catch(() => ({})));
+  return statusCache.get(crop)!;
+}
+
+/** Which kind of price the app has for a variety, best first. */
+export type PriceTier = "exact" | "nearby" | "last" | "other-state" | "none";
+export function priceTier(v: VarietyPrice | undefined, st: VarietyStatus | undefined): PriceTier {
+  if (v?.price != null) return v.scope === "district" ? "exact" : "nearby";
+  if (st?.last_date && st.last_modal) return "last";
+  if (st?.ref_date && st.ref_modal) return "other-state";
+  return "none";
+}
+
+const LS = (k: string) => { try { return JSON.parse(localStorage.getItem(k) || "[]") as string[]; } catch { return []; } };
+const SAVE = (k: string, v: string[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* full */ } };
+export const favVarieties = (crop: string) => LS(`varFav:${crop}`);
+export const recentVarieties = (crop: string) => LS(`varRecent:${crop}`);
+export function toggleFavVariety(crop: string, key: string): string[] {
+  const f = favVarieties(crop); const n = f.includes(key) ? f.filter((x) => x !== key) : [key, ...f]; SAVE(`varFav:${crop}`, n); return n;
+}
+export function rememberVariety(crop: string, key: string) {
+  SAVE(`varRecent:${crop}`, [key, ...recentVarieties(crop).filter((x) => x !== key)].slice(0, 5));
 }

@@ -19,7 +19,8 @@ import { ownKey, ownRents, setOwnRent, storageFor, type StorageInfo } from "../l
 import type { DistrictWeather } from "../lib/data";
 import { lastWeather, liveWeather, sky, type LiveWeather } from "../lib/liveWeather";
 import { loadVarietyCatalog, onlyVariety, varietyPrices } from "../lib/varieties";
-import { VarietyCard } from "../components/VarietyCard";
+import { VarietyPicker, tierLine, useVarietyStatus } from "../components/VarietyPicker";
+import { priceTier } from "../lib/varieties";
 import { UnitPicker, unitLabel, type UnitChoice } from "../components/UnitPicker";
 import { convertPrice, cropUnits, rupees, unit as mkUnit } from "../lib/units";
 import { AlertCard, AlertHits, BestMandiCard, MoveCard } from "../components/Market";
@@ -95,13 +96,13 @@ export default function Today() {
   const vKey = crop ? sel.varieties?.[crop.name] ?? null : null;
   const vps = useMemo(() => (crop ? varietyPrices(live, crop.name, district) : []), [live, crop, district, catTick]); // eslint-disable-line react-hooks/exhaustive-deps
   const vSel = vKey ? vps.find((v) => v.key === vKey) ?? null : null;
+  const vStatus = useVarietyStatus(crop?.name);
   const vName = vSel ? (lang === "te" ? vSel.name_te : vSel.name_en) : "";
   const liveV = useMemo(() => (vSel && vSel.price != null && crop ? onlyVariety(live, crop.name, vKey) : live), [live, vSel, vKey, crop]);
   const chooseVariety = (k: string | null) => { if (crop) setSel({ varieties: { ...(sel.varieties ?? {}), ...{ [crop.name]: k ?? "" } } }); };
   const allHere = district && nearToday ? latestIn(live, district) : null;
   const liveHere = district && nearToday ? latestIn(liveV, district) : null;
   const vState = vSel && vSel.price != null && vSel.scope === "state" && nearToday ? vSel : null;
-  const showVarieties = vps.filter((v) => v.price != null).length >= 2 || vps.length >= 3;
 
   const pricesOnly = doc?.tier === "prices" || crop?.tier === "prices";
   const base = useMemo(() => {
@@ -172,6 +173,7 @@ export default function Today() {
       <Card className="inputs chalk">
         <h2 className="chalk-h">{t("yourCrop")}</h2>
         <CropPicker crops={idx.crops} value={crop.name} favourites={favs} onChange={(c) => setSel({ crop: c, district: undefined })} />
+        {doc && vps.length > 0 && <VarietyPicker crop={crop.name} vps={vps} selected={vKey || null} onSelect={chooseVariety} status={vStatus} distName={distName} />}
         <Field label={t("yourDistrict")}>
           <Select value={district ?? ""} onChange={(e) => setSel({ district: e.target.value })} disabled={!doc}>
             {(doc ? activeDistricts(doc) : []).map((x) => <option key={x} value={x}>{distName(x)}</option>)}
@@ -197,13 +199,9 @@ export default function Today() {
       <AlertHits cropName={(c) => (lang === "te" ? idx.crops.find((x) => x.name === c)?.te ?? c : c)} />
       {district && idx.weather?.districts?.[district] && <WeatherStrip w={idx.weather.districts[district]} place={distName(district)} district={district} durable={!crop.perishable && !pricesOnly} />}
 
-      {doc && district && showVarieties && (
-        <VarietyCard vps={vps} selected={vKey || null} onSelect={chooseVariety} cropName={cropName} district={district} distName={distName}
-          allPrice={allHere ? Math.round(allHere.price) : null} />
-      )}
 
       {!doc || !district ? <Spinner label={t("loading")} /> : pricesOnly ? (
-        <><PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={liveV} district={district} distName={distName} />{marketCards}</>
+        <><PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={liveV} district={district} distName={distName} lastSeen={doc.last_seen} />{marketCards}</>
       ) : (
         <>
           <Card>
@@ -220,7 +218,15 @@ export default function Today() {
               {!edited && liveHere && <div className="live-line"><span className="dot" /> {t("priceFromMandi", { date: dayLabel(liveHere.date, lang, false), market: liveHere.market })}</div>}
               {!edited && !liveHere && vState && <div className="live-line"><span className="dot" /> {t("varPriceState", { date: dayLabel(vState.date!, lang, false), n: vState.markets })}</div>}
               {!edited && !liveHere && !vState && <div className="muted small">{t("priceUsual")}</div>}
-              {vSel && vSel.price == null && <Notice kind="warn">{t("varNoPriceUsing", { variety: vName, crop: cropName })}</Notice>}
+              {vSel && vSel.price == null && (() => {
+                const tier = priceTier(vSel, vStatus[vSel.key]);
+                return (
+                  <div className="tier-box">
+                    {tier !== "none" && <div className={`small tier-${tier}`}><b>{vName}:</b> {tierLine(t, lang, tier, vSel, vStatus[vSel.key], distName)}</div>}
+                    {tier === "none" && <div className="small">{t("tierNoneFor", { variety: vName })}</div>}
+                    <Notice kind="warn">{t("varNoPriceUsing", { variety: vName, crop: cropName })}</Notice>
+                  </div>);
+              })()}
               {vSel && vSel.price != null && <p className="muted tiny">{t("varAdviceNote", { crop: cropName })}</p>}
               {valid && <Listen text={t("priceSay", { price: inr(P) }) + (!edited && liveHere ? ` ${t("priceFromMandi", { date: dayLabel(liveHere.date, lang, false), market: liveHere.market })}` : "")} />}
             </div>
@@ -383,7 +389,7 @@ function StorageCard({ info, kind, option, place }: { info: StorageInfo; kind: s
 const showVariety = (v: string) => Boolean(v) && !/^(other|local|faq)$/i.test(v.trim());
 
 /** Crops without enough past prices: today's prices at each mandi (highest first, the farmer's district on top). */
-function PricesOnly({ idx, crop, cropName, live, district, distName }: { idx: Index; crop: string; cropName: string; live: LivePrice[]; district: string; distName: (x: string) => string }) {
+function PricesOnly({ idx, crop, cropName, live, district, distName, lastSeen }: { idx: Index; crop: string; cropName: string; live: LivePrice[]; district: string; distName: (x: string) => string; lastSeen?: CropDoc["last_seen"] }) {
   const { t, lang } = useT();
   const latestDay = live.length ? live.reduce((a, x) => (x.date > a ? x.date : a), live[0].date) : null;
   const weekAgo = latestDay ? new Date(Date.parse(latestDay) - 7 * DAY).toISOString().slice(0, 10) : "";
@@ -403,6 +409,16 @@ function PricesOnly({ idx, crop, cropName, live, district, distName }: { idx: In
             <div className="live-line"><span className="dot" /> {dayLabel(best.date, lang, false)}</div>
           </div>
         ) : <p className="muted">{t("noPriceHere", { crop: cropName })}</p>}
+        {!best && lastSeen && Object.keys(lastSeen).length > 0 && (
+          <div className="last-seen">
+            <div className="small"><b>{t("lastSeenTitle")}</b></div>
+            <ul className="list">{Object.entries(lastSeen).sort((a, b) => Number(b[0] === district) - Number(a[0] === district) || (b[1].date > a[1].date ? 1 : -1)).slice(0, 8).map(([d, x]) => (
+              <li key={d} className={`item price-row ${d === district ? "mine" : ""}`}>
+                <div><b>{distName(d)}</b><div className="muted tiny">{x.market}{x.variety ? ` · ${x.variety}` : ""} · {dayLabel(x.date, lang, false)}</div></div>
+                <div className="right"><b className="pr">{inr(x.price)}</b><div className="muted tiny">{t("perQuintal")}</div></div>
+              </li>))}</ul>
+            <p className="muted tiny">{t("lastSeenNote")}</p>
+          </div>)}
         <Listen text={best ? `${text} ${t("highestMandi")}: ${best.market}, ${inr(best.modal)}` : text} />
       </Card>
       {best && idx && <MspCard idx={idx} crop={crop} cropName={cropName} date={best.date} P={best.modal} />}

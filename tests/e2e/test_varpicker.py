@@ -1,0 +1,58 @@
+"""Variety selector on Today: one line, opens a list with search, "I don't know my variety", favourites, recent;
+every variety stays listed (also without a price); the price card names the kind of price. variety_status is mocked."""
+import asyncio, json, re, sys
+from playwright.async_api import async_playwright
+URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
+res = []
+def ok(c, m): res.append((c, m)); print(("PASS " if c else "FAIL ") + m, flush=True)
+STATUS = [{"variety_key": "adt36", "last_date": "2019-03-04", "last_modal": 1450, "last_market": "Tenali", "last_district": "Guntur", "n_obs": 40,
+           "ref_state": None, "ref_market": None, "ref_date": None, "ref_modal": None, "recovery": "last price only"},
+          {"variety_key": "py01", "last_date": None, "last_modal": None, "last_market": None, "last_district": None, "n_obs": 0,
+           "ref_state": "Telangana", "ref_market": "Warangal", "ref_date": "2026-12-12", "ref_modal": 2650, "recovery": "nearby state price"}]
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        ctx = await b.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        await ctx.route("**/rpc/variety_status", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(STATUS)))
+        pg = await ctx.new_page(); errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        await pg.add_init_script("if(!localStorage.getItem('lang')){localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'Paddy', district:'Guntur'}))}")
+        await pg.goto(URL); await pg.wait_for_selector(".vp-current", timeout=60000); await pg.wait_for_timeout(2500)
+        ok("I don't know my variety" in await pg.locator(".vp-current").inner_text(), "starts as 'I don't know my variety'")
+        await pg.locator(".vp-current").click(); await pg.wait_for_selector(".sheet")
+        n_all = await pg.locator(".sheet .vp-row").count()
+        ok(n_all >= 20, f"every paddy variety listed, with or without a price: {n_all}")
+        t = await pg.locator(".sheet").inner_text()
+        ok("no price yet" in t, "varieties without a price stay visible and say so")
+        ok("last price of this variety" in t and "this variety, other state: Telangana" in t, "last price and other-state price labelled separately")
+        await pg.locator(".sheet .var-search").fill("adt"); await pg.wait_for_timeout(300)
+        rows = await pg.locator(".sheet .vp-row").all_inner_texts()
+        ok(len(rows) >= 1 and all("ADT" in r.upper() for r in rows), f"search: {rows[:3]}")
+        await pg.locator(".sheet .vp-row .vp-fav").first.click()
+        await pg.locator(".sheet .vp-row .vp-main").first.click(); await pg.wait_for_timeout(800)
+        cur = await pg.locator(".vp-current").inner_text()
+        ok("ADT 36" in cur, f"picked: {cur}")
+        card = await pg.locator(".tier-box").inner_text()
+        ok("last price of this variety" in card and "Showing the price of all Paddy varieties" in card, f"price card: last exact price shown apart from the general price: {card[:200]!r}")
+        await pg.locator(".vp-current").click(); await pg.wait_for_selector(".sheet")
+        t2 = await pg.locator(".sheet").inner_text()
+        ok("Favourites" in t2, "favourite listed at the top")
+        await pg.locator(".sheet .vp-dk").click(); await pg.wait_for_timeout(500)
+        ok("I don't know my variety" in await pg.locator(".vp-current").inner_text() and await pg.locator(".tier-box").count() == 0, "'I don't know' goes back to the general price")
+        await pg.locator(".vp-current").click(); await pg.wait_for_selector(".sheet")
+        await pg.locator(".sheet .var-search").fill("IR 64"); await pg.wait_for_timeout(300)
+        await pg.locator(".sheet .vp-row .vp-main").first.click(); await pg.wait_for_timeout(500)
+        await pg.locator(".vp-current").click(); await pg.wait_for_selector(".sheet")
+        ok("Chosen recently" in await pg.locator(".sheet").inner_text(), "recently chosen list")
+        await pg.keyboard.press("Escape"); await pg.wait_for_timeout(300)
+        ok(await pg.locator(".sheet").count() == 0, "Escape closes")
+        issues = await pg.evaluate(open("audit.js").read()); ok(not issues, f"no overlap {issues}")
+        await pg.locator("header .lang").click(); await pg.wait_for_timeout(800)
+        ok("రకం" in await pg.locator(".vp-current").inner_text() and "ఐఆర్ 64" in await pg.locator(".vp-current").inner_text(), "Telugu, variety kept on language switch")
+        await pg.locator(".vp-current").click(); await pg.wait_for_selector(".sheet"); await pg.wait_for_timeout(400)
+        await pg.screenshot(path="varpicker_te.png")
+        issues = await pg.evaluate(open("audit.js").read()); ok(not issues, f"Telugu sheet no overlap {issues}")
+        ok(not errors, f"no page errors {errors}")
+        await b.close()
+    print("SUMMARY", sum(o for o, _ in res), "of", len(res))
+asyncio.run(main())
