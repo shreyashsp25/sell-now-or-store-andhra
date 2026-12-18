@@ -313,6 +313,23 @@ a forecast or an alert threshold (alerts store Rs per quintal plus the unit for 
 - Not done: count-unit crops (coconut per 1000 nuts) stay "unverified" until a source states the unit Agmarknet uses
   for them; no litre-priced crop exists in the feeds yet.
 
+## 13. Master data, independent of prices (added 18 Dec 2026, Part 3.5A)
+Full audit: `AGRICULTURAL_MASTER_DATA_AUDIT.md`.
+- **Geography:** `geo_districts` (28, LGD), `geo_mandals` (688, current + pre-2022 district), `geo_district_aliases`,
+  view `geo_district_lineage` (old → new counted in mandals). Source files in `data/master/`.
+- **Markets:** `market_committees` (department list), `markets` (every Agmarknet market name grouped into places;
+  placed by Agmarknet's current district and/or LGD mandal; confidence kept), `market_aliases` (source name → market;
+  name|district for names used twice), `market_commodity_history` (archive), `market_commodities` (refreshed daily).
+- **Generation:** `pipeline/master_data.py` → `web/public/data/master.json` (app, offline) + `master_full.json`
+  (database import via `private.master_import_queue/process`, weekly) + `supabase/master_data.sql`.
+- **Sync:** `private.master_sync()` daily 14:35 UTC: unknown market / district names and district conflicts →
+  `master_review` (Admin → Districts & mandis); refreshes `market_commodities`.
+- **App:** `lib/geo.ts`, `components/PlacePicker.tsx`. Today: District ▼, Mandi ▼, Crop, Variety ▼, Unit ▼ (location-first;
+  every field independent and remembered, so crop-first works the same). Prices: District ▼. Price: chosen mandi → current
+  district → older area (labelled). No local price: nearby / last here / notify (on the phone).
+- **Models:** stay on the 13 older districts; the app picks the older area by mandal membership and says when it is wider.
+  Pipeline places live records by market → mandal → pre-2022 district first.
+
 ## 10. Progress checklist
 
 **Done (before this plan)**
@@ -351,6 +368,18 @@ a forecast or an alert threshold (alerts store Rs per quintal plus the unit for 
 - [ ] Admin review of the 8 open flags; re-verify the source of the paddy 80 kg hint
 - [ ] Use crop stage in the rule look-up once the app asks for it (or drop the column)
 - [ ] Check the first scheduled `unit-shift-check` run (19:50 IST)
+
+**Master data (section 13, Part 3.5A)**
+- [x] Root-cause audit with numbers (AGRICULTURAL_MASTER_DATA_AUDIT.md)
+- [x] 28 districts, 688 mandals, lineage from LGD; district spellings
+- [x] Market directory from department committee list + every Agmarknet market name; source-name mapping
+- [x] Market × commodity relations (history + daily refresh); review queue; daily sync; weekly import
+- [x] Variety labels classified; market classes folded out of the variety list
+- [x] Today / Prices / profile use the masters; district kept on crop change; mandi selector; no-local-price options
+- [x] Live rows paged past the 1,000-row API limit; model mapping fixed (Polavaram, Annamayya)
+- [ ] Official yard list (324), e-NAM flags, coordinates, addresses (sources blocked)
+- [ ] Review queue: 14 markets, 1 committee, 323 variety labels; Telugu district names check
+- [ ] District-level (28) models when history allows
 - [ ] More package rules per market (needs sourced sizes: market notices or farmers' approved reports)
 
 **Next**

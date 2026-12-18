@@ -507,10 +507,10 @@ html[lang="te"] .login-top { font-family: var(--font-te); }
 .range-in { margin-top: 8px; }
 /* variety picker (Today) */
 .vp { margin: 10px 0 4px; }
-.vp-current { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 14px;
+.vp-current, .pp-current { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 14px; border-radius: 14px;
   border: 2px solid #ffffff55; background: #ffffff14; color: inherit; font: inherit; text-align: left; cursor: pointer; line-height: 1.6; }
-.vp-current b { flex: 1; font-size: 1.05rem; }
-.vp-current .muted { color: inherit; opacity: .8; }
+.vp-current b, .pp-current b { flex: 1; font-size: 1.05rem; }
+.vp-current .muted, .pp-current .muted { color: inherit; opacity: .8; }
 .vp-sub { margin: 4px 2px 0; color: inherit; opacity: .9; line-height: 1.7; }
 .sheet-bg { position: fixed; inset: 0; background: #0007; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
 .sheet { background: var(--card, #fffdf7); color: var(--ink, #222); width: 100%; max-width: 560px; max-height: 86vh; border-radius: 18px 18px 0 0;
@@ -547,3 +547,9 @@ html[lang="te"] .board-title { margin-top: .45em; }
 /* the stamp's entry animation starts at 2.2x and briefly overflowed the phone width; phones then keep the page wider
    (373 px on a 360 px screen) and taps miss. Clip sideways only, inside the verdict card. */
 .verdict-patti { overflow-x: clip; }
+.vp-labels { margin-top: 6px; border-top: 1px dashed #d8ccb4; padding-top: 4px; }
+.vp-labels summary { cursor: pointer; font-weight: 700; line-height: 1.8; min-height: 44px; display: flex; align-items: center; }
+.pp-row { width: 100%; }
+.nolocal { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #c79a2b14; border: 1.5px dashed #c79a2b; display: grid; gap: 6px; text-align: left; }
+.nolocal .row-btns.wrap { flex-wrap: wrap; }
+.near-list li { line-height: 1.8; }

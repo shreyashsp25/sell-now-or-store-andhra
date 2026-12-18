@@ -2,13 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import { loadCrop, loadIndex, mspOn, type Index } from "../lib/data";
 import { activeDistricts, districtSeries, type CropDoc } from "../lib/forecast";
 import { livePrices, type LivePrice } from "../lib/live";
+import { loadMaster, districtByName, currentForOld, modelArea, parentsOf, type Master } from "../lib/geo";
+import { DistrictPicker } from "../components/PlacePicker";
 import { useSelection } from "../lib/selection";
 import { useT } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { inr, dayLabel, todayIso } from "../lib/format";
 import { convertPrice, cropUnits, unit as mkUnit } from "../lib/units";
 import { unitLabel } from "../components/UnitPicker";
-import { Card, Field, Input, Select, Spinner, Notice } from "../components/ui";
+import { Card, Field, Input, Spinner, Notice } from "../components/ui";
 import { CropPicker } from "../components/Pickers";
 import Chart from "../components/Chart";
 import { VarietyCard } from "../components/VarietyCard";
@@ -31,6 +33,8 @@ export default function Prices() {
   const [showMsp, setShowMsp] = useState(false);
   const [err, setErr] = useState(false);
   useEffect(() => { loadIndex().then(setIdx).catch(() => setErr(true)); }, []);
+  const [master, setMaster] = useState<Master | null>(null);
+  useEffect(() => { loadMaster().then(setMaster).catch(() => undefined); }, []);
   const crop = idx ? idx.crops.find((c) => c.name === sel.crop) ?? idx.crops.find((c) => c.name === (profile?.main_crops ?? [])[0]) ?? idx.crops.find((c) => c.name === "Paddy")! : null;
   useEffect(() => {
     if (!crop || !idx) return;
@@ -41,7 +45,11 @@ export default function Prices() {
     return () => { current = false; };
   }, [crop?.slug, idx]);
   const shown = doc ? activeDistricts(doc) : [];
-  const district = doc ? (sel.district && shown.includes(sel.district) ? sel.district : shown[0]) : null;
+  const place = master ? master.districts.find((d) => d.lgd === sel.place) ?? districtByName(master, profile?.district)
+    ?? (sel.district ? currentForOld(master, sel.district) : null) ?? (shown.length ? currentForOld(master, shown[0]) : null)
+    ?? master.districts.find((d) => d.lgd === "506") ?? null : null;
+  const area = doc ? modelArea(place, shown) : { district: null, exact: false };
+  const district = doc ? area.district ?? (sel.district && shown.includes(sel.district) ? sel.district : shown[0]) : null;
   const series = useMemo(() => (doc && district ? districtSeries(doc, district) : []), [doc, district]);
   const [catTick, setCatTick] = useState(0);
   useEffect(() => { loadVarietyCatalog().then(() => setCatTick((x) => x + 1)); }, []);
@@ -80,12 +88,11 @@ export default function Prices() {
   return (
     <div className="stack">
       <Card className="inputs">
-        <CropPicker crops={idx.crops} value={crop.name} favourites={profile?.main_crops ?? []} onChange={(c) => setSel({ crop: c, district: undefined })} />
-        <Field label={t("district")}>
-          <Select value={district ?? ""} onChange={(e) => setSel({ district: e.target.value })} disabled={!doc}>
-            {shown.map((x) => <option key={x} value={x}>{distName(x)}</option>)}
-          </Select>
-        </Field>
+        <CropPicker crops={idx.crops} value={crop.name} favourites={profile?.main_crops ?? []} onChange={(c) => setSel({ crop: c })} />
+        {master && <DistrictPicker districts={master.districts} value={place} recent={sel.recentPlaces ?? []}
+          onChange={(lgd) => { const d = master.districts.find((x) => x.lgd === lgd)!; setSel({ place: lgd, district: parentsOf(d)[0], recentPlaces: [lgd, ...(sel.recentPlaces ?? []).filter((x) => x !== lgd)].slice(0, 5) }); }} />}
+        {place && district && !area.exact && <p className="muted tiny">{area.district ? t("modelWider", { old: distName(district) })
+          : t("modelOther", { crop: lang === "te" ? crop.te : crop.name, place: lang === "te" ? place.te : place.name, old: distName(district) })}</p>}
       </Card>
       {live && district && (vps.filter((v) => v.price != null).length >= 2 || vps.length >= 3) && (
         <VarietyCard vps={vps} selected={vKey} cropName={lang === "te" ? crop.te : crop.name} district={district} distName={distName}

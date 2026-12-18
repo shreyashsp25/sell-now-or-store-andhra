@@ -14,12 +14,19 @@ async def main():
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2, is_mobile=True, has_touch=True)
         await ctx.route("**/rpc/variety_status", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(STATUS)))
+        async def no_adt(route):   # the test is about varieties WITHOUT a recent price: remove real ADT 36 / PY 01 quotes
+            resp = await route.fetch(); rows = await resp.json()
+            rows = [x for x in rows if not re.match(r"\s*(adt|py)[-. ]*(36|0?1)\b", str(x.get("variety", "")), re.I)] if isinstance(rows, list) else rows
+            await route.fulfill(response=resp, body=json.dumps(rows))
+        await ctx.route(re.compile(r".*/rest/v1/mandi_prices_clean\?.*"), no_adt)
         pg = await ctx.new_page(); errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         await pg.add_init_script("if(!localStorage.getItem('lang')){localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'Paddy', district:'Guntur'}))}")
         await pg.goto(URL); await pg.wait_for_selector(".vp-current", timeout=60000); await pg.wait_for_timeout(2500)
         ok("I don't know my variety" in await pg.locator(".vp-current").inner_text(), "starts as 'I don't know my variety'")
         await pg.locator(".vp-current").click(); await pg.wait_for_selector(".sheet")
+        try: await pg.wait_for_function("() => (document.querySelector('.sheet')?.innerText || '').includes('other state: Telangana')", timeout=20000)   # status arrives after the list
+        except Exception: pass
         n_all = await pg.locator(".sheet .vp-row").count()
         ok(n_all >= 20, f"every paddy variety listed, with or without a price: {n_all}")
         t = await pg.locator(".sheet").inner_text()

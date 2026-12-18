@@ -8,7 +8,10 @@ import { supabase, configured } from "./supabase";
 import { median } from "./forecast";
 import type { LivePrice } from "./live";
 
-export interface VarietyDef { key: string; name_en: string; name_te: string; aliases: string[] }
+/** What a catalogue entry is: a cultivar, or a market label (grain class, grade, processing form, brand, size/colour). */
+export type VarietyKind = "cultivar" | "official" | "local" | "commercial_class" | "grade" | "product_form" | "brand" | "size_colour" | "unnamed" | "unresolved";
+export const LABEL_KINDS: VarietyKind[] = ["commercial_class", "grade", "product_form", "brand", "size_colour"];
+export interface VarietyDef { key: string; name_en: string; name_te: string; aliases: string[]; kind?: VarietyKind }
 export interface VarietyPrice {
   key: string; name_en: string; name_te: string;
   price: number | null;            // Rs per quintal: median of the markets on the latest report day
@@ -18,13 +21,14 @@ export interface VarietyPrice {
   min: number | null; max: number | null;
   latest: LivePrice[];             // latest report of each market (any district), the farmer's district first
   spellings: string[];             // the names mandis used
+  kind?: VarietyKind;
 }
 export const UNNAMED_KEY = "unnamed";
 
 type Catalog = Record<string, VarietyDef[]>;
 const BUNDLED: Catalog = (bundled as { crops: Catalog }).crops;
 const UNNAMED = new Set((bundled as { unnamed: string[] }).unnamed);
-const STORE = "varietyCatalog";
+const STORE = "varietyCatalog2";   // v2: entries carry their kind
 let remote: Catalog | null = (() => {
   try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); return s && Date.now() - s.at < 7 * 86400000 ? s.data : null; } catch { return null; }
 })();
@@ -36,10 +40,10 @@ export async function loadVarietyCatalog(): Promise<void> {
     const s = JSON.parse(localStorage.getItem(STORE) || "null");
     if (s && Date.now() - s.at < 86400000) return;
   } catch { /* read again */ }
-  const { data, error } = await supabase.from("crop_varieties").select("crop,key,name_en,name_te,aliases,sort").eq("active", true).order("sort").range(0, 9999);
+  const { data, error } = await supabase.from("crop_varieties").select("crop,key,name_en,name_te,aliases,sort,kind").eq("active", true).order("sort").range(0, 9999);
   if (error || !data?.length) return;
   const cat: Catalog = {};
-  for (const r of data) (cat[r.crop] ??= []).push({ key: r.key, name_en: r.name_en, name_te: r.name_te, aliases: r.aliases ?? [] });
+  for (const r of data) (cat[r.crop] ??= []).push({ key: r.key, name_en: r.name_en, name_te: r.name_te, aliases: r.aliases ?? [], kind: r.kind ?? undefined });
   remote = cat;
   try { localStorage.setItem(STORE, JSON.stringify({ at: Date.now(), data: cat })); } catch { /* storage full */ }
 }
@@ -66,9 +70,9 @@ export function varietyPrices(live: LivePrice[], crop: string, district: string 
     (groups.get(k) ?? groups.set(k, []).get(k)!).push(x);
     (spell.get(k) ?? spell.set(k, new Set()).get(k)!).add(x.variety || "–");
   }
-  const named = (k: string): Pick<VarietyPrice, "key" | "name_en" | "name_te"> => {
+  const named = (k: string): Pick<VarietyPrice, "key" | "name_en" | "name_te" | "kind"> => {
     const d = defs.find((x) => x.key === k);
-    if (d) return { key: k, name_en: d.name_en, name_te: d.name_te };
+    if (d) return { key: k, name_en: d.name_en, name_te: d.name_te, kind: d.kind };
     if (k === UNNAMED_KEY) return { key: k, name_en: "Variety not named by the mandi", name_te: "మండీ రకం పేరు చెప్పనివి" };
     const raw = k.slice(4);
     return { key: k, name_en: raw, name_te: raw };
@@ -95,7 +99,7 @@ export function varietyPrices(live: LivePrice[], crop: string, district: string 
   }
   out.sort((a, b) => Number(a.key === UNNAMED_KEY) - Number(b.key === UNNAMED_KEY) || (b.price ?? 0) - (a.price ?? 0));
   for (const d of defs) if (!groups.has(d.key))
-    out.push({ key: d.key, name_en: d.name_en, name_te: d.name_te, price: null, date: null, scope: null, markets: 0, min: null, max: null, latest: [], spellings: [] });
+    out.push({ key: d.key, name_en: d.name_en, name_te: d.name_te, kind: d.kind, price: null, date: null, scope: null, markets: 0, min: null, max: null, latest: [], spellings: [] });
   return out;
 }
 

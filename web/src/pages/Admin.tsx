@@ -8,8 +8,8 @@ import { loadSupport, saveSupport, digits10 } from "../lib/support";
 import { PACKAGES } from "../lib/units";
 
 type Row = Record<string, any>;
-type Tab = "pricesTold" | "rentsTold" | "unitsTold" | "unitTab" | "susTitle" | "varTab" | "covTab" | "histTab" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
-const TABS: Tab[] = ["pricesTold", "rentsTold", "unitsTold", "unitTab", "susTitle", "varTab", "covTab", "histTab", "farmers", "savedAdvice", "feedbackN", "activity"];
+type Tab = "pricesTold" | "rentsTold" | "unitsTold" | "unitTab" | "masterTab" | "susTitle" | "varTab" | "covTab" | "histTab" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
+const TABS: Tab[] = ["pricesTold", "rentsTold", "unitsTold", "unitTab", "masterTab", "susTitle", "varTab", "covTab", "histTab", "farmers", "savedAdvice", "feedbackN", "activity"];
 
 export default function Admin() {
   const { t } = useT();
@@ -54,6 +54,7 @@ export default function Admin() {
       {tab === "rentsTold" && <Reports who={who} onChange={load} table="storage_rents" />}
       {tab === "unitsTold" && <Reports who={who} onChange={load} table="unit_reports" />}
       {tab === "unitTab" && <Units />}
+      {tab === "masterTab" && <MasterData />}
       {tab === "susTitle" && <Suspicious />}
       {tab === "varTab" && <Varieties />}
       {tab === "covTab" && <Coverage />}
@@ -232,6 +233,44 @@ function Suspicious() {
               <td>{inr(r.modal_price)}</td><td>{inr(r.typical)}</td><td className={r.ratio > 1 ? "pos" : "neg"}>{r.ratio}</td></tr>))}</tbody></table></div>)}
     </Card>
   );
+}
+
+/** Master data (Part 3.5A): district-by-district market coverage and names in the feed that the master does not know. */
+function MasterData() {
+  const { t } = useT();
+  const [cov, setCov] = useState<Row[] | null>(null);
+  const [rev, setRev] = useState<Row[] | null>(null);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; key: Key } | null>(null);
+  const load = useCallback(() => {
+    supabase.from("district_market_coverage").select("*").order("name").then(({ data }) => setCov(data ?? []));
+    supabase.from("master_review").select("*").eq("status", "open").order("last_seen", { ascending: false }).limit(300).then(({ data }) => setRev(data ?? []));
+  }, []);
+  useEffect(load, [load]);
+  async function mark(r: Row, status: "resolved" | "ignored") {
+    const { error } = await supabase.from("master_review").update({ status }).eq("id", r.id);
+    setMsg(error ? { kind: "err", key: errKey(error) } : { kind: "ok", key: "saved" }); load();
+  }
+  const sum = (k: string) => (cov ?? []).reduce((a, r) => a + Number(r[k] ?? 0), 0);
+  const cols = ["committees", "yards", "sub_yards", "other_markets", "reporting_latest_day", "historical_only", "committees_without_price_source", "mandals"];
+  return (<>
+    <Card title={t("mdCovTitle")} sub={t("mdCovSub")}>
+      {cov == null ? <Spinner /> : (
+        <div className="table-wrap"><table className="tbl"><thead><tr><th>{t("district")}</th>{cols.map((c) => <th key={c}>{t(`md_${c}` as Key)}</th>)}</tr></thead>
+          <tbody>{cov.map((r) => <tr key={r.lgd_code}><td>{r.name}<div className="muted tiny">LGD {r.lgd_code}</div></td>{cols.map((c) => <td key={c}>{r[c]}</td>)}</tr>)}
+            <tr><td><b>{t("all")}</b> ({cov.length})</td>{cols.map((c) => <td key={c}><b>{sum(c)}</b></td>)}</tr></tbody></table></div>)}
+      <Button variant="ghost" onClick={() => cov && download("district_market_coverage.csv", csv(cov))}>⬇ CSV</Button>
+    </Card>
+    <Card title={t("mdRevTitle")} sub={t("mdRevSub")}>
+      {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
+      {rev == null ? <Spinner /> : !rev.length ? <p className="muted">{t("uaNone")}</p> : (
+        <ul className="list">{rev.map((r) => (
+          <li key={r.id} className="item"><div className="item-h static"><div className="grow">
+            <b>{r.value}</b> <span className="muted small">· {t(`mdk_${r.kind}` as Key)}</span>
+            <div className="muted tiny">{JSON.stringify(r.detail)}</div>
+            <div className="row-btns"><button className="link" onClick={() => mark(r, "resolved")}>{t("mdResolved")}</button>
+              <button className="link" onClick={() => mark(r, "ignored")}>{t("discIgnore")}</button></div></div></div></li>))}</ul>)}
+    </Card>
+  </>);
 }
 
 /** Measurement system admin: (1) quotes that look like a reporting-unit change (kept out of the app while open or

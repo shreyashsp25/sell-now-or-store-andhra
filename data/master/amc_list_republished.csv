@@ -1,0 +1,192 @@
+serial,old_district,amc
+1,Srikakulam,Srikakulam
+2,Srikakulam,Amadalavalasa
+3,Srikakulam,Ponduru
+4,Srikakulam,Rajam
+5,Srikakulam,Palakonda
+6,Srikakulam,Hiramandalam
+7,Srikakulam,Pathapatnam
+8,Srikakulam,Narasannapeta
+9,Srikakulam,Kotabommali
+10,Srikakulam,Palasa
+11,Srikakulam,Kanchili
+12,Srikakulam,Ichapuram
+13,Srikakulam,Jalumuru (New)
+14,Srikakulam,Etcherla (New)
+15,Vijayanagaram,Vizianagaram
+16,Vijayanagaram,Parvathipuram
+17,Vijayanagaram,Bobbili
+18,Vijayanagaram,Saluru
+19,Vijayanagaram,Gajapathinagarm
+20,Vijayanagaram,Cheepurupalli
+21,Vijayanagaram,Kothavalasa
+22,Vijayanagaram,Kurupam
+23,Vijayanagaram,Pusapatirega
+24,Vishakapatnam,Visakhapatnam
+25,Vishakapatnam,Anakapalli
+26,Vishakapatnam,Narsipatnam
+27,Vishakapatnam,Bheemunipatnam
+28,Vishakapatnam,Yelamanchali
+29,Vishakapatnam,Paderu
+30,Vishakapatnam,Chintalapalli
+31,Vishakapatnam,Chodavaram
+32,Vishakapatnam,Visakhapatnam
+33,East Godavari,Sampara
+34,East Godavari,Kakinada
+35,East Godavari,Pitapuram
+36,East Godavari,Tuni
+37,East Godavari,Jaggampeta
+38,East Godavari,Rajhmundry
+39,East Godavari,Kothapet
+40,East Godavari,Alamuru
+41,East Godavari,Mandapeta
+42,East Godavari,Tallarevu
+43,East Godavari,Ramachandrapuram
+44,East Godavari,Mumidivaram
+45,East Godavari,Ambajipet
+46,East Godavari,Allavaram
+47,East Godavari,Nagaram
+48,East Godavari,Razole
+49,East Godavari,Prathipadu
+50,East Godavari,Peddapuram
+51,East Godavari,Anaparthy
+52,East Godavari,Samalkot
+53,West Godavari,Achanta
+54,West Godavari,Akivudu
+55,West Godavari,Attili
+56,West Godavari,Bhimadole
+57,West Godavari,Bhimavaram
+58,West Godavari,Chintalapudi
+59,West Godavari,Denduluru
+60,West Godavari,Eluru
+61,West Godavari,Gopalapuram
+62,West Godavari,Kovvuru
+63,West Godavari,Narasapuram
+64,West Godavari,Palakole
+65,West Godavari,Penugonda
+66,West Godavari,Polavaram
+67,West Godavari,Tadepalligudem
+68,West Godavari,Tanuku
+69,West Godavari,Undi
+70,West Godavari,Unguturu
+71,Krishna,Kaikaluru
+72,Krishna,Gudivada
+73,Krishna,Machilipatnam
+74,Krishna,Vijayawada
+75,Krishna,Divi
+76,Krishna,Gannavaram
+77,Krishna,Movva
+78,Krishna,Tiruvuru
+79,Krishna,Vuyyuru
+80,Krishna,Nuzvid
+81,Krishna,Pamarru
+82,Krishna,Malleswaram
+83,Krishna,Nandigama
+84,Krishna,Jaggaiahpet
+85,Krishna,Mylavaram
+86,Krishna,Kanchikacherla
+87,Krishna,Kalidindi
+88,Krishna,Pedana
+89,Krishna,Penamaluru (HQ) Kankipadu
+90,Guntur,Guntur
+91,Guntur,Tenali
+92,Guntur,Chilakaluripeta
+93,Guntur,Sattanapalli
+94,Guntur,Piduguralla
+95,Guntur,Ponnur
+96,Guntur,Duggirala
+97,Guntur,Repalle
+98,Guntur,Narsaraopeta
+99,Guntur,Bapatla
+100,Guntur,Vinukonda
+101,Guntur,Tadikonda
+102,Guntur,Krosur
+103,Guntur,Macherla
+104,Guntur,Rompicherla
+105,Guntur,Mangalagiri
+106,Guntur,Ipur
+107,Guntur,Kuchinapudi
+108,Guntur,Phirangipuram
+109,Guntur,Rajupalem
+110,Prakasam,Ongole
+111,Prakasam,Kandukur
+112,Prakasam,Martur
+113,Prakasam,Parchur
+114,Prakasam,Darsi
+115,Prakasam,Addanki
+116,Prakasam,Chirala
+117,Prakasam,Kondepi
+118,Prakasam,Madipadu
+119,Prakasam,Markapur
+120,Prakasam,Kanigiri
+121,Prakasam,Giddaluru
+122,Prakasam,Podili
+123,Prakasam,Y. Palem
+124,Prakasam,Cumbum
+125,Nellore,Nellore
+126,Nellore,Kovur
+127,Nellore,Kavali
+128,Nellore,Sullurpet
+129,Nellore,Naidupet
+130,Nellore,Gudur
+131,Nellore,Vakadu
+132,Nellore,Rapur
+133,Nellore,Atmakur
+134,Nellore,Udayagiri
+135,Nellore,Venkatagiri
+136,Chittor,Chittoor
+137,Chittor,Srikalahasthi
+138,Chittor,Punganur
+139,Chittor,Madanapalle
+140,Chittor,Valmikipuram
+141,Chittor,Piler
+142,Chittor,Thottambedu
+143,Chittor,Puttur
+144,Chittor,Palamaner
+145,Chittor,M. Cheruvu
+146,Chittor,Pakala
+147,Chittor,Thiruchanur
+148,Chittor,Nagalapuram
+149,Chittor,Bangarupalem
+150,Chittor,Nagari
+151,Chittor,Somala
+152,Chittor,Kuppam
+153,Chittor,Vepanjeri
+154,Chittor,Rompicherla
+155,Kadapa,Kadapa
+156,Kadapa,Proddatur
+157,Kadapa,Kodur
+158,Kadapa,Badvel
+159,Kadapa,Jammalamadugu
+160,Kadapa,Pulivendla
+161,Kadapa,Mydukur
+162,Kadapa,Rajampeta
+163,Kadapa,Kamalapuram
+164,Kadapa,Rayachoty
+165,Kadapa,L.R.Palli
+166,Kadapa,Sidhavatam
+167,Ananthapur,Ananthapur
+168,Ananthapur,Dharmavaram
+169,Ananthapur,Gooty
+170,Ananthapur,Guntakal
+171,Ananthapur,Hindupur
+172,Ananthapur,Kadiri
+173,Ananthapur,Kalyanadurg
+174,Ananthapur,Madakasira
+175,Ananthapur,Penugonda
+176,Ananthapur,Rayadurg
+177,Ananthapur,Tadipatri
+178,Ananthapur,Tanakallu
+179,Ananthapur,Uravakonda
+180,Kurnool,Kurnool
+181,Kurnool,Adoni
+182,Kurnool,Nandyal
+183,Kurnool,Yemmiganur
+184,Kurnool,Allagadda
+185,Kurnool,Dhone
+186,Kurnool,Nandikotkur
+187,Kurnool,Atmakur
+188,Kurnool,Banaganapalli
+189,Kurnool,Koilkuntla
+190,Kurnool,Alur
+191,Kurnool,Pattikonda

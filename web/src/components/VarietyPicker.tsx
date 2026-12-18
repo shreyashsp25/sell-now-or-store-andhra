@@ -8,8 +8,7 @@ import { inr, dayLabel } from "../lib/format";
 import { cropMatches } from "../lib/translit";
 import {
   UNNAMED_KEY, favVarieties, priceTier, recentVarieties, rememberVariety, toggleFavVariety, varietyStatus,
-  type PriceTier, type VarietyPrice, type VarietyStatus,
-} from "../lib/varieties";
+  type PriceTier, type VarietyPrice, type VarietyStatus, LABEL_KINDS } from "../lib/varieties";
 
 const TIER_KEY: Record<PriceTier, Key> = { exact: "tierExact", nearby: "tierNearby", last: "tierLast", "other-state": "tierOtherState", none: "tierNone" };
 
@@ -64,6 +63,7 @@ export function VarietyPicker({ crop, vps, selected, onSelect, status, distName 
       <div key={prefix + v.key} className={`vp-row ${selected === v.key ? "on" : ""} ${tier === "none" ? "off" : ""}`}>
         <button type="button" className="vp-main" role="radio" aria-checked={selected === v.key} onClick={() => pick(v.key)}>
           <b>{name(v)}</b>
+          {v.kind && v.kind !== "cultivar" && v.kind !== "unresolved" && <span className="muted tiny">{t(`vk_${v.kind}` as Key)}</span>}
           <span className={`muted tiny tier-${tier}`}>{tierLine(t, lang, tier, v, status[v.key], distName)}</span>
         </button>
         <button type="button" className={`vp-fav ${fav.includes(v.key) ? "on" : ""}`} aria-pressed={fav.includes(v.key)}
@@ -72,7 +72,10 @@ export function VarietyPicker({ crop, vps, selected, onSelect, status, distName 
   };
   const favRows = sorted.filter((v) => fav.includes(v.key));
   const recentRows = recent.map((k) => sorted.find((v) => v.key === k)).filter((v): v is VarietyPrice => !!v && !fav.includes(v.key));
-  const list = sorted.filter(match);
+  // market labels (grain class, grade, form, brand, size) without a recent price go to a folded section
+  const isLabel = (v: VarietyPrice) => !!v.kind && LABEL_KINDS.includes(v.kind) && v.price == null;
+  const list = sorted.filter((v) => match(v) && (ql ? true : !isLabel(v)));
+  const labels = ql ? [] : sorted.filter(isLabel);
   const label = sel ? name(sel) : t("varDontKnow");
   const selTier = sel ? tierOf(sel) : null;
 
@@ -97,6 +100,12 @@ export function VarietyPicker({ crop, vps, selected, onSelect, status, distName 
               {!ql && recentRows.length > 0 && <><div className="vp-h">{t("varRecent")}</div>{recentRows.map((v) => row(v, "r"))}</>}
               <div className="vp-h">{ql ? t("varResults", { n: list.length }) : t("varAllList", { n: list.length })}</div>
               {list.map((v) => row(v))}
+              {labels.length > 0 && (
+                <details className="vp-labels">
+                  <summary>{t("varLabelsHead", { n: labels.length })}</summary>
+                  <p className="muted tiny">{t("varLabelsNote")}</p>
+                  {labels.map((v) => row(v, "l"))}
+                </details>)}
               {ql && !list.length && <p className="muted small">{t("varNone")}</p>}
               <p className="muted tiny">{t("varTierNote")}</p>
             </div>

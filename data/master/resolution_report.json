@@ -1,0 +1,151 @@
+{
+ "districts": 28,
+ "mandals": 688,
+ "mandals_with_old_district": 677,
+ "source_market_names": 457,
+ "canonical_markets": 272,
+ "committees": 189,
+ "committees_with_district": 188,
+ "committees_linked_to_yard": 185,
+ "markets_by_basis": {
+  "lgd_mandal_name": 207,
+  "agmarknet_current_district": 47,
+  "unresolved": 14,
+  "same_name_as_resolved_market": 4
+ },
+ "markets_by_confidence": {
+  "high": 246,
+  "medium": 12,
+  "None": 14
+ },
+ "markets_without_district": 14,
+ "review": 14,
+ "review_items": [
+  {
+   "source_name": "C.Camp,RBZ",
+   "town": "C.Camp Rythu Bazar",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Kurnool"
+   ]
+  },
+  {
+   "source_name": "Dibbala Bazar,RBZ",
+   "town": "Dibbala Bazar Rythu Bazar",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Prakasam"
+   ]
+  },
+  {
+   "source_name": "Fatehkhanpet,RBZ",
+   "town": "Fatehkhanpet Rythu Bazar",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Nellore"
+   ]
+  },
+  {
+   "source_name": "Gopalavaram",
+   "town": "Gopalavaram",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "West Godavari"
+   ]
+  },
+  {
+   "source_name": "Kancharlapalem,RBZ",
+   "town": "Kancharlapalem Rythu Bazar",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Visakhapatnam"
+   ]
+  },
+  {
+   "source_name": "Kothapatnam B.Stand,RBZ",
+   "town": "Kothapatnam B.Stand Rythu Bazar",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Prakasam"
+   ]
+  },
+  {
+   "source_name": "Kothpet,RBZ",
+   "town": "Kothpet Rythu Bazar",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Kurnool"
+   ]
+  },
+  {
+   "source_name": "Lawyer pet (Sai tmpl),RBZ",
+   "town": "Lawyer pet Rythu Bazar",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Prakasam"
+   ]
+  },
+  {
+   "source_name": "Nr. Co-op Central Bank (Ten),RBZ",
+   "town": "Nr. Co-op Central Bank Rythu Bazar, Ten",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Guntur"
+   ]
+  },
+  {
+   "source_name": "P. Ramacharyulu Park,RBZ",
+   "town": "P. Ramacharyulu Park Rythu Bazar",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Anantapur"
+   ]
+  },
+  {
+   "source_name": "Patamata,RBZ",
+   "town": "Patamata Rythu Bazar",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Krishna"
+   ]
+  },
+  {
+   "source_name": "V.Kota Mkt.Yard",
+   "town": "V.Kota Mkt.Yard",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Chittor"
+   ]
+  },
+  {
+   "source_name": "Vayalapadu",
+   "town": "Vayalapadu",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Chittor"
+   ]
+  },
+  {
+   "source_name": "Vepanjari",
+   "town": "Vepanjari",
+   "basis": "unresolved",
+   "reported_current": [],
+   "reported_old": [
+    "Chittor"
+   ]
+  }
+ ]
+}

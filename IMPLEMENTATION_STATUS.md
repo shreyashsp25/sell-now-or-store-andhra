@@ -24,6 +24,11 @@ Status words as in `CLAUDE.md` §4. Updated **18 Dec 2026**. Evidence: `TESTING_
 | Trading-unit rules with source, place and dates (`unit_rules`, `unit_rule_for`) | PARTIAL (crop stage stored but not used in look-up; only 4 sourced rules) | 4 sourced tomato rules; SQL `unit_rule_for('Tomato','crate',null,'Madanapalli APMC')` = 25; anon reads verified only, cannot insert |
 | Original unit kept on every quote; clean prices (`price_unit`, `mandi_prices_clean`, `mandi_weekly`) | PASS | 47,472 raw → 47,464 clean rows; per-kg of a ₹3,000/q quote = 30; weekly view 113 ms as anon |
 | Reporting-unit change monitor (daily 19:50 IST) + Admin → Units review | PARTIAL | job command run by hand (13 flags; re-run adds 0); SQL = TS at the edges; Admin → Units browser-tested with a mocked admin (`test_units_verify.py`); the scheduled run itself NOT TESTED yet |
+| Master geography: 28 districts (LGD), 688 mandals with pre-2022 district, lineage view | PASS | LGD files in `data/master/`; `geo.test.ts` 8/8; database rows after import: TESTING_REPORT |
+| Market directory: 272 markets (258 placed), 189 committees (188 placed), 457 source names, market × commodity history | PARTIAL | built from Agmarknet names + department AMC list; official yard list (324) not reachable; 14 markets in review |
+| Variety classification (cultivar / class / grade / form / brand / size / local / unresolved) | PASS | `variety_kinds` applied: 742 rows classified, 323 unresolved flagged |
+| Daily master sync (new names, district conflicts) + weekly import | NOT TESTED | jobs scheduled (20:05 IST daily, Mondays 21:40/21:50 IST); first manual import after deploy: TESTING_REPORT |
+| Model input placed by market → LGD mandal → pre-2022 district (Polavaram/Annamayya mapping fixed) | PARTIAL | code changed; effect measured at the next retrain (ML_VALIDATION_REPORT) |
 | Weekly snapshot of live history | NOT STARTED | plan A1 |
 | Model run registry / rollback | NOT STARTED | plan A2 |
 
@@ -32,6 +37,9 @@ Status words as in `CLAUDE.md` §4. Updated **18 Dec 2026**. Evidence: `TESTING_
 |---|---|---|
 | Today: price in any unit, movement, why, sell/store, best mandi, alerts, ask | PASS | `e2e2.py` 41/41, `test_market.py` 21/21, `test_ask.py` 14/14 (live) |
 | Unit selector Crop / Variety / "80 kg bag ▼ ₹…", remembered per crop, "How is this worked out?" | PASS | `test_units.py` 38/38, `test_unitsize.py` 8/8, `test_market.py` 21/21, `test_short.py` 13/13 (local build); live re-test after deploy |
+| District ▼ (all 28 for every crop) and Mandi ▼ (directory, crop-reporting first, search all AP, favourites); district kept when the crop changes | PASS | `test_master.py` 46/46 (local build); `geo.test.ts` 28 × 146 crops |
+| No local price: nearby prices / last price here / notify when available | PASS | `test_master.py` |
+| All live rows reach the phone (paged past the 1,000-row API limit) | PASS | Paddy 3,138 of 3,138 rows |
 | Variety selector (search, favourites, recent, "I don't know") | PASS | `test_varpicker.py` 15/15 live (variety_status mocked in the test) |
 | Price kinds labelled (exact / other Andhra / last / other state / general / none) | PARTIAL | UI verified with mocked data; the live data for "last" and "other state" arrives after the first coverage refresh and full archive load |
 | Last reported prices for crops with no recent report | PASS | `test_catalogue.py` 12/12 live |

@@ -1,7 +1,10 @@
 // The farmer's current crop / district / storage, shared by the screens and remembered on the phone.
 import { useEffect, useState } from "react";
 
-export interface Selection { crop: string; district: string; storage: string; qty: number; moneyWeeks: number; varieties: Record<string, string>; units: Record<string, { u: string; kg?: number }> }
+export interface Selection { crop: string; district: string; storage: string; qty: number; moneyWeeks: number; varieties: Record<string, string>; units: Record<string, { u: string; kg?: number }>;
+  place: string;                       // current district (LGD code) the farmer chose; kept when the crop changes
+  markets: Record<string, string>;     // chosen mandi per district (market id), "" = any mandi in the district
+  recentPlaces: string[]; favMarkets: string[] }
 const KEY = "selection";
 const read = (): Partial<Selection> => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
 

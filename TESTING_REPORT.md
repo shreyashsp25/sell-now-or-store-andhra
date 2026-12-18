@@ -3,6 +3,19 @@
 Latest verified results. Commands and status words as in `CLAUDE.md`. Replace this file's tables after every phase;
 keep older runs only as one line in "History".
 
+## Run of 18 Dec 2026 (Part 3.5A: master data)
+
+| Check | Command / place | Result | Status |
+|---|---|---|---|
+| Unit tests | `npx vitest run` | **82 / 82** (9 files; new `geo.test.ts` 8: 28 districts / 688 mandals, lineage from mandals, every Agmarknet district spelling, model area, **28 districts × 146 crops** with a crop-independent mandi list (run against the live 146-crop index; the local copy has 45), mandi order, names used in two districts) | PASS |
+| Type check / build | `tsc`, `npm run build` | no errors; built | PASS |
+| Browser, new | `test_master.py` | **46 / 46**: district + mandi first; 28 districts; Markapuram, Polavaram, Konaseema, SPSR Nellore, ASR listed; Telugu search; HQ-town search; crop changed 3 times with the district kept and 28 still offered; no-local-price box (nearby / last / notify, watch saved); mandi sheet grouped by crop status, any-mandi, favourite, search all 272 AP mandis, chosen mandi named in the price line (or said to have no price); Prices tab 28; Telugu labels and names; layout audit; Admin "Districts & mandis" coverage + review (mocked admin); Rice market classes folded | PASS |
+| Regression, local build | `tests/run_baseline.sh` | every file passes except `test_catalogue` (local data 45 crops) after two test fixes below; `test_units_verify` 132/132; layout 0 issues | PASS |
+| Test fixes (not weakened) | `test_variety`, `test_varpicker` used `.vp-current` for the variety button; the district/mandi buttons now use `.pp-current`. `test_varpicker` assumed ADT 36 / PY 01 never have a live quote; with all 45 days now reaching the phone they sometimes do, so the test removes those two varieties' live rows (it is about varieties without a recent price) | — | — |
+| Bug found and fixed in this phase | React error #310 (a hook after an early return) blanked Today in the first build; default district changed farmers' existing default (weather test) → default is again the crop's best-covered area | — | FIXED |
+| Database (schema) | `master_schema`, `variety_kinds` applied | tables, RLS, functions, jobs created; `crop_varieties` 742 rows classified | PASS |
+| Database (data) | import from the published `master_full.json` | after deploy (below) | NOT TESTED at commit time |
+
 ## Verification of the measurement system phase (18 Dec 2026, evening)
 
 ### Step 1: requirement checklist

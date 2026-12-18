@@ -62,14 +62,45 @@ NEW_TO_OLD = {
     "vijayanagaram": "Vijayanagaram", "allurisitharamaraju": "Visakhapatnam", "visakhapatnam": "Visakhapatnam",
     "anakapalli": "Visakhapatnam", "anakapally": "Visakhapatnam", "kakinada": "East Godavari",
     "eastgodavari": "East Godavari", "drbraambedkarkonaseema": "East Godavari", "drbrambedkarkonaseema": "East Godavari", "drbrakonaseema": "East Godavari",
-    "konaseema": "East Godavari", "polavaram": "West Godavari", "eluru": "West Godavari", "westgodavari": "West Godavari",
+    "konaseema": "East Godavari", "polavaram": "East Godavari", "eluru": "West Godavari", "westgodavari": "West Godavari",
     "ntr": "Krishna", "krishna": "Krishna", "palnadu": "Guntur", "guntur": "Guntur", "bapatla": "Guntur",
     "prakasam": "Prakasam", "markapuram": "Prakasam", "spsnellore": "Nellore", "spsrnellore": "Nellore", "sripottisriramulunellore": "Nellore",
     "nellore": "Nellore", "kurnool": "Kurnool", "nandyal": "Kurnool", "ananthapuramu": "Anantapur",
     "anantapuramu": "Anantapur", "anantapur": "Anantapur", "srisathyasai": "Anantapur", "ysrkadapa": "Cuddapah",
-    "kadapa": "Cuddapah", "cuddapah": "Cuddapah", "annamayya": "Cuddapah", "tirupathi": "Chittor",
+    "kadapa": "Cuddapah", "cuddapah": "Cuddapah", "annamayya": "Chittor", "tirupathi": "Chittor",
     "tirupati": "Chittor", "chittor": "Chittor", "chittoor": "Chittor", "madanapalle": "Chittor",
 }
+
+
+# NEW_TO_OLD is only the fallback for a whole new district (its largest older part, by LGD mandal membership:
+# Polavaram 11/11 East Godavari, Annamayya 19/25 Chittoor, Bapatla 12/20 Guntur, Tirupati 20/36 Chittoor). Records are first
+# placed by their market (master_old below): market -> LGD mandal -> the mandal's district before 2022.
+_MASTER_OLD = None
+
+
+def master_old():
+    """Agmarknet market name (normalised) -> 13-scheme district, from the master data (pipeline/master_data.py)."""
+    global _MASTER_OLD
+    if _MASTER_OLD is None:
+        f = Path(__file__).resolve().parent.parent / "web" / "public" / "data" / "master_full.json"
+        _MASTER_OLD = {}
+        if f.exists():
+            j = json.loads(f.read_text())
+            mand = {m[0]: m[3] for m in j["mandals"]}
+            mk = {m["id"]: (mand.get(m["mandal"]) if m.get("mandal") else None) or (m["old"][0] if len(m["old"]) == 1 else None) for m in j["markets"]}
+            seen = {}
+            for name, mid in j["market_aliases"]:
+                k = norm(name.split("|")[0])
+                o = {"VISAKHAPATANAM": "Visakhapatnam", "SPSR NELLORE": "Nellore", "Y.S.R.": "Cuddapah", "ANANTAPUR": "Anantapur",
+                     "CHITTOOR": "Chittor", "VIZIANAGARAM": "Vijayanagaram"}.get(str(mk.get(mid)), mk.get(mid))
+                if o and isinstance(o, str) and o.isupper():
+                    o = o.title()
+                if k in seen and seen[k] != o:
+                    seen[k] = None                      # one name used in two places (Rompicherla): decide by district
+                else:
+                    seen[k] = o
+            _MASTER_OLD = {k: v for k, v in seen.items() if v}
+    return _MASTER_OLD
 
 
 def norm(s):
@@ -415,7 +446,9 @@ def archive_rows(crop):
         r = pd.read_parquet(DATA / "andhra_all_years_raw.parquet", columns=["District", "Market", "Commodity", "Variety", "Arrival_Date", "Modal_Price"])
         r["crop"] = r["Commodity"].map(lambda c: COMMODITY_TO_CROP.get(ckey(c)))
         r = r[r["crop"].notna() & (r["Modal_Price"] > 0)].copy()
-        r["old_district"] = r["District"].map(lambda d: NEW_TO_OLD.get(re.sub(r"[^a-z]", "", str(d).lower())))
+        r["old_district"] = r["Market"].map(lambda m: master_old().get(norm(m)))
+        miss = r["old_district"].isna()
+        r.loc[miss, "old_district"] = r.loc[miss, "District"].map(lambda d: NEW_TO_OLD.get(re.sub(r"[^a-z]", "", str(d).lower())))
         r["date"] = pd.to_datetime(r["Arrival_Date"])
         _ARCHIVE = r
     return _ARCHIVE[_ARCHIVE["crop"] == crop]
@@ -523,7 +556,9 @@ def main():
     live = fetch_live(str(pd.read_parquet(DATA / "weekly_panel.parquet", columns=["week"])["week"].max().date()))
     if len(live):
         live["market_key"] = live["market"].map(norm)
-        live["old_district"] = live["market_key"].map(market_district)
+        live["old_district"] = live["market_key"].map(master_old())
+        miss = live["old_district"].isna()
+        live.loc[miss, "old_district"] = live.loc[miss, "market_key"].map(market_district)
         miss = live["old_district"].isna()
         live.loc[miss, "old_district"] = live.loc[miss, "district"].map(lambda d: NEW_TO_OLD.get(norm(d)))
         live = live.dropna(subset=["old_district"])

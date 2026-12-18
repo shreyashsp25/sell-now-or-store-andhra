@@ -22,6 +22,11 @@ Open items only; move fixed ones to the bottom with the date. Updated **18 Dec 2
 | 16 | The monitor compares with the same series' previous 60 days; a series that starts with wrong-unit quotes (Chandragiri jaggery: ₹100 median) makes the right price look like the outlier | Wrong flag of kind "outlier" (kept in the app, review only) | Open | Admin review; consider a district-level median as a second check |
 | 17 | Coconut, tender coconut and copra stay "unverified": no conversion offered | Farmers see per-quintal only | By design | Needs a source stating the unit Agmarknet uses for these |
 | 18 | `unit_rules.stage` is stored but the look-up ignores it; no columns for "trading practice" or "source unit"; unit preference is per crop, not per variety | Two rules for the same crop that differ only by stage would collide | Open | Add stage to the look-up when the app asks for it |
+| 20 | Market committee list predates Dec 2025 (191 of the 214 the department states); the full list of 324 yards / sub-yards, Rythu Bazars, e-NAM membership, addresses and coordinates are not available to us (market.ap.nic.in and the e-NAM page did not load) | Directory incomplete: Polavaram district shows 1 yard and 0 committees | BLOCKED | Get the department's yard list (PDF/Excel) or access to market.ap.nic.in; add rows through Admin or the master file |
+| 21 | 14 markets and 1 committee have no current district (urban Rythu Bazars named only by locality, archive-only villages) | They are in the directory under their old district but not in any current-district list | Open | Admin → Districts & mandis review queue |
+| 22 | Telugu district names written from standard spellings (`te_checked = false`) | Possible spelling differences | Open | Telugu reader to confirm; mark `te_checked` |
+| 23 | 323 variety labels unresolved by the classifier (mostly local names) | Shown in the main list with no class | Open | Admin → Varieties: set the kind |
+| 24 | Forecast models still on the 13 older districts; a current district formed from two older districts uses its larger part (labelled) | Bapatla's Prakasam half sees the Guntur-area forecast | By design for now | District-level models need enough history per current district |
 | 19 | 11 older unused exports (knip) | None at run time | Open | Clean up in a refactor phase |
 
 ## Fixed
