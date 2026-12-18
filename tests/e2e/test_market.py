@@ -1,6 +1,7 @@
 """Price movement + why, best mandi after transport, price alerts (guest, local), grade/freshness in Prices."""
 import asyncio, re, sys
 from playwright.async_api import async_playwright
+from unitpick import choose_unit
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
 res = []
 def ok(c, m): res.append((c, m)); print(("PASS " if c else "FAIL ") + m, flush=True)
@@ -37,7 +38,7 @@ async def main():
         nets0 = [num((await li.locator(".right b").inner_text())) for li in await bm.locator(".bm li").all()]
         ok(nets0 and nets0[0] >= nets[0], "free transport: top net price is at least as high")
         # alerts as guest, in bags
-        await pg.locator(".unit-chips .chip", has_text="bag").click(); await pg.wait_for_timeout(400)
+        await choose_unit(pg, "bag")
         al = pg.locator(".card", has_text="Price alert")
         ok("80 kg bag" in await al.inner_text() or "bag" in await al.inner_text(), "alert price asked in the farmer's unit")
         await al.get_by_role("button", name="Falls below").click()

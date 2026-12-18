@@ -8,7 +8,7 @@ export interface LivePrice { market: string; district: string; oldDistrict: stri
 export async function livePrices(crop: string, idx: Index, doc: CropDoc | null, days = 45): Promise<LivePrice[]> {
   if (!configured) return [];
   const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
-  const { data, error } = await supabase.from("mandi_prices")
+  const { data, error } = await supabase.from("mandi_prices_clean")
     .select("market,district,arrival_date,modal_price,min_price,max_price,variety,grade")
     .eq("crop", crop).gte("arrival_date", since).gte("modal_price", 100)
     .order("arrival_date", { ascending: false }).limit(5000);

@@ -5,10 +5,11 @@ import { useT, storageLabel, type Key } from "../lib/i18n";
 import { inr, dayLabel, csv, download, mobileOf, validPin } from "../lib/format";
 import { Button, Card, Field, Input, Notice, Select, Spinner, Stat } from "../components/ui";
 import { loadSupport, saveSupport, digits10 } from "../lib/support";
+import { PACKAGES } from "../lib/units";
 
 type Row = Record<string, any>;
-type Tab = "pricesTold" | "rentsTold" | "unitsTold" | "susTitle" | "varTab" | "covTab" | "histTab" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
-const TABS: Tab[] = ["pricesTold", "rentsTold", "unitsTold", "susTitle", "varTab", "covTab", "histTab", "farmers", "savedAdvice", "feedbackN", "activity"];
+type Tab = "pricesTold" | "rentsTold" | "unitsTold" | "unitTab" | "susTitle" | "varTab" | "covTab" | "histTab" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
+const TABS: Tab[] = ["pricesTold", "rentsTold", "unitsTold", "unitTab", "susTitle", "varTab", "covTab", "histTab", "farmers", "savedAdvice", "feedbackN", "activity"];
 
 export default function Admin() {
   const { t } = useT();
@@ -52,6 +53,7 @@ export default function Admin() {
       {tab === "pricesTold" && <Reports who={who} onChange={load} />}
       {tab === "rentsTold" && <Reports who={who} onChange={load} table="storage_rents" />}
       {tab === "unitsTold" && <Reports who={who} onChange={load} table="unit_reports" />}
+      {tab === "unitTab" && <Units />}
       {tab === "susTitle" && <Suspicious />}
       {tab === "varTab" && <Varieties />}
       {tab === "covTab" && <Coverage />}
@@ -230,6 +232,93 @@ function Suspicious() {
               <td>{inr(r.modal_price)}</td><td>{inr(r.typical)}</td><td className={r.ratio > 1 ? "pos" : "neg"}>{r.ratio}</td></tr>))}</tbody></table></div>)}
     </Card>
   );
+}
+
+/** Measurement system admin: (1) quotes that look like a reporting-unit change (kept out of the app while open or
+ *  confirmed); (2) trading-unit rules with source and dates. Rules are ended (valid_to), never deleted, so the history
+ *  of what a "bag" meant on a given day stays. Every change is logged (change_history). */
+function Units() {
+  const { t, lang } = useT();
+  const { session } = useAuth();
+  const [flags, setFlags] = useState<Row[] | null>(null);
+  const [status, setStatus] = useState("open");
+  const [rules, setRules] = useState<Row[] | null>(null);
+  const [edit, setEdit] = useState<Row | null>(null);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; key: Key } | null>(null);
+  const loadFlags = useCallback(() => { setFlags(null); supabase.rpc("unit_anomaly_list", { p_status: status }).then(({ data }) => setFlags(data ?? [])); }, [status]);
+  const loadRules = useCallback(() => { supabase.from("unit_rules").select("*").order("commodity").order("valid_from", { ascending: false }).then(({ data }) => setRules(data ?? [])); }, []);
+  useEffect(loadFlags, [loadFlags]);
+  useEffect(loadRules, [loadRules]);
+  async function review(r: Row, st: "unit_change" | "genuine") {
+    const { error } = await supabase.from("unit_anomalies").update({ status: st, reviewed_by: session!.user.id, reviewed_at: new Date().toISOString() })
+      .match({ arrival_date: r.arrival_date, market: r.market, commodity: r.commodity, variety: r.variety, grade: r.grade });
+    setMsg(error ? { kind: "err", key: errKey(error) } : { kind: "ok", key: "saved" }); loadFlags();
+  }
+  async function saveRule() {
+    if (!edit) return;
+    const kg = Number(edit.net_kg);
+    if (!String(edit.commodity ?? "").trim() || !(kg > 0 && kg <= 500)) return setMsg({ kind: "err", key: "urNeedKg" });
+    if (String(edit.source ?? "").trim().length < 3) return setMsg({ kind: "err", key: "urNeedSource" });
+    const row = { commodity: String(edit.commodity).trim(), unit: edit.unit ?? "bag", net_kg: kg, market: String(edit.market ?? "").trim() || null,
+      district: String(edit.district ?? "").trim() || null, basis: edit.basis ?? "admin", source: String(edit.source).trim(),
+      source_url: String(edit.source_url ?? "").trim() || null, valid_from: edit.valid_from || new Date().toISOString().slice(0, 10), verified: !!edit.verified };
+    const { error } = await supabase.from("unit_rules").insert(row);
+    if (error) return setMsg({ kind: "err", key: errKey(error) });
+    setMsg({ kind: "ok", key: "saved" }); setEdit(null); loadRules();
+  }
+  async function patchRule(r: Row, patch: Row) {
+    const { error } = await supabase.from("unit_rules").update(patch).eq("id", r.id);
+    setMsg(error ? { kind: "err", key: errKey(error) } : { kind: "ok", key: "saved" }); loadRules();
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  return (<>
+    <Card title={t("uaTitle")} sub={t("uaSub")}>
+      {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
+      <Select value={status} onChange={(e) => setStatus(e.target.value)}>
+        {["open", "unit_change", "genuine", "all"].map((x) => <option key={x} value={x}>{t(`ua_${x}` as Key)}</option>)}</Select>
+      {flags == null ? <Spinner /> : !flags.length ? <p className="muted">{t("uaNone")}</p> : (
+        <div className="table-wrap"><table className="tbl"><thead><tr><th>{t("date")}</th><th>Market</th><th>Crop</th><th>₹</th><th>Usual</th><th>{t("uaGuess")}</th><th /></tr></thead>
+          <tbody>{flags.map((r, i) => (
+            <tr key={i}><td>{dayLabel(r.arrival_date, lang, false)}</td><td>{r.market}</td><td>{r.commodity}<div className="muted tiny">{r.variety}</div></td>
+              <td>{inr(Number(r.modal_price))}</td><td>{inr(Math.round(Number(r.series_median)))}</td><td>{r.guess}<div className="muted tiny">{r.status}</div></td>
+              <td><div className="row-btns">
+                {r.status !== "unit_change" && <button className="link" onClick={() => review(r, "unit_change")}>{t("uaKeepOut")}</button>}
+                {r.status !== "genuine" && <button className="link" onClick={() => review(r, "genuine")}>{t("uaGenuine")}</button>}
+              </div></td></tr>))}</tbody></table></div>)}
+    </Card>
+    <Card title={t("urTitle")} sub={t("urSub")}>
+      {edit ? (
+        <div className="var-edit">
+          <div className="grid2">
+            <Field label={t("crop")}><Input value={edit.commodity ?? ""} onChange={(e) => setEdit({ ...edit, commodity: e.target.value })} /></Field>
+            <Field label={t("unitWhat")}><Select value={edit.unit ?? "bag"} onChange={(e) => setEdit({ ...edit, unit: e.target.value })}>
+              {PACKAGES.filter((u) => u !== "custom").map((u) => <option key={u} value={u}>{u}</option>)}</Select></Field>
+            <Field label={t("unitPackKg")}><Input type="number" inputMode="decimal" value={edit.net_kg ?? ""} onChange={(e) => setEdit({ ...edit, net_kg: e.target.value })} /></Field>
+            <Field label={t("urFrom")}><Input type="date" value={edit.valid_from ?? today} onChange={(e) => setEdit({ ...edit, valid_from: e.target.value })} /></Field>
+            <Field label="Market"><Input value={edit.market ?? ""} placeholder={t("urAnyMarket")} onChange={(e) => setEdit({ ...edit, market: e.target.value })} /></Field>
+            <Field label="District"><Input value={edit.district ?? ""} placeholder={t("urAnyDistrict")} onChange={(e) => setEdit({ ...edit, district: e.target.value })} /></Field>
+          </div>
+          <Field label={t("urBasis")}><Select value={edit.basis ?? "admin"} onChange={(e) => setEdit({ ...edit, basis: e.target.value })}>
+            {["official", "published", "farmer_reports", "admin"].map((b) => <option key={b} value={b}>{b}</option>)}</Select></Field>
+          <Field label={t("urSource")} hint={t("urSourceHint")}><Input value={edit.source ?? ""} maxLength={400} onChange={(e) => setEdit({ ...edit, source: e.target.value })} /></Field>
+          <Field label={t("urUrl")}><Input value={edit.source_url ?? ""} placeholder="https://" onChange={(e) => setEdit({ ...edit, source_url: e.target.value })} /></Field>
+          <label className="chk"><input type="checkbox" checked={!!edit.verified} onChange={(e) => setEdit({ ...edit, verified: e.target.checked })} /> {t("urVerified")}</label>
+          <div className="row-btns"><Button onClick={saveRule}>{t("save")}</Button><Button variant="ghost" onClick={() => setEdit(null)}>{t("cancel")}</Button></div>
+        </div>
+      ) : <Button variant="ghost" onClick={() => setEdit({ unit: "bag", basis: "admin", valid_from: today })}>＋ {t("urAdd")}</Button>}
+      {rules == null ? <Spinner /> : !rules.length ? <p className="muted">{t("urNone")}</p> : (
+        <ul className="list">{rules.map((r) => (
+          <li key={r.id} className="item"><div className="item-h static">
+            <div className="grow"><b>{r.commodity}: {r.net_kg} kg {r.unit}</b> · {r.market || r.district || "AP"}
+              {!r.verified && <span className="muted"> ({t("urUnverified")})</span>}
+              <div className="muted small">{r.valid_from} → {r.valid_to ?? t("urNow")} · {r.basis} · {r.source}</div></div>
+            <div className="row-btns">
+              {!r.verified && <button className="link" onClick={() => patchRule(r, { verified: true })}>{t("urVerify")}</button>}
+              {!r.valid_to && <button className="link" onClick={() => patchRule(r, { valid_to: today })}>{t("urEnd")}</button>}
+            </div>
+          </div></li>))}</ul>)}
+    </Card>
+  </>);
 }
 
 /** Admins add, rename (English/Telugu), give mandi spellings to, or hide crop varieties. Every change is kept in the history. */

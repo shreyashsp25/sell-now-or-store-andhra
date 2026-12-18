@@ -2,7 +2,8 @@ import sys
 import asyncio, random, json
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
-AUDIT = open("/home/claude/apbuild/e2e/audit.js").read()
+import os
+AUDIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "audit.js")).read()
 async def main():
     mobile = "9" + "".join(random.choice("0123456789") for _ in range(9))
     total = 0

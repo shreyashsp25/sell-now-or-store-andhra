@@ -17,6 +17,10 @@ Open items only; move fixed ones to the bottom with the date. Updated **18 Dec 2
 | 11 | Local `npx vitest run` with freshly built data fails the "phone forecast = Python" check unless the build also writes the fixtures | Developer confusion only | Documented | Always build with `--fixtures web/src/lib/__fixtures__/forecasts.json` |
 | 12 | Desktop project copy needs delete permission per session for `git pull` | Copy can lag behind | Documented | Re-request permission when pull fails |
 | 13 | 671 live records still have no crop (fish, wood, ghee, prawn, "other pulses") | None: not farm crops | By design | — |
+| 14 | 8 mandi quotes flagged as reporting-unit changes (Vemuru maize ₹240 vs ₹2,400; Araku turmeric and ginger; Kurnool black gram ₹999 vs ₹7,419) are kept out until reviewed | The black gram one may be a typo of a real price rather than a unit change | Open | Admin → Units: mark each "unit change" or "genuine" |
+| 15 | The paddy "80 kg bag in Rayalaseema" starting value (shipped earlier) has no saved source link; a fresh search did not find the article again | The hint may be unsupported | Open | Find the source or replace it with approved farmers' reports; it is not stored as a `unit_rules` row until then |
+| 16 | The monitor compares with the same series' previous 60 days; a series that starts with wrong-unit quotes (Chandragiri jaggery: ₹100 median) makes the right price look like the outlier | Wrong flag of kind "outlier" (kept in the app, review only) | Open | Admin review; consider a district-level median as a second check |
+| 17 | Coconut, tender coconut and copra stay "unverified": no conversion offered | Farmers see per-quintal only | By design | Needs a source stating the unit Agmarknet uses for these |
 
 ## Fixed
 - 18 Dec 2026: build dropped crops without a recent report (101 of 146) → now kept with dated last prices.

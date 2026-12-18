@@ -291,6 +291,28 @@ the side-by-side variety comparison. Crops with no recent report show their last
 
 ---
 
+## 12. Measurement system (added 18 Dec 2026)
+**One engine:** `web/src/lib/units.ts`. Every screen (Today, Prices, short forecast, best mandi, alerts, calculator, Ask)
+converts through `convertPrice` from the stored Rs per quintal, so a change of display unit never changes a % move,
+a forecast or an alert threshold (alerts store Rs per quintal plus the unit for display).
+- Units: weight (g, kg, quintal, tonne), packages (bag, sack, gunny bag, crate, box, carton, basket, bale, custom: need a
+  net weight; presets 20, 25, 30, 40, 45, 50, 60, 65, 70, 75, 80, 90, 100 kg or any typed weight), count (piece, dozen,
+  hundred, thousand), own (bunch, bundle, lot: compare only with themselves), volume (litre, ml: never kg).
+- Net weight: gross − empty package − per-bag cut (`packageNet`); mixed lots + loose kg (`totalKg`); quality cut taken off
+  the weight once (`earnings`). Bad inputs raise errors; the calculator then names the problem instead of a total.
+- Location rules: `public.unit_rules` (crop, variety, stage, state, district, market, unit, net kg / pieces, basis,
+  source, link, valid_from, valid_to, verified) with change history. Most specific valid rule wins: market > district >
+  state, variety > crop, newest (`unit_rule_for` in SQL = `pickRule` in TS, both tested). Rules are ended, not deleted.
+  Farmer preference (`sel.units` per crop, on the phone) decides what is shown; a rule only pre-fills the weight.
+- Original vs normalised: `mandi_prices.price_unit` + `mandi_prices_clean.price_per_kg`; `mandi_weekly` (model input)
+  reads the clean view.
+- Unit-change monitor: `public.unit_shift_guess` (= `unitShiftGuess` in TS), `private.check_unit_shifts` daily 14:20 UTC,
+  table `unit_anomalies` (open / unit_change / genuine), Admin → Units, health-check warning while any is open.
+- Farmer UI: Crop ▼ / Variety ▼ / "80 kg bag ▼ ₹1,944" in the inputs card; the price card shows the price in that unit and
+  a folded "How is this worked out?" with the steps and where the package weight came from.
+- Not done: count-unit crops (coconut per 1000 nuts) stay "unverified" until a source states the unit Agmarknet uses
+  for them; no litre-priced crop exists in the feeds yet.
+
 ## 10. Progress checklist
 
 **Done (before this plan)**
@@ -318,6 +340,15 @@ the side-by-side variety comparison. Crops with no recent report show their last
 **Engineering protocol (18 Dec 2026)**
 - [x] `CLAUDE.md`, `IMPLEMENTATION_STATUS.md`, `KNOWN_ISSUES.md`, `TESTING_REPORT.md`, `ML_VALIDATION_REPORT.md` created
 - [ ] Verify the first discovery / recovery / coverage runs (after 20:15 IST 18 Dec 2026)
+
+**Measurement system (section 12)**
+- [x] Central engine: weight, package (presets + custom), count, own, volume units; gross/tare/cut; original vs per kg
+- [x] `unit_rules` with sources and dates; 4 sourced tomato rules; Admin → Units (add, verify, end)
+- [x] `price_unit` on every quote; `mandi_prices_clean`; `mandi_weekly` and the app read clean prices
+- [x] Unit-change monitor (daily job, 8 quotes kept out, admin review, health-check warning)
+- [x] Compact unit selector (Crop / Variety / Unit), per-crop memory, "How is this worked out?"
+- [ ] Admin review of the 8 open flags; re-verify the source of the paddy 80 kg hint
+- [ ] More package rules per market (needs sourced sizes: market notices or farmers' approved reports)
 
 **Next**
 - [ ] A1 Weekly history snapshot of `mandi_prices`

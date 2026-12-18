@@ -530,3 +530,13 @@ body.sheet-open { overflow: hidden; }
 .tier-last, .tier-other-state { color: #8a5a00; } .tier-none { color: #777; }
 .vp-sub[class*="tier-"] { color: inherit; }
 .vp-dk b, .vp-dk .tiny { display: block; line-height: 1.8; }
+/* unit picker (compact button + sheet) */
+.up-current { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px;
+  border: 1.5px solid #d8ccb4; background: #fffdf8; color: #2a2116; font: inherit; cursor: pointer; line-height: 1.6; min-height: 48px; }
+.up-current b { font-size: 1.05rem; }
+.up-price { margin-left: auto; font-weight: 800; color: #2f6b3a; }
+.chip.ghost { background: transparent; border-style: dashed; }
+.up-rule { justify-self: start; }
+.up-work { border-top: 1px dashed #d8ccb4; padding-top: 6px; }
+.up-work summary { cursor: pointer; font-weight: 700; line-height: 1.8; min-height: 40px; display: flex; align-items: center; }
+.up-work ol { margin: 4px 0 6px 18px; padding: 0; line-height: 1.7; }

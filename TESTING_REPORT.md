@@ -3,6 +3,29 @@
 Latest verified results. Commands and status words as in `CLAUDE.md`. Replace this file's tables after every phase;
 keep older runs only as one line in "History".
 
+## Run of 18 Dec 2026 (measurement system phase)
+
+| Check | Command / place | Result | Status |
+|---|---|---|---|
+| Unit tests | `cd web && npx vitest run` | 60 / 60 (was 46; `units.test.ts` 31: the 14 required cases + owner's examples ₹3,000/q = ₹30/kg = ₹1,500/50 kg = ₹2,250/75 kg = ₹2,400/80 kg = ₹30,000/t, every package type, every preset round trip, bunch/bundle/lot/litre never kg, gross−tare−cut, original vs per kg, working lines, % move identical in every unit, unit-change rule, rule precedence/expiry/unverified) | PASS |
+| Type check / build | `npx tsc --noEmit -p .`, `npm run build` | no errors; built | PASS |
+| Lint | — | no linter configured | NOT APPLICABLE |
+| Browser tests, local build | `tests/run_baseline.sh http://localhost:4173/` | 19 of 20 files pass: e2e2 41/41, guest 25/25, storage 16/16, variety 18/18, picker 10/10, **units 38/38**, market 21/21, board 15/15, ask 14/14, unitsize 8/8, translit pass, short 13/13, jump 5/5, loggedin 18/18, names 8/8, help 4/4, wxlive 13/13, varpicker 15/15, layout 0 issues | PASS |
+| `test_catalogue.py` on the local build | same | 11/12: local `index.json` has 45 crops (the 146-crop data is built by CI) | FAIL (environment: the local data is older than the CI-built data; re-run on the live site) |
+| SQL = TypeScript | `unit_shift_guess` on 10 ratios | same answers as `unitShiftGuess` tests | PASS |
+| Database | Supabase SQL | `unit_rules` 4 (all with source + link); `unit_anomalies` 13 (8 unit changes kept out, 5 outliers kept in); `mandi_prices` 47,472 → `mandi_prices_clean` 47,464; `mandi_weekly` 8,317 rows | PASS |
+| RLS | `set local role anon` | reads 4 verified rules and the 8 exclusion rows only; insert into `unit_rules` refused; update of `unit_anomalies` refused | PASS |
+| Health check | `pipeline/health_check.py` | new warning lists the 8 open flags; feed OK | PASS |
+| Scheduled job `unit-shift-check` | 19:50 IST daily | not yet run on its own (full history run by hand) | NOT TESTED |
+| Admin → Units tab | — | type-checks and builds; not browser-tested | NOT TESTED |
+
+**Test changes (why they were not weakened):** the unit chips became one button + sheet, so `test_units.py`,
+`test_unitsize.py`, `test_market.py` and `test_short.py` now choose units through `tests/e2e/unitpick.py`; every earlier
+check is kept (the "Calculated from" line is now checked in "How is this worked out?") and 14 checks were added.
+`audit.js` now skips content inside a closed `<details>` (Chrome lays it out although it is not shown); its `<summary>`
+is still checked. `layout.py` and `e2e2.py` read/wrote files outside the repository; now they use the repository's
+`audit.js` and a temporary screenshot folder.
+
 ## Run of 18 Dec 2026 (variety coverage phase, commit 3804ad1)
 
 | Check | Command / place | Result | Status |

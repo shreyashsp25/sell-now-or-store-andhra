@@ -19,6 +19,10 @@ Status words as in `CLAUDE.md` §4. Updated **18 Dec 2026**. Evidence: `TESTING_
 | Daily recovery job (`recover_gaps`) | NOT TESTED | scheduled 20:15 IST; first run pending |
 | Daily discovery job (all-India names + neighbour-state prices) | NOT TESTED | scheduled 19:45 IST; first run pending |
 | Price alerts, bag-size reports, lot quality, change history | PASS | `test_loggedin.py` 18/18 (mocked session), RLS checked |
+| Measurement engine (weight / package / count / own / volume units, presets 20–100 kg, custom, gross−tare−cut, original vs per kg) | PASS | `units.test.ts` 31/31 incl. the owner's ₹3,000/q examples; `test_units.py` 38/38 (local build) |
+| Trading-unit rules with source, place and dates (`unit_rules`, `unit_rule_for`) | PASS | 4 sourced tomato rules; SQL `unit_rule_for('Tomato','crate',null,'Madanapalli APMC')` = 25; anon reads verified only, cannot insert |
+| Original unit kept on every quote; clean prices (`price_unit`, `mandi_prices_clean`, `mandi_weekly`) | PASS | 47,472 raw → 47,464 clean rows; per-kg of a ₹3,000/q quote = 30; weekly view 113 ms as anon |
+| Reporting-unit change monitor (daily 19:50 IST) + Admin → Units review | PARTIAL | first full run flagged 8 likely ÷10 quotes + 5 outliers; same rule in SQL and TS (10 shared cases); daily job not yet run on its own; Admin tab not browser-tested |
 | Weekly snapshot of live history | NOT STARTED | plan A1 |
 | Model run registry / rollback | NOT STARTED | plan A2 |
 
@@ -26,6 +30,7 @@ Status words as in `CLAUDE.md` §4. Updated **18 Dec 2026**. Evidence: `TESTING_
 | Item | Status | Evidence / note |
 |---|---|---|
 | Today: price in any unit, movement, why, sell/store, best mandi, alerts, ask | PASS | `e2e2.py` 41/41, `test_market.py` 21/21, `test_ask.py` 14/14 (live) |
+| Unit selector Crop / Variety / "80 kg bag ▼ ₹…", remembered per crop, "How is this worked out?" | PASS | `test_units.py` 38/38, `test_unitsize.py` 8/8, `test_market.py` 21/21, `test_short.py` 13/13 (local build); live re-test after deploy |
 | Variety selector (search, favourites, recent, "I don't know") | PASS | `test_varpicker.py` 15/15 live (variety_status mocked in the test) |
 | Price kinds labelled (exact / other Andhra / last / other state / general / none) | PARTIAL | UI verified with mocked data; the live data for "last" and "other state" arrives after the first coverage refresh and full archive load |
 | Last reported prices for crops with no recent report | PASS | `test_catalogue.py` 12/12 live |

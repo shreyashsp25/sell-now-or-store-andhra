@@ -30,6 +30,7 @@ format changes; Low = frequent problems; Unknown = not used yet).
 | 9a | **Agmarknet all-India "today's prices"** (resource 1, no state filter, 8 pages of 5,000) | (a) commodity and variety names the catalogue does not know → `discovered_names`; (b) prices of the same crops in Telangana, Karnataka, Tamil Nadu, Odisha, Chhattisgarh → `reference_prices` (kept 60 days, always labelled "other state") | All India | Daily | 19:45 IST (`catalogue-discover`, pg_cron) | GODL-India | Same key | Unknown (new 18 Dec 2026) | **Live** |
 | 9b | **Agmarknet Andhra archive as a variety source** (`data/andhra_all_years_raw.parquet`) | 939 crop + variety names, observations per district and mandi, first/last date, last price, weeks of history → `variety_archive`, `variety_archive_weeks`, catalogue varieties | Andhra 2001–Apr 2026, 103 commodities | — | Built by `pipeline/catalogue.py` | GODL-India | — | High | **Static** (loading partly done, see DEVELOPMENT_PLAN §11) |
 | 9c | **AP State Seeds Development Corporation variety list** (apseeds.ap.gov.in, Production page) | 43 officially released varieties (paddy, pulses, groundnut, millets): code, common name, release year, duration, grain type | Andhra | When the corporation updates it | By hand (`pipeline/official_varieties.py`) | Government publication | None | High | **Static** (waiting to be loaded) |
+| 9d | **Published package sizes** (table `unit_rules`): FreshPlaza (from Deccan Chronicle) and the Madanapalli market profile (https://www.freshplaza.com/asia/article/9630014/tomato-farmers-are-experiencing-a-significant-price-increase/) | Tomato: 25 kg crate at Madanapalli; 15 kg box at Madanapalli, Punganur, Palamaner. Each row keeps source, link, place, valid-from / valid-to | 4 market rules | When markets change packing | Read 18 Dec 2026; admins add / end rules in Admin → Units | Press / public market profile | None | Medium: press reports; one also calls the 15 kg pack a crate, so 15 kg is used only for "box" | **In use** as a starting value the farmer can change; never applied silently |
 | 9 | **Farmers using the app** | Prices they were paid, storage rents, bag sizes, lot quality | Where users are | Any time | Instantly; prices/rents/bag sizes used only after an admin approves | Users' own data (privacy policy) | Phone login | Unknown (no reports yet) | **Live** |
 
 ## 2. Checked: planned, blocked or rejected
@@ -69,3 +70,9 @@ format changes; Low = frequent problems; Unknown = not used yet).
 6. Prices from another state, an older date or the whole crop are never shown as today's price of a variety in Andhra:
    the app labels each kind (exact variety in your district → other Andhra mandis → last price of the variety → other
    state → general crop price → no price).
+7. Units (added 18 Dec 2026): every stored quote keeps its original unit (`mandi_prices.price_unit`, Agmarknet = Rs per
+   quintal) and price; the per-kg figure is calculated beside it (`mandi_prices_clean.price_per_kg`), never written over it.
+   A bag, crate, box or any package converts only with a weight the farmer chose or a sourced rule; count units (piece,
+   dozen, hundred, thousand), own units (bunch, bundle, lot) and volume (litre) never become kilograms. Quotes about
+   10×, 100× or 1000× away from the same series' recent median are flagged as a reporting-unit change and kept out of
+   prices, charts, forecasts and alerts until an admin reviews them (`unit_anomalies`, daily job `unit-shift-check`).

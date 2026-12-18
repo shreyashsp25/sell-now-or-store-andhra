@@ -21,7 +21,7 @@ import { lastWeather, liveWeather, sky, type LiveWeather } from "../lib/liveWeat
 import { loadVarietyCatalog, onlyVariety, varietyPrices } from "../lib/varieties";
 import { VarietyPicker, tierLine, useVarietyStatus } from "../components/VarietyPicker";
 import { priceTier } from "../lib/varieties";
-import { UnitPicker, unitLabel, type UnitChoice } from "../components/UnitPicker";
+import { UnitPicker, UnitWorking, unitLabel, type UnitChoice } from "../components/UnitPicker";
 import { convertPrice, cropUnits, rupees, unit as mkUnit } from "../lib/units";
 import { AlertCard, AlertHits, BestMandiCard, MoveCard } from "../components/Market";
 import { ShortCard } from "../components/ShortCard";
@@ -174,6 +174,7 @@ export default function Today() {
         <h2 className="chalk-h">{t("yourCrop")}</h2>
         <CropPicker crops={idx.crops} value={crop.name} favourites={favs} onChange={(c) => setSel({ crop: c, district: undefined })} />
         {doc && vps.length > 0 && <VarietyPicker crop={crop.name} vps={vps} selected={vKey || null} onSelect={chooseVariety} status={vStatus} distName={distName} />}
+        {doc && unitOk && <UnitPicker crop={crop.name} value={uc} onChange={setUnit} district={district ?? undefined} market={liveHere?.market} priceQ={valid ? P : undefined} />}
         <Field label={t("yourDistrict")}>
           <Select value={district ?? ""} onChange={(e) => setSel({ district: e.target.value })} disabled={!doc}>
             {(doc ? activeDistricts(doc) : []).map((x) => <option key={x} value={x}>{distName(x)}</option>)}
@@ -209,7 +210,6 @@ export default function Today() {
               <div className="muted small">{t("todayPrice")}{!isToday && ` · ${dayLabel(date, lang)}`}</div>
               {unitOk && uc.u !== "quintal" && target && valid ? (<>
                 <div className="pb-v">{inr(rupees(inUnit(P)!))} <small>{t("perUnit", { unit: unitLabel(uc, lang) })}</small></div>
-                <div className="muted small calc-note">{t("unitCalcFrom", { price: inr(P) })}</div>
               </>) : (
                 <div className="pb-v">{valid ? inr(P) : "–"} <small>{t("perQuintal")}</small></div>
               )}
@@ -232,11 +232,8 @@ export default function Today() {
             </div>
             {valid && unitOk && (
               <div className="equiv">
-                <UnitPicker crop={crop.name} value={uc} onChange={setUnit} district={district} />
-                <div className="equiv-list" aria-label={t("unitEquiv")}>
-                  {(["kg", "quintal", "tonne"] as const).filter((u) => u !== uc.u).map((u) => (
-                    <span key={u}>{inr(rupees(convertPrice(P, mkUnit("quintal"), mkUnit(u))!))} / {unitLabel({ u }, lang)}</span>))}
-                </div>
+                <UnitWorking priceQ={P} value={uc} crop={crop.name} market={liveHere?.market} district={district ?? undefined}
+                  source={!edited && liveHere ? t("unitSrcMandi", { market: liveHere.market }) : t("unitSrcYours")} />
                 <Link className="btn btn-primary calc-btn" to={`/calc?p=${Math.round(P)}`}>🧮 {t("calcOpen")}</Link>
               </div>
             )}

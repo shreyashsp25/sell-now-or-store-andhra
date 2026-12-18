@@ -1,5 +1,6 @@
 import asyncio, re, sys
 from playwright.async_api import async_playwright
+from unitpick import choose_unit
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
 res = []
 def ok(c, m): res.append((c, m)); print(("PASS " if c else "FAIL ") + m, flush=True)
@@ -21,7 +22,7 @@ async def main():
         ok("SHAP" in w and "not proof" in w, f"SHAP factors, not causes: {w[:160]!r}")
         # unit change must not change the forecast's % (only the unit)
         before = await card.locator(".sh-top b").first.inner_text()
-        await pg.locator(".unit-chips .chip", has_text="kg").first.click(); await pg.wait_for_timeout(500)
+        await choose_unit(pg, "kg")
         after = await card.locator(".sh-top b").first.inner_text()
         n = lambda s: float(re.sub(r"[^0-9.]", "", s.replace(",", "")))
         ok(abs(n(before) / 100 - n(after)) < 0.6, f"same forecast in kg: {before} per quintal -> {after} per kg")

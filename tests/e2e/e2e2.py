@@ -1,7 +1,8 @@
 import asyncio, random, sys
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
-OUT = "/home/claude/apbuild/e2e/"
+import os, tempfile
+OUT = os.path.join(tempfile.gettempdir(), "mandi-e2e-shots") + os.sep; os.makedirs(OUT, exist_ok=True)
 mobile = "9" + "".join(random.choice("0123456789") for _ in range(9))
 PIN = "246813"
 results = []

@@ -61,3 +61,107 @@ describe("earnings", () => {
     expect(() => earnings(30, 100, { commissionPct: 120 })).toThrow(); expect(() => earnings(0, 100)).toThrow();
   });
 });
+
+import { PACKAGES, PACK_SIZES, isPackage, normalise, packageNet, pickRule, steps, unitShiftGuess, type UnitRule } from "./units";
+describe("measurement system: the owner's examples", () => {
+  const kg = unit("kg")!, q = unit("quintal")!;
+  it("Rs 3,000/q = Rs 30/kg = Rs 1,500/50 kg = Rs 2,250/75 kg = Rs 2,400/80 kg = Rs 30,000/tonne", () => {
+    expect(convertPrice(3000, q, kg)).toBeCloseTo(30, 10);
+    expect(convertPrice(3000, q, unit("bag", 50))).toBeCloseTo(1500, 10);
+    expect(convertPrice(3000, q, unit("bag", 75))).toBeCloseTo(2250, 10);
+    expect(convertPrice(3000, q, unit("bag", 80))).toBeCloseTo(2400, 10);
+    expect(convertPrice(3000, q, unit("tonne"))).toBeCloseTo(30000, 10);
+  });
+  it("every package type needs a weight and converts with one", () => {
+    for (const p of PACKAGES) {
+      expect(unit(p)).toBeNull();
+      expect(convertPrice(3000, q, unit(p, 50))).toBeCloseTo(1500, 10);
+    }
+  });
+  it("every preset size round-trips exactly", () => {
+    for (const k of PACK_SIZES) {
+      const b = unit("gunny", k)!;
+      expect(convertPrice(convertPrice(3000, q, b)!, b, q)).toBeCloseTo(3000, 9);
+    }
+    expect(PACK_SIZES).toEqual([20, 25, 30, 40, 45, 50, 60, 65, 70, 75, 80, 90, 100]);
+  });
+  it("bunch, bundle and lot never become kg or pieces; litres never become kg", () => {
+    for (const u of ["bunch", "bundle", "lot"]) {
+      expect(convertPrice(100, unit(u), kg)).toBeNull();
+      expect(convertPrice(100, unit(u), unit("piece"))).toBeNull();
+      expect(convertPrice(100, unit(u), unit(u))).toBe(100);
+    }
+    expect(convertPrice(100, unit("bunch"), unit("bundle"))).toBeNull();
+    expect(convertPrice(80, unit("litre"), kg)).toBeNull();
+    expect(convertPrice(80, unit("litre"), unit("ml"))).toBeCloseTo(0.08, 12);
+    expect(convertPrice(12, unit("dozen"), kg)).toBeNull();
+  });
+  it("gross, tare and per-bag cut give the net weight; bad inputs are errors, not guesses", () => {
+    expect(packageNet(82, 1, 1)).toBe(80);
+    expect(packageNet(81, 1)).toBe(80);
+    expect(() => packageNet(81, 1, 80)).toThrow();
+    expect(() => packageNet(81, 81)).toThrow();
+    expect(() => packageNet(81, 1, -1)).toThrow();
+    expect(totalKg([{ count: 10, netKg: packageNet(82, 1, 1) }, { count: 4, netKg: 75 }], 12.5)).toBe(1112.5);
+  });
+  it("original and normalised price are kept side by side", () => {
+    expect(normalise(2400, unit("bag", 80))).toEqual({ original: 2400, unit: "bag", netKg: 80, perKg: 30 });
+    expect(normalise(1600, unit("hundred"))).toEqual({ original: 1600, unit: "hundred", netKg: undefined, perKg: null });
+    expect(normalise(2400, unit("bag"))).toBeNull();
+  });
+  it("the working lines add up", () => {
+    expect(steps(3000, q, unit("bag", 80))).toEqual([
+      { k: "reported", price: 3000, unit: "quintal", kg: undefined }, { k: "perKg", price: 30, unit: "kg", kg: 100 },
+      { k: "times", price: 2400, unit: "bag", kg: 80 }]);
+    expect(steps(3000, q, unit("crate"))).toEqual([]);
+  });
+  it("a unit change is not a price move: pct change is the same in every display unit", () => {
+    const before = 2800, after = 3000;
+    const base = ((after - before) / before) * 100;
+    for (const u of [kg, q, unit("tonne")!, unit("bag", 80)!, unit("sack", 45)!, unit("crate", 25)!]) {
+      const b = convertPrice(before, q, u)!, a = convertPrice(after, q, u)!;
+      expect(((a - b) / b) * 100).toBeCloseTo(base, 9);
+    }
+  });
+  it("isPackage", () => { expect(isPackage("carton")).toBe(true); expect(isPackage("kg")).toBe(false); });
+});
+
+describe("reporting-unit change detection (same rule as public.unit_shift_guess)", () => {
+  it("flags 10x / 100x / 1000x jumps and drops", () => {
+    expect(unitShiftGuess(0.1)).toBe("/10");          // Vemuru maize Rs 240 vs Rs 2,400 median (live data, Aug 2026)
+    expect(unitShiftGuess(0.0107)).toBe("/100");      // Rs per kg typed into a Rs per quintal field
+    expect(unitShiftGuess(100)).toBe("x100");
+    expect(unitShiftGuess(1000)).toBe("x1000");
+    expect(unitShiftGuess(11)).toBe("x10");
+  });
+  it("does not flag real moves; extreme non-power-of-ten moves are 'outlier' (kept, reviewed)", () => {
+    expect(unitShiftGuess(1.4)).toBeNull();
+    expect(unitShiftGuess(0.5)).toBeNull();
+    expect(unitShiftGuess(5)).toBe("outlier");
+    expect(unitShiftGuess(0.18)).toBe("outlier");
+    expect(unitShiftGuess(0)).toBeNull();
+    expect(unitShiftGuess(NaN)).toBeNull();
+  });
+});
+
+describe("trading-unit rules: most specific valid rule wins", () => {
+  const R = (o: Partial<UnitRule>): UnitRule => ({ commodity: "Tomato", unit: "crate", net_kg: 25, valid_from: "2024-01-01", verified: true, source: "src", ...o });
+  const rules = [R({ net_kg: 20 }), R({ market: "Madanapalli", net_kg: 25 }), R({ district: "Chittor", net_kg: 22 }),
+    R({ market: "Punganur", net_kg: 15, valid_to: "2025-12-31" }), R({ market: "Palamaner", net_kg: 30, verified: false }),
+    R({ net_kg: 21, valid_from: "2027-01-01" })];
+  const day = "2026-12-18";
+  it("market beats district beats state; APMC suffix ignored", () => {
+    expect(pickRule(rules, { commodity: "Tomato", unit: "crate", market: "Madanapalli APMC", district: "Chittor", day })?.net_kg).toBe(25);
+    expect(pickRule(rules, { commodity: "Tomato", unit: "crate", market: "Kalikiri", district: "Chittor", day })?.net_kg).toBe(22);
+    expect(pickRule(rules, { commodity: "Tomato", unit: "crate", market: "Kalikiri", district: "Kurnool", day })?.net_kg).toBe(20);
+  });
+  it("expired, future and unverified rules are not used", () => {
+    expect(pickRule(rules, { commodity: "Tomato", unit: "crate", market: "Punganur", day })?.net_kg).toBe(20);
+    expect(pickRule(rules, { commodity: "Tomato", unit: "crate", market: "Punganur", day: "2025-06-01" })?.net_kg).toBe(15);
+    expect(pickRule(rules, { commodity: "Tomato", unit: "crate", market: "Palamaner", day })?.net_kg).toBe(20);
+  });
+  it("no rule -> null (the app then asks the farmer)", () => {
+    expect(pickRule(rules, { commodity: "Tomato", unit: "box", day })).toBeNull();
+    expect(pickRule(rules, { commodity: "Paddy", unit: "crate", day })).toBeNull();
+  });
+});

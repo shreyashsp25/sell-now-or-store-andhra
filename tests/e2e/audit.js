@@ -3,7 +3,9 @@
   // an open bottom sheet / dialog covers the page: check only what is inside it
   const modal = document.querySelector(".sheet");
   const inScope = (el) => !modal || modal.contains(el);
-  const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
+  // content of a closed <details> is not shown (Chrome still lays it out): skip it, but keep its <summary>
+  const folded = (el) => { const d = el.closest("details:not([open])"); return !!d && !(el.closest("summary") && d.contains(el.closest("summary"))); };
+  const vis = (el) => { if (folded(el)) return false; const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none" && parseFloat(s.opacity || "1") > 0.05; };
   const name = (el) => (el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : el.tagName.toLowerCase()) + ` "${(el.innerText || el.textContent || "").trim().slice(0, 30)}"`;
   const fixed = (el) => el.closest(".appbar, .tabbar, .led");

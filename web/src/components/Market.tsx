@@ -95,7 +95,7 @@ async function loadAlerts(signedIn: boolean): Promise<Alert[]> {
 /** Latest median price per quintal for a crop (optionally a variety and district) from the last 4 days. */
 async function latestFor(a: Alert): Promise<{ now: number; pct: number | null } | null> {
   const since = new Date(Date.now() - 16 * 86400000).toISOString().slice(0, 10);
-  const { data } = await supabase.from("mandi_prices").select("modal_price,variety,arrival_date").eq("crop", a.crop).gte("arrival_date", since).limit(3000);
+  const { data } = await supabase.from("mandi_prices_clean").select("modal_price,variety,arrival_date").eq("crop", a.crop).gte("arrival_date", since).limit(3000);
   if (!data?.length) return null;
   const { catalogFor, varietyKey } = await import("../lib/varieties");
   const defs = catalogFor(a.crop);

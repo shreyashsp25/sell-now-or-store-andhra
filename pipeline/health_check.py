@@ -71,6 +71,14 @@ def main():
             if new:
                 warnings.append("New commodity names in the feed that the app does not know yet: " + ", ".join(new) +
                                 ". Add them to pipeline/produce.py (and run supabase/all_crops.sql) - see MAINTENANCE.md.")
+            # reporting-unit changes kept out of prices until an admin reviews them (supabase/units_schema.sql)
+            _, body = get(f"{url}/rest/v1/unit_anomalies?status=eq.open&select=commodity,market,arrival_date,guess&order=arrival_date.desc",
+                          headers={"apikey": k, "Authorization": f"Bearer {k}"})
+            ua = json.loads(body)
+            if ua:
+                ex = "; ".join(f"{a['commodity']} at {a['market']} {a['arrival_date']} ({a['guess']})" for a in ua[:5])
+                warnings.append(f"{len(ua)} mandi price(s) look like a reporting-unit change and are kept out of the app until "
+                                f"reviewed in Admin > Units: {ex}.")
         except Exception as e:  # noqa: BLE001
             problems.append(f"Could not read the feed health from Supabase: {e}. Is the project paused? "
                             "(Free Supabase projects pause after a week without use - MAINTENANCE.md.)")

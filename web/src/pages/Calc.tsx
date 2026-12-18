@@ -9,10 +9,10 @@ import { inr } from "../lib/format";
 import { Button, Card, Field, Input, Notice } from "../components/ui";
 import { UnitPicker, unitLabel, type UnitChoice } from "../components/UnitPicker";
 import { Listen } from "../components/Pickers";
-import { convertPrice, cropUnits, earnings, netWeight, rupees, totalKg, unit as mkUnit, type Earnings } from "../lib/units";
+import { convertPrice, cropUnits, earnings, isPackage, packageNet, rupees, totalKg, unit as mkUnit, type Earnings } from "../lib/units";
 
-interface Line { count: string; netKg: string; gross: string; tare: string; weigh: boolean }
-const blank = (kg?: number): Line => ({ count: "", netKg: kg ? String(kg) : "", gross: "", tare: "", weigh: false });
+interface Line { count: string; netKg: string; gross: string; tare: string; ded: string; weigh: boolean }
+const blank = (kg?: number): Line => ({ count: "", netKg: kg ? String(kg) : "", gross: "", tare: "", ded: "", weigh: false });
 const COSTS = ["transport", "labour", "loading", "unloading", "packaging", "storage", "other"] as const;
 const n = (s: string) => (s.trim() === "" ? 0 : Number(s));
 
@@ -30,10 +30,10 @@ export default function Calc() {
   const pQ = Number(new URLSearchParams(loc.search).get("p")) || 0;
   const [price, setPrice] = useState("");
   useEffect(() => { if (pQ > 0 && target) setPrice(String(rupees(convertPrice(pQ, mkUnit("quintal"), target)!))); }, [pQ, uc.u, uc.kg]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [lines, setLines] = useState<Line[]>([blank(uc.u === "bag" ? uc.kg : undefined)]);
+  const [lines, setLines] = useState<Line[]>([blank(isPackage(uc.u) ? uc.kg : undefined)]);
   const [loose, setLoose] = useState("");
   // the bag size is known only once the crop list has loaded: fill it into lines still left empty
-  useEffect(() => { if (uc.u === "bag" && uc.kg) setLines((ls) => ls.map((l) => (l.netKg === "" && !l.weigh ? { ...l, netKg: String(uc.kg) } : l))); }, [uc.u, uc.kg]);
+  useEffect(() => { if (isPackage(uc.u) && uc.kg) setLines((ls) => ls.map((l) => (l.netKg === "" && !l.weigh ? { ...l, netKg: String(uc.kg) } : l))); }, [uc.u, uc.kg]);
   const [costs, setCosts] = useState<Record<string, string>>({});
   const [cut, setCut] = useState("");
   const [copied, setCopied] = useState(false);
@@ -46,7 +46,7 @@ export default function Calc() {
       const used = lines.filter((l) => l.count.trim() !== "");
       if (used.some((l) => (l.weigh ? l.gross.trim() === "" || l.tare.trim() === "" : l.netKg.trim() === ""))) return { err: "calcNeedNetKg" };
       const lots = used.map((l) => ({
-        count: n(l.count), netKg: l.weigh ? netWeight(n(l.gross), n(l.tare)) : n(l.netKg) }));
+        count: n(l.count), netKg: l.weigh ? packageNet(n(l.gross), n(l.tare), n(l.ded)) : n(l.netKg) }));
       const kgTotal = totalKg(lots, n(loose));
       if (!(kgTotal > 0)) return { err: "calcNeedQty" };
       const perKg = convertPrice(pr, target, mkUnit("kg")!)!;
@@ -57,7 +57,7 @@ export default function Calc() {
   }, [price, lines, loose, costs, cut, target]);
 
   const e = calc.e;
-  const lineKg = (l: Line) => { try { return l.weigh ? netWeight(n(l.gross), n(l.tare)) : n(l.netKg); } catch { return null; } };
+  const lineKg = (l: Line) => { try { return l.weigh ? packageNet(n(l.gross), n(l.tare), n(l.ded)) : n(l.netKg); } catch { return null; } };
   const summary = e ? [
     `${cropName} · ${t("calcTitle")}`,
     `${t("calcWeight")}: ${e.saleKg.toLocaleString("en-IN")} kg = ${(e.saleKg / 100).toLocaleString("en-IN")} ${t("quintals")}`,
@@ -101,6 +101,8 @@ export default function Calc() {
                     onChange={(ev) => setLines(lines.map((x, j) => (j === i ? { ...x, gross: ev.target.value } : x)))} /></Field>
                   <Field label={t("calcTarePer")}><Input type="number" inputMode="decimal" value={l.tare}
                     onChange={(ev) => setLines(lines.map((x, j) => (j === i ? { ...x, tare: ev.target.value } : x)))} /></Field>
+                  <Field label={t("calcDedPer")} hint={t("calcDedHint")}><Input type="number" inputMode="decimal" value={l.ded}
+                    onChange={(ev) => setLines(lines.map((x, j) => (j === i ? { ...x, ded: ev.target.value } : x)))} /></Field>
                 </div>
               )}
             </div>
@@ -112,7 +114,7 @@ export default function Calc() {
             </div>
           </div>
         ))}
-        <Button variant="ghost" onClick={() => setLines([...lines, blank(uc.u === "bag" ? uc.kg : undefined)])}>➕ {t("calcAddLine")}</Button>
+        <Button variant="ghost" onClick={() => setLines([...lines, blank(isPackage(uc.u) ? uc.kg : undefined)])}>➕ {t("calcAddLine")}</Button>
         <Field label={t("calcLoose")}><Input type="number" inputMode="decimal" value={loose} onChange={(ev) => setLoose(ev.target.value)} /></Field>
         <Field label={t("calcCut")} hint={t("calcCutHint")}><Input type="number" inputMode="decimal" value={cut} onChange={(ev) => setCut(ev.target.value)} /></Field>
       </Card>

@@ -12,6 +12,7 @@ import { Button, Card, Field, Input, Notice, Select, Spinner } from "../componen
 import { CropPicker, StoragePicker } from "../components/Pickers";
 import { useLocation } from "react-router-dom";
 import { useRef } from "react";
+import { PACKAGES, UNIT_NAMES } from "../lib/units";
 
 interface Approved { crop: string; district: string; market: string; report_date: string; price_rs_q: number }
 
@@ -205,7 +206,7 @@ function UnitForm({ idx }: { idx: Index }) {
           <Field label={t("unitMarket")}><Select value={market} onChange={(e) => setMarket(e.target.value)} disabled={!district}>
             <option value="">{t("unitAnyMarket")}</option>{markets.map((m) => <option key={m} value={m}>{m}</option>)}</Select></Field>
           <Field label={t("unitWhat")}><Select value={unit} onChange={(e) => setUnit(e.target.value)}>
-            {(["bag", "crate", "box"] as const).map((u) => <option key={u} value={u}>{t(`unit_${u}` as Key)}</option>)}</Select></Field>
+            {PACKAGES.filter((u) => u !== "custom").map((u) => <option key={u} value={u}>{UNIT_NAMES[u][lang === "te" ? 1 : 0]}</option>)}</Select></Field>
           <Field label={t("unitNetKg")} hint={t("unitNetKgHint")}>
             <Input type="number" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value)} placeholder="75" /></Field>
         </div>
