@@ -202,7 +202,8 @@ language sql stable security definer set search_path = public as $$
                             max(x.last_seen) as last_seen, sum(x.n_obs)::int as n_obs
                      from public.market_commodities x where x.market_id = m.id and x.crop = p_crop having count(*) > 0) mc on p_crop is not null
   where p_district is null or m.district_lgd = p_district
-  order by (mc.status = 'currently_reporting') desc nulls last, (mc.status is not null) desc, mc.n_obs desc nulls last, m.name
+  order by case mc.status when 'currently_reporting' then 0 when 'reported_this_year' then 1 when 'historically_traded' then 2 else 3 end,
+           mc.last_seen desc nulls last, m.name
 $$;
 grant execute on function public.market_directory(text, text) to anon, authenticated;
 
@@ -346,3 +347,29 @@ select cron.unschedule('master-import') where exists (select 1 from cron.job whe
 select cron.schedule('master-import', '10 16 * * 1', $$select private.master_import_queue()$$);
 select cron.unschedule('master-import-process') where exists (select 1 from cron.job where jobname = 'master-import-process');
 select cron.schedule('master-import-process', '20 16 * * 1', $$select private.master_import_process()$$);
+
+-- unplaced markets / committees go to the review queue too (applied as migration master_sync_unplaced)
+alter table public.master_review drop constraint if exists master_review_kind_check;
+alter table public.master_review add constraint master_review_kind_check
+  check (kind in ('market_name', 'district_name', 'market_district_conflict', 'commodity_name', 'market_unplaced', 'committee_unplaced'));
+create or replace function private.master_queue_unplaced() returns integer language plpgsql security definer set search_path = public as $$
+declare n integer := 0; k integer;
+begin
+  insert into public.master_review (kind, value, detail)
+    select 'market_unplaced', m.id, jsonb_build_object('name', m.name, 'kind', m.kind, 'old_districts', m.old_districts, 'last_seen', m.last_seen)
+    from public.markets m where m.district_lgd is null
+  on conflict (kind, value) do update set last_seen = now(), detail = excluded.detail;
+  get diagnostics k = row_count; n := n + k;
+  insert into public.master_review (kind, value, detail)
+    select 'committee_unplaced', c.id, jsonb_build_object('name', c.name, 'old_district', c.old_district)
+    from public.market_committees c where c.district_lgd is null
+  on conflict (kind, value) do update set last_seen = now(), detail = excluded.detail;
+  get diagnostics k = row_count; n := n + k;
+  update public.master_review r set status = 'resolved'
+    where r.status = 'open' and ((r.kind = 'market_unplaced' and exists (select 1 from public.markets m where m.id = r.value and m.district_lgd is not null))
+      or (r.kind = 'committee_unplaced' and exists (select 1 from public.market_committees c where c.id = r.value and c.district_lgd is not null)));
+  return n;
+end $$;
+revoke all on function private.master_queue_unplaced() from public, anon, authenticated;
+select cron.unschedule('master-unplaced') where exists (select 1 from cron.job where jobname = 'master-unplaced');
+select cron.schedule('master-unplaced', '40 14 * * *', $$select private.master_queue_unplaced()$$);

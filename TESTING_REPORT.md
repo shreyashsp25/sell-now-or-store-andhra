@@ -14,7 +14,52 @@ keep older runs only as one line in "History".
 | Test fixes (not weakened) | `test_variety`, `test_varpicker` used `.vp-current` for the variety button; the district/mandi buttons now use `.pp-current`. `test_varpicker` assumed ADT 36 / PY 01 never have a live quote; with all 45 days now reaching the phone they sometimes do, so the test removes those two varieties' live rows (it is about varieties without a recent price) | — | — |
 | Bug found and fixed in this phase | React error #310 (a hook after an early return) blanked Today in the first build; default district changed farmers' existing default (weather test) → default is again the crop's best-covered area | — | FIXED |
 | Database (schema) | `master_schema`, `variety_kinds` applied | tables, RLS, functions, jobs created; `crop_varieties` 742 rows classified | PASS |
-| Database (data) | import from the published `master_full.json` | after deploy (below) | NOT TESTED at commit time |
+| Deploy | Actions run 50314265635 (commit d817551) | master-data step, retrain, tests, build, Pages: success | PASS |
+| Database import | `private.master_import_queue()` + `master_import_process()` from the published file | done: 28 districts, 688 mandals, 189 committees, 272 markets, 457 aliases, 3,785 history rows | PASS |
+| Coverage queries (Part 3.5A §12) | SQL on the live database | official AP districts (LGD) **28**; stored **28**; exposed through the API (anon) **28**; visible in the app **28** (`test_master.py`, live); committees **189** (188 placed); yards **231**; sub-yards **2**; Rythu Bazars **39**; markets placed **258 / 272**; verified coordinates **0**; commodities **146**; variety entries **742** (293 cultivar/official/local, 126 class/grade/form/brand/size, of which 2 grades; 323 unresolved); unmatched geography in review **15** (14 markets, 1 committee); live rows not matched to a market **0 of 47,519**; market × commodity pairs **4,092** (335 currently reporting, 172 this year, 3,585 historical) | PASS |
+| Directory independent of the crop | `rpc/market_directory` Guntur + Paddy vs Guntur + Mango (anon) | same 12 mandis; only order and status differ | PASS |
+| RLS | anon | reads masters; cannot read `master_review` (42501); cannot insert into `markets` (401) | PASS |
+| Live site, after deploy | `tests/run_baseline.sh https://shreyashsp25.github.io/sell-now-or-store-andhra/` | **BASELINE: ALL PASSED** — unit 82/82; e2e2 41, guest 25, storage 16, variety 18, picker 10, units 38, market 21, board 15, ask 14, unitsize 8, translit, short 13, jump 5, loggedin 18, names 8, help 4, wxlive 13, varpicker 15, catalogue 12, units_verify 132, master 46; layout 0 issues | PASS |
+| Scheduled jobs | `master-sync` 20:05 IST, `master-unplaced` 20:10 IST daily; `master-import` Mondays | run by hand once each; scheduled runs not yet observed | NOT TESTED |
+
+**District-by-district coverage (live database, 18 Dec 2026)** — committees from the department list (pre-Dec 2025);
+yards / sub-yards / Rythu Bazars are the places Agmarknet has reported; "reporting latest day" = 18 Dec 2026.
+
+| District | Committees | Yards | Sub-yards | Rythu Bazars / other | Reporting latest day | Old records only | Committees with no price source | Mandals |
+|---|---|---|---|---|---|---|---|---|
+| Alluri Sitharama Raju | 2 | 3 | 0 | 0 | 3 | 0 | 0 | 11 |
+| Anakapalli | 4 | 6 | 0 | 0 | 6 | 0 | 0 | 24 |
+| Ananthapuramu | 7 | 9 | 0 | 0 | 8 | 0 | 0 | 32 |
+| Annamayya | 8 | 10 | 1 | 0 | 8 | 0 | 0 | 25 |
+| Bapatla | 6 | 7 | 0 | 0 | 6 | 1 | 0 | 20 |
+| Chittoor | 6 | 8 | 1 | 1 | 8 | 1 | 0 | 28 |
+| Dr. B.R. Ambedkar Konaseema | 8 | 11 | 0 | 2 | 7 | 4 | 0 | 19 |
+| East Godavari | 5 | 7 | 0 | 2 | 6 | 2 | 0 | 22 |
+| Eluru | 9 | 9 | 0 | 1 | 8 | 1 | 0 | 28 |
+| Guntur | 7 | 8 | 0 | 4 | 5 | 4 | 0 | 18 |
+| Kakinada | 8 | 10 | 0 | 0 | 8 | 1 | 0 | 21 |
+| Krishna | 10 | 12 | 0 | 1 | 12 | 1 | 1 | 26 |
+| Kurnool | 5 | 7 | 0 | 2 | 7 | 2 | 0 | 27 |
+| Markapuram | 6 | 6 | 0 | 0 | 6 | 0 | 0 | 21 |
+| Nandyal | 7 | 8 | 0 | 0 | 8 | 0 | 0 | 30 |
+| NTR | 6 | 6 | 0 | 2 | 6 | 2 | 0 | 20 |
+| Palnadu | 10 | 12 | 0 | 0 | 11 | 0 | 2 | 28 |
+| Parvathipuram Manyam | 4 | 4 | 0 | 0 | 4 | 0 | 0 | 15 |
+| Polavaram | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 12 |
+| Prakasam | 6 | 7 | 0 | 1 | 7 | 1 | 0 | 28 |
+| Sri Potti Sriramulu Nellore | 7 | 8 | 0 | 1 | 7 | 1 | 0 | 36 |
+| Sri Sathya Sai | 6 | 8 | 0 | 0 | 8 | 0 | 0 | 32 |
+| Srikakulam | 12 | 14 | 0 | 0 | 11 | 2 | 0 | 30 |
+| Tirupati | 11 | 13 | 0 | 0 | 12 | 1 | 0 | 36 |
+| Visakhapatnam | 2 | 4 | 0 | 8 | 3 | 9 | 0 | 11 |
+| Vizianagaram | 7 | 8 | 0 | 3 | 8 | 3 | 0 | 28 |
+| West Godavari | 10 | 10 | 0 | 0 | 9 | 0 | 0 | 20 |
+| YSR Kadapa | 9 | 11 | 0 | 1 | 11 | 1 | 0 | 40 |
+| **Total (28)** | **188** | **231** | **2** | **25 placed + 14 unplaced** | **204** | | **3** | **688** |
+
+Against official counts: committees 188 placed of 214 stated by the department (list predates Dec 2025); yards +
+sub-yards 233 of 324 stated; e-NAM 33 stated, not flagged per market (list not reachable).
+
 
 ## Verification of the measurement system phase (18 Dec 2026, evening)
 

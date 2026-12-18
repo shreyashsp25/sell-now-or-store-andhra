@@ -256,6 +256,7 @@ const T = {
   mdRevSub: ["Mandi or district names in the price feed that the master does not know, and mandis reported under a different district. Checked daily.", "ధరల ఫీడ్‌లో మాస్టర్‌కు తెలియని మండీ లేదా జిల్లా పేర్లు, వేరే జిల్లాలో వచ్చిన మండీలు. ప్రతిరోజూ తనిఖీ."],
   mdk_market_name: ["new mandi name", "కొత్త మండి పేరు"], mdk_district_name: ["new district name", "కొత్త జిల్లా పేరు"],
   mdk_market_district_conflict: ["district differs", "జిల్లా వేరు"], mdk_commodity_name: ["new commodity name", "కొత్త సరుకు పేరు"],
+  mdk_market_unplaced: ["mandi without a district", "జిల్లా లేని మండి"], mdk_committee_unplaced: ["committee without a district", "జిల్లా లేని కమిటీ"],
   mdResolved: ["Done", "పూర్తయింది"],
   unitWeight: ["By weight", "బరువు ప్రకారం"],
   unitPackage: ["By bag, crate or box", "బస్తా, క్రేటు, పెట్టె ప్రకారం"],

@@ -1,7 +1,8 @@
 # Agricultural master data audit (Part 3.5A, 18 Dec 2026)
 
 Status words as in `CLAUDE.md`. Every number below was produced by a command or query run on 18 Dec 2026; the
-commands are listed in section 9. Database counts after the import are in `TESTING_REPORT.md`.
+commands are listed in section 9. Database counts after the import and the district-by-district coverage table are in
+`TESTING_REPORT.md` ("Run of 18 Dec 2026 (Part 3.5A)").
 
 ## 1. Previous architecture
 | Layer | What it was |
@@ -62,7 +63,8 @@ commands are listed in section 9. Database counts after the import are in `TESTI
 | Districts in the profile | 26 | 28 |
 | Mandis a farmer can choose | none | 272 places (any district) + "any mandi in my district"; per district: reporting this crop first, then traded before, then the rest |
 | Mandis placed in a current district | none (13 old districts only) | 258 of 272 (246 high confidence, 12 medium); 14 left for review |
-| Committees | not in the app | 189 (188 placed) |
+| Committees | not in the app | 189 (188 placed; database) |
+| Live price rows tied to a market in the directory | – | 47,519 of 47,519 |
 | Commodities | 146 (independent master since Part 3) | 146 – unchanged; Agmarknet's own list for AP in 2026 is 59 commodities, the archive 204 commodity names |
 | Variety labels | 742, unclassified | 742 classified: 264 cultivar, 29 local, 44 market class, 2 grade, 24 product form, 13 brand, 43 size/colour, 323 unresolved (flagged). Rice: 37 cultivars; 47 grain-class/form/brand labels folded into one section |
 | Live rows reaching the phone (Paddy, 45 days) | 1,000 of 3,138 | all 3,138 (paged) |
@@ -88,7 +90,7 @@ place are marked `unresolved` and `needs_review` (mostly local names) – not gu
 ## 7. Missing or unresolved
 * 14 markets without a current district: 11 urban Rythu Bazars named only by locality (C.Camp, Patamata, Lawyer pet …)
   and 3 archive-only names (Gopalavaram, Vayalapadu, Vepanjari, V.Kota Mkt.Yard) – in `master_review`.
-* 1 committee unplaced (Vepanjeri: not an LGD mandal).
+* 1 committee unplaced (Vepanjeri: not an LGD mandal). All 15 are in `master_review` (Admin → Districts & mandis).
 * **Committee list is from before Dec 2025** (191 entries; the department states 214). About 23 committees and the full
   list of 324 yards/sub-yards are not in any source we could read; market.ap.nic.in did not resolve from our
   environments. Polavaram district therefore has 0 committees in our list (its yard, Rampachodavaram, is listed).
