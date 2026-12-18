@@ -1,0 +1,61 @@
+"""Price in my unit + earnings calculator (paddy: 25 bags x 80 kg)."""
+import asyncio, re, sys
+from playwright.async_api import async_playwright
+URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
+res = []
+def ok(c, m): res.append((c, m)); print(("PASS " if c else "FAIL ") + m, flush=True)
+num = lambda s: float(re.sub(r"[^0-9.]", "", s.replace(",", "")) or 0)
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        ctx = await b.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2, is_mobile=True, has_touch=True)
+        pg = await ctx.new_page(); errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        await pg.add_init_script("if(!localStorage.getItem('lang')){localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'Paddy', district:'Kurnool'}))}")
+        await pg.goto(URL); await pg.wait_for_selector(".unit-chips", timeout=60000)
+        try: await pg.wait_for_selector(".price-big .live-line", timeout=15000)
+        except Exception: pass
+        await pg.wait_for_timeout(1500)
+        q = num((await pg.locator(".pb-v").inner_text()).split("per")[0])
+        ok(q > 500, f"price per quintal shown: {q}")
+        await pg.locator(".unit-chips .chip", has_text="bag").click(); await pg.wait_for_timeout(500)
+        ok(await pg.locator(".unit-kg input").input_value() == "80", "paddy bag starts at the sourced 80 kg")
+        bag = num((await pg.locator(".pb-v").inner_text()).split("per")[0])
+        ok(abs(bag - q * 0.8) <= 1, f"price per 80 kg bag = 0.8 x quintal: {bag} vs {q}")
+        ok("Calculated from" in await pg.locator(".price-big").inner_text(), "converted price is labelled as calculated")
+        await pg.locator(".unit-kg input").fill("75"); await pg.wait_for_timeout(400)
+        b75 = num((await pg.locator(".pb-v").inner_text()).split("per")[0]); ok(abs(b75 - q * 0.75) <= 1, f"75 kg bag: {b75}")
+        await pg.locator(".unit-kg input").fill(""); await pg.wait_for_timeout(400)
+        ok("no fixed weight" in await pg.locator(".equiv").inner_text(), "empty bag weight: asks for it instead of guessing")
+        await pg.locator(".unit-kg input").fill("80"); await pg.wait_for_timeout(300)
+        stamp = await pg.locator(".verdict-patti .stamp").inner_text()
+        issues = await pg.evaluate(open("audit.js").read()); ok(not issues, f"Today no overlap {issues}")
+        # earnings
+        await pg.locator(".calc-btn").click(); await pg.wait_for_selector(".calc-result", timeout=20000)
+        await pg.get_by_label("Price per 80 kg bag (₹)").fill("2400")
+        await pg.get_by_label("Number of bags / crates").fill("25"); await pg.wait_for_timeout(400)
+        r = await pg.locator(".calc-result").inner_text()
+        ok("2,000 kg" in r and "20 quintals" in r and "2 tonnes" in r, f"25 x 80 kg = 2,000 kg = 20 q = 2 t: {r[:90]!r}")
+        ok("₹30" in r and "₹60,000" in r, "Rs 30/kg and Rs 60,000 for the crop")
+        await pg.get_by_label("Transport (₹)").fill("1500"); await pg.get_by_label("Commission (%)").fill("2"); await pg.wait_for_timeout(400)
+        r = await pg.locator(".calc-result").inner_text()
+        ok("₹1,200" in r and "₹57,300" in r, f"commission 2% = 1,200; left 57,300: {r[-160:]!r}")
+        await pg.get_by_role("button", name="I know the weighed weight and the empty bag").click()
+        await pg.get_by_label("Weighed kg (with bag)").fill("81"); await pg.get_by_label("Empty bag kg").fill("1"); await pg.wait_for_timeout(400)
+        ok("= 80 kg" in await pg.locator(".calc-line").inner_text(), "81 kg gross - 1 kg tare = 80 kg net")
+        await pg.get_by_label("Empty bag kg").fill("90"); await pg.wait_for_timeout(300)
+        ok("does not add up" in await pg.locator(".calc-result").inner_text(), "empty bag heavier than full: refused, no wrong total")
+        await pg.get_by_label("Empty bag kg").fill("1"); await pg.wait_for_timeout(300)
+        issues = await pg.evaluate(open("audit.js").read()); ok(not issues, f"calculator no overlap {issues}")
+        await pg.locator("header .lang").click(); await pg.wait_for_timeout(800)
+        tt = await pg.locator(".calc-result").inner_text()
+        ok("ఖర్చులు పోగా మిగిలిన మొత్తం" in tt and "₹57,300" in tt, "Telugu keeps every number")
+        await pg.screenshot(path="calc_te.png", full_page=True)
+        issues = await pg.evaluate(open("audit.js").read()); ok(not issues, f"Telugu calculator no overlap {issues}")
+        # coconut: no conversion
+        await pg.evaluate("localStorage.setItem('selection', JSON.stringify({crop:'Coconut', district:'East Godavari'}))"); await pg.goto(URL); await pg.wait_for_timeout(4000)
+        ok(await pg.locator(".unit-chips").count() == 0, "coconut: no unit conversion offered")
+        ok(not errors, f"no page errors {errors}")
+        await b.close()
+    print("SUMMARY", sum(o for o, _ in res), "of", len(res))
+asyncio.run(main())

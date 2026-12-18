@@ -1,0 +1,257 @@
+# Development plan: Mandi Desk AP
+
+The persistent plan for turning the app into a continuously updated market-intelligence and decision-support
+platform **without** rebuilding it. Read this first, update the checklist (section 10) after every batch.
+Companion files: `DATA_SOURCE_REGISTRY.md` (every data source), `ROADMAP.md` (feature status against the original
+specification), `MODELS.md` (model tests and results), `MAINTENANCE.md` (yearly chores).
+
+Audit date: **18 Dec 2026** (app release 3.x, commit 46de484).
+
+---
+
+## 0. The one UI rule
+
+The farmer sees **a few plain answers**: today's price for my crop in my unit, sell or wait, where to sell, how much
+money I get. Everything else (collecting data, joining sources, features, training, checks) runs **in the background**.
+New intelligence enters the app only as a better number or one short sentence on an existing card, in Telugu and
+English. No new tabs, no dashboards for farmers, no technical words. Admin tools may be detailed; farmer screens may not.
+
+---
+
+## 1. Existing architecture
+
+```
+data.gov.in (Agmarknet)          Open-Meteo                  Hand-kept tables
+   │  pg_cron + pg_net            │                           MSP, storage science, quality limits
+   ▼  (Supabase, Mumbai)          │                                    │
+Supabase Postgres ── mandi_prices (47k rows, Apr 2026 →) ──┐           │
+   │  RLS, RPCs, triggers          │                        │           │
+   │                               ▼                        ▼           ▼
+   │                    GitHub Actions "Mandi Desk app" (daily 20:30 IST)
+   │                    pipeline/build_models.py: history panel 2005–Apr 2026 + live weeks
+   │                    → quantile models per crop × district (4/8/12 weeks) + short models (1/2/4 weeks)
+   │                    → exact export of the trees to JSON (checked equal to scikit-learn)
+   │                    → web/public/data/{index.json, crops/*.json}
+   │                               │
+   ▼                               ▼
+React 19 + TypeScript PWA (Vite) ── GitHub Pages; same build wrapped as Android (Capacitor), Windows/Mac (Electron),
+   reads live prices from Supabase, runs the forecast trees on the phone (works offline), caches with a service worker
+Streamlit dashboard (dashboard/) ── Streamlit Cloud, login-protected, for the project team
+```
+
+| Part | What it is | Where |
+|---|---|---|
+| Frontend | React 19, TypeScript, Vite PWA, React Router (hash), own CSS design system, i18n (`web/src/lib/i18n.tsx`, every string EN + TE) | `web/src` |
+| Native shells | Capacitor 9 (Android `.apk`/`.aab`, iOS project), Electron (Windows `.exe`, Mac `.dmg`) | `web/android`, `web/ios`, `web/desktop` |
+| Backend | Supabase: Postgres 17, Auth (phone + PIN, no SMS), RLS on every table, SQL RPCs, triggers, pg_cron, pg_net | project `ynokxkmmuxvthlmzjtql` (Mumbai); SQL in `supabase/*.sql` |
+| No separate API server | The app talks to Supabase REST/RPC with the public anon key; private work runs in SQL functions | — |
+| Pipeline | Python 3.11: pandas, scikit-learn 1.9.1 (pinned), shap | `pipeline/` |
+| Scheduling | pg_cron (5 jobs) inside Supabase; GitHub Actions cron (3 workflows) | see section 2.3 |
+| Hosting | GitHub Pages (web), GitHub Releases (Android/Windows/Mac files), Streamlit Cloud (dashboard) | — |
+| Monitoring | `health.yml` daily 09:17 IST → `pipeline/health_check.py`; failures open a GitHub issue and e-mail the owner. `feed_health()` RPC | `.github/workflows/health.yml` |
+
+### Database tables (18 Dec 2026)
+
+| Table | Rows | Purpose |
+|---|---|---|
+| mandi_prices | 47,472 | Agmarknet records since 21 Apr 2026 (price, variety, grade, mandi, district, date, fetch time) |
+| crop_varieties | 147 | Variety catalogue (EN/TE names, Agmarknet spellings), admin-edited |
+| crop_names | 108 | Agmarknet commodity → app crop |
+| quality_params / quality_specs | 103 / 10 | Per-crop quality checks; official MSP limits (paddy) |
+| profiles, saved_decisions, app_events, feedback, app_settings, guest_counts | small | Users and app use |
+| price_reports, storage_rents, unit_reports | 0 | Farmer reports (admin-approved) |
+| price_alerts, lot_quality | 0 | Farmers' alerts and lot quality (private) |
+| change_history | 20 | Audit trail of catalogue/measurement changes |
+
+---
+
+## 2. How data moves today
+
+### 2.1 Today's mandi prices
+1. pg_cron `mandi-current-1` (13:00 IST) and `mandi-current-2` (19:00 IST) call `private.queue_current()`, which sends
+   HTTP requests to data.gov.in (`pg_net`) with the key from `private.config`.
+2. `mandi-process` (every minute) reads the responses, maps commodity → crop (`crop_names`), and upserts into
+   `mandi_prices` (unique per date, mandi, commodity, variety, grade).
+3. `mandi-recent` (07:00 IST) re-queues the last 3 days from the variety-wise resource, catching late reports;
+   `mandi-backfill` (every 2 min) works through any queued days.
+4. The app reads `mandi_prices` directly (last 45 days for the chosen crop), so new prices show **as soon as they land**.
+
+### 2.2 History and retraining
+1. History: `data/weekly_panel.parquet` + `extra_weekly_panel.parquet` (2005-01 → 2026-04-20), frozen.
+2. Every day at 20:30 IST GitHub Actions runs `build_models.py`: fetches live weeks from Supabase, joins them to history,
+   retrains **every** crop × district model from scratch, re-tests on held-out years, decides each crop's tier
+   (full / caution / prices only), builds the short forecasts and SHAP explanations, and checks the exported trees
+   match scikit-learn exactly. Then the web app is built, tested (unit tests) and deployed; Android/Windows/Mac builds follow.
+3. Predictions: the phone evaluates the exported trees for the farmer's own inputs (offline-capable); short forecasts
+   are pre-computed in the build.
+
+### 2.3 Scheduled jobs
+
+| Job | When (IST) | Does |
+|---|---|---|
+| pg_cron `mandi-current-1`, `-2` | 13:00, 19:00 | Fetch today's prices |
+| pg_cron `mandi-recent` | 07:00 | Re-fetch the last 3 days |
+| pg_cron `mandi-process` | every minute | Store fetched responses |
+| pg_cron `mandi-backfill` | every 2 min | Work through queued days |
+| GitHub `app.yml` | 20:30 daily + every push | Retrain, test, deploy web, build apps, release |
+| GitHub `mac.yml` | after `app.yml`, retried every 3 h | Mac app + iOS compile (Mac runners are often busy) |
+| GitHub `health.yml` | 09:17 daily | Health check, keeps the workflows from being disabled after 60 quiet days |
+
+---
+
+## 3. Existing functionality (farmer side)
+
+- Opens straight to advice; works as a guest; phone + PIN account optional (saves records, reports).
+- **Today**: pick crop, district, variety, unit → today's price (in kg, quintal, tonne, bag/crate/box of a typed weight,
+  count units where valid), how it moved, why it moved, sell-or-store advice with storage loss, rent and weather,
+  next few weeks forecast (where tested good), best mandi after transport, price alerts, ask-a-question box (typed or spoken).
+- **Prices**: all mandis today, variety prices, daily chart (compare mandis), district board, history chart (3 months → all
+  years, custom months, last year, MSP line).
+- **Calculator**: bags/crates with gross/tare, quality cut, costs, commission, mandi fee → net money.
+- **Report**: tell a price, a storage rent, a bag size; record lot quality (with MSP limit check for paddy).
+- **Records, Profile, Admin** (approvals, suspicious prices, varieties, change history, users).
+- Telugu and English everywhere; switching keeps every selection.
+
+---
+
+## 4. Data freshness: dynamic, static, outdated
+
+| Data | Kind | Current freshness | Needed | Verdict |
+|---|---|---|---|---|
+| Mandi prices | Dynamic | Same day (latest 18 Dec 2026, 1,187 records in 3 days) | Same day | ✅ Good |
+| Weather now / 16-day forecast | Dynamic | Minutes (app) / daily (build) | Daily | ✅ Good |
+| Model retraining | Dynamic | Daily | Weekly is enough; daily is fine | ✅ Good |
+| Price history 2005–Apr 2026 | Static | Frozen 20 Apr 2026 (live weeks appended) | — | ✅ OK, but live weeks live only in Supabase: **add a weekly snapshot to the repo/storage** so history cannot be lost |
+| Weather normals 2015–2024 | Static | Built Dec 2026 | Yearly | ⚠️ Add 2025 each January |
+| MSP | Static, by hand | Kharif 2026-27, Rabi 2027-28 | Twice a year | ⚠️ Manual; health check warns |
+| Storage loss studies | Static | 2015 / 2022 studies | Rare | ⚠️ Old; farmer-told rents help |
+| Variety catalogue | Semi-static (admin) | 147 varieties; 75 % of records match a named variety, 25 % are "Other/Local" | Monthly review | ⚠️ 70 of 210 variety spellings not yet mapped |
+| Quality limits | Static, by hand | Paddy only, specs to KMS 2024-25 | Each season | ⚠️ Add 2026-27 values and other crops |
+| **Market arrivals** | Missing | — | Daily | ❌ Feed has no arrivals |
+| Government policy, trade, news, disasters, world prices, fx, fuel, production | Missing | — | Daily–monthly | ❌ See registry, sections 2 and 6 |
+
+---
+
+## 5. Coverage gaps
+
+**Commodities.** 49 crops are mapped from 59 Agmarknet commodities seen in Andhra (Fish, Prawn, Ghee, Wood and dals are
+intentionally left out: not farm crops or processed). In the app: 45 crops — 21 with full advice, 10 "less sure",
+14 prices only (too few recent district prices). Gaps: Telangana (not collected), flowers and most fruits beyond those
+reported in Andhra, sugarcane (sold to mills at FRP, not in mandis).
+
+**Varieties.** 147 catalogue varieties across 26 crops. 210 distinct variety spellings in the feed: 140 mapped,
+the rest are mostly "Other"/"Local"/crop-name spellings (counted as "variety not named") plus some real varieties to add.
+Per-variety history starts Apr 2026 only, so variety-level forecasts are not yet possible honestly.
+
+**Units.** Feeds report ₹/quintal only. Bag/crate/box sizes come only from farmers (none reported yet).
+
+---
+
+## 6. Proposed data sources (priority order)
+
+Details, licences and status in `DATA_SOURCE_REGISTRY.md`.
+
+1. **Arrivals** (Agmarknet 2.0): request API / data.gov.in resource. Biggest missing price driver.
+2. **Official disaster and weather alerts** (NDMA SACHET CAP RSS): cyclones, floods, heavy rain for Andhra districts.
+3. **Price-history snapshot**: weekly export of `mandi_prices` (protects history; not a new source).
+4. **World prices + ₹/US$** (World Bank Pink Sheet monthly + ECB/RBI rate): edible oils, cotton, sugar, rice.
+5. **Policy events** (DGFT notifications, PIB releases): admin-tagged events table (crop, date, type, link).
+6. **Production estimates** (UPAg releases): by hand per release.
+7. **Diesel price** (PPAC): by hand when it changes.
+8. **Telangana prices**: same feeds, if the app expands.
+
+Not planned: commercial/political news (copyright, unreliable as price signal), NCDEX (paid), APEDA (too coarse),
+IMD API (needs whitelisted fixed IP).
+
+---
+
+## 7. ML architecture
+
+**Today**
+- Weekly district price panel; target = log price change at 4/8/12 weeks (main) and 1/2/4 weeks (short).
+- HistGradientBoosting quantile models (10/50/90 %); features: price vs 1-year median, week of year, district
+  (main); + recent moves, volatility, rest-of-Andhra (short).
+- Walk-forward split by a per-crop cut week; scored against "no change" and the seasonal guess; crops that do not beat
+  them are marked "less sure" or hidden. Compared with XGBoost, LightGBM, CatBoost, Random Forest, SARIMAX (MODELS.md):
+  current model kept.
+- Exact export to JSON trees → inference on the phone.
+
+**Planned (background only; enters the app only if it wins on unseen weeks)**
+1. **Feature store table** in Supabase (`features_weekly`: crop, district, week, feature, value, source, as_of) so every
+   external signal is stored with the date it was *known* (no look-ahead).
+2. Add features one at a time, each tested on unseen weeks: arrivals (when available), rain anomaly vs normal,
+   official alerts count, world price change (for oil/cotton/sugar/rice), policy-event flags, production estimate change.
+3. **Model registry**: each daily run writes a row (`model_runs`: date, crop, horizon, features, test scores, chosen) so
+   drift and regressions are visible to admins; automatic rollback to the previous day's model if a score drops sharply.
+4. Variety-level models once a variety has ≥ 2 years of weekly prices.
+5. Keep the farmer output unchanged in shape: a price range, a chance it rises, a short reason.
+
+---
+
+## 8. Implementation roadmap
+
+| Phase | Work | Farmer sees | Depends on |
+|---|---|---|---|
+| **A. Foundations** (next) | Weekly history snapshot; `model_runs` registry with daily scores; extend health check (each live source's age); tests for the pipeline in CI | Nothing new | — |
+| **B. Alerts and weather risk** | NDMA CAP ingest (pg_cron + pg_net, filtered to Andhra) → `official_alerts` table → one line on Today when an alert covers the district; rain-anomaly feature tested in models | "Cyclone warning for your district till Friday" (TE/EN) | — |
+| **C. Policy and events** | `market_events` table (admin-entered DGFT/PIB/MSP events with link); PIB RSS titles queued for admin tagging | One line under "why did the price change" when an event matches the crop | Admin time |
+| **D. World prices** | Monthly Pink Sheet + daily fx → `world_prices`; tested as features for edible oils, cotton, sugar, rice | Better forecasts only if tests pass | — |
+| **E. Arrivals** | Ingest arrivals when access is granted; add arrivals features and "more/less crop coming" line | "Less crop arriving this week" | Agmarknet access |
+| **F. Varieties** | Map remaining spellings; monthly admin review list of unmapped names; variety models when history allows | More named varieties | Time / data |
+| **G. Production & costs** | UPAg estimates, diesel price, by hand into small tables; tested as features | — | Releases |
+| **H. Telangana** (optional) | Same feeds with state filter, Telangana districts, Telugu names | Telangana farmers can use it | Decision |
+
+Each phase: baseline tests first → build → all tests again → publish → update this file and the registry.
+
+---
+
+## 9. Testing requirements
+
+**Baseline (18 Dec 2026, live site, before any change in this plan):**
+
+| Suite | Result |
+|---|---|
+| Unit tests (Vitest: units, conversions, forecasts = Python, storage, varieties, market, ask, transliteration) | 44 / 44 |
+| Type check (tsc) | Pass |
+| Pipeline export check (phone trees = scikit-learn) | Exact (0 difference), runs in every build |
+| Browser tests (`tests/e2e`, 17 files, English + Telugu, 360 px phone) | 248 / 248 checks |
+| Layout audit (all screens, both languages, phone + desktop widths) | 0 issues |
+
+Run everything with `tests/run_baseline.sh` (live site) or `tests/run_baseline.sh http://localhost:4173/` (local build).
+
+**For every new source or feature**
+- Unit tests for parsing and unit handling (including "missing data shows as not available").
+- A freshness check in `health_check.py`.
+- For model features: a walk-forward test on unseen weeks, recorded in `model_runs` and MODELS.md; adopted only if
+  it beats the current model.
+- Browser test of the one farmer-facing line in English and Telugu, with the overlap audit.
+- No test writes to the production database (use mocked sessions/routes).
+
+---
+
+## 10. Progress checklist
+
+**Done (before this plan)**
+- [x] Live Agmarknet prices twice daily, late-report catch-up, health check
+- [x] Daily retraining, tiering, exact phone export, short forecasts with SHAP
+- [x] Varieties, grades, units, calculator, best mandi, alerts, quality checks, admin tools, Telugu/English
+- [x] Model comparison (MODELS.md), data source review
+
+**This phase (audit)**
+- [x] Audit of frontend, backend, database, jobs, pipeline, data freshness, coverage
+- [x] `DEVELOPMENT_PLAN.md` (this file) and `DATA_SOURCE_REGISTRY.md`
+- [x] Browser tests moved into the repo (`tests/e2e`) with `tests/run_baseline.sh`
+- [x] Baseline recorded (section 9)
+
+**Next**
+- [ ] A1 Weekly history snapshot of `mandi_prices`
+- [ ] A2 `model_runs` registry + rollback rule
+- [ ] A3 Health check: age of every live source
+- [ ] A4 Run browser tests in CI after deploy
+- [ ] B1 NDMA CAP alerts ingest + one line on Today
+- [ ] B2 Rain-anomaly feature test
+- [ ] C1 `market_events` table + admin screen
+- [ ] D1 World prices + fx, feature tests
+- [ ] E1 Request Agmarknet 2.0 arrivals access
+- [ ] F1 Map remaining variety spellings
+- [ ] Paddy quality limits for KMS 2026-27; limits for other MSP crops

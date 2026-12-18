@@ -188,6 +188,14 @@ Today shows the weather **right now** in the district (asked live from Open-Mete
 - **Ask a question**: typed or spoken, Telugu or English (also Telugu in English letters); answers from the app's data only.
 - **Admin, Suspicious prices**: reports over 2.5× or under 0.4× the 30-day median of the same crop and variety (`supabase/price_alerts.sql`).
 
+
+## Project documents
+
+- `DEVELOPMENT_PLAN.md`: architecture, data freshness, gaps, roadmap and progress checklist (start here)
+- `DATA_SOURCE_REGISTRY.md`: every data source with coverage, licence, credentials, reliability and status
+- `ROADMAP.md`: feature status against the specification · `MODELS.md`: model tests · `MAINTENANCE.md`: yearly chores
+- `tests/run_baseline.sh`: unit, type and browser tests (run before and after every change)
+
 ## Folder structure
 
 ```
