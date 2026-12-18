@@ -41,6 +41,8 @@ format changes; Low = frequent problems; Unknown = not used yet).
 
 | 9j | **ChilliYard** (chilliyard.in) | Daily Guntur chilli trade ranges by seed variety | Guntur | Daily | Once a day, one page | "All rights reserved" | None | Medium | **In use internally** (admin-only; not shown to farmers until permitted) |
 
+| 9k | **Agmarknet all-India history** (data.gov.in 35985678, filters Commodity + State or Arrival_Date) | Per-state daily medians (`public.interstate_daily`) | All India | Backfill, then daily retraining | Paged 5,000 rows | OGDL | API key (server only) | High | **In use** for training and broader outlooks |
+
 Part 3.5C added 11 private / redistributor / news entries (gamanimpex, gunturmirchi, commodityonline, napanta,
 kisandeals, bhumiai, indiamart, news_media, bijak, agribazaar, agriwatch): see PRIVATE_AGRICULTURAL_SOURCE_DIRECTORY.md.
 Rule 10: a site that republishes Agmarknet is not a second source.

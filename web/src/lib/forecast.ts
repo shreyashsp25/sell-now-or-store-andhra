@@ -12,7 +12,15 @@ export interface BacktestRow {
   "mean gain Rs/q": number; "mean gain % of price": number; "chance of doing worse than selling %": number;
   "worst 5% (Rs/q)": number; "stored in % of events": number; "share of perfect-foresight gain %": number;
 }
+/** Shared (pooled) model outlook, made daily by pipeline/pooled.py. Ratios to the geography's own last price. */
+export interface OutlookGeo { geo: string; level: 0 | 1 | 2 | 3; date: string; price: number;
+  fc: Record<string, { lo: number; mid: number; hi: number; ok: boolean }> }
+export interface OutlookScore { level: number; h: number; n: number; weeks: number; mae: number; mae_nochange: number; wape: number;
+  wape_nochange: number; bias: number; direction: number | null; coverage80: number; eligible: boolean }
+export interface Outlook { version: string; made: string; rule: string; geos: OutlookGeo[]; scores: OutlookScore[] }
+
 export interface CropDoc {
+  outlook?: Outlook;
   crop: string; te: string; group: string; perishable: boolean; storage_type: string | null;
   harvest_months: number[]; cut: string; codes: string[]; growth: number;
   adj: Record<string, number>;

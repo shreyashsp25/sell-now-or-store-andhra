@@ -493,6 +493,33 @@ def catalogue_doc(crop, lw, now):
     }
 
 
+_POOLED = None
+
+
+def pooled_outlook(out, crop):
+    """The shared (pooled) model's outlook for a crop, from pipeline/pooled.py: every geography with a recent price
+    (Andhra district, Andhra, other states, all-India) and, per horizon, whether it passed the accuracy test on
+    that crop and level ('ok'). None when pooled.py did not run."""
+    global _POOLED
+    if _POOLED is None:
+        d = Path(out) / "pooled"
+        try:
+            pred = json.loads((d / "predictions.json").read_text())
+            sc = pd.read_csv(d / "scores.csv")
+            reg = json.loads((d / "registry.json").read_text())
+            _POOLED = (pred, sc, reg)
+        except (OSError, ValueError):
+            _POOLED = (None, None, None)
+    pred, sc, reg = _POOLED
+    if pred is None or crop not in pred["forecasts"]:
+        return None
+    geos = [{"geo": g, **v} for g, v in pred["forecasts"][crop].items()]
+    scores = sc[(sc["crop"] == crop) & (sc["geo"].fillna("") == "")][["level", "h", "n", "weeks", "mae", "mae_nochange", "wape", "wape_nochange", "bias", "direction",
+                                     "coverage80", "eligible"]].round(4)
+    return {"version": pred["version"], "made": pred["made"], "rule": reg["rule"], "geos": geos,
+            "scores": json.loads(scores.to_json(orient="records"))}
+
+
 def storage_doc(kind, crop):
     if kind is None:
         return None
@@ -582,11 +609,16 @@ def main():
     demoted = []
 
     def add(doc):
+        ol = pooled_outlook(out, doc["crop"])
+        if ol:
+            doc["outlook"] = ol
         (out / "crops" / f"{slug(doc['crop'])}.json").write_text(json.dumps(doc, separators=(",", ":"), allow_nan=False))
         index["crops"].append({"name": doc["crop"], "slug": slug(doc["crop"]), "te": doc["te"], "group": doc["group"],
                                "perishable": doc["perishable"], "storage_type": doc["storage_type"], "tier": doc["tier"],
                                "icon": doc["icon"], "districts": doc["active"], "data_through": doc["data_through"],
-                               "live_weeks": doc["live_weeks"], **({"no_recent": True} if doc.get("no_recent") else {})})
+                               "live_weeks": doc["live_weeks"], **({"no_recent": True} if doc.get("no_recent") else {}),
+                               # horizons (days) with a tested outlook somewhere (any geography level)
+                               "outlook_h": sorted({int(k) for g in (ol or {}).get("geos", []) for k, v in g["fc"].items() if v["ok"]})})
         return (out / "crops" / f"{slug(doc['crop'])}.json").stat().st_size
 
     for crop in model_crops:

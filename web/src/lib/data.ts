@@ -6,7 +6,8 @@ import { CROP_ICON } from "./crops";
 /** full: tested forecast and advice; caution: advice, but fewer recent prices; prices: live mandi prices only. */
 export type Tier = "full" | "caution" | "prices";
 export interface CropMeta { name: string; slug: string; te: string; group: string; perishable: boolean; tier: Tier; icon: string;
-  storage_type: string | null; districts: string[]; data_through: string; live_weeks: number }
+  storage_type: string | null; districts: string[]; data_through: string; live_weeks: number;
+  outlook_h?: number[] }                // horizons (days) with a tested shared-model outlook somewhere
 export interface Index { generated_at: string; horizons: number[]; storage_sets: Record<string, Record<string, [number, number, number]>>;
   district_te: Record<string, string>; msp?: Record<string, { from: string; to: string; season: string; msp: number; note: string }[]>; new_to_old: Record<string, string>; market_district: Record<string, string>; markets_by_district: Record<string, string[]>; crops: CropMeta[];
   weather?: Weather; local_rents?: Record<string, Record<string, Record<string, { rent: number; n: number }>>> }

@@ -138,6 +138,25 @@ check is kept (the "Calculated from" line is now checked in "How is this worked 
 is still checked. `layout.py` and `e2e2.py` read/wrote files outside the repository; now they use the repository's
 `audit.js` and a temporary screenshot folder.
 
+## Run of 19 Dec 2026 (Prompt 1, forecasting for every crop; local build against the live database)
+
+**Training (real, this machine, 2 CPUs):** `pipeline/pooled.py --quick`: 983,681 origins, 673 series, 7 horizons x 3
+quantiles in 430 s; beats "no change" at every horizon on 2023+ test rows (MODELS.md table). `pooled_compare.py`:
+LightGBM 0.0934 / XGBoost 0.0937 / CatBoost 0.0941 at 7 days; cold-start and held-out districts in `data/pooled_comparison.csv`.
+`build_models.py`: 146 crops, export exact (largest difference 0.00e+00). `coverage_report.py`: 146 assessed, 42 with a
+tested numerical forecast (30 own model + 12 shared-model outlooks after the thin-series rule), 146 with decision tools.
+
+**Commands:** vitest **111/111** (+4 `OutlookCard.test.ts`); tsc 0; build OK. Baseline: all suites pass, new
+`test_outlook.py` **22/22** (Wheat, Eluru / Bhimadole, EN + TE, 360 px + 1280 px), `test_quantity.py` 30/30,
+`test_units.py` 38/38, `layout.py` 0 issues (after fixing Telugu line height in the outlook rows, found by the big-text run).
+- `test_wxlive.py` 11/13 and `test_units_verify.py` 119/132: **BLOCKED (external)**. Open-Meteo answered 429 "Daily API
+  request limit exceeded" to this test machine after the day's many runs (checked with curl). The app showed its
+  "Live weather is not available right now" fallback as designed; the failing checks are the live temperature and
+  "no console errors" (the 429 itself). Not caused by this change; re-run tomorrow / on the live site.
+- Wheat finding during testing: the first outlook for Eluru came from Telangana (one market, 13 days in 60) and showed
+  +28% next day. Fixed at the source: each shown geography must pass on its own test rows, and a state with < 2 markets
+  or < 8 days in 60 is not used. Eluru now gets Karnataka (6 markets, daily), labelled "not a local forecast".
+
 ## Run of 19 Dec 2026 (Part 3.5C.1, quantity units; local build against the live database)
 
 **Commands:**

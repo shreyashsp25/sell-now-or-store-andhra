@@ -30,6 +30,7 @@ import { AlertCard, AlertHits, BestMandiCard, MoveCard } from "../components/Mar
 import { QtyPicker } from "../components/QtyPicker";
 import { entryFor, entryLabel, qtyQuintals, type QtyEntry } from "../lib/quantity";
 import { ShortCard } from "../components/ShortCard";
+import { OutlookCard } from "../components/OutlookCard";
 
 const DAY = 86400000;
 const NO_COSTS = "No costs (price effect only)";
@@ -189,6 +190,9 @@ export default function Today() {
       {hereRows.length > 0 && <MoveCard rows={hereRows} all={liveV} place={distName(district)} seasonalPct={seasonalPct} mspRsQ={mspOn(idx, crop.name, date)?.msp ?? null}
         rainAlert={rainAlert} uc={uc} unitOk={unitOk} />}
       <ShortCard short={doc.short} district={district} place={distName(district)} uc={uc} unitOk={unitOk} varietyChosen={!!(vSel && vSel.price != null)} />
+      {/* shared-model outlook: every crop; crops with their own advice get only the horizons their model lacks */}
+      <OutlookCard outlook={doc.outlook} district={district} distName={distName} cropName={cropName} P={valid ? P : null} qtyQ={qtyQ}
+        st={crop.perishable || noCosts ? null : st} moneyWeeks={moneyWeeks} only={pricesOnly ? undefined : [1, 3]} fmt={fmtLine} />
       <BestMandiCard rows={liveV} home={district} distName={distName} qtyQ={qtyQ} qtyLabel={qtyLabel} uc={uc} unitOk={unitOk} />
       <AlertCard crop={crop.name} cropName={cropName} variety={vSel && vSel.price != null ? vKey : null} varietyName={vName} uc={uc} unitOk={unitOk} nowQ={nowQ} />
     </>
@@ -251,12 +255,12 @@ export default function Today() {
         {doc && vps.length > 0 && <VarietyPicker crop={crop.name} vps={vps} selected={vKey || null} onSelect={chooseVariety} status={vStatus} distName={distName} fmt={fmtLine} />}
         {doc && unitOk && <UnitPicker crop={crop.name} value={uc} onChange={setUnit} district={district ?? undefined} market={liveHere?.market} priceQ={valid ? P : undefined}
           priceNote={vSel && vSel.price == null && !edited ? t("allVarietiesShort", { crop: cropName }) : undefined} />}
-        {!pricesOnly && <>
+        {<>
           <div className="lbl lbl-light">{t("howMuch")}</div>
           <QtyPicker crop={crop.name} value={qEntry} onChange={setQty} perQuintal={valid ? P : null} packKg={packKg} onPackKg={setPackKg}
             hintKg={(u) => (u === "bag" ? cropUnits(crop.name).bagHint?.kg : undefined)} />
         </>}
-        {!crop.perishable && !pricesOnly && <>
+        {!crop.perishable && <>
           <div className="lbl lbl-light">{t("whereStore")}</div>
           <StoragePicker options={options} value={storageName} onChange={(s) => setSel({ storage: s })} />
           <div className="lbl lbl-light">{t("moneyWhen")}</div>

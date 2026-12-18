@@ -598,3 +598,17 @@ html[lang=te] .qty-total, html[lang=te] .qty-adv { line-height: 1.8; }
   .qty-pick { grid-template-columns: 1fr; }
   .qty-pick > .qty-unit select { max-width: none; width: 100%; min-height: 48px; }
 }
+
+/* ---------- price outlook card (Prompt 1) ---------- */
+.outlook .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; }
+.outlook .item > div { min-width: 0; line-height: 1.5; }
+.outlook .item .right { text-align: right; max-width: 45vw; overflow-wrap: anywhere; }
+.outlook .ol-break > .small { margin: 10px 0 4px; line-height: 1.6; }
+.outlook .whatif { width: 100%; border-collapse: collapse; line-height: 1.6; }
+.outlook .whatif td { padding: 4px 0; }
+.outlook .whatif td:last-child { text-align: right; font-weight: 700; }
+html[lang=te] .outlook .item > div, html[lang=te] .outlook .ol-break > .small, html[lang=te] .outlook .whatif { line-height: 1.85; }
+html[lang=te] .outlook .item .tiny { display: block; margin-top: 2px; }
+.outlook .item { padding: 8px 0; }
+.outlook .item b, .outlook .item .tiny { display: block; line-height: 1.75; }
+html[lang=te] .outlook .item b, html[lang=te] .outlook .item .tiny { line-height: 1.9; }

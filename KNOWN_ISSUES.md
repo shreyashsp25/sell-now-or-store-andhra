@@ -42,8 +42,12 @@ Open items only; move fixed ones to the bottom with the date. Updated **19 Dec 2
 | 35 | Commodity Online answers automated requests with a bot check (403) | Not connected (its mandi rows repeat Agmarknet anyway) | Won't fix | — |
 | 36 | Private observations have no Admin screen yet | Admins read them with SQL only | Open | Add a read-only list to Admin → Price sources |
 | 37 | Full Supabase backups not visible from the tools used | Snapshot tables and rollback SQL are not full backups | Open | Owner checks Dashboard → Database → Backups |
+| 38 | Interstate history download is slow (data.gov.in answers in 30-180 s; some time out) | Other-state outlooks for most crops arrive over the coming days | Open | Job `interstate-backfill` retries up to 5 times |
+| 40 | Open-Meteo daily limit reached from the test machine (19 Dec) | Live-weather browser checks fail locally; app shows its fallback | Open (external) | Re-run tomorrow |
+| 39 | Shared-model outlook is weaker than "no change" for crops whose prices barely move (Ragi, Sesame, Green Gram at 30 days) | Those horizons are hidden | Open | More data or other features |
 
 ## Fixed
+- 19 Dec 2026 (Prompt 1): `private.mark_day_failed` named its parameter like a column ("status"), so the first failed backfill day stopped `process_responses()` for every job from 18 Dec 19:05 to 21:53 UTC (no prices were lost; queued answers were processed after the fix).
 - 19 Dec 2026 (3.5C.1): quantity was always quintals → own unit (kg, quintal, tonne, bags of any weight, crates, counts), all totals from one weight.
 - 19 Dec 2026 (3.5C.1): weather followed the crop's history area (Wheat in Eluru showed Visakhapatnam) → the farmer's district.
 - 19 Dec 2026 (3.5C.1): "Today's price" over older quotes → heading from the quote's date and place.

@@ -59,3 +59,49 @@ daily model fairly on unseen data. The 1-week forecast is the shortest one that 
 **SHAP** (TreeExplainer on the 50% model) splits each forecast into: price level vs usual, recent moves, jumpiness, rest
 of Andhra, time of year, district. The build checks that the parts add up exactly to the model's number (or drops them).
 The app shows them as "how the model got its number", never as proven causes.
+
+
+## Shared (pooled) model for every crop: `pipeline/pooled.py` (Prompt 1, 19 Dec 2026)
+
+One LightGBM model per horizon and quantile (10/50/90%) learns from **all** price series together: 13 older Andhra
+districts and Andhra as a whole (Agmarknet archive 2001 to Apr 2026, 1.90 million daily rows, plus live rows), other
+states and all-India (`public.interstate_daily`, Agmarknet via data.gov.in: state pages and sampled Wednesdays).
+Horizons: next trading day, 3, 7, 14, 30, 60, 90 days. Train: target date before 1 Jul 2021; 80% ranges calibrated
+(conformal, per geography level) on Jul 2021 to Dec 2022; scored on origins from 1 Jan 2023 (never seen in training).
+Features use only data up to the forecast day (lags 1 to 365 days, 90/365-day medians, 30-day volatility, season,
+Andhra and all-India moves of the same crop, crop / geography / group). No arrivals: the archive has none.
+
+Run of 19 Dec 2026 (983,681 origins, 673 series; test rows from 2023):
+
+| Horizon | Test rows | MAE (log change) | No change | Seasonal guess | 80% range held |
+|---|---|---|---|---|---|
+| 1 day | 67,890 | 0.0618 | 0.0655 | 0.0666 | 81% |
+| 3 days | 66,964 | 0.0782 | 0.0845 | 0.0863 | 81% |
+| 7 days | 67,048 | 0.0924 | 0.1009 | 0.1028 | 81% |
+| 14 days | 65,361 | 0.1077 | 0.1188 | 0.1199 | 81% |
+| 30 days | 62,262 | 0.1315 | 0.1514 | 0.1477 | 81% |
+| 60 days | 57,793 | 0.1559 | 0.1897 | 0.1787 | 82% |
+| 90 days | 54,342 | 0.1745 | 0.2142 | 0.2006 | 79% |
+
+**Learner choice** (`pipeline/pooled_compare.py`, same rows, median only, `data/pooled_comparison.csv`): 7 days LightGBM
+0.0934, XGBoost 0.0937, CatBoost 0.0941 (and 10x slower); 30 days 0.1350 / 0.1357 / 0.1360. LightGBM kept.
+HistGradientBoosting could not be compared on this frame (scikit-learn 1.9.1 stops while binning).
+**Cold start** (crop removed from training): beats no change at 30 days for Soyabean, Banana, Tamarind, Maize, Turmeric,
+Mango; not for Ragi, Green Gram, Sesame (their prices barely move; "no change" is hard to beat).
+**Held-out districts** (Kurnool, West Godavari removed): 30 days 0.1307 vs no change 0.1532.
+
+**Shown in the app only** where, for that crop and geography level, the model beat "no change" by 3% on at least 30
+test origins over 8+ weeks and its 80% range held 65-95% of prices (same rule as the short forecasts). Re-checked every
+daily build. The app names the geography: your district area, Andhra, another state, or all-India, never "local" for a
+broader outlook. Crops whose own 4/8/12-week model already gives advice see only the 1- and 3-day outlooks.
+
+**Wheat**: Andhra has no wheat prices after Sep 2017 (3,139 days). With other states (8,628 state-days: Karnataka,
+Chhattisgarh, Telangana, Odisha, Kerala daily; 11 more states on sampled days) the model beat "no change" at every
+horizon: e.g. 7 days MAE 0.0799 vs 0.1028 (state level, 2,709 test rows), 30 days 0.0900 vs 0.1125; all-India 30 days
+0.0654 vs 0.0784; 80% ranges held 78-84% (60-90 days all-India 66-70%). Eluru farmers therefore get a Wheat outlook from
+the nearest state with a tested outlook (Telangana), labelled as such, plus break-even and what-if sums.
+
+**Operations**: model, registry (`data/pooled/registry.json`, version, metrics, promotion note), per-crop scores and the
+day's predictions are published with the app. The daily build downloads yesterday's model and keeps it if the new one is
+more than 2% worse on the same test rows (rollback). The database copies every day's predictions into
+`private.forecast_log` (cron `forecast-log`) so forecasts can be checked against later prices.

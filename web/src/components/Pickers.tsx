@@ -33,7 +33,7 @@ export function CropPicker({ crops, value, onChange, favourites = [] }: { crops:
     <button type="button" key={c.slug} role="option" aria-selected={c.name === value} className={`tile ${c.name === value ? "on" : ""}`}
             onClick={() => { onChange(c.name); setOpen(false); }}>
       <span className="crop-ic" aria-hidden>{cropIcon(c.name)}</span><span>{name(c)}</span>
-      {c.tier === "prices" && <small className="tile-tag">{t("pricesOnlyTag")}</small>}
+      {c.tier === "prices" && <small className="tile-tag">{t(c.outlook_h?.length ? "outlookTag" : "noForecastTag")}</small>}
     </button>);
   return (
     <div className="picker">

@@ -362,6 +362,14 @@ Checklist for this phase:
 - [ ] verified coordinates;
 - [ ] receipt upload / OCR;
 - [ ] a second independent price provider (blocked: credentials / agreements).
+## 17. Forecasting for every crop (added 19 Dec 2026, Prompt 1)
+- Hierarchy shown to a farmer: own crop model (4/8/12 weeks, existing) → shared model at the farmer's older district →
+  Andhra → neighbouring state (Telangana, Karnataka, Tamil Nadu, Odisha, Chhattisgarh, Maharashtra) → all-India →
+  any other tested state → no number (break-even and what-if only). Each shown geography must pass on its own test rows;
+  a state with one market or < 8 price days in 60 is not used.
+- Not built (needs more rows): exact mandi + variety level; arrivals feature (not in the data).
+- Daily: retrain, compare with yesterday's model (keep the better), re-test eligibility, publish, log predictions.
+
 ## 16. Quantity and units (added 19 Dec 2026, Part 3.5C.1)
 - Two separate choices: price display unit (`selection.units`) and quantity unit (`selection.qtyBy`, `selection.packKg`).
 - All quantity maths goes through `web/src/lib/quantity.ts`; screens never multiply by a quantity unit themselves.

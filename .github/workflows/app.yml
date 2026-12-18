@@ -40,11 +40,23 @@ jobs:
         run: mkdir -p web/public/data && python pipeline/master_data.py
       - name: Archive summary for the database (all 12,045 rows; the database imports it weekly)
         run: python pipeline/history_export.py
+      - name: Shared forecasting model for every crop (pipeline/pooled.py; keeps yesterday's model if the new one is worse)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          pip install lightgbm==4.7.0
+          mkdir -p web/public/data/pooled
+          curl -sfL -o /tmp/champion.json.gz "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/pooled/pooled_model.json.gz" || rm -f /tmp/champion.json.gz
+          if [ -s /tmp/champion.json.gz ]; then CH="--champion /tmp/champion.json.gz"; else CH=""; fi
+          python pipeline/pooled.py --quick --out web/public/data/pooled $CH
       - name: Train and export (checks the export matches scikit-learn exactly)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-        run: python pipeline/build_models.py --out web/public/data --fixtures web/src/lib/__fixtures__/forecasts.json
+        run: |
+          python pipeline/build_models.py --out web/public/data --fixtures web/src/lib/__fixtures__/forecasts.json
+          python pipeline/coverage_report.py web/public/data web/public/data/pooled/ALL_CROP_FORECAST_COVERAGE.csv
       - uses: actions/upload-artifact@v4
         with:
           name: model-data

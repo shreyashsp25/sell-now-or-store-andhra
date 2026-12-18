@@ -91,7 +91,21 @@ Status words as in `CLAUDE.md` §4. Updated **18 Dec 2026**. Evidence: `TESTING_
 **Other price providers (e-NAM, AP Marketing Dept, UPAg, CEDA, Agmarknet 2.0 reports)**
 - **Status:** BLOCKED.
 - **Evidence:** DATA_PROVIDER_BENCHMARK.md §3.
-## Part 3.5C.1: quantity unit and money totals (19 Dec 2026)
+## Prompt 1: forecasting for every crop (19 Dec 2026)
+
+**Shared (pooled) model**
+- **Status:** PASS.
+- **Evidence:** `pipeline/pooled.py` (LightGBM, q10/50/90, 7 horizons 1 to 90 days, conformal 80% ranges), trained here on 983,681 origins; beats "no change" at every horizon on 2023+ test rows (MODELS.md). Daily in CI with promotion/rollback; predictions logged to `private.forecast_log`.
+
+**All-India history**
+- **Status:** PARTIAL (running).
+- **Evidence:** `public.interstate_daily` (Wheat complete for 5 southern/eastern states daily + sampled all-India days); 460+ more state pages queued for the other crops.
+
+**Every crop gets decision tools**
+- **Status:** PASS.
+- **Evidence:** quantity, storage, money timing, outlook (tested horizons only, geography named) and break-even / what-if on all 146 crops; `test_outlook.py`. ALL_CROP_FORECAST_COVERAGE.csv.
+
+
 
 **Quantity in the farmer's own unit**
 - **Status:** PASS.
