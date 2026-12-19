@@ -10,7 +10,9 @@ describe("varieties", () => {
   it("merges the mandis' spellings of one variety", () => {
     expect(varietyKey("Paddy", "1001", defs)).toBe("mtu1001");
     expect(varietyKey("Paddy", "MTU-1001", defs)).toBe("mtu1001");
-    expect(varietyKey("Paddy", "B P T", defs)).toBe("bpt5204");
+    expect(varietyKey("Paddy", "B P T", defs)).toBe("bpt");          // a trade label: not assumed to be BPT 5204
+    expect(varietyKey("Paddy", "BPT 5204", defs)).toBe("bpt5204");
+    expect(varietyKey("Paddy", "Samba Masuri", defs)).toBe("bpt5204");
     expect(varietyKey("Paddy", "Sona Masuri (OLD)", defs)).toBe("sona-masuri");
     expect(varietyKey("Paddy", "Paddy", defs)).toBe(UNNAMED_KEY);
     expect(varietyKey("Paddy", "Other", defs)).toBe(UNNAMED_KEY);
@@ -24,7 +26,7 @@ describe("varieties", () => {
       P("Tenali", "Guntur", "2026-12-16", 2441, "Paddy"),
     ];
     const v = varietyPrices(live, "Paddy", "Guntur", defs);
-    const bpt = v.find((x) => x.key === "bpt5204")!;
+    const bpt = v.find((x) => x.key === "bpt")!;
     expect(bpt.price).toBe(2550); expect(bpt.scope).toBe("district"); expect(bpt.markets).toBe(2); expect(bpt.date).toBe("2026-12-16");
     const m = v.find((x) => x.key === "mtu1001")!;
     expect(m.scope).toBe("state"); expect(m.price).toBe(2420); expect(m.date).toBe("2026-12-16");
@@ -32,7 +34,8 @@ describe("varieties", () => {
     expect(swarna.price).toBeNull(); expect(swarna.date).toBeNull();
     expect(v.findIndex((x) => x.key === UNNAMED_KEY)).toBeGreaterThan(v.findIndex((x) => x.key === "mtu1001"));
     expect(v.findIndex((x) => x.price == null)).toBeGreaterThan(v.findIndex((x) => x.key === UNNAMED_KEY));
-    expect(onlyVariety(live, "Paddy", "bpt5204", defs)).toHaveLength(3);
+    expect(onlyVariety(live, "Paddy", "bpt", defs)).toHaveLength(3);
+    expect(onlyVariety(live, "Paddy", "bpt5204", defs)).toHaveLength(0);   // BPT 5204 never borrows the plain "BPT" rows
     expect(onlyVariety(live, "Paddy", null, defs)).toHaveLength(6);
   });
   it("has Telugu names for every catalogue variety", () => {

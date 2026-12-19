@@ -96,7 +96,18 @@ def load_rows():
     ap = ap[ap["crop"].isin(PRODUCE.keys())]
     inter = pd.DataFrame()
     if url and key:
-        rows = _get(url, key, "interstate_daily", "select=commodity,state,day,markets,modal_median&order=day")
+        rows = []
+        for yr in range(2001, datetime.now(timezone.utc).year + 1):       # one RPC call per year (public.interstate_series)
+            for attempt in range(4):
+                try:
+                    req = urllib.request.Request(f"{url}/rest/v1/rpc/interstate_series", data=json.dumps({"p_from": f"{yr}-01-01", "p_to": f"{yr + 1}-01-01"}).encode(),
+                                                 headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+                    rows += [dict(zip(("commodity", "state", "day", "markets", "modal_median"), r)) for r in json.load(urllib.request.urlopen(req, timeout=180))]
+                    break
+                except Exception as e:  # noqa: BLE001
+                    if attempt == 3:
+                        print(f"interstate {yr} unavailable: {str(e)[:100]}")
+                    time.sleep(5 * (attempt + 1))
         if rows:
             inter = pd.DataFrame(rows)
             inter["crop"] = inter["commodity"].map(lambda c: COMMODITY_TO_CROP.get(ckey(c)))
@@ -155,6 +166,8 @@ def series_features(g):
     f["vol30"] = pd.Series(np.r_[np.nan, np.diff(p)], index=g["date"].values).rolling("30D", min_periods=3).std().values
     f["n30"] = s.rolling("30D").count().values
     f["gap"] = np.r_[np.nan, np.diff(t)].astype(float)
+    # exponential smoothing level (half-life 14 days, on the series' own dates): a statistical candidate, not a model feature
+    f["ewm_gap"] = p - s.ewm(halflife="14D", times=g["date"].values).mean().values
     doy = g["date"].dt.dayofyear.values
     f["doy_s"], f["doy_c"] = np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25)
     for h in HZ:
@@ -291,9 +304,47 @@ def train_all(df, out_dir, quick=False):
         lo, hi = np.minimum(pt[0.1] - w, pt[0.5]), np.maximum(pt[0.9] + w, pt[0.5])
         yt, lp = df.loc[te, f"y{h}"].values, df.loc[te, "logp"].values
         seas_t = df.loc[te, "seas"].values
+        # per crop and geography: pick the method with the lowest error on the calibration years (2021-22), then judge
+        # it on 2023+ only. Candidates: the shared model, seasonal pattern, 90-day median, exponential smoothing, and
+        # two equal-weight ensembles. "No change" is the yardstick, never a chosen "forecast".
+        def cands(idx, p50):
+            sea = df.loc[idx, "seas"].values
+            ma = -np.nan_to_num(df.loc[idx, "rel90"].values)
+            sm = -np.nan_to_num(df.loc[idx, "ewm_gap"].values)
+            return {"lightgbm": p50, "seasonal": sea, "moving_avg90": ma, "smoothing": sm,
+                    "ens_lgbm_seasonal": (p50 + sea) / 2, "ens_lgbm_smoothing": (p50 + sm) / 2}
+        cc, ct = cands(ca, pc[0.5]), cands(te, pt[0.5])
+        gk_c = (df.loc[ca, "crop"] + "|" + df.loc[ca, "geo"]).values
+        lk_c = (df.loc[ca, "crop"] + "|L" + df.loc[ca, "level"].astype(str)).values
+        choice, resid, base = {}, {}, {}
+        for keys in (lk_c, gk_c):                      # geography choice overrides the level choice when it has rows
+            for k in pd.unique(keys):
+                m = keys == k
+                if m.sum() < 30:
+                    continue
+                best = min(cc, key=lambda nm: np.mean(np.abs(cc[nm][m] - yc[m])))
+                choice[k] = best
+                r = yc[m] - cc[best][m]
+                resid[k] = (float(np.quantile(r, 0.1)), float(np.quantile(r, 0.9)))
+                base[k] = (float(np.quantile(yc[m], 0.1)), float(np.quantile(yc[m], 0.9)))
+        gk_t = (df.loc[te, "crop"] + "|" + df.loc[te, "geo"]).values
+        lk_t = (df.loc[te, "crop"] + "|L" + df.loc[te, "level"].astype(str)).values
+        meth = np.array([choice.get(g, choice.get(l, "lightgbm")) for g, l in zip(gk_t, lk_t)])
+        yhat = np.zeros(len(yt))
+        for nm, v in ct.items():
+            yhat[meth == nm] = v[meth == nm]
+        rq = [resid.get(g, resid.get(l)) for g, l in zip(gk_t, lk_t)]
+        slo = np.array([yhat[i] + (q[0] if q else -0.1) for i, q in enumerate(rq)])
+        shi = np.array([yhat[i] + (q[1] if q else 0.1) for i, q in enumerate(rq)])
+        use_ml = meth == "lightgbm"
+        lo_s, hi_s = np.where(use_ml, lo, np.minimum(slo, yhat)), np.where(use_ml, hi, np.maximum(shi, yhat))
+        bq = [base.get(g, base.get(l)) for g, l in zip(gk_t, lk_t)]
+        blo = np.array([q[0] if q else np.nan for q in bq]); bhi = np.array([q[1] if q else np.nan for q in bq])
         overall[h] = {**metrics(yt, pt[0.5], lo, hi, lp), "mae_seasonal": float(np.mean(np.abs(seas_t - yt))),
+                      "mae_selected": float(np.mean(np.abs(yhat - yt))),
+                      "methods_chosen": {k: int(v) for k, v in zip(*np.unique(meth, return_counts=True))},
                       "train_rows": int(len(ytr)), "cal_rows": int(ca.sum())}
-        tdf = df.loc[te, ["crop", "geo", "level", "date"]].assign(y=yt, p=pt[0.5], lo=lo, hi=hi, lp=lp, s=seas_t)
+        tdf = df.loc[te, ["crop", "geo", "level", "date"]].assign(y=yt, p=yhat, lo=lo_s, hi=hi_s, lp=lp, s=seas_t, meth=meth, blo=blo, bhi=bhi, pl=pt[0.5])
         # scored per crop and level (reporting) and per crop and geography (what the app may show: each shown
         # geography must itself have passed on its own test rows)
         for keys, grp in (("level", ["crop", "level"]), ("geo", ["crop", "level", "geo"])):
@@ -301,12 +352,23 @@ def train_all(df, out_dir, quick=False):
                 m = metrics(g["y"].values, g["p"].values, g["lo"].values, g["hi"].values, g["lp"].values)
                 m["mae_seasonal"] = float(np.mean(np.abs(g["s"].values - g["y"].values)))
                 weeks = int(pd.to_datetime(g["date"]).dt.to_period("W").nunique())
+                mm = g["meth"].mode().iloc[0]
+                ok = eligible(m, weeks)
+                bcov = float(np.mean((g["y"] >= g["blo"]) & (g["y"] <= g["bhi"]))) if g["blo"].notna().all() else None
+                kind = ("ml" if mm.startswith(("lightgbm", "ens_")) else "stat") if ok else \
+                       ("baseline" if bcov is not None and m["n"] >= 30 and weeks >= 8 and COVER[0] <= bcov <= COVER[1] else "")
+                key = f"{kv[0]}|{kv[2]}" if keys == "geo" else f"{kv[0]}|L{int(kv[1])}"
+                rq_ = resid.get(key, (None, None)); bq_ = base.get(key, (None, None))
+                if (bq_[0] is None or not np.isfinite(bq_[0])) and g["blo"].notna().all():   # range actually used in the coverage test
+                    bq_ = (float(g["blo"].median()), float(g["bhi"].median()))
                 scores.append({"crop": kv[0], "level": int(kv[1]), "geo": kv[2] if keys == "geo" else "", "h": h, "weeks": weeks, **m,
-                               "eligible": eligible(m, weeks)})
+                               "eligible": ok, "method": mm, "kind": kind, "baseline_coverage80": bcov,
+                               "rlo": rq_[0], "rhi": rq_[1], "blo": bq_[0], "bhi": bq_[1],
+                               "mae_lightgbm": float(np.mean(np.abs(g["pl"].values - g["y"].values)))})
         models[h] = ms
         o = overall[h]
         print(f"h={h:2d}d train {o['train_rows']:,} test {o['n']:,}  MAE {o['mae']:.4f} vs no change {o['mae_nochange']:.4f} "
-              f"seasonal {o['mae_seasonal']:.4f}  80% cover {o['coverage80']:.2f}  {time.time() - t0:.0f}s", flush=True)
+              f"seasonal {o['mae_seasonal']:.4f} selected {o['mae_selected']:.4f}  80% cover {o['coverage80']:.2f}  {time.time() - t0:.0f}s", flush=True)
     return models, cal, pd.DataFrame(scores), overall, cats
 
 
@@ -334,12 +396,17 @@ def load_models(path):
 THIN_MARKETS, THIN_DAYS = 2.0, 8          # another state is a farmer's reference only with >= 2 markets and 8 days in 60
 
 
-def predict_latest(df, blob, scores, series=None, max_age_days=45):
-    """Forecast from each series' newest price (if not older than max_age_days); the range is the calibrated 80% range.
-    A state series backed by a single market, or fewer than 8 price days in the last 60, is not shown (thin)."""
+def predict_latest(df, blob, scores, series=None, show_age_days=45, shadow_age_days=365):
+    """Forecast from each series' newest price with the method chosen for that crop, geography and horizon.
+    kind: "ml" (shared model or an ensemble with it), "stat" (seasonal / 90-day median / smoothing), "baseline" (no
+    forecast: the usual range of moves, empirically checked), "" (nothing passed). ok = may be shown to farmers: the
+    kind passed on this geography's own test rows, the price is at most 45 days old and the series is not thin.
+    Everything else up to a year old is still written (ok = false): shadow forecasts, logged and checked later."""
     last = df.sort_values("t").groupby(["crop", "geo"]).tail(1)
     today = pd.Timestamp(datetime.now(timezone.utc).date())
-    last = last[(today - pd.to_datetime(last["date"])).dt.days <= max_age_days]
+    age = (today - pd.to_datetime(last["date"])).dt.days
+    last = last[age <= shadow_age_days]
+    age = age[age <= shadow_age_days]
     thin = set()
     if series is not None and "markets" in series:
         r = series[(series["level"] == "state") & (series["date"] > today - pd.Timedelta(days=60))]
@@ -347,24 +414,44 @@ def predict_latest(df, blob, scores, series=None, max_age_days=45):
         thin = {k for k, v in st.iterrows() if v["days"] < THIN_DAYS or v["mk"] < THIN_MARKETS}
     out = {}
     sg = scores[scores["geo"].fillna("") != ""] if len(scores) else scores
-    elig = {(r.crop, r.geo, r.h): r for r in sg.itertuples()} if len(sg) else {}
+    sel = {(r.crop, r.geo, r.h): r for r in sg.itertuples()} if len(sg) else {}
     for h, bs in blob["boosters"].items():
         last = last.assign(seas=add_seasonal_frame(df, last, h))
         X = cat_frame(last[FEATURES], blob["cats"])
         pr = {q: b.predict(X) for q, b in bs.items()}
         widen = blob["calibration"].get(str(h), {})
+        sea = last["seas"].values
+        ma = -np.nan_to_num(last["rel90"].values)
+        sm = -np.nan_to_num(last["ewm_gap"].values)
         for i, r in enumerate(last.itertuples()):
-            gk = f"{r.crop}|{r.geo}"
-            w = widen.get(gk, widen.get(str(int(r.level)), widen.get(int(r.level), 0.0)))
-            lo, mid, hi = pr[0.1][i] - w, pr[0.5][i], pr[0.9][i] + w
+            e = sel.get((r.crop, r.geo, h))
+            meth = e.method if e is not None and isinstance(e.method, str) else "lightgbm"
+            cand = {"lightgbm": pr[0.5][i], "seasonal": sea[i], "moving_avg90": ma[i], "smoothing": sm[i],
+                    "ens_lgbm_seasonal": (pr[0.5][i] + sea[i]) / 2, "ens_lgbm_smoothing": (pr[0.5][i] + sm[i]) / 2}
+            mid = cand.get(meth, pr[0.5][i])
+            if meth == "lightgbm":
+                w = widen.get(f"{r.crop}|{r.geo}", widen.get(str(int(r.level)), widen.get(int(r.level), 0.0)))
+                lo, hi = pr[0.1][i] - w, pr[0.9][i] + w
+            else:
+                lo = mid + (e.rlo if e is not None and pd.notna(e.rlo) else -0.1)
+                hi = mid + (e.rhi if e is not None and pd.notna(e.rhi) else 0.1)
             lo, hi = min(lo, mid), max(hi, mid)
-            e = elig.get((r.crop, r.geo, h))
+            kind = e.kind if e is not None and isinstance(e.kind, str) else ""
+            if kind == "baseline":                       # no forecast: the usual range around today's price
+                if pd.notna(e.blo) and pd.notna(e.bhi):
+                    mid, lo, hi = 0.0, float(e.blo), float(e.bhi)
+                    meth = "no_change"
+                else:                                    # no tested range: never shown
+                    kind = ""
+            fresh = int(age.iloc[i]) <= show_age_days
             d = out.setdefault(r.crop, {}).setdefault(r.geo, {"level": int(r.level), "date": str(pd.Timestamp(r.date).date()),
                                                              "price": round(float(np.exp(r.logp)), 2), "fc": {}})
             d["fc"][str(h)] = {"lo": round(float(np.exp(lo)), 4), "mid": round(float(np.exp(mid)), 4), "hi": round(float(np.exp(hi)), 4),
-                               "ok": bool(e.eligible) and (r.crop, r.geo) not in thin if e is not None else False}
+                               "ok": bool(kind) and fresh and (r.crop, r.geo) not in thin, "kind": kind or "shadow", "method": meth}
             if (r.crop, r.geo) in thin:
                 d["thin"] = True
+            if not fresh:
+                d["stale"] = True
     return out
 
 

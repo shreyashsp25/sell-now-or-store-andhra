@@ -63,3 +63,12 @@ Open items only; move fixed ones to the bottom with the date. Updated **19 Dec 2
 - 18 Dec 2026: CI data check failed (a district offered without a price series) → every offered district has a series.
 - 18 Dec 2026: dal records untagged → mapped to the new dal commodities (1,086 rows re-tagged).
 - 17 Dec 2026: SHAP explanations did not add up with categorical districts → district used as a number; exactness checked in every build.
+
+## Prompt 2 (19 Dec 2026)
+- 58 crops have no price within 45 days in any tested geography. Cause found for many: the state-page download used
+  "Name (Alias)" spellings; the API needs "Name(Alias)". Re-queued with priority; follow-on pages inherit default priority.
+- 16 crops fail validation with every method (no model beats "no change" with honest ranges). Shown with prices only.
+- Overall selected-method MAE is slightly above pure LightGBM (calibration choice does not always carry to test);
+  only per-crop/geo test results decide what is shown, so nothing untested appears.
+- No market has verified coordinates; distance uses district centres.
+- Telegram, WhatsApp Business, YouTube: BLOCKED (accounts and permissions). OCR: not built.

@@ -9,6 +9,7 @@ import { cropIcon } from "../lib/crops";
 import { PHONE_RE, validPin, mobileOf } from "../lib/format";
 import { Button, Card, Field, Input, Notice, Select } from "../components/ui";
 import { AP_DISTRICTS } from "./districts";
+import { BusinessCard } from "../components/BusinessCard";
 
 type Msg = { kind: "ok" | "err"; key: Key } | null;
 
@@ -75,6 +76,7 @@ export default function Profile() {
         {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
       </Card>
       <PasswordCard />
+      {session && idx && <BusinessCard userId={session.user.id} crops={idx.crops} />}
       <FeedbackCard />
       <Card>
         <div className="row-btns">

@@ -36,6 +36,7 @@ function ReportInner() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; key: Key } | null>(null);
   const [approved, setApproved] = useState<Approved[] | null>(null);
+  const [receipt, setReceipt] = useState<File | null>(null);     // optional bill / patti photo: private, only our team sees it
 
   async function loadApproved() {
     const since = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
@@ -68,11 +69,20 @@ function ReportInner() {
     if (!district || !market.trim()) return setMsg({ kind: "err", key: "needMarket" });
     if (unusual && !sure) return setMsg({ kind: "err", key: "errPrice" });
     setBusy(true);
-    const { error } = await supabase.from("price_reports").insert({ crop, district, market: market.trim(), report_date: date, price_rs_q: P });
+    let receipt_path: string | null = null;
+    if (receipt) {
+      const uid = (await supabase.auth.getUser()).data.user?.id;
+      if (!uid || receipt.size > 5 * 1024 * 1024) { setBusy(false); return setMsg({ kind: "err", key: "bizFileBig" }); }
+      receipt_path = `${uid}/receipt-${Date.now()}-${receipt.name.replace(/[^A-Za-z0-9._-]/g, "_")}`;
+      const up = await supabase.storage.from("evidence").upload(receipt_path, receipt, { contentType: receipt.type });
+      if (up.error) { setBusy(false); return setMsg({ kind: "err", key: errKey(up.error) }); }
+    }
+    const { error } = await supabase.from("price_reports").insert({ crop, district, market: market.trim(), report_date: date, price_rs_q: P,
+      source_type: "farmer", ...(receipt_path ? { receipt_path, receipt_status: "uploaded", consent_at: new Date().toISOString() } : {}) });
     setBusy(false);
     if (error) return setMsg({ kind: "err", key: errKey(error) });
     logEvent("price_report", { crop });
-    setMsg({ kind: "ok", key: "sentThanks" }); setPrice(""); setSure(false);
+    setMsg({ kind: "ok", key: "sentThanks" }); setPrice(""); setSure(false); setReceipt(null);
   }
   if (!idx) return <Spinner label={t("loading")} />;
   return (
@@ -95,6 +105,8 @@ function ReportInner() {
         </div>
         {unusual && <label className="check"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
           <span>{t("unusual", { p: inr(P) })}</span></label>}
+        <Field label={t("receiptPhoto")} hint={t("receiptHint")}>
+          <input type="file" accept="image/*,application/pdf" capture="environment" onChange={(e) => setReceipt(e.target.files?.[0] ?? null)} /></Field>
         <Button onClick={send} busy={busy}>📣 {t("send")}</Button>
         {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
       </Card>

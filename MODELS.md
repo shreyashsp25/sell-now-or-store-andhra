@@ -105,3 +105,10 @@ the nearest state with a tested outlook (Telangana), labelled as such, plus brea
 day's predictions are published with the app. The daily build downloads yesterday's model and keeps it if the new one is
 more than 2% worse on the same test rows (rollback). The database copies every day's predictions into
 `private.forecast_log` (cron `forecast-log`) so forecasts can be checked against later prices.
+
+## Method selection (Prompt 2)
+For each crop x geography x horizon the build compares LightGBM, seasonal guess, 90-day average, exponential smoothing
+and two LightGBM ensembles on the calibration period (to 2023-01-01), keeps the lowest MAE, and tests it once on 2023+.
+Shown only if it passes the same eligibility (MAE <= 0.97 x no change, 80% range covering 65-95%, n >= 30, 8 weeks).
+If nothing passes but the plain "today's price" range covers 65-95% of outcomes, the app shows "No forecast" with that
+tested range (labelled baseline, not ML). Statistical methods carry a "not machine learning" note.

@@ -14,7 +14,8 @@ export interface BacktestRow {
 }
 /** Shared (pooled) model outlook, made daily by pipeline/pooled.py. Ratios to the geography's own last price. */
 export interface OutlookGeo { geo: string; level: 0 | 1 | 2 | 3; date: string; price: number;
-  fc: Record<string, { lo: number; mid: number; hi: number; ok: boolean }> }
+  fc: Record<string, { lo: number; mid: number; hi: number; ok: boolean; kind?: "ml" | "stat" | "baseline" | "shadow"; method?: string }>;
+  thin?: boolean; stale?: boolean }
 export interface OutlookScore { level: number; h: number; n: number; weeks: number; mae: number; mae_nochange: number; wape: number;
   wape_nochange: number; bias: number; direction: number | null; coverage80: number; eligible: boolean }
 export interface Outlook { version: string; made: string; rule: string; geos: OutlookGeo[]; scores: OutlookScore[] }

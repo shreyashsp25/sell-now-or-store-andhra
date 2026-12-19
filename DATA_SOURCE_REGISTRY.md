@@ -96,3 +96,12 @@ Full benchmark of 25 sources: `DATA_PROVIDER_BENCHMARK.md`. Live registry: table
 8. Master data (added 18 Dec 2026): districts, mandals, markets, committees, commodities and varieties live in their own
    tables and never come from "who reported a price recently". A missing price never removes a district, mandi, crop or
    variety; it only changes the order and the message. Every market keeps the names each source used.
+
+## Prompt 2 additions
+| Source | Channel | Status |
+|---|---|---|
+| Buyer offers (verified contributors) | app | PARTIAL (built; no offers yet) |
+| Farmer receipts | app upload, admin check | PARTIAL |
+| Admin CSV import (private observations) | admin | PASS (parser tests) |
+| ChilliYard, AP Marketing Dept, AMCs, Agriwatch | enquiry drafts only | NOT STARTED (not sent) |
+| Telegram / WhatsApp Business / YouTube | - | BLOCKED |

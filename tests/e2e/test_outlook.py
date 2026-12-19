@@ -68,4 +68,5 @@ async def main():
             await ctx.close()
         await b.close()
     print("SUMMARY", sum(o for o, _ in res), "of", len(res))
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

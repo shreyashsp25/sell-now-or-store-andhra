@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AdminNetwork } from "../components/AdminNetwork";
 import { supabase, errKey } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { useT, storageLabel, type Key } from "../lib/i18n";
@@ -9,13 +10,13 @@ import { PACKAGES } from "../lib/units";
 import { fetchAll } from "../lib/paging";
 
 type Row = Record<string, any>;
-type Tab = "pricesTold" | "rentsTold" | "unitsTold" | "unitTab" | "masterTab" | "srcTab" | "susTitle" | "varTab" | "covTab" | "histTab" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
-const TABS: Tab[] = ["pricesTold", "rentsTold", "unitsTold", "unitTab", "masterTab", "srcTab", "susTitle", "varTab", "covTab", "histTab", "farmers", "savedAdvice", "feedbackN", "activity"];
+type Tab = "netTab" | "pricesTold" | "rentsTold" | "unitsTold" | "unitTab" | "masterTab" | "srcTab" | "susTitle" | "varTab" | "covTab" | "histTab" | "farmers" | "savedAdvice" | "feedbackN" | "activity";
+const TABS: Tab[] = ["netTab", "pricesTold", "rentsTold", "unitsTold", "unitTab", "masterTab", "srcTab", "susTitle", "varTab", "covTab", "histTab", "farmers", "savedAdvice", "feedbackN", "activity"];
 
 export default function Admin() {
   const { t } = useT();
   const { isAdmin, session } = useAuth();
-  const [tab, setTab] = useState<Tab>("pricesTold");
+  const [tab, setTab] = useState<Tab>("pricesTold");   // the network tab is first in the list, prices stay the default
   const [ov, setOv] = useState<Row | null>(null);
   const [feed, setFeed] = useState<Row | null>(null);
   const [profiles, setProfiles] = useState<Row[]>([]);
@@ -51,6 +52,7 @@ export default function Admin() {
       </Card>
       <HelpContact />
       <div className="seg wide scroll">{TABS.map((x) => <button key={x} className={tab === x ? "on" : ""} onClick={() => setTab(x)}>{t(x)}</button>)}</div>
+      {tab === "netTab" && <AdminNetwork />}
       {tab === "pricesTold" && <Reports who={who} onChange={load} />}
       {tab === "rentsTold" && <Reports who={who} onChange={load} table="storage_rents" />}
       {tab === "unitsTold" && <Reports who={who} onChange={load} table="unit_reports" />}

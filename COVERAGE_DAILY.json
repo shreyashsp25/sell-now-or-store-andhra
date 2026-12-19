@@ -1,0 +1,17 @@
+{
+ "date": "2026-12-19 13:17 IST",
+ "total_commodities": 146,
+ "validated_ml_crop_model": 30,
+ "validated_ml_shared_model": 40,
+ "validated_statistical": 1,
+ "baseline_outlook": 1,
+ "failed_validation": 16,
+ "missing_recent_observations": 58,
+ "regional_outlooks": 34,
+ "experimental_shadow_forecasts": 95,
+ "newly_eligible": [
+  "Coconut",
+  "Grapes"
+ ],
+ "remaining_unsupported": 74
+}

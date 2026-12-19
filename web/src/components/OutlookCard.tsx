@@ -48,11 +48,14 @@ export function OutlookCard({ outlook, district, distName, cropName, P, qtyQ, st
         <>
           <p className={`small ol-where lv-${g.level}`} data-level={g.level} data-geo={g.geo}>{where}</p>
           <ul className="list ol-list">{hs.map(([h, v]) => (
-            <li key={h} className="item" data-h={h}>
-              <div><b>{t(H_KEY[h])}</b><div className="muted tiny">{t("olRange", { lo: pct(v.lo), hi: pct(v.hi) })}</div></div>
-              <div className="right"><b className={v.mid >= 1 ? "pos" : "neg"}>{pct(v.mid)}</b>
-                {ref ? <div className="muted tiny">{fmt(ref * v.mid)}</div> : null}</div>
+            <li key={h} className={`item ol-${v.kind ?? "ml"}`} data-h={h} data-kind={v.kind ?? "ml"}>
+              <div><b>{t(H_KEY[h])}</b>
+                <div className="muted tiny">{v.kind === "baseline" ? t("olBaseRange", { lo: pct(v.lo), hi: pct(v.hi) }) : t("olRange", { lo: pct(v.lo), hi: pct(v.hi) })}</div>
+                {v.kind === "stat" && <div className="muted tiny">{t(v.method === "seasonal" ? "olMSeasonal" : v.method === "smoothing" ? "olMSmooth" : "olMAvg")}</div>}</div>
+              <div className="right">{v.kind === "baseline" ? <b>{t("olBaseMid")}</b> : <b className={v.mid >= 1 ? "pos" : "neg"}>{pct(v.mid)}</b>}
+                {ref && v.kind !== "baseline" ? <div className="muted tiny">{fmt(ref * v.mid)}</div> : null}</div>
             </li>))}</ul>
+          {hs.some(([, v]) => v.kind === "baseline") && <p className="muted tiny">{t("olBaseNote")}</p>}
           <p className="muted tiny">{t("olNote")}</p>
         </>
       ) : <p className="small ol-none">{t("olNone", { crop: cropName })}</p>}
@@ -66,7 +69,7 @@ export function OutlookCard({ outlook, district, distName, cropName, P, qtyQ, st
             return (
               <li key={h} className="item" data-weeks={h}>
                 <div><b>{t("beStore", { m: h / 4 })}</b><div className="muted tiny">{t("beNeed", { p: pct(need), price: fmt(ref * need) })}</div></div>
-                <div className="right tiny">{o?.ok ? (o.mid >= need ? t("beAbove", { p: pct(o.mid) }) : t("beBelow", { p: pct(o.mid) })) : t("beNoOutlook")}</div>
+                <div className="right tiny">{o?.ok && o.kind !== "baseline" ? (o.mid >= need ? t("beAbove", { p: pct(o.mid) }) : t("beBelow", { p: pct(o.mid) })) : t("beNoOutlook")}</div>
               </li>);
           })}</ul>
           {qtyQ != null && (

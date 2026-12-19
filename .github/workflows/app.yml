@@ -56,7 +56,9 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           python pipeline/build_models.py --out web/public/data --fixtures web/src/lib/__fixtures__/forecasts.json
+          curl -sfL -o web/public/data/pooled/ALL_CROP_FORECAST_COVERAGE.csv.prev "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/pooled/ALL_CROP_FORECAST_COVERAGE.csv" || true
           python pipeline/coverage_report.py web/public/data web/public/data/pooled/ALL_CROP_FORECAST_COVERAGE.csv
+          rm -f web/public/data/pooled/ALL_CROP_FORECAST_COVERAGE.csv.prev
       - uses: actions/upload-artifact@v4
         with:
           name: model-data

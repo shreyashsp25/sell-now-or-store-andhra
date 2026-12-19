@@ -31,6 +31,7 @@ import { QtyPicker } from "../components/QtyPicker";
 import { entryFor, entryLabel, qtyQuintals, type QtyEntry } from "../lib/quantity";
 import { ShortCard } from "../components/ShortCard";
 import { OutlookCard } from "../components/OutlookCard";
+import { EvidenceCard } from "../components/EvidenceCard";
 
 const DAY = 86400000;
 const NO_COSTS = "No costs (price effect only)";
@@ -190,6 +191,7 @@ export default function Today() {
       {hereRows.length > 0 && <MoveCard rows={hereRows} all={liveV} place={distName(district)} seasonalPct={seasonalPct} mspRsQ={mspOn(idx, crop.name, date)?.msp ?? null}
         rainAlert={rainAlert} uc={uc} unitOk={unitOk} />}
       <ShortCard short={doc.short} district={district} place={distName(district)} uc={uc} unitOk={unitOk} varietyChosen={!!(vSel && vSel.price != null)} />
+      <EvidenceCard crop={crop.name} district={district} lgd={place?.lgd ?? null} fmt={fmtLine} />
       {/* shared-model outlook: every crop; crops with their own advice get only the horizons their model lacks */}
       <OutlookCard outlook={doc.outlook} district={district} distName={distName} cropName={cropName} P={valid ? P : null} qtyQ={qtyQ}
         st={crop.perishable || noCosts ? null : st} moneyWeeks={moneyWeeks} only={pricesOnly ? undefined : [1, 3]} fmt={fmtLine} />

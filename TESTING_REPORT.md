@@ -291,3 +291,13 @@ Unit 44/44 · tsc pass · browser 248/248 checks in 17 files · layout audit 0 i
 
 ## History
 - 17 Dec 2026: batches 1–5 (moves, alerts, best mandi, ask, charts, short forecasts, quality, admin): all browser files pass live.
+
+## Prompt 2 (19 Dec 2026)
+- vitest 120/120 PASS (new: priceSource 6, AdminNetwork CSV parser 3, BPT variety cases); tsc PASS; build PASS.
+- Browser baseline on the local build: 520 of 521; the one FAIL (test_finder) asserted the old BPT 5204 = "B P T"
+  mapping; test updated to the approved rule ("B P T" is key `bpt`; BPT 5204 never shows "B P T" rows), re-run 19/19 PASS.
+  test_outlook 22/22, new test_outlook_kinds 18/18 (statistical note, baseline "No forecast", EN + TE, 360 px, overlap 0).
+- Database access checks (as anon / signed-in non-admin): anon cannot insert offers, read private observations,
+  read contributors or write the review queue; anon sees no unverified offers; a user cannot register as verified. PASS.
+- Pipeline: pooled build (method selection) PASS; export check largest difference from scikit-learn = 0.
+- Not tested: signed-in contributor offer/receipt upload end to end (needs a real contributor account).

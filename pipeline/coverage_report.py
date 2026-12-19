@@ -11,6 +11,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 LEVEL = {0: "district", 1: "Andhra", 2: "other state", 3: "all-India"}
+CATS_ORDER = ["validated_ml_crop_model", "validated_ml_shared_model", "validated_statistical", "baseline_outlook",
+              "failed_validation", "missing_recent_observations"]
+SUPPORTED = {"validated_ml_crop_model", "validated_ml_shared_model", "validated_statistical", "baseline_outlook"}
 
 
 def main(data=ROOT / "web" / "public" / "data", out=ROOT / "ALL_CROP_FORECAST_COVERAGE.csv"):
@@ -33,6 +36,21 @@ def main(data=ROOT / "web" / "public" / "data", out=ROOT / "ALL_CROP_FORECAST_CO
         ol = doc.get("outlook") or {}
         geos = ol.get("geos", [])
         shown = sorted({int(h) for g in geos for h, v in g["fc"].items() if v["ok"]})
+        kinds = {v.get("kind", "ml") for g in geos for v in g["fc"].values() if v["ok"]}
+        regional = any(v["ok"] for g in geos if g["level"] >= 2 for v in g["fc"].values())
+        fresh = [g for g in geos if not g.get("stale")]
+        if c["tier"] != "prices":
+            cat = "validated_ml_crop_model"
+        elif "ml" in kinds:
+            cat = "validated_ml_shared_model"
+        elif "stat" in kinds:
+            cat = "validated_statistical"
+        elif "baseline" in kinds:
+            cat = "baseline_outlook"
+        elif not fresh:
+            cat = "missing_recent_observations"
+        else:
+            cat = "failed_validation"
         levels_ok = sorted({LEVEL[int(lv)] for lv in ok["level"]}) if len(ok) else []
         best = ok.sort_values(["level", "h"]).iloc[0] if len(ok) else None
         lim = []
@@ -62,14 +80,28 @@ def main(data=ROOT / "web" / "public" / "data", out=ROOT / "ALL_CROP_FORECAST_CO
             "example_mae": round(float(best["mae"]), 4) if best is not None else None,
             "example_mae_nochange": round(float(best["mae_nochange"]), 4) if best is not None else None,
             "example_coverage80": round(float(best["coverage80"]), 3) if best is not None else None,
+            "category": cat, "regional_outlook": regional, "shadow_forecasts": bool(geos),
+            "methods_shown": ";".join(sorted({f"{h}d:{'no_change_baseline' if v.get('kind') == 'baseline' else v.get('method', 'lightgbm')}" for g in geos for h, v in g["fc"].items() if v["ok"]}, key=lambda x: int(x.split('d')[0]))),
             "decision_support": "quantity, storage costs, break-even, what-if" + ("" if not c["perishable"] else " (no storage: perishable)"),
             "limitations": "; ".join(lim),
         })
     df = pd.DataFrame(rows)
+    prev = Path(str(out) + ".prev")
+    if prev.exists():                                  # yesterday's published file, downloaded by the build
+        p = pd.read_csv(prev)
+        before = set(p.loc[p.get("category", pd.Series(dtype=str)).fillna("").isin(SUPPORTED), "crop"]) if "category" in p else \
+            set(p.loc[(p["app_tier"] != "prices") | p["horizons_shown_days"].fillna("").ne(""), "crop"])
+    else:
+        before = None
+    df["newly_eligible"] = df["crop"].map(lambda c: before is not None and c not in before) & df["category"].isin(SUPPORTED)
     df.to_csv(out, index=False)
-    n = len(df)
-    print(f"{n} crops assessed; own model {int((df['app_tier'] != 'prices').sum())}; tested outlook shown {int((df['horizons_shown_days'] != '').sum())}; "
-          f"decision support {n}")
+    summary = {"date": pd.Timestamp.now(tz="Asia/Kolkata").strftime("%Y-%m-%d %H:%M IST"), "total_commodities": int(len(df)),
+               **{k: int((df["category"] == k).sum()) for k in CATS_ORDER},
+               "regional_outlooks": int(df["regional_outlook"].sum()), "experimental_shadow_forecasts": int(df["shadow_forecasts"].sum()),
+               "newly_eligible": sorted(df.loc[df["newly_eligible"], "crop"].tolist()) if before is not None else "no previous report",
+               "remaining_unsupported": int((~df["category"].isin(SUPPORTED)).sum())}
+    Path(out).with_name("COVERAGE_DAILY.json").write_text(json.dumps(summary, indent=1))
+    print(json.dumps(summary))
     return df
 
 

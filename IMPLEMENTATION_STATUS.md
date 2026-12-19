@@ -165,3 +165,14 @@ Status words as in `CLAUDE.md` §4. Updated **18 Dec 2026**. Evidence: `TESTING_
 | IMD warnings | BLOCKED | IMD API needs a whitelisted fixed IP |
 
 **Next phase can proceed:** yes for independent work (plan A1–A4, B); the catalogue completion waits for the owner's go-ahead on loading the two SQL files.
+
+## Prompt 2 (19 Dec 2026)
+| Item | Status |
+|---|---|
+| Commodity review queue, processed/by-product links, crop forms, BPT key | PASS (DB checks, vitest) |
+| Variety label classification (2,153) | PASS (rule-based, evidence per row; mapping of unmapped names is admin work) |
+| Price source selection library | PASS (vitest 6) |
+| Contributors, buyer offers, receipts, evidence bucket, admin network tab | PARTIAL (RLS verified as anon / non-admin; UI built, no e2e with a real signed-in contributor) |
+| Method selection, baseline outlook, shadow forecasts, daily coverage report | PASS (pipeline run, CSV/JSON written) |
+| Market coordinates | PARTIAL (9 candidates, 0 confirmed) |
+| Telegram / WhatsApp / YouTube connectors, OCR | BLOCKED |

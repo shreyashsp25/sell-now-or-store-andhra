@@ -454,3 +454,9 @@ Checklist for this phase:
 - [ ] E1 Request Agmarknet 2.0 arrivals access
 - [ ] F1 Map remaining variety spellings
 - [ ] Paddy quality limits for KMS 2026-27; limits for other MSP crops
+
+### Prompt 2 checklist (19 Dec 2026)
+- [x] commodity review queue, crop forms, BPT key · [x] variety label classification · [x] price source selection
+- [x] contributors / buyer offers / receipts / admin network tab · [x] method selection, baseline, shadow, daily coverage
+- [ ] market coordinates (admin confirmation) · [ ] Telegram / WhatsApp / YouTube (BLOCKED) · [ ] OCR
+Next phase (Prompt 3) can proceed when asked.

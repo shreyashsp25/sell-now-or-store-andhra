@@ -45,7 +45,7 @@ PRODUCE = {
     # cereals and millets
     "Paddy (Fine)": ("వరి (సన్న రకం)", "Cereal", False, "🌾", ["Paddy(Fine/Superfine/Grade A)", "Paddy (Dhan)(Basmati)"]),
     "Ragi": ("రాగులు", "Cereal", False, "🟠", ["Ragi (Finger Millet)"]),
-    "Bajra": ("సజ్జలు", "Cereal", False, "🌾", ["Bajra (Pearl Millet/Cumbu)"]),
+    "Bajra": ("సజ్జలు", "Cereal", False, "🌾", ["Bajra (Pearl Millet/Cumbu)", "T.V. Cumbu"]),
     "Foxtail Millet": ("కొర్రలు", "Cereal", False, "🌾", ["Foxtail Millet (Navane)", "Thinai (Italian Millet)"]),
     "Millets": ("చిరుధాన్యాలు", "Cereal", False, "🌾", ["Millets"]),
     "Wheat": ("గోధుమలు", "Cereal", False, "🌾", ["Wheat"]),
@@ -91,7 +91,7 @@ PRODUCE = {
     "Beans": ("చిక్కుడుకాయ", "Vegetable", True, "🫛", ["Beans", "French Beans (Frasbean)"]),
     "Green Peas": ("పచ్చి బఠాణీ", "Vegetable", True, "🫛", ["Green Peas", "Peas Wet", "Peas cod"]),
     "Drumstick": ("మునగకాయ", "Vegetable", True, "🥢", ["Drumstick"]),
-    "Raw Banana": ("అరటికాయ", "Vegetable", True, "🍌", ["Banana - Green"]),
+    "Raw Banana": ("అరటికాయ", "Vegetable", True, "🍌", ["Banana - Green", "Balekai"]),
     "Coriander Leaves": ("కొత్తిమీర", "Vegetable", True, "🌿", ["Coriander (Leaves)"]),
     "Leafy Vegetables": ("ఆకుకూరలు", "Vegetable", True, "🥬", ["Leafy Vegetable"]),
     "Capsicum": ("క్యాప్సికమ్", "Vegetable", True, "🫑", ["Capsicum", "Chilly Capsicum"]),

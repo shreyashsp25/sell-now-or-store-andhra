@@ -21,7 +21,10 @@ UNNAMED = {"other", "others", "general"}
 # crop -> [(key, English, Telugu, [mandi spellings], has_note)]; the order is the order of the list in the app
 V = {
     "Paddy": [
-        ("bpt5204", "BPT 5204 (Samba Masuri)", "బీపీటీ 5204 (సాంబ మసూరి)", ["B P T", "BPT", "BPT 5204", "BPT-5204", "Samba Masuri"]),
+        # "B P T" / "BPT" alone is a trade label of the Bapatla series: usually BPT 5204 in Andhra, but the label does not
+        # say 5204, so it is its own entry (reviewed 19 Dec 2026); only "BPT 5204" and Samba Masuri spellings are BPT 5204
+        ("bpt5204", "BPT 5204 (Samba Masuri)", "బీపీటీ 5204 (సాంబ మసూరి)", ["BPT 5204", "BPT-5204", "Samba Masuri"]),
+        ("bpt", "BPT (number not stated)", "బీపీటీ (సంఖ్య చెప్పలేదు)", ["B P T", "BPT"]),
         ("sona-masuri", "Sona Masuri", "సోనా మసూరి", ["Sona", "Sona Mahsuri", "Sona Masuri", "Sona Masuri (OLD)", "Sona Mansoori Non Basmati"]),
         ("mtu1001", "MTU 1001 (Vijetha)", "ఎంటీయూ 1001 (విజేత)", ["1001", "MTU-1001", "MTU 1001"]),
         ("mtu1010", "MTU 1010 (Cottondora Sannalu)", "ఎంటీయూ 1010 (కాటన్‌దొర సన్నాలు)", ["MTU-1010", "MTU 1010", "1010"]),
@@ -45,7 +48,8 @@ V = {
         ("common", "Common", "సాధారణ రకం", ["Common"]),
     ],
     "Rice": [
-        ("bpt5204", "BPT 5204 (Samba Masuri)", "బీపీటీ 5204 (సాంబ మసూరి)", ["B P T", "BPT"]),
+        ("bpt5204", "BPT 5204 (Samba Masuri)", "బీపీటీ 5204 (సాంబ మసూరి)", ["BPT 5204", "BPT-5204", "Samba Masuri", "Samba Mahsuri"]),
+        ("bpt", "BPT (number not stated)", "బీపీటీ (సంఖ్య చెప్పలేదు)", ["B P T", "BPT"]),
         ("sona-masuri", "Sona Masuri", "సోనా మసూరి", ["Sona", "Sona Mahsuri", "Sona Masuri"]),
         ("boiled", "Boiled rice", "ఉప్పుడు బియ్యం", ["Boiled Rice"]),
         ("common", "Common", "సాధారణ రకం", ["Common", "Fine"]),

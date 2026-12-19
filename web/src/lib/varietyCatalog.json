@@ -11,11 +11,18 @@
     "name_en": "BPT 5204 (Samba Masuri)",
     "name_te": "బీపీటీ 5204 (సాంబ మసూరి)",
     "aliases": [
-     "B P T",
-     "BPT",
      "BPT 5204",
      "BPT-5204",
      "Samba Masuri"
+    ]
+   },
+   {
+    "key": "bpt",
+    "name_en": "BPT (number not stated)",
+    "name_te": "బీపీటీ (సంఖ్య చెప్పలేదు)",
+    "aliases": [
+     "B P T",
+     "BPT"
     ]
    },
    {
@@ -217,6 +224,17 @@
     "key": "bpt5204",
     "name_en": "BPT 5204 (Samba Masuri)",
     "name_te": "బీపీటీ 5204 (సాంబ మసూరి)",
+    "aliases": [
+     "BPT 5204",
+     "BPT-5204",
+     "Samba Masuri",
+     "Samba Mahsuri"
+    ]
+   },
+   {
+    "key": "bpt",
+    "name_en": "BPT (number not stated)",
+    "name_te": "బీపీటీ (సంఖ్య చెప్పలేదు)",
     "aliases": [
      "B P T",
      "BPT"
@@ -1128,11 +1146,18 @@
     "name_en": "BPT 5204 (Samba Masuri)",
     "name_te": "బీపీటీ 5204 (సాంబ మసూరి)",
     "aliases": [
-     "B P T",
-     "BPT",
      "BPT 5204",
      "BPT-5204",
      "Samba Masuri"
+    ]
+   },
+   {
+    "key": "bpt",
+    "name_en": "BPT (number not stated)",
+    "name_te": "బీపీటీ (సంఖ్య చెప్పలేదు)",
+    "aliases": [
+     "B P T",
+     "BPT"
     ]
    },
    {
