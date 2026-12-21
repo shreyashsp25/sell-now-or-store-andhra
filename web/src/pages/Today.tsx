@@ -20,7 +20,7 @@ import { IosInstallHint } from "../components/IosInstallHint";
 import { JoinCard } from "../components/JoinCard";
 import { ownKey, ownRents, setOwnRent, storageFor, type StorageInfo } from "../lib/storage";
 import type { DistrictWeather } from "../lib/data";
-import { lastWeather, liveWeather, sky, type LiveWeather } from "../lib/liveWeather";
+import { lastWeather, liveWeather, sharedWeek, sky, type LiveWeather } from "../lib/liveWeather";
 import { loadVarietyCatalog, onlyVariety, varietyPrices, varietyKey, catalogFor } from "../lib/varieties";
 import { VarietyPicker, tierLine, useVarietyStatus } from "../components/VarietyPicker";
 import { priceTier } from "../lib/varieties";
@@ -32,6 +32,7 @@ import { entryFor, entryLabel, qtyQuintals, type QtyEntry } from "../lib/quantit
 import { ShortCard } from "../components/ShortCard";
 import { OutlookCard } from "../components/OutlookCard";
 import { EvidenceCard } from "../components/EvidenceCard";
+import { SignalsCard } from "../components/SignalsCard";
 
 const DAY = 86400000;
 const NO_COSTS = "No costs (price effect only)";
@@ -195,6 +196,7 @@ export default function Today() {
       {/* shared-model outlook: every crop; crops with their own advice get only the horizons their model lacks */}
       <OutlookCard outlook={doc.outlook} district={district} distName={distName} cropName={cropName} P={valid ? P : null} qtyQ={qtyQ}
         st={crop.perishable || noCosts ? null : st} moneyWeeks={moneyWeeks} only={pricesOnly ? undefined : [1, 3]} fmt={fmtLine} />
+      <SignalsCard crop={crop.name} district={district} lgd={place?.lgd ?? null} cropLabel={cropName} placeLabel={wxPlace} />
       <BestMandiCard rows={liveV} home={district} distName={distName} qtyQ={qtyQ} qtyLabel={qtyLabel} uc={uc} unitOk={unitOk} />
       <AlertCard crop={crop.name} cropName={cropName} variety={vSel && vSel.price != null ? vKey : null} varietyName={vName} uc={uc} unitOk={unitOk} nowQ={nowQ} />
     </>
@@ -276,7 +278,7 @@ export default function Today() {
 
       <Link to="/ask" className="ask-entry">🎤 {t("askOpen")} <span className="muted small">{t("askSub")}</span></Link>
       <AlertHits cropName={(c) => (lang === "te" ? idx.crops.find((x) => x.name === c)?.te ?? c : c)} />
-      {wxDistrict && idx.weather?.districts?.[wxDistrict] && <WeatherStrip w={idx.weather.districts[wxDistrict]} place={wxPlace} district={wxDistrict} durable={!crop.perishable && !pricesOnly} />}
+      {wxDistrict && idx.weather?.districts?.[wxDistrict] && <WeatherStrip w={idx.weather.districts[wxDistrict]} place={wxPlace} district={wxDistrict} lgd={place?.lgd ?? null} oldName={distName(wxDistrict)} durable={!crop.perishable && !pricesOnly} />}
 
 
       {!doc || !district ? <Spinner label={t("loading")} /> : pricesOnly ? (
@@ -396,21 +398,30 @@ export default function Today() {
 }
 
 /** Weather now (live from Open-Meteo when online) and this week (daily forecast), with storage warnings. */
-function WeatherStrip({ w, place, district, durable }: { w: DistrictWeather; place: string; district: string; durable: boolean }) {
+function WeatherStrip({ w, place, district, lgd, oldName, durable }: { w: DistrictWeather; place: string; district: string; lgd: string | null; oldName: string; durable: boolean }) {
   const { t } = useT();
   const [now, setNow] = useState<LiveWeather | null>(null);
   const [tried, setTried] = useState(false);
+  const [week, setWeek] = useState<{ t: number; rh: number; rain_mm: number } | null>(null);
+  useEffect(() => {
+    let on = true; setWeek(null);
+    if (lgd) sharedWeek(lgd).then((x) => { if (on) setWeek(x); });  // this district's own HQ forecast when the server has it
+    return () => { on = false; };
+  }, [lgd]);
   useEffect(() => {
     let on = true; setNow(null); setTried(false);
-    const old = lastWeather(district);
+    const old = lastWeather(district, lgd);
     if (old) setNow(old);                                           // show the last reading at once, then refresh
-    const get = () => liveWeather(district).then((x) => { if (!on) return; if (x) setNow(x); setTried(true); });
+    const get = () => liveWeather(district, lgd).then((x) => { if (!on) return; if (x) setNow(x); setTried(true); });
     get();
     const timer = setInterval(get, 15 * 60 * 1000);                 // keep it fresh while the screen stays open
     addEventListener("online", get);                                // back online: ask again
     return () => { on = false; clearInterval(timer); removeEventListener("online", get); };
-  }, [district]);
-  const k = w.week;
+  }, [district, lgd]);
+  const k = week ?? w.week;                                         // otherwise the older district's forecast, labelled below
+  const sameTown = place === oldName;                               // e.g. Kurnool: the older district HQ is the same town
+  const nowNearby = !!(now && lgd && now.geo && now.geo !== `N:${lgd}` && !sameTown);
+  const weekNearby = !!(lgd && !week && !sameTown);
   const alerts = w.alerts.filter((a) => ["rain", "humid", "heat"].includes(a));
   const nowLine = now ? t("wxNowLine", { sky: t(`sky_${sky(now.code)}` as Key), t: Math.round(now.t), rh: Math.round(now.rh) })
     + (now.rainChance >= 30 ? ` · ${t("wxRainChance", { p: Math.round(now.rainChance) })}` : "") : "";
@@ -425,7 +436,8 @@ function WeatherStrip({ w, place, district, durable }: { w: DistrictWeather; pla
       <b>{t("wxNowTitle", { place })}</b>
       {now ? <div className="wx-now"><span className="wx-temp">{Math.round(now.t)}°C</span><span className="small">{nowLine}<br /><span className="muted tiny">{t(stale ? "wxUpdatedAt" : "wxUpdated", { at })}</span></span></div>
         : <div className="small muted">{!tried ? t("wxNowLoading") : navigator.onLine ? t("wxNowFailed") : t("wxNowOffline")}</div>}
-      <div className="small"><b>{t("wxWeekShort")}:</b> {weekLine}</div>
+      {nowNearby && <div className="muted tiny wx-area">{t("wxAreaNote", { place: oldName })}</div>}
+      <div className="small"><b>{t("wxWeekShort")}:</b> {weekLine}{weekNearby ? <span className="muted tiny"> ({t("wxAreaWeek", { place: oldName })})</span> : null}</div>
       {durable && alerts.map((a) => <p key={a} className="wx-alert">{t(`wxAlert_${a}` as Key)}</p>)}
       <div className="muted tiny">{t("wxSource")}</div>
       <Listen text={text} />

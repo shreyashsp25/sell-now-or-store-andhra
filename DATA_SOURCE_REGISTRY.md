@@ -105,3 +105,22 @@ Full benchmark of 25 sources: `DATA_PROVIDER_BENCHMARK.md`. Live registry: table
 | Admin CSV import (private observations) | admin | PASS (parser tests) |
 | ChilliYard, AP Marketing Dept, AMCs, Agriwatch | enquiry drafts only | NOT STARTED (not sent) |
 | Telegram / WhatsApp Business / YouTube | - | BLOCKED |
+
+## Prompt 3: external intelligence (registry lives in public.ext_sources; status per indicator in LIVE_DATA_COVERAGE.csv)
+| Source | Access | Data | Verified (19 Dec 2026) |
+|---|---|---|---|
+| Open-Meteo forecast | database, hourly | current + 16-day daily for 56 places | stored, refreshing |
+| Open-Meteo archive (ERA5) | database, backfill + daily roll | daily weather 2016- (2022- for new districts) | stored, backfill running |
+| ECB via Frankfurter | database, 6-hourly | INR per USD/EUR/CNY/GBP, 2016- | 11,236 rows |
+| UN Comtrade preview | database, daily roll | India monthly exports/imports by HS, value + kg | stored, backfill running |
+| FAO Food Price Index | database, daily | 5 indices, 1990- | 2,215 rows (old URL was stale since 2018: replaced) |
+| DGFT notices | database, 30 min | notifications/public/trade notices with HS codes | 222 notices |
+| data.gov.in APY | database, monthly | district area/production AP + Telangana, 1997-~2015 | stored |
+| PIB RSS | database, 30 min | official releases (Hindi feed) | running; agriculture-related kept |
+| GDELT | database (429) + daily build | news events | rate-limited from the database |
+| MODIS NDVI (ORNL) | database, backfill | 16-day NDVI, cloud-masked | queued |
+| World Bank Pink Sheet | daily build | monthly prices incl. fertilisers, energy | 3,984 rows (tested), first build pending |
+| USDA PSD bulk | daily build | production/area/yield/stocks/trade | 18,594 rows (tested) |
+| python-holidays | daily build | AP + national festivals | 754 dates |
+| FRED | daily build | Brent, WTI, gas, USD/INR, CPI | blocked here (403); build to confirm |
+| CWC, India-WRIS, CBIC, PPAC, EIA, USDA API | - | - | BLOCKED (PDF only / SSL / key / 403) |

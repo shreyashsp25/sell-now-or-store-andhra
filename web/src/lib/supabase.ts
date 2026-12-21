@@ -10,6 +10,14 @@ export const supabase = createClient(url || "http://localhost", key || "missing"
   auth: { flowType: "implicit", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
 
+/** One quick public read without the client's automatic retries (for small shared caches where a fast "no" is better). */
+export async function quickRead<T>(path: string, timeoutMs = 4000): Promise<T | null> {
+  if (!url || !key) return null;
+  const r = await fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(timeoutMs) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return (await r.json()) as T;
+}
+
 /** Which plain-language message (a key of the dictionary in i18n.tsx) fits a Supabase error. */
 export function errKey(err: unknown) {
   const low = ((err as { message?: string })?.message ?? String(err)).toLowerCase();

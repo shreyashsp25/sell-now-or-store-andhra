@@ -301,3 +301,15 @@ Unit 44/44 · tsc pass · browser 248/248 checks in 17 files · layout audit 0 i
   read contributors or write the review queue; anon sees no unverified offers; a user cannot register as verified. PASS.
 - Pipeline: pooled build (method selection) PASS; export check largest difference from scikit-learn = 0.
 - Not tested: signed-in contributor offer/receipt upload end to end (needs a real contributor account).
+
+## Prompt 3 (19 Dec 2026)
+- Feature fixtures: tests/pipeline/test_external_features.py 27/27 PASS (yield up/down, revision lag, 20% export growth,
+  10%->15% tariff and expiry, heavy rain next-day availability, crude rise, missing != 0, rumours excluded).
+- Real data: tests/pipeline/real_feature_check.py: 116 of 130 features with real values (6 crops); World Bank Nov 2026 wheat
+  price enters exactly on its availability day (PASS); USDA marketing year lag applied.
+- Database: real requests parsed and stored for 8 database sources; DGFT 222 notices parsed with HS-to-crop mapping;
+  duplicates (English/Hindi PDFs) merged; stale FAO file detected (HTTP 200, data ended 2018) and replaced.
+- Archive: v1 and v2 checksums 4,279 / all files PASS, restore from private Storage PASS (SHA-256 equal), 1,200/1,200 daily
+  medians reproduced; bucket not publicly readable (HTTP 400 on the public URL).
+- App: vitest 123/123, tsc, build PASS; test_wxlive 15/15 (new: shared cache used, phone makes no weather request),
+  test_outlook 22/22.

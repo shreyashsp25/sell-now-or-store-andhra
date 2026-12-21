@@ -38,6 +38,16 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: mkdir -p web/public/data && python pipeline/master_data.py
+      - name: External data the database cannot fetch (FRED, World Bank Pink Sheet, USDA PSD, holidays) + feature registry
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        continue-on-error: true      # an outside source being down must not stop the price build; status goes to the database
+        run: |
+          pip install holidays==0.111 openpyxl
+          python pipeline/external.py --out web/public/data/external
+          python tests/pipeline/test_external_features.py
+          python pipeline/external_features.py --out web/public/data/external
       - name: Archive summary for the database (all 12,045 rows; the database imports it weekly)
         run: python pipeline/history_export.py
       - name: Shared forecasting model for every crop (pipeline/pooled.py; keeps yesterday's model if the new one is worse)

@@ -612,3 +612,10 @@ html[lang=te] .outlook .item .tiny { display: block; margin-top: 2px; }
 .outlook .item { padding: 8px 0; }
 .outlook .item b, .outlook .item .tiny { display: block; line-height: 1.75; }
 html[lang=te] .outlook .item b, html[lang=te] .outlook .item .tiny { line-height: 1.9; }
+
+/* market signals (Prompt 3): plain sentences, source behind "Details" */
+.sig-list { margin: 0; padding-left: 1.1em; }
+.sig-list .sig { margin: 6px 0; line-height: 1.55; font-size: 1.02rem; }
+html[lang=te] .sig-list .sig { line-height: 1.85; }
+.sig-more { margin-top: 4px; }
+.sig-src { margin: 6px 0 0; padding-left: 1.1em; font-size: .85rem; color: var(--muted, #555); overflow-wrap: anywhere; }
