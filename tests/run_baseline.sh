@@ -14,7 +14,7 @@ echo "== Browser tests on $URL"
 cd "$ROOT/tests/e2e"
 for t in e2e2.py test_guest.py test_storage.py test_variety.py test_picker.py test_units.py test_market.py test_board.py \
          test_ask.py test_unitsize.py test_translit.py test_short.py test_jump.py test_loggedin.py test_names.py test_help.py \
-         test_wxlive.py test_varpicker.py test_catalogue.py test_units_verify.py test_master.py test_providers.py test_finder.py test_quantity.py test_outlook.py test_outlook_kinds.py test_signals.py layout.py; do
+         test_wxlive.py test_varpicker.py test_catalogue.py test_units_verify.py test_master.py test_providers.py test_finder.py test_quantity.py test_outlook.py test_outlook_kinds.py test_signals.py test_journeys.py layout.py; do
   out=$(timeout 600 python3 "$t" "$URL" 2>&1)
   line=$(echo "$out" | grep -E "SUMMARY|TOTAL ISSUES|^PASS verus|^FAIL" | tr '\n' ' ')
   echo "$t: $line"

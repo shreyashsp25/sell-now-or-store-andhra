@@ -46,6 +46,52 @@ FEATURES = ["ret1", "ret3", "ret7", "ret14", "ret30", "ret60", "ret90", "ret365"
 CATS = ["crop_c", "geo_c", "group_c", "level"]
 FEATURE_VERSION = 1
 SHOW_GAIN, COVER = 0.97, (0.65, 0.95)          # same rule as the short-term forecasts (MODELS.md)
+# Crop-specific external features (Prompt 4, pipeline/selection_p4.py): a crop x level x horizon gets an extra model
+# with one external group only where that group beat prices-only on 2021-22 AND on 2023 (never chosen on the test
+# years). Everywhere else the prices-only model is used. Missing routing file or external data -> prices only.
+ROUTING_FILE = ROOT / "pipeline" / "routing.json"
+ROUTE_GROUPS = {"C": ("weather_local", "weather_competing", "satellite"), "K": ("calendar",),
+                "CK": ("weather_local", "weather_competing", "satellite", "calendar"),
+                "D_noSCR": ("production_india", "production_ap"),
+                "F": ("fx", "intl_price", "fertiliser_cost", "fuel_transport", "economy")}
+
+
+def load_routes():
+    try:
+        return json.loads(ROUTING_FILE.read_text())["routes"]
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def route_columns(ext_cols, cfg):
+    import external_features as X
+    gs = ROUTE_GROUPS[cfg]
+    cols = [c for c in ext_cols if next((g for p, g in X.GROUP_OF if c.startswith(p)), "other") in gs and not c.endswith("_age")]
+    return [c for c in cols if not c.startswith("scr_")] if cfg == "D_noSCR" else cols
+
+
+def add_external(df, routes):
+    """Joins the external features (weekly, as of the last Monday on or before each origin) needed by the routes."""
+    if not routes:
+        return df, []
+    try:
+        import external_features as X
+        url, key = os.environ["SUPABASE_URL"], os.environ["SUPABASE_ANON_KEY"]
+        data = X.load(url, key)
+        dates = pd.date_range("2015-12-28", pd.Timestamp.today().normalize(), freq="W-MON")
+        crops = sorted({k.split("|")[0] for k in routes})
+        ext = X.build(crops, dates, data)
+        cols = sorted({c for cfg in set(routes.values()) for c in route_columns([c for c in ext.columns if c not in ("crop", "date")], cfg)})
+        ext = ext[["crop", "date"] + cols].rename(columns={"date": "wk"})
+        for c in cols:
+            ext[c] = pd.to_numeric(ext[c], errors="coerce").astype("float32")
+        ext["wk"] = pd.to_datetime(ext["wk"]).astype("datetime64[ns]")
+        d = df.assign(_d=pd.to_datetime(df["date"]).astype("datetime64[ns]")).sort_values("_d")
+        m = pd.merge_asof(d, ext.sort_values("wk"), left_on="_d", right_on="wk", by="crop", direction="backward", tolerance=pd.Timedelta(days=6))
+        return m.drop(columns=["wk", "_d"]).sort_values(["crop", "geo", "t"]).reset_index(drop=True), cols
+    except Exception as e:  # noqa: BLE001
+        print(f"external features unavailable, prices-only everywhere: {str(e)[:120]}")
+        return df, []
 
 
 # ------------------------------------------------------------------ data
@@ -253,11 +299,13 @@ def eligible(m, weeks):
     return bool(m["n"] >= 30 and weeks >= 8 and m["mae"] <= SHOW_GAIN * m["mae_nochange"] and COVER[0] <= m["coverage80"] <= COVER[1])
 
 
-def train_all(df, out_dir, quick=False):
+def train_all(df, out_dir, quick=False, routes=None, ext_cols=None):
     """Fits q10/q50/q90 per horizon, calibrates the 80% range on 2021-22, scores 2023 onwards per crop and level."""
     td = {h: pd.to_datetime(df[f"tdate{h}"].where(df[f"tdate{h}"] >= 0), unit="D") for h in HZ}
     cats = {c: sorted(df[c].astype(str).unique()) for c in CATS}
     models, cal, scores, overall = {}, {}, [], {}
+    routes = routes or {}
+    ext_models = {}
     for h in HZ:
         t0 = time.time()
         df["seas"] = add_seasonal(df, h)
@@ -269,6 +317,7 @@ def train_all(df, out_dir, quick=False):
             print(f"h={h}: too few training rows ({tr.sum()})")
             continue
         Xtr = cat_frame(df.loc[tr, FEATURES], cats)
+        sel = None
         if quick and tr.sum() > 300_000:              # older years thinned for speed; the newest years kept whole
             keep = df.loc[tr, "date"] >= pd.Timestamp("2016-01-01")
             rng = np.random.default_rng(h)
@@ -277,6 +326,21 @@ def train_all(df, out_dir, quick=False):
         else:
             ytr = df.loc[tr, f"y{h}"].values
         ms = {q: fit_lgb(Xtr, ytr, q) for q in QS}
+        # routed external models for this horizon (median only; their ranges come from calibration residuals)
+        ext_h, ext_pred = {}, {}
+        for cfg in sorted({v for k, v in routes.items() if k.endswith(f"|{h}")}):
+            cols = route_columns(ext_cols or [], cfg)
+            if not cols:
+                continue
+            feats = FEATURES + cols
+            Xe = cat_frame(df.loc[tr, feats], cats)
+            ye = df.loc[tr, f"y{h}"].values
+            if quick and tr.sum() > 300_000:
+                Xe, ye = Xe[sel], ye[sel]
+            me = fit_lgb(Xe, ye, 0.5)
+            ext_h[cfg] = {"features": cols, "model": me}
+            ext_pred[cfg] = {"ca": me.predict(cat_frame(df.loc[ca, feats], cats)), "te": me.predict(cat_frame(df.loc[te, feats], cats))}
+        ext_models[h] = ext_h
         Xca, Xte = cat_frame(df.loc[ca, FEATURES], cats), cat_frame(df.loc[te, FEATURES], cats)
         # conformal widening per level: the 80% range must hold on unseen calibration years
         pc = {q: ms[q].predict(Xca) for q in QS}
@@ -314,6 +378,11 @@ def train_all(df, out_dir, quick=False):
             return {"lightgbm": p50, "seasonal": sea, "moving_avg90": ma, "smoothing": sm,
                     "ens_lgbm_seasonal": (p50 + sea) / 2, "ens_lgbm_smoothing": (p50 + sm) / 2}
         cc, ct = cands(ca, pc[0.5]), cands(te, pt[0.5])
+        for cfg, pr_ in ext_pred.items():       # routed cells only; elsewhere identical to the shared model (never chosen)
+            for part, idx, base_, dst in (("ca", ca, pc[0.5], cc), ("te", te, pt[0.5], ct)):
+                key_ = (df.loc[idx, "crop"] + "|" + df.loc[idx, "level"].astype(str) + f"|{h}").values
+                on = np.array([routes.get(k) == cfg for k in key_])
+                dst[f"lgbm_{cfg}"] = np.where(on, pr_[part], base_)
         gk_c = (df.loc[ca, "crop"] + "|" + df.loc[ca, "geo"]).values
         lk_c = (df.loc[ca, "crop"] + "|L" + df.loc[ca, "level"].astype(str)).values
         choice, resid, base = {}, {}, {}
@@ -355,7 +424,7 @@ def train_all(df, out_dir, quick=False):
                 mm = g["meth"].mode().iloc[0]
                 ok = eligible(m, weeks)
                 bcov = float(np.mean((g["y"] >= g["blo"]) & (g["y"] <= g["bhi"]))) if g["blo"].notna().all() else None
-                kind = ("ml" if mm.startswith(("lightgbm", "ens_")) else "stat") if ok else \
+                kind = ("ml" if mm.startswith(("lightgbm", "ens_", "lgbm_")) else "stat") if ok else \
                        ("baseline" if bcov is not None and m["n"] >= 30 and weeks >= 8 and COVER[0] <= bcov <= COVER[1] else "")
                 key = f"{kv[0]}|{kv[2]}" if keys == "geo" else f"{kv[0]}|L{int(kv[1])}"
                 rq_ = resid.get(key, (None, None)); bq_ = base.get(key, (None, None))
@@ -369,12 +438,15 @@ def train_all(df, out_dir, quick=False):
         o = overall[h]
         print(f"h={h:2d}d train {o['train_rows']:,} test {o['n']:,}  MAE {o['mae']:.4f} vs no change {o['mae_nochange']:.4f} "
               f"seasonal {o['mae_seasonal']:.4f} selected {o['mae_selected']:.4f}  80% cover {o['coverage80']:.2f}  {time.time() - t0:.0f}s", flush=True)
-    return models, cal, pd.DataFrame(scores), overall, cats
+    return models, cal, pd.DataFrame(scores), overall, cats, ext_models
 
 
-def save_models(models, cal, cats, overall, out_dir, version):
+def save_models(models, cal, cats, overall, out_dir, version, ext_models=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     blob = {"version": version, "feature_version": FEATURE_VERSION, "features": FEATURES, "cats": cats, "horizons": HZ,
+            "ext": {str(h): {cfg: {"features": v["features"], "model": v["model"].booster_.model_to_string()} for cfg, v in d.items()}
+                    for h, d in (ext_models or {}).items() if d},
+            "routes": load_routes(),
             "calibration": {str(h): v for h, v in cal.items()}, "overall": {str(h): v for h, v in overall.items()},
             "models": {str(h): {str(q): m.booster_.model_to_string() for q, m in ms.items()} for h, ms in models.items()}}
     path = out_dir / "pooled_model.json.gz"
@@ -390,6 +462,8 @@ def load_models(path):
     if blob.get("feature_version") != FEATURE_VERSION:
         return None
     blob["boosters"] = {int(h): {float(q): lgb.Booster(model_str=s) for q, s in qs.items()} for h, qs in blob.pop("models").items()}
+    blob["ext_boosters"] = {int(h): {cfg: (v["features"], lgb.Booster(model_str=v["model"])) for cfg, v in d.items()}
+                            for h, d in blob.pop("ext", {}).items()}
     return blob
 
 
@@ -419,6 +493,10 @@ def predict_latest(df, blob, scores, series=None, show_age_days=45, shadow_age_d
         last = last.assign(seas=add_seasonal_frame(df, last, h))
         X = cat_frame(last[FEATURES], blob["cats"])
         pr = {q: b.predict(X) for q, b in bs.items()}
+        ext_pr = {}
+        for cfg, (cols, b) in blob.get("ext_boosters", {}).get(h, {}).items():
+            if all(c in last.columns for c in cols):
+                ext_pr[cfg] = b.predict(_ext_frame(last, cols, blob["cats"]))
         widen = blob["calibration"].get(str(h), {})
         sea = last["seas"].values
         ma = -np.nan_to_num(last["rel90"].values)
@@ -428,6 +506,8 @@ def predict_latest(df, blob, scores, series=None, show_age_days=45, shadow_age_d
             meth = e.method if e is not None and isinstance(e.method, str) else "lightgbm"
             cand = {"lightgbm": pr[0.5][i], "seasonal": sea[i], "moving_avg90": ma[i], "smoothing": sm[i],
                     "ens_lgbm_seasonal": (pr[0.5][i] + sea[i]) / 2, "ens_lgbm_smoothing": (pr[0.5][i] + sm[i]) / 2}
+            for cfg, v in ext_pr.items():
+                cand[f"lgbm_{cfg}"] = v[i]
             mid = cand.get(meth, pr[0.5][i])
             if meth == "lightgbm":
                 w = widen.get(f"{r.crop}|{r.geo}", widen.get(str(int(r.level)), widen.get(int(r.level), 0.0)))
@@ -458,6 +538,13 @@ def predict_latest(df, blob, scores, series=None, show_age_days=45, shadow_age_d
 _SEAS = {}
 
 
+def _ext_frame(rows, cols, cats):
+    X = rows[FEATURES + cols].copy()
+    for c in CATS:
+        X[c] = pd.Categorical(X[c].astype(str), categories=cats[c])
+    return X
+
+
 def add_seasonal_frame(df, rows, h):
     if h not in _SEAS:
         _SEAS[h] = pd.Series(add_seasonal(df, h), index=df.index)
@@ -476,11 +563,18 @@ def main():
     ap, live, inter = load_rows()
     print(f"Andhra rows {len(ap):,} (live {len(live):,}); interstate state-days {len(inter):,}")
     series = build_series(ap, inter)
+    if os.environ.get("POOLED_TEST_CROPS"):          # smoke tests only: a few crops end to end
+        series = series[series["crop"].isin(os.environ["POOLED_TEST_CROPS"].split(","))]
     df = build_frame(series)
     print(f"Series {df.groupby(['crop', 'geo']).ngroups:,}; origins {len(df):,}; {time.time() - t0:.0f}s")
     version = datetime.now(timezone.utc).strftime("%Y%m%d%H%M")
-    models, cal, scores, overall, cats = train_all(df, out, quick=args.quick)
-    blob_path = save_models(models, cal, cats, overall, out, version)
+    routes = load_routes()
+    df, ext_cols = add_external(df, routes)
+    if not ext_cols:
+        routes = {}
+    print(f"routes: {len(routes)} crop x level x horizon cells with an external group; external columns {len(ext_cols)}")
+    models, cal, scores, overall, cats, ext_models = train_all(df, out, quick=args.quick, routes=routes, ext_cols=ext_cols)
+    blob_path = save_models(models, cal, cats, overall, out, version, ext_models)
     blob = load_models(blob_path)
     # promotion: keep the previous model when the new one is clearly worse on the same test rows
     promoted, note = True, "first model"

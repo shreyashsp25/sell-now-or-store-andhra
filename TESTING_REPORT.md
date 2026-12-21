@@ -327,3 +327,6 @@ Unit 44/44 · tsc pass · browser 248/248 checks in 17 files · layout audit 0 i
   "LED price board" and e2e2 failed before the fix because `mandi_weekly` timed out (3 s); after the new
   `mandi_weekly_recent` view: test_guest 25/25, e2e2 41/41.
 - Model ablation: pipeline/ablation.py (results in MODELS.md); production model not changed.
+- Prompt 4 continued: tests/e2e/test_journeys.py (journeys A-L, real database, controlled weather) 58/58;
+  test_wxlive 19/19 and test_units_verify 132/132 with a controlled Open-Meteo reply; pooled.py routed smoke test
+  (5 crops) end to end; vitest / tsc / build re-run after the prices-only offer field.

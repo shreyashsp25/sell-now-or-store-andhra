@@ -282,7 +282,16 @@ export default function Today() {
 
 
       {!doc || !district ? <Spinner label={t("loading")} /> : pricesOnly ? (
-        <><PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={liveV} district={district} distName={distName} lastSeen={doc.last_seen} />{marketCards}</>
+        <>
+          {/* prices-only crops: the farmer can still type an offer (no other district's price is used for the totals) */}
+          <Card className="po-own">
+            {!valid && <p className="small">{t("poOwnPrice")}</p>}
+            {!editing ? <div className="row-btns"><Button variant="ghost" onClick={() => setEditing(true)}>✏️ {t("editPrice")}</Button></div> : (
+              <Field label={t("yourPrice")} error={price && !valid ? t("errPrice") : null}>
+                <Input type="number" inputMode="numeric" value={price} autoFocus onChange={(e) => { setPrice(e.target.value); setEdited(true); }} />
+              </Field>)}
+          </Card>
+          <PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={liveV} district={district} distName={distName} lastSeen={doc.last_seen} />{marketCards}</>
       ) : (
         <>
           <Card>

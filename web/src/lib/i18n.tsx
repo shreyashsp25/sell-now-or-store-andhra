@@ -70,6 +70,8 @@ const T = {
   qtyInvalid: ["Check the numbers: weights must be above zero and the empty bag lighter than the full one.", "సంఖ్యలు చూడండి: బరువు సున్నా కంటే ఎక్కువ ఉండాలి, ఖాళీ బస్తా నిండిన దానికంటే తేలికగా ఉండాలి."],
   qtyCountNoValue: ["Mandi prices are per quintal. Add the weight of one {unit} to work out the money.", "మండీ ధరలు క్వింటాల్‌కు ఉంటాయి. డబ్బు లెక్కకు ఒక్క {unit} బరువు ఇవ్వండి."],
   qtyValue: ["Total estimated value: {v}", "మొత్తం అంచనా విలువ: {v}"],
+  qtyAt: ["(at {p} per quintal)", "(క్వింటాల్‌కు {p} చొప్పున)"],
+  poOwnPrice: ["No price from your district today. Type the price you were offered to see your total.", "ఈ రోజు మీ జిల్లా ధర లేదు. మీ మొత్తం చూడడానికి మీకు చెప్పిన ధర రాయండి."],
   qtyAdvanced: ["Bags of different weights, empty bag weight, loose crop", "వేర్వేరు బరువుల బస్తాలు, ఖాళీ బస్తా బరువు, విడి పంట"],
   qtyTare: ["Empty bag weight, taken off each", "ఖాళీ బస్తా బరువు (ప్రతిదానిలో తీసివేస్తాం)"],
   qtyMoreLots: ["Add bags of another weight", "వేరే బరువు బస్తాలు జోడించండి"], qtyLotN: ["How many", "ఎన్ని"], qtyLotKg: ["Weight of each", "ఒక్కోదాని బరువు"],

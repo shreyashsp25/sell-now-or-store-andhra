@@ -134,6 +134,10 @@ async def failures(b):
     # whole backend unreachable from the start
     ctx = await b.new_context(viewport={"width": 360, "height": 780}, is_mobile=True, has_touch=True)
     await ctx.route(f"https://{REF}.supabase.co/**", lambda r: r.abort("internetdisconnected"))
+    # weather comes from an outside provider that rate-limits test machines: a controlled reply keeps this test about the backend
+    await ctx.route("**/api.open-meteo.com/**", lambda r: r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"},
+                    body=json.dumps({"current": {"time": "2026-12-16T18:15", "temperature_2m": 24.6, "relative_humidity_2m": 71, "precipitation": 0, "weather_code": 1},
+                                     "daily": {"precipitation_sum": [0], "temperature_2m_max": [29], "precipitation_probability_max": [10]}})))
     pg = await ctx.new_page(); bag = []; watch(pg, bag, ignore=("supabase.co", "Failed to load resource", "Failed to fetch", "ERR_INTERNET"))
     await pg.add_init_script(PADDY % ("en", "Paddy", "Kurnool"))
     await pg.goto(URL); await pg.wait_for_timeout(6000)

@@ -145,3 +145,35 @@ Cotton, Dry Chillies, Turmeric 90 d: every external group was worse.
 margin overall, and the per-crop gains are small and mixed. The next candidate is a per-crop challenger limited to
 calendar + weather at 30-90 days, entered into the existing method selection (calibration years only) and promoted only
 if it passes the usual rule. Results: `data/ablation/results.csv`, `selection.csv`, `per_crop.csv`.
+
+### Crop-specific routing of external features (Prompt 4 continued, `pipeline/selection_p4.py`, in production)
+Stratified training rows (all rows of rare crops, at most 5,000 per crop: 279k-296k of 318k-349k eligible per horizon,
+131 crops, vs the earlier 150,000-row random sample that under-represented rare crops). Configurations: prices only (A),
+weather/NDVI (C), calendar (K), C+K, economy (F), production without crop-report features (D_noSCR); D with crop-report
+features only as a sensitivity check. A group is routed to a crop x level x horizon only if it is >= 2% better than A on
+Jul 2021 - Dec 2022 AND on 2023 (n >= 30 each); scored once on 2024+.
+- Routed: 106 cells, 49 crops (14 d: 8, 30 d: 23, 60 d: 39, 90 d: 36). On the 2024+ test years 76 of 101 routed cells
+  with test rows were better than prices-only; all cells together: 60 d 0.2033 -> 0.2021, 90 d 0.2208 -> 0.2187.
+- Tomato: 90 d district weather (C) 0.362 -> 0.339 (-6.4%), Andhra 60 d CK -7.7%, 90 d calendar -8.2%; 14/30 d: none.
+- Crop-report (scr_) features: estimated publication dates before 2023-24; D vs D_noSCR on 2024+: median difference
+  +0.0002 (no gain), better by > 1% in 25% of cells and worse in a similar share. They are never routed.
+- Production (`pipeline/pooled.py`): routes in `pipeline/routing.json`; the daily build trains one median model per
+  routed group and horizon, enters it as candidate `lgbm_<group>` only for routed cells (elsewhere it equals the shared
+  model, so it is never picked), chooses methods on the calibration years as before, and shows a forecast only if it
+  passes the usual rule on its own test rows. Ranges for routed models come from calibration residuals. No external
+  data at build time -> prices only everywhere. Smoke test (5 crops end to end): models saved, reloaded, routed
+  forecasts produced and correctly hidden where they failed the rule.
+
+### Mandi-level and variety-level forecasts (evaluation, `pipeline/mandi_eval.py`)
+Shared model over 3,620 crop x mandi and 5,673 crop x mandi x variety series (Agmarknet archive 2001 - Apr 2026; only
+variety labels printed by the source, generic ones such as Other/Local/FAQ skipped), partial pooling through crop /
+market / variety categories, 10% of markets held out of training. Test 2023+:
+| Level | Horizon | MAE | No change | 80% range held | Validated cells (crops) |
+|---|---|---|---|---|---|
+| mandi (seen) | 7 d | 0.0961 | 0.1023 | 81% | 49 of 129 (25) |
+| mandi (seen) | 30 d | 0.1472 | 0.1647 | 81% | 44 of 119 (27) |
+| mandi (held-out markets) | 7 / 30 d | 0.0753 / 0.0943 | 0.0839 / 0.1049 | 73% / 71% | 2 of 8 / 1 of 8 |
+| variety (seen) | 7 d | 0.0769 | 0.0804 | 80% | 43 of 130 (18) |
+| variety (seen) | 30 d | 0.1197 | 0.1337 | 80% | 35 of 121 (23) |
+Any horizon: 31 crops have a validated mandi-level cell, 26 crops a validated variety-level cell. Not yet shown in the
+app (the app's mandi and variety cards still show quotes, labelled; the district-area outlook stays labelled as such).

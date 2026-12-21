@@ -2,8 +2,11 @@
 Open-Meteo directly (mocked here); falls back to the weekly forecast offline."""
 import asyncio, json, sys
 from playwright.async_api import async_playwright
-URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
-MOCK = len(sys.argv) <= 1
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+URL = ARGS[0] if ARGS else "http://localhost:4173/"
+# Regression runs use a controlled Open-Meteo response (repeatable; the provider rate-limits shared test machines).
+# The real provider is checked separately: `--real` here, and daily by pipeline/health_check.py (ext_sources openmeteo_fc).
+MOCK = "--real" not in sys.argv
 res = []
 def ok(c, m): res.append((c, m)); print(("PASS " if c else "FAIL ") + m, flush=True)
 BODY = {"current": {"time": "2026-12-16T18:15", "temperature_2m": 24.6, "relative_humidity_2m": 71, "precipitation": 0.4, "weather_code": 61},

@@ -112,7 +112,7 @@ export function QtyPicker({ crop, value, onChange, perQuintal, packKg, onPackKg,
           : b.kind === "weight" ? t("qtyTotal", { kg: kgFmt(b.grams / 1000), q: kgFmt(b.grams / 100000) })
           : b.kind === "count" ? t("qtyTotalCount", { n: kgFmt(b.pieces) })
           : t("qtyInvalid")}
-        {val != null && value.n > 0 && <><br /><b>{t("qtyValue", { v: inr(val) })}</b></>}
+        {val != null && value.n > 0 && <><br /><b>{t("qtyValue", { v: inr(val) })}</b>{perQuintal != null && <span className="muted tiny qty-at"> {t("qtyAt", { p: inr(perQuintal) })}</span>}</>}
       </p>
       {b.kind === "count" && perQuintal != null && <p className="muted tiny">{t("qtyCountNoValue", { unit: one(value.u) })}</p>}
 

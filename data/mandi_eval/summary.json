@@ -1,0 +1,74 @@
+{
+ "mandi|7|seen_markets": {
+  "test_rows": 31521,
+  "mae": 0.09612683279887498,
+  "mae_nochange": 0.10230887198744322,
+  "cover80": 0.8124742235335174,
+  "cells": 129,
+  "cells_validated": 49,
+  "crops_with_validated_cell": 25
+ },
+ "mandi|7|held_out_markets": {
+  "test_rows": 1121,
+  "mae": 0.0752646365534681,
+  "mae_nochange": 0.083927356549721,
+  "cover80": 0.7270294380017841,
+  "cells": 8,
+  "cells_validated": 2,
+  "crops_with_validated_cell": 2
+ },
+ "variety|7|seen_markets": {
+  "test_rows": 30599,
+  "mae": 0.07690692011573766,
+  "mae_nochange": 0.08040836077637453,
+  "cover80": 0.801758227393052,
+  "cells": 130,
+  "cells_validated": 43,
+  "crops_with_validated_cell": 18
+ },
+ "variety|7|held_out_markets": {
+  "test_rows": 1096,
+  "mae": 0.08137194819509483,
+  "mae_nochange": 0.08940403136464065,
+  "cover80": 0.708941605839416,
+  "cells": 8,
+  "cells_validated": 1,
+  "crops_with_validated_cell": 1
+ },
+ "mandi|30|seen_markets": {
+  "test_rows": 29464,
+  "mae": 0.14715845140902106,
+  "mae_nochange": 0.16471123389865652,
+  "cover80": 0.8092926961715993,
+  "cells": 119,
+  "cells_validated": 44,
+  "crops_with_validated_cell": 27
+ },
+ "mandi|30|held_out_markets": {
+  "test_rows": 1026,
+  "mae": 0.09426185129965746,
+  "mae_nochange": 0.10486375457554376,
+  "cover80": 0.7124756335282652,
+  "cells": 8,
+  "cells_validated": 1,
+  "crops_with_validated_cell": 1
+ },
+ "variety|30|seen_markets": {
+  "test_rows": 28642,
+  "mae": 0.11966734626685638,
+  "mae_nochange": 0.13370165931145947,
+  "cover80": 0.8042734445918581,
+  "cells": 121,
+  "cells_validated": 35,
+  "crops_with_validated_cell": 23
+ },
+ "variety|30|held_out_markets": {
+  "test_rows": 1032,
+  "mae": 0.09643594761916352,
+  "mae_nochange": 0.10799009766415542,
+  "cover80": 0.7131782945736435,
+  "cells": 9,
+  "cells_validated": 2,
+  "crops_with_validated_cell": 1
+ }
+}

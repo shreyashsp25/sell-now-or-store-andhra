@@ -101,10 +101,18 @@ minute, 1,438 successful runs/day) + 3 via the daily build (World Bank, USDA PSD
       some crops at 90 days (Tomato +9-12%), trade and economy overfit. Production model unchanged (prices only).
 - [x] 4.13 best mandi: ranked by net proceeds (vehicle trips, return trip, commission, market fee, loading), distance
       labelled as an estimate; 4.14 breakEvenPrice() (money formula, selling costs counted once). Tests pass.
-- [ ] NEXT (Prompt 4 continuation): per-crop calendar+weather challenger inside pooled.py method selection; mandi-level
-      and variety-level series (archive has Market 2001-2026) with held-out-market tests; OCR of the 8 older reports;
-      streaming interstate (DuckDB over the private Parquet archive) before resuming the backfill; alert background
-      delivery check; journeys A-L browser tests for the new cost fields.
+- [x] Routing (selection 2021-22 + validation 2023, test 2024+): 106 cells / 49 crops in pipeline/routing.json, live in
+      pooled.py (candidate lgbm_<group>, shown only if it passes the rule). Crop-report features never routed (dates).
+- [x] Mandi / variety evaluation: 31 crops with a validated mandi cell, 26 with a validated variety cell (not yet in the app).
+- [x] Streaming interstate: pipeline/interstate_stream.py (pyarrow, resumable CHECKPOINT): 3,477,144 archive rows ->
+      market_day (16.8 MB) + state_day (2.5 MB, 733,846 rows) in the private bucket interstate_raw/agg/. Database untouched.
+- [x] Prices-only crops: the farmer can type an offer; totals say which price they use ("at Rs X per quintal").
+- [x] Tests: test_journeys.py A-L 58/58; weather tests use a controlled Open-Meteo reply (real provider: --real and
+      health_check.py).
+- [ ] Interstate downloads stay paused: resuming needs a staging cycle (download -> archive -> aggregate -> remove the
+      staged raw rows), and removing rows needs the owner's approval. OCR of 8 old reports. Background push alerts
+      (web push needs VAPID keys + service-worker push handler; in-app and open-app notifications work). Show
+      validated mandi / variety forecasts in the app.
 
 ## Prompts 4-6
 Not started (each begins only when asked).
