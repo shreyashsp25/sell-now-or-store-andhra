@@ -68,12 +68,27 @@ export function roadKm(a: string, b: string): number | null {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin(dLon / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h)) * ROAD_FACTOR;
 }
-export interface MandiOption { market: string; oldDistrict: string; date: string; priceQ: number; km: number; travelQ: number; netQ: number; gainTotal: number }
-/** Mandis ranked by price minus the trip cost: vehicle hire per km (one way, as the farmer types it) shared over the
- *  load in quintals. Same district = 0 km (distance inside a district is not known). */
-export function bestMandis(rows: LivePrice[], home: string, rsPerKm: number, qty: number, freshDays = 7): MandiOption[] {
+export interface MandiOption { market: string; oldDistrict: string; date: string; priceQ: number; km: number; travelQ: number; netQ: number; gainTotal: number;
+  trips: number; costsQ: number; netTotal: number; distKind: "same_district" | "estimated_road" }
+/** Selling costs the farmer can change (all optional; none are invented: 0 = not counted). */
+export interface TripCosts { vehicleQ?: number; returnTrip?: boolean; commissionPct?: number; feePct?: number; handlingPerQ?: number; packingPerQ?: number; wastagePct?: number }
+/** Net sale proceeds at one market: saleable quantity x price, minus commission and market fee (share of the sale),
+ *  loading / unloading and packing (per quintal brought), and the trips (km x Rs per km x number of vehicle loads,
+ *  doubled when the return trip is paid). Gross revenue never double-counts a cost: each one is subtracted once. */
+export function netProceeds(priceQ: number, qtyQ: number, km: number, rsPerKm: number, c: TripCosts = {}) {
+  const trips = c.vehicleQ && c.vehicleQ > 0 ? Math.ceil(qtyQ / c.vehicleQ) : 1;
+  const saleable = qtyQ * (1 - (c.wastagePct ?? 0) / 100);
+  const gross = saleable * priceQ;
+  const shares = gross * (((c.commissionPct ?? 0) + (c.feePct ?? 0)) / 100);
+  const handling = qtyQ * ((c.handlingPerQ ?? 0) + (c.packingPerQ ?? 0));
+  const travel = km * rsPerKm * trips * (c.returnTrip ? 2 : 1);
+  return { trips, saleable, gross, shares, handling, travel, net: gross - shares - handling - travel };
+}
+/** Mandis ranked by estimated net proceeds (not by the highest price). Distance: same district = 0 km (the distance
+ *  inside a district is not known); otherwise straight-line km between district centres x ROAD_FACTOR, labelled as an
+ *  estimate (never a verified road distance). Only quotes from the last `freshDays` days of the newest report. */
+export function bestMandis(rows: LivePrice[], home: string, rsPerKm: number, qty: number, freshDays = 7, costs: TripCosts = {}): MandiOption[] {
   if (!(qty > 0) || !(rsPerKm >= 0)) return [];
-  const rsPerQPerKm = rsPerKm / qty;
   if (!rows.length) return [];
   const last = rows.reduce((a, r) => (r.date > a ? r.date : a), rows[0].date);
   const latest = new Map<string, LivePrice>();
@@ -81,11 +96,13 @@ export function bestMandis(rows: LivePrice[], home: string, rsPerKm: number, qty
     .forEach((r) => { const o = latest.get(r.market); if (!o || r.date > o.date) latest.set(r.market, r); });
   const opts = [...latest.values()].map((r) => {
     const km = r.oldDistrict === home ? 0 : roadKm(home, r.oldDistrict!) ?? Infinity;
-    const travelQ = km * rsPerQPerKm;
-    return { market: r.market, oldDistrict: r.oldDistrict!, date: r.date, priceQ: r.modal, km, travelQ, netQ: r.modal - travelQ, gainTotal: 0 };
+    const n = netProceeds(r.modal, qty, Number.isFinite(km) ? km : 0, rsPerKm, costs);
+    return { market: r.market, oldDistrict: r.oldDistrict!, date: r.date, priceQ: r.modal, km, travelQ: n.travel / qty,
+      costsQ: (n.shares + n.handling + (n.gross === 0 ? 0 : qty * r.modal - n.gross)) / qty, netQ: n.net / qty, netTotal: n.net, gainTotal: 0,
+      trips: n.trips, distKind: (km === 0 ? "same_district" : "estimated_road") as MandiOption["distKind"] };
   }).filter((o) => Number.isFinite(o.km)).sort((a, b) => b.netQ - a.netQ);
   const local = opts.filter((o) => o.km === 0).sort((a, b) => b.netQ - a.netQ)[0];
-  for (const o of opts) o.gainTotal = local ? (o.netQ - local.netQ) * qty : 0;
+  for (const o of opts) o.gainTotal = local ? o.netTotal - local.netTotal : 0;
   return opts;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertHit, bestMandis, latestAndJump, priceMove, roadKm, whyChanged } from "./market";
+import { alertHit, bestMandis, latestAndJump, netProceeds, priceMove, roadKm, whyChanged } from "./market";
 import type { LivePrice } from "./live";
 const R = (market: string, d: string | null, date: string, modal: number, variety = "Local", grade = "FAQ"): LivePrice =>
   ({ market, district: d ?? "", oldDistrict: d, date, modal, min: null, max: null, variety, grade });
@@ -40,5 +40,21 @@ describe("sudden change alerts", () => {
     expect(alertHit({ ...a, target_rs_q: 12 }, r.now, r.pct)).toBe(false);
     expect(alertHit(a, 2200, -11)).toBe(true);
     expect(latestAndJump([{ day: "2026-12-15", p: 2000 }])!.pct).toBeNull();
+  });
+});
+describe("net proceeds (Prompt 4)", () => {
+  it("subtracts each cost once; trips follow vehicle capacity; ranking is by net, not price", () => {
+    const n = netProceeds(2000, 20, 50, 30, { vehicleQ: 8, returnTrip: true, commissionPct: 2, feePct: 1, handlingPerQ: 10, wastagePct: 1 });
+    expect(n.trips).toBe(3);                                   // 20 q in an 8 q vehicle
+    expect(n.saleable).toBeCloseTo(19.8, 6);
+    expect(n.gross).toBeCloseTo(39600, 6);
+    expect(n.shares).toBeCloseTo(1188, 6);                     // 3% of the sale
+    expect(n.handling).toBeCloseTo(200, 6);
+    expect(n.travel).toBeCloseTo(50 * 30 * 3 * 2, 6);
+    expect(n.net).toBeCloseTo(39600 - 1188 - 200 - 9000, 6);
+    // a higher price far away loses to the local market once the trips are paid
+    const b = bestMandis([R("Local", "Guntur", "2026-12-15", 2400), R("Far", "Kurnool", "2026-12-15", 2500)], "Guntur", 40, 30, 7, { vehicleQ: 10, returnTrip: true });
+    expect(b[0].market).toBe("Local"); expect(b[1].distKind).toBe("estimated_road"); expect(b[0].distKind).toBe("same_district");
+    expect(b[1].gainTotal).toBeLessThan(0); expect(b[1].trips).toBe(3);
   });
 });

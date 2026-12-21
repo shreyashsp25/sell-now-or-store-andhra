@@ -98,3 +98,17 @@ describe("every crop in the app has the data its screen needs", () => {
     }
   });
 });
+import { breakEvenPrice } from "./forecast";
+describe("break-even price (Prompt 4 formula)", () => {
+  it("equals the log break-even without selling costs and counts selling costs once", () => {
+    const st = { loss: 0.01, rent: 20, rate: 0.12 };
+    const p = 2500, h = 8;
+    const viaLog = p * Math.exp(breakEven(p, h, st));
+    expect(breakEvenPrice(p, 25 * 0.8, h, st)).toBeCloseTo(viaLog, 6);         // 25 bags of 80 kg = 20 q
+    // same selling cost now and later: the break-even moves by exactly that cost spread over the quantity left
+    const withCost = breakEvenPrice(p, 20, h, st, 50, 50);
+    const left = 20 * (1 - 0.01) ** (8 * 7 / 30.4375);
+    expect(withCost).toBeCloseTo(viaLog + (-50 * 20 + 50 * 20) / left, 6);
+    expect(breakEvenPrice(p, 20, h, { loss: 1, rent: 0, rate: 0 })).toBe(Infinity);
+  });
+});

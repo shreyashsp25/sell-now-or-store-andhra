@@ -146,3 +146,19 @@ grant execute on function public.archive_token_ok(text) to service_role;
 --     where (o.value, o.unit, o.status) is distinct from (excluded.value, excluded.unit, excluded.status)
 -- * ext_sources 'ap_scr' (AP DES Season and Crop Reports), loaded from archives/production/ap_scr_2023_2025_v2.json;
 --   published_at/effective_date set per report year (2025-01-08, 2026-05-05).
+
+-- 22 Dec 2026 (Prompt 4): mandi_weekly aggregated the whole history before the week filter and passed the 3 s anon
+-- timeout after the Andhra backfill (LED price board empty). Additive view used by web/src/lib/ticker.ts:
+create or replace view public.mandi_weekly_recent with (security_invoker = true) as
+select crop, district, regexp_replace(market, '\s+APMC$', '') as market,
+       (date_trunc('week', arrival_date::timestamptz))::date as week,
+       percentile_cont(0.5) within group (order by modal_price::double precision) as price,
+       count(*) as n_reports, max(arrival_date) as last_day
+from public.mandi_prices_clean
+where crop is not null and modal_price >= 100 and price_unit = 'quintal' and arrival_date >= current_date - 120
+group by crop, district, regexp_replace(market, '\s+APMC$', ''), (date_trunc('week', arrival_date::timestamptz))::date;
+grant select on public.mandi_weekly_recent to anon, authenticated;
+-- 22 Dec 2026 (Prompt 4): ap_scr reloaded from parser v3 (archives/production/scr_v3/scr_<year>.json; raw parse incl.
+-- check reasons and page numbers: scr_parsed_raw_2010_2025.tgz). published_at/effective_date: 2023-24 = 2025-01-08,
+-- 2024-25 = 2026-05-05, older = crop year start + 24 months (estimated; noted per row). Rows from the earlier parser that
+-- v3 did not reproduce: status 'flagged', note 'superseded ...' (kept, not deleted).

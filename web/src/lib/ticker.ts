@@ -11,7 +11,7 @@ export function tickerPrices(): Promise<TickerItem[]> {
     const since = new Date(Date.now() - 49 * 86400000).toISOString().slice(0, 10);
     const rows: { crop: string; market: string; week: string; price: number; n_reports: number; last_day: string }[] = [];
     for (let from = 0; from < 6000; from += 1000) {
-      const { data, error } = await supabase.from("mandi_weekly").select("crop,market,week,price,n_reports,last_day")
+      const { data, error } = await supabase.from("mandi_weekly_recent").select("crop,market,week,price,n_reports,last_day")
         .gte("week", since).order("week", { ascending: true }).range(from, from + 999);
       if (error || !data) break;
       rows.push(...data);

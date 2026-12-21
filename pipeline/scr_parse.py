@@ -8,11 +8,19 @@ column group decide what it is. Rows are the district rows in the report's order
 used only if it has exactly districts + 1 numeric rows. Blank cells stay missing (never 0).
 
   python3 pipeline/scr_parse.py SEASONANDCROPREPORT_2024_25.pdf 2024 --out scr_2024.json
-Output rows: [source_id, indicator, commodity, geo, period, obs_date, value, unit, value_orig, unit_orig, status]
+Also "IV A/B: Area under food / non-food crops ... by districts" (hectares), used to check yields: a printed yield is valid
+only if it equals production x 1000 / area of the same crop, season and place (state yield is never a sum of yields).
+Output rows: [source_id, indicator, commodity, geo, period, obs_date, value, unit, value_orig, unit_orig, status, check, page]
+check: ok | sum_mismatch(...) | no_state_total | duplicate_conflict | yield_mismatch(...) | yield_no_matching_production_or_area
+       | yield_avg_not_checkable | yield_with_zero_area
 """
 import argparse, json, re, sys
 from collections import defaultdict
 import pdfplumber
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from produce import COMMODITY_TO_CROP, PRODUCE, key as ckey  # noqa: E402
+APP = {n.lower(): n for n in PRODUCE}
 
 DISTRICTS = [  # report order (2022-2025 reports) -> LGD code of the current district
     ("Srikakulam", "519"), ("Vizianagaram", "521"), ("Parvathipuram Manyam", "743"), ("Alluri Sitharama Raju", "745"),
@@ -27,15 +35,18 @@ OLD13 = [("Srikakulam", "D:Srikakulam"), ("Vizianagaram", "D:Vijayanagaram"), ("
          ("Ananthapuramu", "D:Anantapur"), ("Kurnool", "D:Kurnool")]   # reports up to 2021-22 (13 districts, this order)
 SKIP_CROPS = {"total", "(except coconut )", "(except coconut)"}
 CROP_MAP = {  # report crop name -> app crop (None: kept under the report name, no app crop)
-    "paddy": "Paddy", "rice": "Paddy", "wheat": "Wheat", "jowar": "Jowar", "bajra": "Bajra", "maize": "Maize", "ragi": "Ragi",
+    "paddy": "Paddy", "rice": "Rice", "wheat": "Wheat", "jowar": "Jowar", "bajra": "Bajra", "maize": "Maize", "ragi": "Ragi",
     "korra": "Foxtail Millet", "redgram": "Red Gram", "red gram": "Red Gram", "greengram": "Green Gram", "green gram": "Green Gram",
     "blackgram": "Black Gram", "black gram": "Black Gram", "bengalgram": "Bengal Gram", "bengal gram": "Bengal Gram",
     "horsegram": "Horse Gram", "horse gram": "Horse Gram", "groundnut": "Groundnut", "ground nut": "Groundnut", "sesamum": "Sesame",
     "gingelly": "Sesame", "sunflower": "Sunflower", "castor": "Castor Seed", "soyabean": "Soyabean", "soybean": "Soyabean",
     "cotton": "Cotton", "chillies": "Dry Chillies", "chillies dry": "Dry Chillies", "chilli": "Dry Chillies", "turmeric": "Turmeric",
-    "sugarcane": "Jaggery", "tobacco": "Tobacco", "onion": "Onion", "coriander": "Coriander Seed", "mesta": "Mesta", "safflower": "Safflower",
+    "sugarcane": "Sugarcane", "sugarcane cane": "Sugarcane", "sugarcane gur": "Jaggery", "cotton kapas": "Cotton", "cotton lint": "Cotton Lint", "tobacco": "Tobacco", "onion": "Onion", "coriander": "Coriander Seed", "mesta": "Mesta", "safflower": "Safflower",
     "sesamum (gingelly)": "Sesame", "sesamum (gingely)": "Sesame", "coconut(in": "Coconut", "custard": "Custard Apple",
-    "rape and": "Mustard", "cowgram": "Cowpea", "ajwain": "Ajwain", "rajma beans": "Rajma"}
+    "rape and": "Mustard", "cowgram": "Cowpea", "ajwain": "Ajwain", "rajma beans": "Rajma", "chillies (dried)": "Dry Chillies", "tamarind": "Tamarind", "ginger": "Ginger",
+    "black pepper": "Black Pepper", "mestha": "Mesta", "banana": "Banana", "mango": "Mango", "cashewnut": "Cashew", "cashewnuts": "Cashew", "cashew": "Cashew",
+    "green chillies": "Green Chilli", "bhendi": "Bhindi", "plantains": "Banana", "acidlime": "Lemon", "lime": "Lime", "sweet orange": "Sweet Lime",
+    "areca nuts": "Arecanut", "arecanuts": "Arecanut", "ajwan": "Ajwain", "soyabeen": "Soyabean", "nigerseed": "Niger Seed", "niger seed": "Niger Seed"}
 SEASONS = ("kharif", "rabi", "total")
 
 
@@ -44,10 +55,83 @@ def words_lines(page):
     return ws
 
 
+NEW_ONLY = {"parvathipuram": "743", "alluri": "745", "anakapalli": "744", "anakapalle": "744", "kakinada": "746", "konaseema": "747",
+            "drbrambedkar": "747", "ambedkar": "747", "eluru": "748", "ntr": "749", "bapatla": "750", "palnadu": "751", "nandyal": "755",
+            "srisathya": "754", "sathyasai": "754", "annamayya": "753", "tirupati": "752"}
+SHARED = {"srikakulam": ("519", "Srikakulam"), "vizianagaram": ("521", "Vijayanagaram"), "vizianagram": ("521", "Vijayanagaram"),
+          "visakhapatnam": ("520", "Visakhapatnam"), "eastgodavari": ("505", "East Godavari"), "westgodavari": ("523", "West Godavari"),
+          "krishna": ("510", "Krishna"), "guntur": ("506", "Guntur"), "prakasam": ("517", "Prakasam"), "nellore": ("515", "Nellore"),
+          "spsnellore": ("515", "Nellore"), "sripottisriramulunellore": ("515", "Nellore"), "sripottisriramulu": ("515", "Nellore"),
+          "kurnool": ("511", "Kurnool"), "ananthapuramu": ("502", "Anantapur"), "anantapur": ("502", "Anantapur"), "ananthapur": ("502", "Anantapur"),
+          "ysrkadapa": ("504", "Cuddapah"), "kadapa": ("504", "Cuddapah"), "cuddapah": ("504", "Cuddapah"), "ysr": ("504", "Cuddapah"),
+          "chittoor": ("503", "Chittor")}
+TELANGANA = {"mahabubnagar": "Mahabubnagar", "mahaboobnagar": "Mahabubnagar", "mahbubnagar": "Mahabubnagar", "rangareddy": "Ranga Reddy", "hyderabad": "Hyderabad",
+             "medak": "Medak", "nizamabad": "Nizamabad", "adilabad": "Adilabad", "karimnagar": "Karimnagar", "warangal": "Warangal",
+             "khammam": "Khammam", "nalgonda": "Nalgonda"}
+REGION = ("coastal", "rayalaseema", "telangana", "northcoastal", "southcoastal", "circars")
+
+
+def by_name(rnames, rows):
+    """Rows identified by the district name printed on them (any district structure, any order). Returns (geos, rows)
+    or None when the names cannot all be read. 26-district reports -> N:<LGD>; 13-district -> D:<district as it was>;
+    undivided reports (with Telangana districts) -> TG:<district> and the state row as AP_UNITED (never called AP).
+    Regional subtotal rows are left out."""
+    keys = []
+    for nm in rnames:
+        k = re.sub(r"[^a-z]", "", nm.lower())
+        if not k:
+            return None
+        if any(k.startswith(r) for r in REGION) and not k.startswith("telanganastate"):
+            keys.append(("region", None)); continue
+        if "total" in k or k.startswith("andhra") or k.startswith("state") or k.startswith("ap"):
+            keys.append(("state", None)); continue
+        hit = next((("new", v) for kk, v in NEW_ONLY.items() if k.startswith(kk)), None) or \
+              next((("shared", v) for kk, v in SHARED.items() if k.startswith(kk)), None) or \
+              next((("tg", v) for kk, v in TELANGANA.items() if k.startswith(kk)), None)
+        if not hit:
+            return None
+        keys.append(hit)
+    if sum(1 for t, _ in keys if t == "state") != 1 or keys[-1][0] != "state":
+        return None
+    new = any(t == "new" for t, _ in keys); united = any(t == "tg" for t, _ in keys)
+    geos, out = [], []
+    for (t, v), r in zip(keys, rows):
+        if t == "region":
+            continue
+        if t == "state":
+            geos.append("AP_UNITED" if united else "AP")
+        elif t == "new":
+            geos.append("N:" + v)
+        elif t == "shared":
+            geos.append("N:" + v[0] if new else "D:" + v[1])
+        else:
+            geos.append("TG:" + v)
+        out.append(r)
+    if len(set(geos)) != len(geos) or len(geos) < 10:
+        return None
+    return geos, out
+
+
 def parse_page(page, ndist, names=None):
+    """Some reports print two tables on one page: each part from one "Detailed table" title to the next is parsed alone."""
     ws = words_lines(page)
+    titles = sorted({round(w["top"]) for i, w in enumerate(ws) if w["text"].lower() == "detailed" and i + 1 < len(ws)
+                     and ws[i + 1]["text"].lower().startswith("table")})
+    if len(titles) < 2:
+        return parse_words(ws, ndist, names)
+    out = []
+    bounds = [-1] + titles[1:] + [10 ** 6]
+    for a, b in zip(bounds[:-1], bounds[1:]):
+        part = [w for w in ws if a - 2 <= w["top"] < b - 2]
+        r = parse_words(part, ndist, names)
+        out += [x for x in r if x[0] != "skip"] if any(x[0] != "skip" for x in r) or out else r
+    return out
+
+
+def parse_words(ws, ndist, names=None):
     text = " ".join(w["text"] for w in ws[:60]).lower()
-    kind = "yield" if "yield per hectare" in text else ("production" if "out-turn" in text or "out turn" in text else None)
+    kind = "yield" if "yield per hectare" in text else ("production" if "out-turn" in text or "out turn" in text else
+                                                       ("area" if "area under" in text else None))
     if not kind:
         return []
     # column-number header: the first line whose words are all integers starting "1 2"
@@ -65,42 +149,90 @@ def parse_page(page, ndist, names=None):
     ctop, cols = col_line
     cx = [(w["x0"] + w["x1"]) / 2 for w in cols]
     header = [w for w in ws if w["top"] < ctop - 2]
-    units_top = max((w["top"] for w in header if "kgs" in w["text"].lower() or "tonnes" in w["text"].lower()), default=0)
     sl_top = min((w["top"] for w in header if w["text"].lower().startswith("sl")), default=ctop)
-    labels = [w for w in header if units_top + 2 < w["top"] < sl_top - 2 and re.fullmatch(r"[A-Za-z().&-]+", w["text"])
-              and w["text"].lower() not in ("average", "avera", "aver", "averag", "of", "the")]
-    # merge adjacent crop-name words on the same line ("Red gram", "Ground nut")
+    unit_line = [w["top"] for w in header if w["text"].lower() in ("(production", "(yield", "(area", "(in", "(figures")]
+    units_top = min(unit_line) if unit_line else max((w["top"] for w in header if any(k in w["text"].lower() for k in ("kgs", "tonnes", "hect"))
+                                                      and w["top"] < sl_top - 2), default=0)
+    # crop names: every word between the units line and the column numbers that is not a season, average, unit,
+    # product or row label; words stacked in the same column ("Black / Pepper") or side by side ("Red gram") are merged
+    SKIPW = ("avera", "aver", "prece", "years", "bale", "kgs", "each", "ing", "kharif", "rabi", "total", "lint", "cane", "gur",
+             "kapas", "pods", "kernel", "fibre", "yield", "hect", "tonnes", "production", "area")
+    band = [w for w in header if units_top + 2 < w["top"] < ctop - 2 and len(w["text"]) > 1
+            and w["text"].lower().strip(".") not in ("sl", "district", "no", "sl.no", "name", "of", "the", "and", "in", "nuts)", "s.no")
+            and re.fullmatch(r"[A-Za-z().&-]+", w["text"]) and not w["text"].lower().strip("()").startswith(SKIPW)]
     crops = []
-    for w in sorted(labels, key=lambda w: (round(w["top"]), w["x0"])):
-        if crops and abs(crops[-1]["top"] - w["top"]) < 3 and w["x0"] - crops[-1]["x1"] < 12:
-            crops[-1] = {**crops[-1], "text": crops[-1]["text"] + " " + w["text"], "x1": w["x1"]}
+    for w in sorted(band, key=lambda w: (round(w["top"]), w["x0"])):
+        cxw = (w["x0"] + w["x1"]) / 2
+        side = next((c for c in crops if abs(c["top"] - w["top"]) < 3 and -1 < w["x0"] - c["x1"] < 7), None)
+        below = next((c for c in crops if abs((c["x0"] + c["x1"]) / 2 - cxw) < 25 and 2 < w["top"] - c["bottom_top"] < 18), None)
+        if side:
+            side["text"] += " " + w["text"]; side["x1"] = w["x1"]
+        elif below:
+            below["text"] += " " + w["text"]; below["bottom_top"] = w["top"]
         else:
-            crops.append(dict(w))
+            crops.append({**w, "bottom_top": w["top"]})
     if not crops:
         return []
     ccent = [((c["x0"] + c["x1"]) / 2, c["text"]) for c in crops]
-    seas = [w for w in header if w["text"].lower().startswith(("kharif", "rabi", "total", "precee", "preceed"))]
+    seas = [w for w in header if w["text"].lower().startswith(("kharif", "rabi", "total", "prece"))]
     colinfo = []
     for x in cx:
-        s = min(seas, key=lambda w: abs((w["x0"] + w["x1"]) / 2 - x)) if seas else None
-        st = s["text"].lower() if s else "total"
-        season = "avg5" if st.startswith("prece") else next((k for k in SEASONS if st.startswith(k)), "total")
-        # crop: the label whose centre is nearest among those to the left-or-over this column group (midpoint boundaries)
-        crop = min(ccent, key=lambda c: abs(c[0] - x))[1]
-        bounds = sorted(c[0] for c in ccent)
-        idx = sum(1 for i in range(len(bounds) - 1) if x > (bounds[i] + bounds[i + 1]) / 2)
-        crop = sorted(ccent)[idx][1]
-        colinfo.append((crop, season))
-    # the average column belongs to the season column just before it
-    out_cols = []
-    last = None
-    for crop, season in colinfo:
-        if season == "avg5":
-            out_cols.append((crop, (last or "total") + "_avg5"))
+        dist = lambda w: abs((w["x0"] + w["x1"]) / 2 - x)   # noqa: E731
+        pre = [w for w in seas if w["text"].lower().startswith("prece") and dist(w) < 25]
+        named = [w for w in seas if not w["text"].lower().startswith("prece") and dist(w) < 60]
+        if pre:
+            season = "avg5"
+        elif named:
+            st = min(named, key=dist)["text"].lower()
+            season = next((k for k in SEASONS if st.startswith(k)), "total")
         else:
-            out_cols.append((crop, season)); last = season
+            season = "total"
+        colinfo.append([None, season])
+    # crop groups: a group is one crop's season columns (kharif, rabi, total, each maybe with its 5-year average);
+    # a new group starts when the season order restarts. Groups get labels left to right when the counts agree,
+    # otherwise the label nearest to the group's centre.
+    rank = {"kharif": 0, "rabi": 1, "total": 2}
+    groups, prev = [], None
+    for j, (_, season) in enumerate(colinfo):
+        if season != "avg5" and (prev is None or rank[season] <= rank[prev]):
+            groups.append([])
+        if season != "avg5":
+            prev = season
+        if not groups:
+            groups.append([])
+        groups[-1].append(j)
+    labs = sorted(ccent)
+    for gi, g in enumerate(groups):
+        gx = sum(cx[j] for j in g) / len(g)
+        name = labs[gi][1] if len(labs) == len(groups) else min(labs, key=lambda c: abs(c[0] - gx))[1]
+        for j in g:
+            colinfo[j][0] = name
+    colinfo = [tuple(c) for c in colinfo]
+    # product sub-labels under the crop name (Sugarcane: Cane / Gur; Cotton: Kapas / Lint): part of the commodity
+    SUB = {"cane": "Cane", "gur": "Gur", "kapas": "Kapas", "lint": "Lint", "pods": "Pods", "kernels": "Kernels", "fibre": "Fibre"}
+    subs = [w for w in header if w["text"].lower().strip("(") in SUB and w["top"] >= sl_top - 15]
+    bales = [w for w in header if w["text"].lower().strip("(") in ("bales", "bale")]
+    # the average column belongs to the season / product column just before it
+    out_cols, units = [], []
+    last, last_crop = None, None
+    base_unit = {"yield": "kg/ha", "production": "t", "area": "ha"}[kind]
+    for x, (crop, season) in zip(cx, colinfo):
+        sub = min(subs, key=lambda w: abs((w["x0"] + w["x1"]) / 2 - x)) if subs else None
+        if sub is not None and abs((sub["x0"] + sub["x1"]) / 2 - x) < 30 and season != "avg5":
+            crop = f"{crop} {SUB[sub['text'].lower().strip('(')]}"
+        unit = base_unit
+        near = [b for b in bales if abs((b["x0"] + b["x1"]) / 2 - x) < 40]
+        if kind == "production" and near:
+            b = near[0]   # bale weight printed beside the word ("bales of 170 kgs each"); no weight -> not converted
+            wt = [w["text"] for w in header if re.fullmatch(r"1\d\d", w["text"]) and abs(w["top"] - b["top"]) < 20
+                  and abs(w["x0"] - b["x0"]) < 90]
+            unit = f"bales_{wt[0]}kg" if wt else "bales"
+        if season == "avg5":
+            out_cols.append((last_crop or crop, (last or "total") + "_avg5")); units.append(units[-1] if units else unit)
+        else:
+            out_cols.append((crop, season)); units.append(unit); last, last_crop = season, crop
     # data rows: lines below the column header with numbers at column positions
-    rows = []
+    rows, rnames = [], []
     for t in tops:
         if t <= ctop + 2:
             continue
@@ -113,24 +245,35 @@ def parse_page(page, ndist, names=None):
                 if abs(cx[j] - x) < 22:
                     vals[j] = float(w["text"])
             rows.append(vals)
-    if len(rows) != ndist + 1:
+            nm = " ".join(w["text"] for w in sorted(ws, key=lambda w: w["x0"])
+                          if abs(w["top"] - t) <= 8 and w["x1"] < cx[0] - 20 and re.search(r"[A-Za-z]", w["text"]))
+            rnames.append(nm)
+    named = by_name(rnames, rows)
+    if named:
+        geos, rows = named
+        ndist = len(rows) - 1
+    elif len(rows) != ndist + 1:
         return [("skip", kind, len(rows))]
-    # validation: production columns must add up to the Andhra Pradesh row (within 2% or 5 t); yield pages are trusted only
-    # when the page has a single crop (multi-crop yield pages cannot be checked this way)
-    ncrops = len({c for c, _ in out_cols})
-    ok_col = []
-    for j in range(len(cx)):
-        if kind == "production":
-            tot = rows[ndist][j]; part = sum(r[j] for r in rows[:ndist] if r[j] is not None)
-            ok_col.append(tot is not None and abs(part - tot) <= max(5, 0.02 * abs(tot)))
-        else:
-            ok_col.append(ncrops == 1)
+    else:
+        geos = [names[i][1] for i in range(ndist)] + ["AP"] if names else ["N:" + d[1] for d in DISTRICTS] + ["AP"]
+    # validation 1 (production and area): district values must add up to the Andhra Pradesh row (2% or 5 units).
+    # Yield is never summed: it is checked in main() against production / area of the same crop, season and place.
     out = []
-    for i, vals in enumerate(rows):
-        geo = "AP" if i == ndist else (names[i][1] if names else "N:" + DISTRICTS[i][1])
-        for j, ((crop, season), v) in enumerate(zip(out_cols, vals)):
-            if v is not None:
-                out.append((kind, crop, season, geo, v, "valid" if ok_col[j] else "flagged"))
+    for j in range(len(cx)):
+        tot = rows[ndist][j]; part = sum(r[j] for r in rows[:ndist] if r[j] is not None)
+        if kind == "yield":
+            chk = None
+        elif tot is None:
+            chk = "no_state_total"
+        elif sum(1 for r in rows[:ndist] if r[j] is not None) < ndist / 2:
+            chk = "districts_missing"          # a lone state figure (or zeros) cannot be checked against its districts
+        else:
+            chk = "ok" if abs(part - tot) <= max(5, 0.02 * abs(tot)) else f"sum_mismatch({part:.0f} vs {tot:.0f})"
+        crop, season = out_cols[j]
+        for i, vals in enumerate(rows):
+            geo = geos[i]
+            if vals[j] is not None:
+                out.append((kind, crop, season, geo, vals[j], units[j], chk))
     return out
 
 
@@ -140,9 +283,19 @@ def main():
     a = ap.parse_args()
     obs, skipped, pages = [], [], 0
     with pdfplumber.open(a.pdf) as pdf:
+        import subprocess   # fast page pre-selection with pdftotext (poppler); pdfplumber only reads the table pages
+        try:
+            texts = subprocess.run(["pdftotext", "-layout", a.pdf, "-"], capture_output=True, text=True, timeout=600).stdout.split("\f")
+        except Exception:  # noqa: BLE001
+            texts = None
         for i, page in enumerate(pdf.pages):
+            if texts is not None and i < len(texts):
+                h = re.sub(r"\s+", " ", texts[i][:1500].lower())
+                if "district" not in h or not any(k in h for k in ("yield", "out-turn", "out turn", "outturn", "area under")):
+                    continue
             head = (page.extract_text() or "")[:900].lower()
-            if "by districts" not in head or not ("yield per hectare" in head or "out-turn" in head or "out turn" in head):
+            if "by districts" not in head or not ("yield per hectare" in head or "out-turn" in head or "out turn" in head
+                                                  or "area under" in head):
                 continue
             res = parse_page(page, len(DISTRICTS))
             if res and res[0][0] == "skip" and res[0][2] == len(OLD13) + 1:
@@ -150,29 +303,51 @@ def main():
             if res and res[0][0] == "skip":
                 skipped.append((i + 1, res[0][1], res[0][2])); continue
             pages += 1
-            for kind, crop, season, geo, v, st in res:
-                key = re.sub(r"\s+", " ", crop.strip().lower())
+            for kind, crop, season, geo, v, unit, chk in res:
+                key = re.sub(r"\s+", " ", re.sub(r"-\s+", "", crop.strip().lower()))     # "Cucu- mber" -> "cucumber"
                 if key in SKIP_CROPS:
                     continue
-                app = CROP_MAP.get(key) or CROP_MAP.get(key.replace(" ", ""))
-                unit = "kg/ha" if kind == "yield" else "t"
-                ind = f"scr_{'yield' if kind == 'yield' else 'production'}_{season}"
-                obs.append(["ap_scr", ind, app or crop.strip().title(), geo, "A", f"{a.year}-06-01", v, unit, v, unit, st])
-    # the same key twice with different values: neither copy can be trusted
-    from collections import defaultdict
-    seen = defaultdict(set)
+                bare = re.sub(r"\s*\(.*$", "", key).strip()                             # "jasmine (malli)" -> "jasmine"
+                app = CROP_MAP.get(key) or CROP_MAP.get(key.replace(" ", "")) or CROP_MAP.get(bare) or COMMODITY_TO_CROP.get(ckey(bare)) \
+                    or APP.get(bare) or APP.get(re.sub(r"(es|s)$", "", bare)) or APP.get(re.sub(r"s$", "", bare))
+                crop = re.sub(r"-\s+", "", crop)
+                obs.append({"kind": kind, "crop": app or crop.strip().title(), "season": season, "geo": geo, "v": v, "unit": unit,
+                            "chk": chk, "page": i + 1})
+    # duplicates: the same key twice with different values -> neither copy is trusted
+    vals = defaultdict(set)
     for o in obs:
-        seen[(o[1], o[2], o[3])].add(o[6])
-    bad = {k for k, v in seen.items() if len(v) > 1}
+        vals[(o["kind"], o["crop"], o["season"], o["geo"], o["unit"])].add(o["v"])
     for o in obs:
-        if (o[1], o[2], o[3]) in bad:
-            o[10] = "flagged"
+        if len(vals[(o["kind"], o["crop"], o["season"], o["geo"], o["unit"])]) > 1:
+            o["chk"] = "duplicate_conflict"
     keep = {}
-    for o in obs:                         # one row per key: a valid copy wins over a flagged one
-        k = (o[1], o[2], o[3])
-        if k not in keep or (keep[k][10] == "flagged" and o[10] == "valid"):
+    for o in obs:
+        k = (o["kind"], o["crop"], o["season"], o["geo"], o["unit"])
+        if k not in keep or (keep[k]["chk"] != "ok" and o["chk"] == "ok"):
             keep[k] = o
     obs = list(keep.values())
+    # validation 2 (yield): printed yield must equal production x 1000 / area for the same crop, season and place
+    # (state yield therefore = state production / state area, never a sum or mean of district yields)
+    P = {(o["crop"], o["season"], o["geo"]): o for o in obs if o["kind"] == "production" and o["unit"] == "t" and o["chk"] == "ok"}
+    A = {(o["crop"], o["season"], o["geo"]): o for o in obs if o["kind"] == "area" and o["chk"] == "ok"}
+    for o in obs:
+        if o["kind"] != "yield" or o["chk"] == "duplicate_conflict":
+            continue
+        k = (o["crop"], o["season"].replace("_avg5", ""), o["geo"])
+        if o["season"].endswith("_avg5"):
+            o["chk"] = "yield_avg_not_checkable"; continue
+        if k not in P or k not in A:
+            o["chk"] = "yield_no_matching_production_or_area"; continue
+        if A[k]["v"] == 0:
+            o["chk"] = "ok" if o["v"] == 0 else "yield_with_zero_area"; continue
+        calc = P[k]["v"] * 1000 / A[k]["v"]
+        o["chk"] = "ok" if abs(calc - o["v"]) <= max(2, 0.03 * o["v"]) else f"yield_mismatch(calc {calc:.0f})"
+    out = []
+    for o in obs:
+        ind = {"yield": "scr_yield_", "production": "scr_production_", "area": "scr_area_"}[o["kind"]] + o["season"]
+        out.append(["ap_scr", ind, o["crop"], o["geo"], "A", f"{a.year}-06-01", o["v"], o["unit"], o["v"], o["unit"],
+                    "valid" if o["chk"] == "ok" else "flagged", o["chk"], o["page"]])
+    obs = out
     print(f"{a.pdf}: {pages} table pages parsed, {len(obs)} values ({sum(o[10] == 'valid' for o in obs)} valid, "
           f"{sum(o[10] == 'flagged' for o in obs)} flagged), skipped pages {skipped}", file=sys.stderr)
     crops = sorted({o[2] for o in obs})

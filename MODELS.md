@@ -112,3 +112,36 @@ and two LightGBM ensembles on the calibration period (to 2023-01-01), keeps the 
 Shown only if it passes the same eligibility (MAE <= 0.97 x no change, 80% range covering 65-95%, n >= 30, 8 weeks).
 If nothing passes but the plain "today's price" range covers 65-95% of outcomes, the app shows "No forecast" with that
 tested range (labelled baseline, not ML). Statistical methods carry a "not machine learning" note.
+
+## External data in the price model? Feature-group ablation (Prompt 4, 22 Dec 2026, `pipeline/ablation.py`)
+
+Same rows, same split, same learner (pooled LightGBM median, production settings) for every configuration; only the
+features change. Rows: 673,848 pooled origins from 2016 (external data start); training: 150,000 rows sampled once per
+horizon (identical for all configurations), target date before 1 Jul 2021; calibration Jul 2021 - Dec 2022; test from
+1 Jan 2023. External features joined as of the last Monday on or before each origin (publication date where recorded,
+else the source's lag; AP crop reports: real posting date for 2023-24/2024-25, crop year + 24 months for older ones).
+
+| Config | Features added | 7 d MAE | 30 d MAE | 90 d MAE |
+|---|---|---|---|---|
+| A prices only (production) | - | 0.1300 | 0.1753 | 0.2201 |
+| B + arrivals | not available (no arrival column in the archive or the live feed) | - | - | - |
+| C + weather, NDVI | 14 | 0.1300 | 0.1750 | 0.2199 |
+| D + production / yield (USDA, AP crop reports 2010-2024) | 49 | 0.1300 | 0.1756 | 0.2220 |
+| E + trade (Comtrade) | 25 | 0.1302 | 0.1757 | 0.2228 |
+| F + economy (FX, world prices, fuel, fertiliser, CPI) | 39 | 0.1306 | 0.1769 | 0.2238 |
+| G + policy / verified events | 0 usable (DGFT history starts 2024, after the training years) | - | - | - |
+| K + calendar (festivals, holidays) | 12 | 0.1301 | 0.1749 | 0.2187 |
+| H all | 139 | 0.1302 | 0.1761 | 0.2217 |
+| no change | | 0.1453 | 0.2020 | 0.2696 |
+
+(MAE of the log price change; lower is better.) Choosing a group per crop x level x horizon on the calibration years
+(>= 2% better there, n >= 30) and scoring it once on 2023+: 7 d 0.1300 -> 0.1300, 30 d 0.1753 -> 0.1750,
+90 d 0.2201 -> 0.2185. Out of sample, by group (weighted gain where chosen): calendar +2.6% (28 of 48 better), all
++1.2%, weather +0.9% (29 of 39), economy +0.1%, production -0.3% (8 of 18), trade -3.1% (8 of 34: overfits).
+Examples: Tomato 90 d calendar +9 to +12%; Paddy district 90 d production +4.9%; Groundnut 30 d weather +1.5 to +3.2%;
+Cotton, Dry Chillies, Turmeric 90 d: every external group was worse.
+
+**Decision:** the production model stays prices-only. No configuration improves the shared model by a meaningful
+margin overall, and the per-crop gains are small and mixed. The next candidate is a per-crop challenger limited to
+calendar + weather at 30-90 days, entered into the existing method selection (calibration years only) and promoted only
+if it passes the usual rule. Results: `data/ablation/results.csv`, `selection.csv`, `per_crop.csv`.

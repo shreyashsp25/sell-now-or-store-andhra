@@ -84,5 +84,27 @@ minute, 1,438 successful runs/day) + 3 via the daily build (World Bank, USDA PSD
       CWC reservoir PDF (stale since May 2025), IOCL fuel page (redirect loop).
 - [ ] Structured tariff values (trade_policy) need admin entry from DGFT PDFs; arrival quantities: no free source.
 
+
+## Prompt 4 checkpoint (22 Dec 2026; milestones 4.1-4.4, 4.7-4.8, part of 4.13-4.14 done)
+- [x] 4.1 baseline: production = pooled LightGBM (prices only) + per-crop models (MODELS.md). Ablation rows 673,848.
+- [x] 4.2 weather: not failing (hourly, last success 21:27 UTC, 56 places incl. all 28 districts). The "20:26" reading
+      was taken before the next hourly run. News supply/policy features were constant because no verified supply/policy
+      event exists (only DGFT trade notices): those columns are no longer created; unverified/rejected events excluded.
+- [x] 4.3/4.4 AP Season and Crop Reports: parser v3 (pipeline/scr_parse.py): area tables, yield checked as production
+      x 1000 / area (never summed), Cane/Gur and Kapas/Lint split, bale units, two tables per page, rows by district
+      name (13 / 23 undivided / 26). 13 crop years parsed: 2010-11, 2011-12, 2012-13, 2014-15, 2015-16, 2017-18 ..
+      2024-25 (139,605 values, 115,463 valid; reasons per year in SCR_VALIDATION_AUDIT.csv). Loaded for app crops:
+      79,591 rows (database), all rows in the private bucket (production/scr_v3/). Undivided reports: Telangana
+      districts as TG:, state row as AP_UNITED (never "AP"). Earlier-parser rows kept, flagged "superseded".
+- [ ] OCR needed (no digits in the text layer): 2004-05 .. 2009-10, 2013-14, 2016-17. 2011-12 / 2012-13 partly read.
+- [x] 4.7/4.8 ablation A-H (MODELS.md): no group improves the shared model meaningfully; calendar and weather help
+      some crops at 90 days (Tomato +9-12%), trade and economy overfit. Production model unchanged (prices only).
+- [x] 4.13 best mandi: ranked by net proceeds (vehicle trips, return trip, commission, market fee, loading), distance
+      labelled as an estimate; 4.14 breakEvenPrice() (money formula, selling costs counted once). Tests pass.
+- [ ] NEXT (Prompt 4 continuation): per-crop calendar+weather challenger inside pooled.py method selection; mandi-level
+      and variety-level series (archive has Market 2001-2026) with held-out-market tests; OCR of the 8 older reports;
+      streaming interstate (DuckDB over the private Parquet archive) before resuming the backfill; alert background
+      delivery check; journeys A-L browser tests for the new cost fields.
+
 ## Prompts 4-6
 Not started (each begins only when asked).

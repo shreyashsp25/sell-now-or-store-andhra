@@ -107,11 +107,15 @@ ok(f.loc[pd.Timestamp("2025-10-12"), "wx_ap_rain30_anom"] > 100, "rainfall anoma
 ok(not any(c.startswith("reservoir") or c.startswith("procure") for c in f.columns), "no reservoir/procurement features without real data (nothing fabricated)")
 
 # duplicate news (same story twice) counted once by the database dedupe; rumours excluded from counts
-ev = pd.DataFrame([{"published_at": "2025-05-01T10:00:00Z", "event_type": "export_ban", "status": "announced", "verification": "unverified", "commodities": ["Onion"]},
-                   {"published_at": "2025-05-02T10:00:00Z", "event_type": "export_ban", "status": "rumour", "verification": "unverified", "commodities": ["Onion"]}])
-f = X.build(["Onion"], pd.date_range("2025-04-25", "2025-05-31"), {**E, "obs": obs([]), "events": ev}).set_index("date")
-ok(f.loc[pd.Timestamp("2025-05-10"), "news_trade_30d"] == 1, "rumours are not counted as trade events")
+ev = pd.DataFrame([{"published_at": "2025-05-01T10:00:00Z", "event_type": "export_ban", "status": "announced", "verification": "official", "commodities": ["Onion"]},
+                   {"published_at": "2025-05-02T10:00:00Z", "event_type": "export_ban", "status": "rumour", "verification": "unverified", "commodities": ["Onion"]},
+                   {"published_at": "2025-05-03T10:00:00Z", "event_type": "import_duty", "status": "reported", "verification": "unverified", "commodities": ["Onion"]},
+                   {"published_at": "2025-03-01T10:00:00Z", "event_type": "export_policy", "status": "announced", "verification": "official", "commodities": ["Wheat"]}])
+f = X.build(["Onion"], pd.date_range("2025-02-01", "2025-05-31"), {**E, "obs": obs([]), "events": ev}).set_index("date")
+ok(f.loc[pd.Timestamp("2025-05-10"), "news_trade_30d"] == 1, "rumours and unverified news are not counted as trade events")
+ok("news_supply_30d" not in f.columns and "news_policy_30d" not in f.columns, "no supply/policy news column when no verified event of that kind exists (no constant zeros)")
 ok(f.loc[pd.Timestamp("2025-04-30"), "news_trade_30d"] == 0, "event not counted before it was published")
+ok(pd.isna(f.loc[pd.Timestamp("2025-02-15"), "news_trade_30d"]), "before the event feed existed (and its first 30 days) the count is missing, not 0")
 
 # missing external information: everything empty still builds (all NaN), registry reports zero coverage
 f = X.build(["Mango"], pd.date_range("2025-01-01", "2025-01-31"), {**E, "obs": obs([])})

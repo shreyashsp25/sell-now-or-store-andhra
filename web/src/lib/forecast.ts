@@ -189,3 +189,15 @@ export function receipt(price: number, qty: number, b: Band, h: number, st: Stor
   const net = rate * left - costs;
   return { rate, left, costs, net, sellNow: price * qty, diff: net - price * qty };
 }
+
+/** Required future selling price (Rs per quintal) for storing to pay off, in money terms:
+ *  (net proceeds if sold now + every cost of storing and selling later) / quantity still saleable later.
+ *  sellCostNowQ / sellCostLaterQ: selling expenses per quintal brought to market (transport, handling, fees), counted
+ *  once on each path. Same result as breakEven() when both selling costs are 0. */
+export function breakEvenPrice(price: number, qtyQ: number, h: number, st: Storage, sellCostNowQ = 0, sellCostLaterQ = 0): number {
+  const m = MONTHS(h);
+  const left = qtyQ * (1 - lossAt(st, h)) ** m;
+  const nowNet = (price - sellCostNowQ) * qtyQ;
+  const future = st.rent * m * qtyQ + ((price * st.rate * h) / 52) * qtyQ + sellCostLaterQ * qtyQ;
+  return left > 0 ? (nowNet + future) / left : Infinity;
+}

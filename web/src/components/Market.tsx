@@ -4,7 +4,7 @@ import { useT, type Key } from "../lib/i18n";
 import { inr, dayLabel } from "../lib/format";
 import { supabase, configured } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
-import { priceMove, whyChanged, bestMandis, alertHit, latestAndJump, ROAD_FACTOR, type Alert } from "../lib/market";
+import { priceMove, whyChanged, bestMandis, alertHit, latestAndJump, ROAD_FACTOR, type Alert, type TripCosts } from "../lib/market";
 import { convertPrice, rupees, unit as mkUnit } from "../lib/units";
 import type { LivePrice } from "../lib/live";
 import { Button, Card, Field, Input, Notice } from "./ui";
@@ -61,7 +61,10 @@ export function BestMandiCard({ rows, home, distName, qtyQ, qtyLabel, uc, unitOk
   const [rate, setRate] = useState(() => { try { return localStorage.getItem("tripRsPerKm") ?? ""; } catch { return ""; } });
   useEffect(() => { try { localStorage.setItem("tripRsPerKm", rate); } catch { /* ignore */ } }, [rate]);
   const r = Number(rate);
-  const list = useMemo(() => (rate !== "" && r >= 0 ? bestMandis(rows, home, r, qtyQ ?? 0) : []), [rows, home, r, qtyQ, rate]);
+  const [costs, setCosts] = useState<TripCosts>(() => { try { return JSON.parse(localStorage.getItem("tripCosts") || "{}"); } catch { return {}; } });
+  useEffect(() => { try { localStorage.setItem("tripCosts", JSON.stringify(costs)); } catch { /* ignore */ } }, [costs]);
+  const setC = (k: keyof TripCosts, v: string) => setCosts((c) => ({ ...c, [k]: v === "" ? undefined : Number(v) }));
+  const list = useMemo(() => (rate !== "" && r >= 0 ? bestMandis(rows, home, r, qtyQ ?? 0, 7, costs) : []), [rows, home, r, qtyQ, rate, costs]);
   const target = unitOk ? mkUnit(uc.u, uc.kg) : null;
   const show = (q: number) => (target ? inr(rupees(convertPrice(q, mkUnit("quintal"), target)!)) : inr(Math.round(q)));
   const unitTxt = target ? unitLabel(uc, lang) : t("quintalWord");
@@ -72,14 +75,22 @@ export function BestMandiCard({ rows, home, distName, qtyQ, qtyLabel, uc, unitOk
       <Field label={t("bmRate")} hint={t("bmRateHint", { f: ROAD_FACTOR })}>
         <Input type="number" inputMode="decimal" value={rate} placeholder="30" onChange={(e) => setRate(e.target.value)} />
       </Field>
+      <details className="bm-more">
+        <summary className="small">{t("bmMore")}</summary>
+        <Field label={t("bmVehicle")}><Input type="number" inputMode="decimal" value={costs.vehicleQ ?? ""} onChange={(e) => setC("vehicleQ", e.target.value)} /></Field>
+        <label className="small"><input type="checkbox" checked={!!costs.returnTrip} onChange={(e) => setCosts((c) => ({ ...c, returnTrip: e.target.checked }))} /> {t("bmReturn")}</label>
+        <Field label={t("bmCommission")}><Input type="number" inputMode="decimal" value={costs.commissionPct ?? ""} onChange={(e) => setC("commissionPct", e.target.value)} /></Field>
+        <Field label={t("bmFee")}><Input type="number" inputMode="decimal" value={costs.feePct ?? ""} onChange={(e) => setC("feePct", e.target.value)} /></Field>
+        <Field label={t("bmHandling")}><Input type="number" inputMode="decimal" value={costs.handlingPerQ ?? ""} onChange={(e) => setC("handlingPerQ", e.target.value)} /></Field>
+      </details>
       {qtyQ == null ? <p className="muted small">{t("qtyNoTotal")}</p> : rate === "" ? <p className="muted small">{t("bmNeedRate")}</p> : (
         <>
           {best && best.gainTotal > 0 && <Notice kind="ok">{t("bmBest", { market: best.market, gain: inr(Math.round(best.gainTotal)) })}</Notice>}
           <ol className="bm">
             {list.slice(0, 8).map((o) => (
               <li key={o.market} className={o.km === 0 ? "home" : ""}>
-                <div><b>{o.market}</b><div className="muted tiny">{distName(o.oldDistrict)} · {o.km === 0 ? t("bmHome") : `${Math.round(o.km)} km`} · {dayLabel(o.date, lang, false)}</div></div>
-                <div className="right"><b>{show(o.netQ)}</b><div className="muted tiny">{t("bmPrice", { p: show(o.priceQ) })}{o.travelQ > 0 && ` − ${show(o.travelQ)}`} / {unitTxt}</div></div>
+                <div><b>{o.market}</b><div className="muted tiny">{distName(o.oldDistrict)} · {o.km === 0 ? t("bmHome") : `~${Math.round(o.km)} km`}{o.trips > 1 && ` · ${t("bmTrips", { n: o.trips })}`} · {dayLabel(o.date, lang, false)}</div></div>
+                <div className="right"><b>{show(o.netQ)}</b><div className="muted tiny">{t("bmPrice", { p: show(o.priceQ) })}{o.travelQ > 0 && ` − ${show(o.travelQ)}`}{o.costsQ > 0.5 && ` − ${t("bmCostsLine", { c: show(o.costsQ) })}`} / {unitTxt}</div></div>
               </li>))}
           </ol>
           <p className="muted tiny">{t("bmNote")}</p>

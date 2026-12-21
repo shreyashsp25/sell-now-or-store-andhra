@@ -297,11 +297,18 @@ def build(crops, dates, data):
             e = ev[ev.commodities.apply(lambda c: crop in (c or []))].copy()
             if len(e):
                 e["t"] = pd.to_datetime(e["published_at"], utc=True).dt.tz_localize(None).dt.normalize().astype("datetime64[ns]")
-                e = e[e.status != "rumour"]
+                # verified developments only: rumours, unverified news and rejected duplicates are not counted
+                e = e[(e.status != "rumour") & (~e.verification.isin(["unverified", "rejected"]))]
                 for typ, rx in (("trade", "export|import|mep"), ("supply", "cyclone|flood|drought|heatwave|pest|hail"), ("policy", "msp|procurement|stock")):
-                    cnt = e[e.event_type.str.contains(rx)].groupby("t").size()
+                    hit = e[e.event_type.str.contains(rx)]
+                    if hit.empty:                 # no verified event of this kind for the crop: no feature (not a column of zeros)
+                        continue
+                    cnt = hit.groupby("t").size()
                     full = cnt.reindex(pd.date_range(min(dates.min(), cnt.index.min() if len(cnt) else dates.min()), dates.max(), freq="D"), fill_value=0)
-                    f[f"news_{typ}_30d"] = full.rolling(30, min_periods=1).sum().reindex(dates).values
+                    v = full.rolling(30, min_periods=1).sum().reindex(dates)
+                    # before the event feeds existed a zero count would be a made-up "no news": missing instead
+                    start = pd.to_datetime(ev["published_at"], utc=True).min().tz_localize(None).normalize()
+                    f[f"news_{typ}_30d"] = v.where(v.index >= start + pd.Timedelta(days=30)).values
         f["crop"] = crop
         frames.append(f.reset_index(names="date"))
     out = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()

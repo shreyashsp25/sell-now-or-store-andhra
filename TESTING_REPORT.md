@@ -317,3 +317,13 @@ Unit 44/44 · tsc pass · browser 248/248 checks in 17 files · layout audit 0 i
   answered 429 from this workspace (external; same tests pass in mock mode: test_wxlive 19/19). New test_signals 13/13
   (EN/TE, sources and dates, no card without verified signals). Real-data features: 139/139 with values (Paddy, Cotton),
   NDVI and rainfall anomaly included. Daily build: World Bank 3,984, USDA 18,594, holidays 754 imported into the database.
+
+## Prompt 4 (22 Dec 2026, local build http://localhost:4173/ + live database)
+- vitest 125/125 (new: net proceeds, break-even price), tsc clean, `npm run build` OK.
+- Pipeline fixtures: tests/pipeline/test_external_features.py 35/35 (new: SCR publication-date availability, flagged
+  rows unused, no constant news columns, news missing before the feeds existed).
+- Browser baseline (28 scripts): all pass except test_wxlive and test_units_verify, which got HTTP 429 from
+  api.open-meteo.com for this test machine's IP (external rate limit; the app falls back as designed). test_guest
+  "LED price board" and e2e2 failed before the fix because `mandi_weekly` timed out (3 s); after the new
+  `mandi_weekly_recent` view: test_guest 25/25, e2e2 41/41.
+- Model ablation: pipeline/ablation.py (results in MODELS.md); production model not changed.
