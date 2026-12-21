@@ -313,3 +313,7 @@ Unit 44/44 · tsc pass · browser 248/248 checks in 17 files · layout audit 0 i
   medians reproduced; bucket not publicly readable (HTTP 400 on the public URL).
 - App: vitest 123/123, tsc, build PASS; test_wxlive 15/15 (new: shared cache used, phone makes no weather request),
   test_outlook 22/22.
+- 22 Dec follow-up: full local browser baseline 593 of 596 + layout 0 issues; the 3 failures are live Open-Meteo calls
+  answered 429 from this workspace (external; same tests pass in mock mode: test_wxlive 19/19). New test_signals 13/13
+  (EN/TE, sources and dates, no card without verified signals). Real-data features: 139/139 with values (Paddy, Cotton),
+  NDVI and rainfall anomaly included. Daily build: World Bank 3,984, USDA 18,594, holidays 754 imported into the database.

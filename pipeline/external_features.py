@@ -233,6 +233,21 @@ def build(crops, dates, data):
                                      f"wx_{label}_soil_moist": dd["soil_moist"]})
                 feat.index = feat.index + pd.Timedelta(days=1)                # observed day d is known on d + 1
                 f = f.join(feat.reindex(dates))
+        # satellite vegetation (MODIS NDVI, 16-day, cloud-masked district windows): AP mean and anomaly vs earlier years
+        if "ndvi" in rel:
+            x = o[(o.source_id == "modis_ndvi") & (o.indicator == "ndvi") & (o.geo.str.startswith("D:"))]
+            if not x.empty:
+                v = x.assign(obs_date=pd.to_datetime(x.obs_date)).groupby("obs_date")["value"].mean().sort_index()
+                d = pd.DataFrame({"value": v})
+                d["doy"] = d.index.dayofyear; d["yr"] = d.index.year
+                d["clim"] = [d[(d.doy == r.doy) & (d.yr < r.yr)]["value"].mean() if (d[(d.doy == r.doy) & (d.yr < r.yr)].shape[0] >= 3) else np.nan
+                             for r in d.itertuples()]
+                d["anom"] = d["value"] - d["clim"]
+                d["avail"] = d.index + pd.Timedelta(days=LAG[("modis_ndvi", "S")])
+                for col, nm in (("value", "ndvi_ap"), ("anom", "ndvi_ap_anom")):
+                    a = asof(d[[col, "avail"]].rename(columns={col: "value"}).reset_index(names="obs_date"), dates, dropna=(col == "value"))
+                    f[nm] = a["value"]
+                f["ndvi_ap_age"] = asof(d[["value", "avail"]].reset_index(names="obs_date"), dates)["age"]
         # policy and news (as of each date; announcement/publication time is the availability time)
         pol = data["policy"]
         if len(pol):
@@ -270,7 +285,7 @@ def build(crops, dates, data):
 GROUP_OF = [("fx_", "fx"), ("brent", "fuel_transport"), ("wb_urea", "fertiliser_cost"), ("wb_dap", "fertiliser_cost"), ("wb_mop", "fertiliser_cost"),
             ("fao_", "intl_price"), ("intl_price", "intl_price"), ("cpi_", "economy"), ("days_", "calendar"), ("psd_", "production_india"),
             ("ap_", "production_ap"), ("trade_", "trade_flows"), ("wx_ap", "weather_local"), ("wx_comp", "weather_competing"),
-            ("pol_", "trade_policy"), ("news_", "news_events")]
+            ("pol_", "trade_policy"), ("news_", "news_events"), ("ndvi_", "satellite"), ("wb_brent", "fuel_transport"), ("wb_crude", "fuel_transport")]
 
 
 def feature_registry(feat: pd.DataFrame):

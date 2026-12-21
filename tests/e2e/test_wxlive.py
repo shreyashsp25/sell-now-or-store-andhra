@@ -26,7 +26,7 @@ async def main():
                 if mode == "shared":       # a fresh shared reading for the district: the phone must not ask Open-Meteo at all
                     from datetime import datetime, timezone
                     now = datetime.now(timezone.utc).isoformat()
-                    await r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"},
+                    await r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*"},
                                     body=json.dumps([{"at": now, "temp": 27.4, "rh": 64, "rain": 0, "code": 2, "today_rain": 0, "today_max": 31, "rain_chance": 10, "fetched_at": now}]))
                 else: await r.abort()      # cache miss -> the direct Open-Meteo path below is tested
             await ctx.route("**/rest/v1/weather_now*", shared_route)

@@ -127,3 +127,14 @@ grant execute on function public.archive_token_ok(text) to service_role;
 
 -- storage safeguard (19 Dec 2026): cron job 'interstate-backfill' paused (cron.alter_job active := false) while the database
 -- is above the free plan's size; resume with: select cron.alter_job(jobid, active := true) from cron.job where jobname = 'interstate-backfill';
+
+-- 22 Dec 2026 follow-up (applied):
+-- ext_json branch / ext_json_extras: loop-variable vs alias name clash ("column reference x is ambiguous") fixed (alias e, var ev)
+-- PIB parser: xpath must be absolute on item nodes ('/item/title/text()', '/item/link/text()', '/item/pubDate/text()')
+-- MODIS: 400 "No data available" = empty result (task done, not a failure); windows never cross 31 Dec (API max 10 composites)
+--        and end 16 days before today; the 52 windows that crossed a year were split into |a and |b tasks
+-- market_signals: oil price series labelled as oils (e.g. "coconut oil", not "Copra")
+-- feed_health(): mandi fetch counts exclude kind 'ext'; new 'ext_sources_status' list (health check reports them as warnings)
+-- ext_coverage(): statement_timeout 60s; index weather_daily(day)
+-- fred source: disabled and marked blocked (HTTP 403 from database, workspace and GitHub Actions)
+-- geocode Anakapalli retried as 'Anakapalle'

@@ -65,6 +65,16 @@ def main():
             if h["fetches_24h"] and h["fetch_errors_24h"] > 0.2 * h["fetches_24h"]:
                 problems.append(f"{h['fetch_errors_24h']} of {h['fetches_24h']} fetches failed in 24 h. "
                                 "data.gov.in may have changed or the key expired (MAINTENANCE.md).")
+            # external intelligence (Prompt 3): counted separately so a rate-limited news API never looks like a broken price feed
+            ext = h.get("ext_sources_status") or []
+            bad = [e for e in ext if e.get("status") in ("failing", "stale")]
+            if bad:
+                warnings.append("External data sources needing a look (Admin > sources): " + "; ".join(
+                    f"{e['id']} {e['status']} (last success {(e.get('last_success') or 'never')[:16]}): {(e.get('error') or '')[:80]}" for e in bad))
+            wx = next((e for e in ext if e["id"] == "openmeteo_fc"), None)
+            if wx and (not wx.get("last_success") or now - datetime.fromisoformat(wx["last_success"]) > timedelta(hours=6)):
+                warnings.append("Shared weather cache not refreshed for 6 hours; phones fall back to asking Open-Meteo directly.")
+            info.append(f"External sources: {sum(1 for e in ext if e.get('status') == 'ok')} ok of {len(ext)}.")
             if h["cron_jobs_active"] < 5:
                 problems.append(f"Only {h['cron_jobs_active']} of 5 scheduled jobs are active in Supabase.")
             new = sorted(c for c in h["untagged_commodities_14d"] if key(c) not in COMMODITY_TO_CROP and key(c) not in NOT_CROPS)

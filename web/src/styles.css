@@ -619,3 +619,5 @@ html[lang=te] .outlook .item b, html[lang=te] .outlook .item .tiny { line-height
 html[lang=te] .sig-list .sig { line-height: 1.85; }
 .sig-more { margin-top: 4px; }
 .sig-src { margin: 6px 0 0; padding-left: 1.1em; font-size: .85rem; color: var(--muted, #555); overflow-wrap: anywhere; }
+.sig-src li { line-height: 1.6; margin: 3px 0; }
+html[lang=te] .sig-src li { line-height: 1.9; }

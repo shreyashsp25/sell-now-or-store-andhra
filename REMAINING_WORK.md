@@ -50,29 +50,26 @@ The 609 official commodities: 156 names map to the 146 app crops (several offici
 Carried to later prompts: receipt OCR (not built), contributor end-to-end test with a real account, Telegram / WhatsApp /
 YouTube (BLOCKED: accounts), market coordinates (0 of 272 verified; 9 candidates for admin).
 
-## Prompt 3: external intelligence (19 Dec 2026)
+## Prompt 3: external intelligence (deployed 4f5dba5 + follow-up, 22 Dec 2026)
 Detail: LIVE_DATA_COVERAGE.csv (every requested indicator, evidence-based status), DATA_SOURCE_REGISTRY.md.
-- [x] One registry (public.ext_sources), one observation table with revisions, one event table, structured trade_policy,
-      HS codes (68), crop relevance (1,772 rows, 146 crops), shared weather cache; one scheduler (pg_cron, every minute)
-      and one parser dispatcher on the existing response processor; daily roll for rolling refresh and history.
-- [x] Running and storing: Open-Meteo forecast + current (56 places: 13 older districts, 28 current district HQs,
-      15 competing regions), Open-Meteo history (backfill running), ECB exchange rates (2016-), UN Comtrade (monthly,
-      backfill running), FAO price indices, DGFT notifications / public notices / trade notices (222 since 2024),
-      district APY production (AP, Telangana), PIB (Hindi feed; classifier extended).
-- [x] Daily build: World Bank Pink Sheet (prices, fertilisers, energy), USDA PSD (India / world production, stocks,
-      trade), holidays/festivals, GDELT fallback, FRED (blocked from the database; tried in the build). Feature registry.
-- [x] Features: pipeline/external_features.py, availability-date as-of joins (no look-ahead), 27/27 fixture tests and a
-      real-data check (116 of 130 features with real values for 6 crops). Not used by production models until Prompt 4.
-- [x] App: shared weather (no per-phone weather calls when the cache is fresh; current district HQ, older district labelled
-      when used); verified market signals card (EN/TE). No price is ever adjusted by a signal.
-- [x] Archive: 3,477,144 other-state rows as Zstandard Parquet (v2, 40 MB), private Storage bucket + Mac copy, checksums,
-      restore and daily-median reproduction verified. Cucumber mismatch explained (downloads still running at export).
-- [ ] Storage: database 963 MB (free plan 500 MB). Other-state downloads paused. Raw-row cleanup awaits approval.
-- [ ] GDELT rate-limits the database's shared address (429); CI fallback added. USDA API key, India-WRIS, CBIC (SSL),
-      PPAC (no data file), EIA (403): BLOCKED; alternatives in the registry.
-- [ ] Recent district production (2016-): AP DES "Season and Crop Report" / "Agricultural Statistics at a Glance" PDFs
-      found behind a script form; parser not built. Arrival quantities: no free source found.
-- [ ] Reservoirs: CWC weekly PDF not parsed. Structured tariff values: admin entry from the DGFT PDFs (none yet).
+Registered 20 sources; reachable 14; with stored observations 12; refreshing automatically 11 (database scheduler, every
+minute, 1,438 successful runs/day) + 3 via the daily build (World Bank, USDA PSD, holidays).
+- [x] Weather: 56 places (13 older districts, 28 current district HQs geocoded incl. Markapuram and Polavaram, 15 competing
+      regions); forecast + current hourly; observed history 160,926 rows (2016-, 2022- for current districts).
+- [x] Production: APY district area/production AP + Telangana 30,242 rows (1997-~2015); USDA PSD national/world 18,594 rows
+      (kept as national features, never shown as district production).
+- [x] Trade statistics (Comtrade) 29,155 rows 2016-01..2026-08; policy separate: DGFT notifications / public / trade notices
+      503 (2024-), HS codes mapped to crops; PIB running (Hindi feed); GDELT partly rate-limited.
+- [x] World Bank prices incl. fertilisers and energy, FAO indices, ECB rates, MODIS NDVI 4,902 rows; holidays 754.
+- [x] Features: 139 of 139 defined features carry real values (Paddy, Cotton); 27/27 fixture tests; availability-date rule
+      verified on real World Bank and USDA series. Production models unchanged until Prompt 4.
+- [x] App: shared weather cache, current-district weather labelled honestly, verified signals card (EN/TE).
+- [x] Archive v2: 3,477,144 other-state rows, private bucket (checksums, restore verified), Mac copy.
+- [ ] Storage: database 1,085 MB (free plan 500 MB). Proposed cleanup awaits approval (see report). Other-state downloads
+      stay paused until then; Andhra history download continues (mandi_prices 325k rows, 168 MB).
+- [ ] BLOCKED: FRED (403 everywhere), USDA API (key), India-WRIS (SSL), CBIC (SSL), PPAC (no data file), EIA (403),
+      CWC reservoir PDF (parser not built). Recent district production: AP DES PDFs behind a script form (not built).
+- [ ] Structured tariff values (trade_policy) need admin entry from DGFT PDFs; arrival quantities: no free source.
 
 ## Prompts 4-6
 Not started (each begins only when asked).

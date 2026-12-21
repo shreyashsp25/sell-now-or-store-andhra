@@ -278,7 +278,7 @@ export default function Today() {
 
       <Link to="/ask" className="ask-entry">🎤 {t("askOpen")} <span className="muted small">{t("askSub")}</span></Link>
       <AlertHits cropName={(c) => (lang === "te" ? idx.crops.find((x) => x.name === c)?.te ?? c : c)} />
-      {wxDistrict && idx.weather?.districts?.[wxDistrict] && <WeatherStrip w={idx.weather.districts[wxDistrict]} place={wxPlace} district={wxDistrict} lgd={place?.lgd ?? null} oldName={distName(wxDistrict)} durable={!crop.perishable && !pricesOnly} />}
+      {wxDistrict && !(sel.place && !place) && (sel.place || sel.district || profile?.district || doc) && idx.weather?.districts?.[wxDistrict] && <WeatherStrip w={idx.weather.districts[wxDistrict]} place={wxPlace} district={wxDistrict} lgd={place?.lgd ?? null} oldName={distName(wxDistrict)} durable={!crop.perishable && !pricesOnly} />}
 
 
       {!doc || !district ? <Spinner label={t("loading")} /> : pricesOnly ? (
