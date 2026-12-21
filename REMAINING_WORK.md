@@ -65,10 +65,23 @@ minute, 1,438 successful runs/day) + 3 via the daily build (World Bank, USDA PSD
       verified on real World Bank and USDA series. Production models unchanged until Prompt 4.
 - [x] App: shared weather cache, current-district weather labelled honestly, verified signals card (EN/TE).
 - [x] Archive v2: 3,477,144 other-state rows, private bucket (checksums, restore verified), Mac copy.
-- [ ] Storage: database 1,085 MB (free plan 500 MB). Proposed cleanup awaits approval (see report). Other-state downloads
-      stay paused until then; Andhra history download continues (mandi_prices 325k rows, 168 MB).
+- [x] Storage (22 Dec): the old interstate table (2,687,451 archived, row-hash verified rows, 301 groups) was dropped
+      without CASCADE after the archive was verified. Database 1,251 MB -> 612 MB (about 959 MB of the 2 GB free disk
+      including WAL). 52 groups (789,693 rows) stay live. Duplicate index mandi_prices_crop_idx removed (same as
+      mandi_prices_crop_date_idx). Archive + pipeline/archive_restore.py preserved. Other-state backfill stays paused.
+- [ ] Storage still above the 500 MB fair-use quota: next candidates (need approval): mandi_prices_market_idx (12 MB,
+      6 scans), scratch tables (private.interstate_raw_restore_test, archive_hash_v2, db_hash_v2, cleanup_scope_*), an
+      archive-verify workflow for the remaining 52 groups. Avoid large sorts/EXCEPT (temp spill filled the disk once).
+- [x] AP Season and Crop Reports (DES) 2023-24 + 2024-25: 12,715 unique values loaded (15,479 parsed lines; 2,764 repeats),
+      8,563 pass checks (district columns add up to the state total; single-crop yield pages; no conflicting duplicates),
+      4,152 flagged and not used. Real publication dates kept (8 Jan 2025, 5 May 2026), 26 current districts (LGD), t and kg/ha.
+- [x] Season-specific features scr_prod/yield_{kharif,rabi,total}{,_yoy,_dev5} + scr_age: inference-eligible for ~20 crops;
+      not training-eligible yet (2 report years). APY ap_* features marked stale (source ends 2015-16), never inference-eligible.
+- [ ] Prompt 4 input: parse older reports 2004-05..2022-23 (13-district layout, needs district mapping) for training history;
+      Table V B out-turn pages (cotton, groundnut, chillies, turmeric: pp. 269-273 of 2024-25) and Table IX (groundnut AP vs
+      India 1959-60..2024-25); Table VII B farm harvest prices. Revision feature waits for a re-published year.
 - [ ] BLOCKED: FRED (403 everywhere), USDA API (key), India-WRIS (SSL), CBIC (SSL), PPAC (no data file), EIA (403),
-      CWC reservoir PDF (parser not built). Recent district production: AP DES PDFs behind a script form (not built).
+      CWC reservoir PDF (stale since May 2025), IOCL fuel page (redirect loop).
 - [ ] Structured tariff values (trade_policy) need admin entry from DGFT PDFs; arrival quantities: no free source.
 
 ## Prompts 4-6

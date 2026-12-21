@@ -138,3 +138,11 @@ grant execute on function public.archive_token_ok(text) to service_role;
 -- ext_coverage(): statement_timeout 60s; index weather_daily(day)
 -- fred source: disabled and marked blocked (HTTP 403 from database, workspace and GitHub Actions)
 -- geocode Anakapalli retried as 'Anakapalle'
+
+-- 22 Dec 2026 (after the approved cleanup):
+-- * drop table private.interstate_raw_old;  (no CASCADE; 2,687,451 archived + verified rows; 1,251 MB -> 612 MB)
+-- * drop index public.mandi_prices_crop_idx;  (exact duplicate of mandi_prices_crop_date_idx)
+-- * private.ext_put: ON CONFLICT now also updates when only status changes:
+--     where (o.value, o.unit, o.status) is distinct from (excluded.value, excluded.unit, excluded.status)
+-- * ext_sources 'ap_scr' (AP DES Season and Crop Reports), loaded from archives/production/ap_scr_2023_2025_v2.json;
+--   published_at/effective_date set per report year (2025-01-08, 2026-05-05).

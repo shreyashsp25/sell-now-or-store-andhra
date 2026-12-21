@@ -26,7 +26,7 @@ CATALOGUE = [
     ("Weather", "Monsoon onset / withdrawal dates", None, None, "IMD press releases via PIB (text only)", "", ""),
     ("Production", "District area, production by season (AP, Telangana)", "apy_datagov", "obs:area_ha_|production_", "UPAg / DES portal (no API)", "annual", "1997-~2015"),
     ("Production", "District yield (computed = production / area)", "apy_datagov", "obs:production_", "", "annual", "1997-~2015 (computed in features)"),
-    ("Production", "Recent district / state production (2016-2026)", None, None, "AP DES 'Season and Crop Report' and 'Agricultural Statistics at a Glance' (found on des.ap.gov.in, PDF behind a script form; parser not built); UPAg (script app, no open API)", "", ""),
+    ("Production", "Recent district / state production and yield by season (AP, 26 districts)", "ap_scr", "obs:scr_", "Older reports 2004-05..2022-23 (13-district layout, parser not built); cotton/groundnut/chilli/turmeric out-turn pages (Table V B pp. 269-273) not yet parsed; UPAg (script app, no open API)", "annual", "crop years 2023-24, 2024-25 (published 8 Jan 2025, 5 May 2026)"),
     ("Production", "National production, area, yield (India)", "usda_psd", "obs:psd_production|psd_area|psd_yield", "DES advance estimates", "monthly revisions", "2016-"),
     ("Production", "World production, ending stocks, stock-to-use, exports, imports", "usda_psd", "obs:psd_", "FAOSTAT (annual)", "monthly", "2016-"),
     ("Production", "Production forecast revisions", "usda_psd", "rev:usda_psd", "", "monthly", "from 19 Dec 2026"),
@@ -121,6 +121,8 @@ def main(out):
             status = "LATEST RELEASE VERIFIED" if auto else "CONNECTED"
         else:
             status = "LIVE VERIFIED" if auto else "CONNECTED"
+        if sid == "ap_scr" and n:
+            status = "PARTIAL"      # latest report verified, but each new report is parsed by hand (no automatic release check yet)
         rows.append({"data_category": cat, "indicator": ind, "primary_source": s.get("provider", sid or "-"), "alternative_source": alt,
                      "actual_endpoint": s.get("endpoint", ""), "access_method": {"pg_net": "database scheduler (pg_cron + pg_net)", "ci": "daily GitHub build", "none": "-"}.get(s.get("access"), "-"),
                      "usage_permission": s.get("permission", ""), "cost": s.get("cost", "Rs 0") if s else "Rs 0",

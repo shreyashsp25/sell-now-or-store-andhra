@@ -69,6 +69,24 @@ ok(f.loc[t15, "ap_yield_yoy"] < 0, "lower yield: 2015 negative year on year")
 ok(pd.isna(f.loc[t14 - pd.Timedelta(days=1), "ap_yield_yoy"]) or f.loc[t14 - pd.Timedelta(days=1), "ap_yield_yoy"] != 30.0, "2014 yield not known before its publication lag")
 ok(abs(f.loc[pd.Timestamp("2015-01-01") + pd.Timedelta(days=365), "psd_production_IN_yoy"] - 6.0) < 1e-9, "India production +6% (USDA) with marketing-year lag")
 
+# AP Season and Crop Report: season-specific growth and deviation, known only from the real publication date,
+# flagged rows (failed parser checks) never used
+def scr(ind, y, v, pub, st="valid"):
+    return ["ap_scr", ind, "Paddy", "AP", "A", pd.Timestamp(f"{y}-06-01").date(), v, "t", pub, st]
+cols = ["source_id", "indicator", "commodity", "geo", "period", "obs_date", "value", "unit", "published_at", "status"]
+o = pd.DataFrame([scr("scr_production_kharif", 2023, 100.0, "2025-01-08T06:05:56+00:00"), scr("scr_production_kharif_avg5", 2023, 80.0, "2025-01-08T06:05:56+00:00"),
+                  scr("scr_production_kharif", 2024, 125.0, "2026-05-05T06:25:09+00:00"), scr("scr_production_kharif_avg5", 2024, 100.0, "2026-05-05T06:25:09+00:00"),
+                  scr("scr_production_rabi", 2024, 999.0, "2026-05-05T06:25:09+00:00", "flagged")], columns=cols)
+f = X.build(["Paddy"], pd.date_range("2024-06-01", "2026-12-31"), {**E, "obs": o}).set_index("date")
+ok(pd.isna(f.loc[pd.Timestamp("2025-01-07"), "scr_prod_kharif"]) and f.loc[pd.Timestamp("2025-01-08"), "scr_prod_kharif"] == 100.0,
+   "SCR 2023-24 kharif production enters on its publication date (8 Jan 2025), not at the crop year")
+ok(f.loc[pd.Timestamp("2026-05-04"), "scr_prod_kharif"] == 100.0 and f.loc[pd.Timestamp("2026-05-05"), "scr_prod_kharif"] == 125.0,
+   "SCR 2024-25 value replaces it only from 5 May 2026")
+ok(abs(f.loc[pd.Timestamp("2026-06-01"), "scr_prod_kharif_yoy"] - 25.0) < 1e-9, "season-specific production growth +25%")
+ok(abs(f.loc[pd.Timestamp("2025-02-01"), "scr_prod_kharif_dev5"] - 25.0) < 1e-9, "deviation from the report's 5-year average +25%")
+ok("scr_prod_rabi" not in f.columns, "flagged SCR rows (failed column-sum check) are not used")
+ok(pd.isna(f.loc[pd.Timestamp("2025-02-01"), "scr_prod_kharif_yoy"]), "no growth without the previous report year (not computed against 0)")
+
 # policy: tariff 10% -> 15% (as structured record), expired policy switches off
 pol = pd.DataFrame([{"commodity": "Wheat", "measure": "import_tariff", "new_value": 15.0, "unit": "%", "announced": "2025-02-01", "effective": "2025-03-01", "expiry": "2025-09-30", "status": "active"}])
 f = X.build(["Wheat"], pd.date_range("2025-01-01", "2025-12-31"), {**E, "obs": obs([]), "policy": pol}).set_index("date")

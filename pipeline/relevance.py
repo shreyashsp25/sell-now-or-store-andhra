@@ -97,3 +97,10 @@ if __name__ == "__main__":
     print(len(r), "rows for", len({x[0] for x in r}), "crops")
     if len(sys.argv) > 1:
         Path(sys.argv[1]).write_text(sql())
+
+# AP Season and Crop Report crop names -> app crops (through the APY names above where the crop is the same)
+_SCR_ALIAS = {"Paddy": "Rice", "Red Gram": "Arhar/Tur", "Black Gram": "Urad", "Green Gram": "Moong(Green Gram)", "Bengal Gram": "Gram",
+              "Horse Gram": "Horse-gram", "Sesame": "Sesamum", "Dry Chillies": "Dry chillies", "Sunflower": "Sunflower", "Maize": "Maize",
+              "Jowar": "Jowar", "Bajra": "Bajra", "Ragi": "Ragi", "Wheat": "Wheat", "Turmeric": "Turmeric", "Potato": "Potato",
+              "Groundnut": "Groundnut", "Cotton": "Cotton(lint)", "Onion": "Onion"}
+SCR = {k: APY[v] for k, v in _SCR_ALIAS.items() if v in APY}

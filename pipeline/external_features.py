@@ -189,6 +189,32 @@ def build(crops, dates, data):
                     a = asof(s, dates)
                     f[f"ap_{col}"] = a["value"]
                 f["ap_production_age"] = asof(y[["prod", "avail"]].rename(columns={"prod": "value"}).reset_index(), dates)["age"]
+        # AP Season and Crop Reports (DES): state values per season, only rows that passed the parser checks. Available from
+        # the report's real publication date (published_at), never earlier. Growth = change against the previous report
+        # year; dev5 = against the 'preceding 5 years' average printed in the same report.
+        scr_names = [k for k, v in REL.SCR.items() if crop in v]
+        x = o[(o.source_id == "ap_scr") & (o.geo == "AP") & (o.commodity.isin(scr_names))] if {"status", "published_at"} <= set(o.columns) else o.iloc[0:0]
+        x = x[x.status == "valid"] if len(x) else x
+        if len(x):
+            for kind, short in (("production", "prod"), ("yield", "yield")):
+                for season in ("kharif", "rabi", "total"):
+                    cur = x[x.indicator == f"scr_{kind}_{season}"]
+                    if cur.empty:
+                        continue
+                    avg = x[x.indicator == f"scr_{kind}_{season}_avg5"].groupby("obs_date")["value"].sum()
+                    d = cur.groupby("obs_date").agg(value=("value", "sum"), pub=("published_at", "max")).sort_index()
+                    d.index = pd.to_datetime(d.index)
+                    avg.index = pd.to_datetime(avg.index)
+                    d["avail"] = pd.to_datetime(d["pub"], utc=True).dt.tz_localize(None).dt.normalize()
+                    d = d.dropna(subset=["avail"])                         # no publication date -> not usable
+                    prev = d["value"].reindex(d.index - pd.DateOffset(years=1)).values
+                    d["yoy"] = [pct(c, p) for c, p in zip(d["value"], prev)]
+                    d["dev5"] = [pct(c, avg.get(i, np.nan)) for i, c in zip(d.index, d["value"])]
+                    for col, nm in (("value", ""), ("yoy", "_yoy"), ("dev5", "_dev5")):
+                        a = asof(d[[col, "avail"]].rename(columns={col: "value"}).reset_index(names="obs_date"), dates)
+                        f[f"scr_{short}_{season}{nm}"] = a["value"]
+                    if kind == "production" and season == "total":
+                        f["scr_age"] = asof(d[["value", "avail"]].reset_index(names="obs_date"), dates)["age"]
         # trade flows (Comtrade monthly, value and weight kept apart; growth rates; 12-month rolling sums)
         if "trade_flows" in rel:
             for flow in ("x", "m"):
@@ -285,7 +311,10 @@ def build(crops, dates, data):
 GROUP_OF = [("fx_", "fx"), ("brent", "fuel_transport"), ("wb_urea", "fertiliser_cost"), ("wb_dap", "fertiliser_cost"), ("wb_mop", "fertiliser_cost"),
             ("fao_", "intl_price"), ("intl_price", "intl_price"), ("cpi_", "economy"), ("days_", "calendar"), ("psd_", "production_india"),
             ("ap_", "production_ap"), ("trade_", "trade_flows"), ("wx_ap", "weather_local"), ("wx_comp", "weather_competing"),
-            ("pol_", "trade_policy"), ("news_", "news_events"), ("ndvi_", "satellite"), ("wb_brent", "fuel_transport"), ("wb_crude", "fuel_transport")]
+            ("pol_", "trade_policy"), ("news_", "news_events"), ("ndvi_", "satellite"), ("wb_brent", "fuel_transport"), ("wb_crude", "fuel_transport"), ("scr_", "production_ap")]
+
+# feature families whose source stopped updating: kept for history only, never to be read as current
+STALE = {"ap_": "APY (data.gov.in) district data ends in crop year 2015-16; values after that are carried forward, not new"}
 
 
 def feature_registry(feat: pd.DataFrame):
@@ -296,7 +325,8 @@ def feature_registry(feat: pd.DataFrame):
                     "rows_with_value": int(len(s)), "share_with_value": round(len(s) / max(len(feat), 1), 3),
                     "crops": int(s["crop"].nunique()), "first": str(s["date"].min().date()) if len(s) else None,
                     "last": str(s["date"].max().date()) if len(s) else None,
-                    "leakage_rule": "as-of join on availability date (obs_date + publication lag); age column where applicable"})
+                    "leakage_rule": "as-of join on availability date (publication date where recorded, else obs_date + lag); age column where applicable",
+                    "freshness_note": next((n for p, n in STALE.items() if col.startswith(p)), None)})
     return reg
 
 
