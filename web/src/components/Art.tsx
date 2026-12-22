@@ -5,10 +5,10 @@ import { inr } from "../lib/format";
 import { cropIcon } from "../lib/crops";
 import { tickerPrices, type TickerItem } from "../lib/ticker";
 
-export function Signboard() {
+export function Signboard({ slim = false }: { slim?: boolean }) {
   const { t, lang } = useT();
   return (
-    <div className="board" role="banner">
+    <div className={`board ${slim ? "slim" : ""}`} role="banner">
       <div className="board-in">
         <div className="board-top">వ్యవసాయ మార్కెట్ · <b>ANDHRA PRADESH MANDI DESK</b></div>
         <div className="board-title">{lang === "te" ? <>అమ్మాలా <span>లేదా</span> నిల్వా?</> : <>Sell Now <span>or</span> Store?</>}</div>

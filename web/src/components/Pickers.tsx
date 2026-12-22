@@ -11,6 +11,8 @@ const GROUP_ORDER = ["Cereal", "Pulse", "Oilseed", "Spice", "Fibre", "Sugar", "P
 
 const AP_COMMON = ["Paddy", "Cotton", "Groundnut", "Dry Chillies", "Maize", "Turmeric", "Black Gram", "Green Gram", "Bengal Gram", "Red Gram", "Tomato", "Onion", "Banana"];
 const RECENT = "recentCrops";
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const SRC: any = typeof window !== "undefined" ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null;
 const recentCrops = (): string[] => { try { return JSON.parse(localStorage.getItem(RECENT) || "[]"); } catch { return []; } };
 
 /** Compact crop chooser: search first, then recent, my crops, common in Andhra, and every crop by category (all 146 stay searchable). */
@@ -19,6 +21,7 @@ export function CropPicker({ crops, value, onChange, favourites = [] }: { crops:
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [grp, setGrp] = useState<string>("");
+  const [all, setAll] = useState(false);
   const name = (c: CropMeta) => (lang === "te" ? c.te : c.name);
   const cur = crops.find((c) => c.name === value) ?? crops[0];
   if (!cur) return null;
@@ -31,7 +34,7 @@ export function CropPicker({ crops, value, onChange, favourites = [] }: { crops:
   );
   const pick = (c: CropMeta) => {
     try { localStorage.setItem(RECENT, JSON.stringify([c.name, ...recentCrops().filter((x) => x !== c.name)].slice(0, 6))); } catch { /* private mode */ }
-    onChange(c.name); setOpen(false);
+    onChange(c.name); setOpen(false); setAll(false);
   };
   const byName = (n: string) => crops.find((c) => c.name === n);
   const needle = q.trim();
@@ -39,31 +42,46 @@ export function CropPicker({ crops, value, onChange, favourites = [] }: { crops:
     <button type="button" key={c.slug} role="option" aria-selected={c.name === value} className={`tile ${c.name === value ? "on" : ""}`} onClick={() => pick(c)}>
       <span className="crop-ic" aria-hidden>{cropIcon(c.name)}</span><span>{name(c)}</span>
     </button>);
-  const section = (title: string, list: (CropMeta | undefined)[]) => {
-    const l = list.filter((c): c is CropMeta => !!c);
+  const section = (title: string, list: (CropMeta | undefined)[], max: number) => {
+    const l = [...new Map(list.filter((c): c is CropMeta => !!c).map((c) => [c.name, c])).values()].slice(0, max);
     return l.length ? <div key={title}><div className="tile-h">{title}</div><div className="tiles">{l.map(tile)}</div></div> : null;
   };
   const groups = GROUP_ORDER.filter((g) => crops.some((c) => c.group === g));
   const shown = needle ? crops.filter((c) => cropMatches(q, c.name, c.te)) : crops.filter((c) => !grp || c.group === grp || (grp === "Other" && !GROUP_ORDER.includes(c.group)));
+  const voice = () => {
+    if (!SRC) return;
+    const r = new SRC(); r.lang = lang === "te" ? "te-IN" : "en-IN"; r.interimResults = false;
+    r.onresult = (e: { results: { 0: { transcript: string } }[] }) => setQ(e.results[0][0].transcript.trim());
+    r.start();
+  };
+  // a bottom sheet over the page: the page itself does not grow, all 146 crops stay one tap ("All crops") away
   return (
-    <div className="picker compact">
-      <input className="inp crop-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} autoFocus
-             placeholder={`🔍 ${t("searchCrop")}`} aria-label={t("searchCrop")} />
-      <div role="listbox" aria-label={t("allCrops")}>
-        {!needle && !grp && <>
-          {section(t("recentCrops"), recentCrops().map(byName))}
-          {section(t("myCrops"), favourites.map(byName))}
-          {section(t("commonAp"), AP_COMMON.map(byName))}
-        </>}
-        <div className="tile-h">{t("allCrops")} ({shown.length})</div>
-        {!needle && <div className="chips grp-chips">
-          <button type="button" className={`chip ${grp === "" ? "on" : ""}`} onClick={() => setGrp("")}>{t("allWord")}</button>
-          {groups.map((g) => <button type="button" key={g} className={`chip ${grp === g ? "on" : ""}`} onClick={() => setGrp(g)}>{groupLabel(t, g)}</button>)}
-        </div>}
-        <div className="tiles">{shown.map(tile)}</div>
-        {!shown.length && <p className="muted">{t("noCropMatch")}</p>}
+    <div className="sheet-wrap" role="dialog" aria-modal="true" aria-label={t("allCrops")}>
+      <div className="sheet-back" onClick={() => setOpen(false)} />
+      <div className="sheet picker compact">
+        <div className="sheet-top">
+          <input className="inp crop-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} autoFocus
+                 placeholder={`🔍 ${t("searchCrop")}`} aria-label={t("searchCrop")} />
+          {SRC && <button type="button" className="btn btn-ghost mic" onClick={voice} aria-label={t("askSpeak")}>🎤</button>}
+          <button type="button" className="btn btn-plain x" onClick={() => setOpen(false)} aria-label={t("close")}>✕</button>
+        </div>
+        <div role="listbox" aria-label={t("allCrops")}>
+          {!needle && !all && <>
+            {section(t("myCrops"), favourites.map(byName), 3)}
+            {section(t("recentCrops"), recentCrops().map(byName), 6)}
+            {section(t("commonAp"), AP_COMMON.map(byName), 6)}
+            <button type="button" className="btn btn-ghost all-crops" onClick={() => setAll(true)}>{t("viewAllCrops", { n: crops.length })}</button>
+          </>}
+          {(needle || all) && <>
+            {!needle && <div className="chips grp-chips">
+              <button type="button" className={`chip ${grp === "" ? "on" : ""}`} onClick={() => setGrp("")}>{t("allWord")}</button>
+              {groups.map((g) => <button type="button" key={g} className={`chip ${grp === g ? "on" : ""}`} onClick={() => setGrp(g)}>{groupLabel(t, g)}</button>)}
+            </div>}
+            <div className="tiles">{shown.map(tile)}</div>
+            {!shown.length && <p className="muted">{t("noCropMatch")}</p>}
+          </>}
+        </div>
       </div>
-      <button type="button" className="btn btn-plain" onClick={() => setOpen(false)}>{t("close")}</button>
     </div>
   );
 }

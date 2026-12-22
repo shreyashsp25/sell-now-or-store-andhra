@@ -93,9 +93,11 @@ async def main():
             total = await pg.locator(".qty-total").inner_text()
             if "Total estimated value" not in total:        # no local quote: another district's price is never used ...
                 btn = pg.get_by_role("button", name=re.compile("My price is different"))
-                ok(await btn.count() > 0, f"{tag}: no local price -> the farmer can type an offer")
-                if await btn.count():                        # ... but the farmer's own offer is
-                    await btn.first.click(); await pg.get_by_label(re.compile("Price you were offered")).fill("2000"); await pg.wait_for_timeout(1000)
+                field = pg.get_by_label(re.compile("Price a buyer offered you|Price you were offered"))
+                if not await field.count() and await btn.count(): await btn.first.click()
+                ok(await field.count() > 0, f"{tag}: no local price -> the farmer can type an offer (field shown)")
+                if await field.count():                      # ... but the farmer's own offer is
+                    await field.first.fill("2000"); await pg.wait_for_timeout(1000)
                     t2 = await pg.locator(".qty-total").inner_text()
                     ok(num(re.sub(r"\(at.*$", "", t2.split("\n")[-1])) == 10000, f"{tag}: 5 q x Rs 2,000 offer = Rs 10,000 ({t2.splitlines()[-1]!r})")
             await ctx.close()

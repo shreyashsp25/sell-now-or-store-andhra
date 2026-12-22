@@ -11,6 +11,7 @@ import { Button, Card, Field, Input, Notice, Select } from "../components/ui";
 import { AP_DISTRICTS } from "./districts";
 import { BusinessCard } from "../components/BusinessCard";
 import { RolePicker } from "../components/RolePicker";
+import { IosInstallHint } from "../components/IosInstallHint";
 import { useRole } from "../lib/roles";
 
 type Msg = { kind: "ok" | "err"; key: Key } | null;
@@ -52,6 +53,7 @@ export default function Profile() {
         </div>
       </Card>
       <RolePicker mode="profile" />
+      <IosInstallHint />
       <Card title={t("moreTools")}>
         <div className="row-btns wrap">
           <Link className="btn btn-ghost" to="/">🏠 {t("today")}</Link>

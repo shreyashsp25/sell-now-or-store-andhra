@@ -22,7 +22,7 @@ export { PACK_SIZES };
  *  unit is a package or a count unit. Advanced (optional): `tareKg` empty-package weight taken off each package when
  *  `kg` was weighed with the package (gross); `lots` more packages of other weights; `looseKg` loose crop on top. */
 export interface QtyEntry { n: number; u: string; kg?: number; tareKg?: number; lots?: { n: number; kg: number }[]; looseKg?: number }
-export const DEFAULT_QTY: QtyEntry = { n: 50, u: "quintal" };
+export const DEFAULT_QTY: QtyEntry = { n: 0, u: "quintal" };   // nothing assumed: the farmer types the quantity
 
 export type QtyKind = "weight" | "count" | "volume" | "package";
 export const qtyKind = (u: string): QtyKind | null =>

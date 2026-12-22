@@ -34,7 +34,7 @@ async def page(b, lang="en", sel=None, roles=None, path="", ask=False):
 async def layout_ok(pg, tag):
     r = await pg.evaluate("""() => {
       const over = document.documentElement.scrollWidth > innerWidth + 1;
-      const small = [...document.querySelectorAll('main button, main a.btn, main select, main input:not([type=checkbox]):not([type=radio])')]
+      const small = [...document.querySelectorAll('main button, main a.btn, main select, main input:not([type=checkbox]):not([type=radio])')].filter(e => e.checkVisibility())
         .filter(e => e.offsetParent && e.getBoundingClientRect().height < 40).map(e => e.outerHTML.slice(0, 60));
       return { over, small: small.slice(0, 3), n: small.length };
     }""")
@@ -62,34 +62,64 @@ async def main():
         await ctx.close()
 
         farmer = {"active": "farmer", "list": ["farmer"], "chosen": True}
-        # 2. farmer: 25 bags of 80 kg paddy, gross vs net with expenses
-        ctx, pg, errs = await page(b, sel={"crop": "Paddy", "place": "748", "district": "West Godavari", "qtyBy": {"Paddy": {"n": 25, "u": "bag", "kg": 80}}}, roles=farmer)
+        # 2. fresh guest: no district chosen for them, no quantity assumed, no money, no advice
+        ctx, pg, errs = await page(b, roles=farmer)
+        await pg.wait_for_selector(".inputs", timeout=60000); await pg.wait_for_timeout(4000)
+        body = await pg.locator("main").inner_text()
+        ok("Choose your district" in body and await pg.locator(".verdict-patti").count() == 0 and "₹" not in body.split("Your crop")[-1][:400],
+           "fresh guest: asked for the district inline; no district, quantity, money or advice assumed")
+        await ctx.close()
+
+        # 3. Eluru paddy: crop switching never changes the district; 25 x 80 kg; Rs 2,500 x 20 q = Rs 50,000; unit change keeps the total
+        ctx, pg, errs = await page(b, sel={"crop": "Paddy", "place": "748", "district": "West Godavari"}, roles=farmer)
         await pg.wait_for_selector(".qty-pick", timeout=60000); await pg.wait_for_timeout(3000)
-        total = await pg.locator(".qty-total").inner_text()
-        ok("2,000" in total, f"farmer paddy: 25 x 80 kg shown as 2,000 kg ({total.splitlines()[0]!r})")
-        if await pg.locator(".sell-exp").count():
-            await pg.locator(".sell-exp > summary").click()
-            box = await pg.locator(".sell-exp").inner_text()
-            gross = money(box.split("\n")[1] if "\n" in box else box)
-            await pg.locator(".sell-exp .chip", has_text="Transport").click()
-            row = pg.locator(".sell-exp .exp-row").last
-            await row.locator("input.num").fill("1500"); await row.locator("select").select_option("fixed")
-            await pg.locator(".sell-exp .chip", has_text="Commission").click()
-            await pg.wait_for_timeout(300)
-            box = await pg.locator(".net-box").inner_text()
-            ok("at most" in box and "?" in box, "farmer: blank commission is unknown, net shown as 'at most', not as a confirmed figure")
-            await pg.locator(".sell-exp .exp-row").last.locator("input.num").fill("2"); await pg.wait_for_timeout(300)
-            box = await pg.locator(".net-box").inner_text()
-            g = money(box)[0]; net = money(box)[-1]
-            ok(abs(net - (g - 1500 - 0.02 * g)) < 0.6, f"farmer: net = gross {g:,.2f} - 1,500 - 2% = {net:,.2f}")
-        else:
-            ok(True, "farmer paddy: no price for the place today, expenses section not offered (nothing to subtract from)")
-        ok(await pg.locator(".more-info").count() == 1 and not await pg.locator(".more-info").get_attribute("open"), "farmer: weather/mandis/MSP/charts folded under one 'More' section")
+        places = []
+        for c in ["Maize", "Groundnut", "Wheat", "Paddy"]:
+            await pg.evaluate(f"(() => {{ const s = JSON.parse(localStorage.getItem('selection')); s.crop = '{c}'; localStorage.setItem('selection', JSON.stringify(s)); dispatchEvent(new Event('selection')); }})()")
+            await pg.wait_for_timeout(2500)
+            places.append((await pg.locator(".place-row").inner_text()).split("\n")[1] if await pg.locator(".place-row").count() else "")
+        ok(all(x == "Eluru" for x in places), f"crop switching keeps the farmer's district: {places}")
+        ok("₹" not in (await pg.locator(".qty-total").inner_text()), "no quantity entered -> no money total")
+        h0 = await pg.evaluate("document.documentElement.scrollHeight")
+        await pg.locator(".crop-current").click(); await pg.wait_for_timeout(400)
+        ok(await pg.locator(".sheet").count() == 1 and await pg.evaluate("document.documentElement.scrollHeight") <= h0 + 50, "crop chooser opens as a sheet; page does not grow")
+        await pg.locator(".sheet .x").click()
+        q = pg.locator(".qty-stepper input")
+        await pg.locator(".qty-pick > .qty-unit select").select_option("bag"); await pg.wait_for_timeout(200)
+        await pg.locator(".qty-kg select").select_option("80"); await q.fill("25"); await pg.wait_for_timeout(300)
+        ok("2,000 kg" in await pg.locator(".qty-total").inner_text(), "25 bags of 80 kg = 2,000 kg")
+        if await pg.get_by_role("button", name=re.compile("My price is different")).count():
+            await pg.get_by_role("button", name=re.compile("My price is different")).click()
+        await pg.get_by_label(re.compile("Price you were offered|Price a buyer offered you")).first.fill("2500"); await pg.wait_for_timeout(600)
+        t1 = await pg.locator(".qty-total").inner_text()
+        ok("₹50,000" in t1, f"Rs 2,500 per quintal x 2,000 kg = Rs 50,000 ({t1.splitlines()[-1]!r})")
+        us = pg.locator(".price-unit select").first
+        if await us.count():
+            await us.select_option("kg"); await pg.wait_for_timeout(400)
+            ok("₹50,000" in await pg.locator(".qty-total").inner_text(), "changing the price display unit keeps the total")
+        # money in hand: buyer collects / I deliver / not decided
+        await pg.locator(".sell-exp > summary").click()
+        await pg.get_by_role("radio", name="Buyer collects").click()
+        await pg.get_by_label(re.compile("Deductions the buyer told you")).fill("500"); await pg.wait_for_timeout(300)
+        box = await pg.locator(".net-box").inner_text()
+        ok("₹49,500" in box and "at most" not in box and "delivery" not in box.lower(), f"buyer collects: no transport cost, net = 50,000 - 500 ({box.splitlines()[-2]!r})")
+        await pg.get_by_role("radio", name="I deliver").click()
+        box = await pg.locator(".net-box").inner_text()
+        ok("at most" in box, "I deliver, cost not entered: net shown as 'at most', cost unknown")
+        await pg.get_by_label(re.compile("My delivery cost")).fill("1000"); await pg.wait_for_timeout(300)
+        ok("₹48,500" in await pg.locator(".net-box").inner_text(), "I deliver: net = 50,000 - 500 - 1,000")
+        await pg.get_by_role("radio", name="Not decided").click()
+        box = await pg.locator(".net-box").inner_text()
+        ok("at most" in box and "transport" in box, "not decided: transport listed as unknown, never zero")
+        ok(await pg.locator(".sell-exp .exp-row").count() == 0, "no detailed expense editor unless asked")
+        ok(await pg.locator(".more-info").count() == 1 and not await pg.locator(".more-info").get_attribute("open"), "weather/mandis/MSP/charts folded under one 'More' section")
+        vis = await pg.evaluate("[...document.querySelectorAll('main .listen')].filter(e => e.checkVisibility()).map(e => e.parentElement?.className)")
+        ok(len(vis) <= 1, f"one Listen button on the main screen {vis}")
         await layout_ok(pg, "farmer paddy")
         ok(not errs, f"farmer paddy: no page errors {errs[:1]}")
         await ctx.close()
 
-        # 3. wheat: no validated local prediction -> no sell/store verdict invented
+        # 4. wheat: no validated local prediction -> no sell/store verdict invented
         ctx, pg, errs = await page(b, sel={"crop": "Wheat", "place": "748", "district": "West Godavari"}, roles=farmer)
         await pg.wait_for_selector(".qty-pick", timeout=60000); await pg.wait_for_timeout(3000)
         body = await pg.locator("main").inner_text()
@@ -118,6 +148,7 @@ async def main():
         tabs = await pg.locator(".tabbar .tab").all_inner_texts()
         ok([x.strip() for x in tabs] == ["Work", "Prices", "Ask", "Me"], f"mill: role navigation {tabs}")
         await pg.get_by_label("Type of processing").select_option("rice")
+        await pg.locator(".qty-stepper input").fill("100")      # nothing assumed: the mill types its quantity
         await pg.get_by_label("Purchase price of raw material", exact=True).select_option("__own")
         await pg.locator("input[placeholder='Type price per quintal']").fill("2300")
         await pg.get_by_label("Process loss (%)").fill("2")
@@ -142,6 +173,7 @@ async def main():
         await pg.locator(".role-btn.on").click(); await pg.wait_for_timeout(1500)
         ok("#/biz" in pg.url and await pg.locator(".role-picker").count() == 0, f"after choosing: trader workspace ({pg.url[-6:]})")
         await pg.wait_for_selector(".biz-mk, .biz .legs, .biz p.small", timeout=60000); await pg.wait_for_timeout(3000)
+        await pg.locator(".qty-stepper input").fill("50")
         legs = pg.locator(".leg")
         if await legs.count() >= 2:
             await pg.get_by_label("Buying price", exact=True).select_option("__own")
@@ -161,6 +193,7 @@ async def main():
         # 7. buyer: delivered prices
         ctx, pg, errs = await page(b, roles={"active": "buyer", "list": ["buyer"], "chosen": True}, path="#/biz")
         await pg.wait_for_selector(".biz .legs", timeout=60000); await pg.wait_for_timeout(2000)
+        await pg.locator(".qty-stepper input").fill("20")
         await pg.locator(".leg").first.locator("input[type=checkbox]").check()
         await pg.locator(".leg").first.locator("input").nth(1).fill("800")
         await pg.get_by_label("From whom").fill("Rice mill offer"); await pg.get_by_label("Price per quintal", exact=True).fill("2100")

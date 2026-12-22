@@ -45,7 +45,7 @@ export default function Business() {
   const [doc, setDoc] = useState<CropDoc | null>(null);
   const [live, setLive] = useState<LivePrice[] | null>(null);
   const [crop, setCrop] = useStored<string>(`biz:${role}:crop`, role === "farmer" ? "Paddy" : DEFAULT_CROP[role]);
-  const [qty, setQty] = useStored<QtyEntry>(`biz:${role}:qty`, { n: 10, u: "quintal" });
+  const [qty, setQty] = useStored<QtyEntry>(`biz:${role}:qty`, { n: 0, u: "quintal" });
   const [packKg, setPackKg] = useState<Record<string, number>>({});
   useEffect(() => { loadIndex().then(setIdx).catch(() => setIdx(null)); }, []);
   const meta = idx?.crops.find((c) => c.name === crop) ?? null;

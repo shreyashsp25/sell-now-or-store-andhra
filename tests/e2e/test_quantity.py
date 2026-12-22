@@ -115,7 +115,7 @@ async def main():
         # Telugu, 360 px and desktop
         for w in (360, 1280):
             ctx, pg, errs = await open_with(b, {"crop": "Paddy", "place": "748", "qtyBy": {"Paddy": {"n": 25, "u": "bag", "kg": 80}}}, "te", w)
-            tt = await pg.locator(".inputs").inner_text()
+            tt = await pg.locator("main").inner_text()
             ok("మీ దగ్గర ఎంత పంట ఉంది?" in tt and "ఒక్కో బస్తా బరువు" in tt and "మొత్తం బరువు" in tt, f"Telugu labels at {w}px")
             ok(kg_of(await total(pg)) is None and "2,000" in await total(pg), f"Telugu total shows 2,000 at {w}px")
             await pg.wait_for_timeout(2500)            # the advice stamp animates in; measure the settled page

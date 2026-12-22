@@ -149,5 +149,19 @@ FPO privacy verified with two accounts (no read/write/update/delete across FPOs;
 Open: FPO member invitation by phone (managers add members by account id only through the database today); saved
 calculations have no list screen yet (stored privately); Android APK push still needs FCM; Prompt 6 full regression.
 
+## Prompt 6 farmer corrections (23 Dec 2026)
+Done (PASS): no default quantity anywhere (was 50 q); remembered quantity labelled; district never chosen from crop or
+price availability (fresh guest gets an inline district chooser); only a local quote at most 7 days old is used as the
+farmer's price (nearby/old/state/model prices only as labelled references; otherwise the buyer-offer field is shown);
+crop chooser is a bottom sheet (3 favourites, recent, 6 common, search, voice search, all 146); forecasts show one summary
+(may rise / may fall / little change / not enough evidence, with period, rupees, range and geography) and details behind
+"View detailed forecast"; "How it works", install hint (moved to Me) and sign-up cards removed from Today; one Listen
+button; price unit beside the price; shortcuts to nearby mandis and price alert; money in hand by who transports
+(buyer collects / I deliver / not decided) with one deduction and one delivery field, detailed costs behind "advanced".
+Measured at 360x800 (Eluru, Paddy): page 3,493 -> 2,035 px; price 1,799 -> 672 px (first screen); advice 2,383 -> 1,029
+px; open crop list 12,604 -> 1,961 px (sheet). Fresh guest: one screen (800 px).
+Open: primary flow is about 1.8 screens (target 1-1.5); mandi names are not translated to Telugu (no verified source);
+"common crops" is Andhra-wide, not per district.
+
 ## Prompts 4-6
 Not started (each begins only when asked).

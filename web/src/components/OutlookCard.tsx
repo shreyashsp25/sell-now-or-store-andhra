@@ -42,11 +42,21 @@ export function OutlookCard({ outlook, district, distName, cropName, P, qtyQ, st
   if (!g && !showBreak) return null;
   const wk = moneyWeeks > 0 ? moneyWeeks : 4;
   const scen = [-0.1, 0, 0.1];
+  // one plain summary from the shortest tested period; every period, range and break-even stays under "View detailed forecast"
+  const first = hs.find(([, v]) => v.kind !== "baseline");
+  const sumKey = !first ? "olSumNone" : first[1].mid > 1.02 ? "olSumUp" : first[1].mid < 0.98 ? "olSumDown" : "olSumFlat";
   return (
     <Card className="outlook" title={t("olTitle")} sub={g ? t("olSub", { date: dayLabel(g.date, lang, false) }) : undefined}>
+      {g && (
+        <div className="ol-summary">
+          <p className="ol-sum"><b className={sumKey === "olSumUp" ? "pos" : sumKey === "olSumDown" ? "neg" : ""}>{t(sumKey)}</b>{first ? <> · {t(H_KEY[first[0]])}</> : null}</p>
+          {first && ref ? <p className="small">{t("olSumMoney", { d: inr(ref * (first[1].mid - 1), true), a: fmt(ref * first[1].lo), b: fmt(ref * first[1].hi) })}</p> : null}
+          <p className={`small ol-where lv-${g.level}`}>{where}</p>
+        </div>)}
+      <details className="more-sec ol-more"><summary>{t("olDetails")}</summary>
       {g ? (
         <>
-          <p className={`small ol-where lv-${g.level}`} data-level={g.level} data-geo={g.geo}>{where}</p>
+          <p className={`small ol-where lv-${g.level}`} data-level={g.level} data-geo={g.geo} hidden>{where}</p>
           <ul className="list ol-list">{hs.map(([h, v]) => (
             <li key={h} className={`item ol-${v.kind ?? "ml"}`} data-h={h} data-kind={v.kind ?? "ml"}>
               <div><b>{t(H_KEY[h])}</b>
@@ -83,6 +93,7 @@ export function OutlookCard({ outlook, district, distName, cropName, P, qtyQ, st
               <p className="muted tiny">{t("whatIfNote")}</p>
             </>)}
         </div>)}
+      </details>
     </Card>
   );
 }
