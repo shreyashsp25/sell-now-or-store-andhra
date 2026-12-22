@@ -79,6 +79,19 @@ def to_table(rows, commodity, state):
                      "max_price": [txt(r[4]) or None for r in rows]})
 
 
+_DAILY = None
+
+
+def archived_daily_days(commodity, state):
+    global _DAILY
+    if _DAILY is None:
+        import daily_store as DS
+        _DAILY = {}
+        for r in DS.read_years(DS.latest_manifest()):
+            _DAILY.setdefault((r[0], r[1]), set()).add(r[2])
+    return _DAILY.get((commodity, state), set())
+
+
 def safe(s):
     return "".join(c if c.isalnum() else "_" for c in s)
 
@@ -104,8 +117,12 @@ def one_group(commodity, state, tmp, dry, verify_only=False):
     if len({(r[0], r[1]) for r in rows}) != len(rows):
         raise RuntimeError("market-day file would not have one row per market and day")
     files.append((md, f"interstate_raw/agg/v3/{safe(state)}__{safe(commodity)}.parquet"))
-    if d.get("daily_days", 0) < len({r[1] for r in rows}) * 0.95:
-        raise RuntimeError(f"daily state aggregate covers {d.get('daily_days')} of {len({r[1] for r in rows})} days")
+    # the daily state summary must cover the group's days: recent years in the database, older years in the private
+    # archive (pipeline/daily_store.py)
+    need = {r[1] for r in rows}
+    have = set(rpc("interstate_daily_days", {"p_commodity": commodity, "p_state": state}) or []) | archived_daily_days(commodity, state)
+    if len(need & have) < len(need) * 0.95:
+        raise RuntimeError(f"daily state summary covers {len(need & have)} of {len(need)} days")
     manifest = {"commodity": commodity, "state": state, "rows": n, "row_hash": h, "d0": d["d0"], "d1": d["d1"],
                 "files": [{"path": rp, "sha256": A.sha(lp), "bytes": lp.stat().st_size} for lp, rp in files]}
     mp = Path(tmp) / f"{safe(state)}__{safe(commodity)}__MANIFEST.json"
