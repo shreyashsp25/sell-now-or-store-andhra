@@ -41,6 +41,25 @@ def rpc(name, body, timeout=180):
             import time; time.sleep(5 * (attempt + 1))
 
 
+def job_request(kind, commodity, state, n=None, h=None):
+    return rpc("interstate_job_request", {"p_commodity": commodity, "p_state": state, "p_kind": kind, "p_n": n, "p_hash": h})
+
+
+def job(kind, commodity, state, n=None, h=None, wait=900, i=None):
+    """Digest / verified delete run inside the database by pg_cron (no 3 s API limit for large groups)."""
+    import time
+    i = i or job_request(kind, commodity, state, n, h)
+    t0 = time.time()
+    while time.time() - t0 < wait:
+        time.sleep(10)
+        r = rpc("interstate_job_result", {"p_id": i})
+        if r and r["status"] == "done":
+            return r["result"]
+        if r and r["status"] == "failed":
+            raise RuntimeError(f"{kind} job failed: {r['result']}")
+    raise RuntimeError(f"{kind} job not finished in {wait} s")
+
+
 def txt(v):
     return "" if v is None else str(v)
 
@@ -54,12 +73,12 @@ def row_hash(rows):
 def export(commodity, state):
     rows, after = [], "1900-01-01"
     while True:
-        part = rpc("archive_interstate_raw", {"p_commodity": commodity, "p_state": state, "p_after": after, "p_limit": 50000})
+        part = rpc("archive_interstate_raw", {"p_commodity": commodity, "p_state": state, "p_after": after, "p_limit": 20000})
         if not part:
             break
         rows += part
         last = part[-1][1]
-        if len(part) < 50000:
+        if len(part) < 20000:
             break
         # rows of the last day may straddle the page boundary: re-read from the day before it, de-duplicated below
         rows = [r for r in rows if r[1] != last]
@@ -96,8 +115,14 @@ def safe(s):
     return "".join(c if c.isalnum() else "_" for c in s)
 
 
+DIGEST_IDS = {}
+
+
 def one_group(commodity, state, tmp, dry, verify_only=False):
-    d = rpc("interstate_group_digest_rpc", {"p_commodity": commodity, "p_state": state})
+    try:
+        d = rpc("interstate_group_digest_rpc", {"p_commodity": commodity, "p_state": state})
+    except Exception:  # noqa: BLE001  large group: over the API's 3 s limit -> computed by pg_cron instead
+        d = job("digest", commodity, state)
     n, h = int(d["n"]), d["hash"]
     rows = export(commodity, state)
     if len(rows) != n or row_hash(rows) != h:
@@ -152,9 +177,17 @@ def one_group(commodity, state, tmp, dry, verify_only=False):
         print(f"[verify only] {state} / {commodity}: {n} rows archived, re-downloaded and verified; nothing logged or deleted"); return 0
     rpc("interstate_cycle_log_rpc", {"p_commodity": commodity, "p_state": state, "p_action": "archived", "p_n": n, "p_hash": h,
                                      "p_path": base, "p_detail": json.dumps({"files": len(files)})})
-    res = rpc("interstate_delete_archived", {"p_commodity": commodity, "p_state": state, "p_n": n, "p_hash": h})
+    try:
+        res = rpc("interstate_delete_archived", {"p_commodity": commodity, "p_state": state, "p_n": n, "p_hash": h})
+    except Exception:  # noqa: BLE001  over the API time limit -> the same checked deletion run by pg_cron
+        DELETE_IDS.append((commodity, state, n, job_request("delete", commodity, state, n, h)))
+        print(f"{state} / {commodity}: {n} rows archived and verified; deletion queued (the database checks again)")
+        return 0
     print(f"{state} / {commodity}: {n} rows archived and verified; deleted {res.get('deleted')} {res.get('reason', '')}")
     return int(res.get("deleted") or 0)
+
+
+DELETE_IDS = []
 
 
 def restore_check(tmp):
@@ -209,6 +242,15 @@ def main():
                                                      "p_hash": None, "p_path": None, "p_detail": str(e)[:1500]})
                 except Exception:  # noqa: BLE001
                     pass
+        for commodity, state, n, i in DELETE_IDS:
+            try:
+                res = job("delete", commodity, state, i=i)
+                deleted += int(res.get("deleted") or 0)
+                print(f"{state} / {commodity}: deleted {res.get('deleted')} of {n} {res.get('reason', '')}")
+                if not res.get("deleted"):
+                    failed += 1
+            except Exception as e:  # noqa: BLE001
+                failed += 1; print(f"{state} / {commodity}: delete not confirmed: {str(e)[:120]}")
         if not args.dry_run:
             restore_check(tmp)
     print(f"done: {deleted} raw rows removed after verification; {failed} groups kept because a check failed")
