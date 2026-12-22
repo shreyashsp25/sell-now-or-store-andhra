@@ -102,7 +102,8 @@ def one_group(commodity, state, tmp, dry, verify_only=False):
     rows = export(commodity, state)
     if len(rows) != n or row_hash(rows) != h:
         raise RuntimeError(f"export mismatch: {len(rows)} rows vs {n}, hash {row_hash(rows)} vs {h}")
-    base = f"{PREFIX}/state={safe(state)}/commodity={safe(commodity)}"
+    # the content hash is part of the path: files are never overwritten, a re-run with the same rows reuses them
+    base = f"{PREFIX}/state={safe(state)}/commodity={safe(commodity)}/h={h[:12]}"
     files = []
     by_year = {}
     for r in rows:
@@ -116,7 +117,7 @@ def one_group(commodity, state, tmp, dry, verify_only=False):
     pq.write_table(to_table(rows, commodity, state), md, compression="zstd")
     if len({(r[0], r[1]) for r in rows}) != len(rows):
         raise RuntimeError("market-day file would not have one row per market and day")
-    files.append((md, f"interstate_raw/agg/v3/{safe(state)}__{safe(commodity)}.parquet"))
+    files.append((md, f"interstate_raw/agg/v3/{safe(state)}__{safe(commodity)}__{h[:12]}.parquet"))
     # the daily state summary must cover the group's days: recent years in the database, older years in the private
     # archive (pipeline/daily_store.py)
     need = {r[1] for r in rows}
@@ -131,7 +132,10 @@ def one_group(commodity, state, tmp, dry, verify_only=False):
     if dry:
         print(f"[dry run] {state} / {commodity}: {n} rows, {len(files)} files"); return 0
     for lp, rp in files:
-        A.put(str(lp), rp)
+        try:
+            A.put(str(lp), rp)
+        except Exception as e:  # noqa: BLE001  already there from an earlier run: checked byte for byte below
+            print(f"{rp}: {str(e)[:60]}")
     # verify: download again, compare SHA-256, read the Parquet back and recompute the row hash
     back = []
     for lp, rp in files[:-1]:
@@ -164,7 +168,12 @@ def restore_check(tmp):
     coms = [x["name"] for x in (lst2 if isinstance(lst2, list) else lst2.get("data", [])) if x.get("name", "").startswith("commodity=")]
     if not coms:
         return
-    base = f"{PREFIX}/{st}/{random.choice(coms)}"
+    com = f"{PREFIX}/{st}/{random.choice(coms)}"
+    lst3 = A.fn("list", com)
+    hs = [x["name"] for x in (lst3 if isinstance(lst3, list) else lst3.get("data", [])) if x.get("name", "").startswith("h=")]
+    if not hs:
+        return
+    base = f"{com}/{random.choice(hs)}"
     mp = Path(tmp) / "restore_manifest.json"
     A.get(f"{base}/MANIFEST.json", str(mp))
     m = json.loads(mp.read_text())
