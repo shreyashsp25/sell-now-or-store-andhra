@@ -1,7 +1,7 @@
 // "How much crop do you have?": amount + its own unit (independent of the price display unit), the net weight of one
 // package when the unit is a bag / crate / box, and an optional section for mixed package weights, empty-package
 // weight and loose crop. All arithmetic is in lib/quantity.ts; this file only collects the farmer's entry.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useT } from "../lib/i18n";
 import { PACK_SIZES, baseOf, convertEntry, qtyKind, qtyUnits, tidy, entryValue, type QtyEntry } from "../lib/quantity";
 import { UNIT_NAMES } from "../lib/units";
@@ -28,6 +28,9 @@ export function QtyPicker({ crop, value, onChange, perQuintal, packKg, onPackKg,
   const { t, lang } = useT();
   const te = lang === "te";
   const [hold, setHold] = useState<{ u: string; grams: number } | null>(null);   // physical amount kept while a weight is chosen
+  const [typed, setTyped] = useState<string | null>(null);   // what the farmer is typing (may be empty while editing)
+  // a change made elsewhere (unit, package weight, +/−) replaces what was being typed
+  useEffect(() => { setTyped((x) => (x !== null && x !== "" && Number(x) === value.n ? x : null)); }, [value.n, value.u, value.kg]);
   const [custom, setCustom] = useState(false);
   const units = qtyUnits(crop);
   const all = [...units.main, ...units.more.filter((u) => !units.main.includes(u))];
@@ -75,8 +78,9 @@ export function QtyPicker({ crop, value, onChange, perQuintal, packKg, onPackKg,
       <div className="stepper qty-stepper">
         <button type="button" aria-label="−" onClick={() => setN(value.n - step > 0 ? value.n - step : value.n)}>−</button>
         <label>
-          <input type="number" inputMode="decimal" min={0} step="any" value={holding || !(value.n > 0) ? "" : value.n} placeholder={t("qtyTypeAmount")} aria-label={t("qtyWord")}
-            onChange={(e) => { const v = Number(e.target.value); if (e.target.value !== "" && Number.isFinite(v) && v >= 0) setN(Math.min(v, 10000000)); }} />
+          <input type="number" inputMode="decimal" min={0} step="any" value={typed ?? (holding || !(value.n > 0) ? "" : value.n)} placeholder={t("qtyTypeAmount")} aria-label={t("qtyWord")}
+            onChange={(e) => { const s = e.target.value; setTyped(s); const v = Number(s); if (s !== "" && Number.isFinite(v) && v >= 0) setN(Math.min(v, 10000000)); }}
+            onBlur={() => setTyped(null)} />
         </label>
         <button type="button" aria-label="+" onClick={() => setN(value.n + step)}>+</button>
       </div>
