@@ -15,6 +15,9 @@ import { Button, Card, Field, Input, Notice, Spinner } from "../components/ui";
 import { CropPicker, Listen, StoragePicker } from "../components/Pickers";
 import Chart from "../components/Chart";
 import { LedTicker, Sack, Signboard, Tarazu } from "../components/Art";
+import { useRole } from "../lib/roles";
+import { RolePicker } from "../components/RolePicker";
+import { SellExpenses } from "../components/SellExpenses";
 import { cropIcon } from "../lib/crops";
 import { IosInstallHint } from "../components/IosInstallHint";
 import { JoinCard } from "../components/JoinCard";
@@ -48,6 +51,7 @@ export default function Today() {
   const { t, lang } = useT();
   const { profile, session, guest } = useAuth();
   const [sel, setSel] = useSelection();
+  const { chosen: roleChosen } = useRole();
   const [idx, setIdx] = useState<Index | null>(null);
   const [doc, setDoc] = useState<CropDoc | null>(null);
   const [err, setErr] = useState<Key | null>(null);
@@ -188,6 +192,9 @@ export default function Today() {
   const rainAlert = !!(district && idx.weather?.districts?.[district]?.alerts?.includes("rain"));
   const hereRows = district ? liveV.filter((x) => x.oldDistrict === district) : [];
   const nowQ = vSel?.price ?? (allHere ? allHere.price : null);
+  // prices-only crops: the tested outlook is their main forecast, so it stays on the main screen
+  const outlookEl = doc && district && nearToday && <OutlookCard outlook={doc.outlook} district={district} distName={distName} cropName={cropName} P={valid ? P : null} qtyQ={qtyQ}
+    st={crop.perishable || noCosts ? null : st} moneyWeeks={moneyWeeks} only={pricesOnly ? undefined : [1, 3]} fmt={fmtLine} />;
   const marketCards = doc && district && nearToday && (
     <>
       {hereRows.length > 0 && <MoveCard rows={hereRows} all={liveV} place={distName(district)} seasonalPct={seasonalPct} mspRsQ={mspOn(idx, crop.name, date)?.msp ?? null}
@@ -195,9 +202,8 @@ export default function Today() {
       <ShortCard short={doc.short} district={district} place={distName(district)} uc={uc} unitOk={unitOk} varietyChosen={!!(vSel && vSel.price != null)} />
       <MandiForecastCard crop={crop.name} market={liveHere?.market} spellings={vSel && vSel.price != null ? vSel.spellings : null} varietyLabel={vName} />
       <EvidenceCard crop={crop.name} district={district} lgd={place?.lgd ?? null} fmt={fmtLine} />
-      {/* shared-model outlook: every crop; crops with their own advice get only the horizons their model lacks */}
-      <OutlookCard outlook={doc.outlook} district={district} distName={distName} cropName={cropName} P={valid ? P : null} qtyQ={qtyQ}
-        st={crop.perishable || noCosts ? null : st} moneyWeeks={moneyWeeks} only={pricesOnly ? undefined : [1, 3]} fmt={fmtLine} />
+      {/* shared-model outlook: crops with their own advice get only the extra horizons here (in "More") */}
+      {!pricesOnly && outlookEl}
       <SignalsCard crop={crop.name} district={district} lgd={place?.lgd ?? null} cropLabel={cropName} placeLabel={wxPlace} />
       <BestMandiCard rows={liveV} home={district} distName={distName} qtyQ={qtyQ} qtyLabel={qtyLabel} uc={uc} unitOk={unitOk} />
       <AlertCard crop={crop.name} cropName={cropName} variety={vSel && vSel.price != null ? vKey : null} varietyName={vName} uc={uc} unitOk={unitOk} nowQ={nowQ} />
@@ -242,12 +248,14 @@ export default function Today() {
       : t("sellReason");
   }
 
+  const weatherEl = wxDistrict && !(sel.place && !place) && (sel.place || sel.district || profile?.district || doc) && idx.weather?.districts?.[wxDistrict] ? <WeatherStrip w={idx.weather.districts[wxDistrict]} place={wxPlace} district={wxDistrict} lgd={place?.lgd ?? null} oldName={distName(wxDistrict)} durable={!crop.perishable && !pricesOnly} /> : null;
+  const moreTitle = t("moreInfo");
   return (
     <div className="stack">
       <Signboard />
-      <IosInstallHint />
-      <FirstTimeGuide />
-      <LedTicker />
+      <RolePicker />
+      {roleChosen && <IosInstallHint />}
+      {roleChosen && <FirstTimeGuide />}
       {varHits.map((w) => <Notice key={`v${w.variety}${w.place}`} kind="ok">🔔 {t("lvWatchHit", { variety: vps.find((v) => v.key === w.variety)?.[lang === "te" ? "name_te" : "name_en"] ?? w.variety })}</Notice>)}
       {watchHits.map((w) => <Notice key={w.place} kind="ok">🔔 {t("watchHit", { crop: cropName, place: master?.districts.find((d) => d.lgd === w.place)?.[lang === "te" ? "te" : "name"] ?? w.place })}</Notice>)}
       <Card className="inputs chalk">
@@ -266,7 +274,8 @@ export default function Today() {
           <QtyPicker crop={crop.name} value={qEntry} onChange={setQty} perQuintal={valid ? P : null} packKg={packKg} onPackKg={setPackKg}
             hintKg={(u) => (u === "bag" ? cropUnits(crop.name).bagHint?.kg : undefined)} />
         </>}
-        {!crop.perishable && <>
+        {!crop.perishable && <details className="in-more">
+          <summary>{t("storeOptions")}</summary>
           <div className="lbl lbl-light">{t("whereStore")}</div>
           <StoragePicker options={options} value={storageName} onChange={(s) => setSel({ storage: s })} />
           <div className="lbl lbl-light">{t("moneyWhen")}</div>
@@ -275,12 +284,11 @@ export default function Today() {
               <button type="button" key={w} role="radio" aria-checked={moneyWeeks === w} className={moneyWeeks === w ? "on" : ""}
                       onClick={() => setSel({ moneyWeeks: w })}>{t(`money${w}` as Key)}</button>))}
           </div>
-        </>}
+        </details>}
       </Card>
 
       <Link to="/ask" className="ask-entry">🎤 {t("askOpen")} <span className="muted small">{t("askSub")}</span></Link>
       <AlertHits cropName={(c) => (lang === "te" ? idx.crops.find((x) => x.name === c)?.te ?? c : c)} />
-      {wxDistrict && !(sel.place && !place) && (sel.place || sel.district || profile?.district || doc) && idx.weather?.districts?.[wxDistrict] && <WeatherStrip w={idx.weather.districts[wxDistrict]} place={wxPlace} district={wxDistrict} lgd={place?.lgd ?? null} oldName={distName(wxDistrict)} durable={!crop.perishable && !pricesOnly} />}
 
 
       {!doc || !district ? <Spinner label={t("loading")} /> : pricesOnly ? (
@@ -293,7 +301,10 @@ export default function Today() {
                 <Input type="number" inputMode="numeric" value={price} autoFocus onChange={(e) => { setPrice(e.target.value); setEdited(true); }} />
               </Field>)}
           </Card>
-          <PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={liveV} district={district} distName={distName} lastSeen={doc.last_seen} />{marketCards}</>
+          {outlookEl}
+          <PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={liveV} district={district} distName={distName} lastSeen={doc.last_seen} />
+          {valid && <SellExpenses crop={crop.name} perQ={P} entry={qEntry} edited={edited} />}
+          <details className="more-sec more-info"><summary>{moreTitle}</summary>{weatherEl}{marketCards}</details></>
       ) : (
         <>
           <Card>
@@ -347,7 +358,6 @@ export default function Today() {
             )}
             {f && f.gap > 0.25 && <p className="muted small">{t("oldData", { district: distName(district), months: Math.round(f.gap * 12) })}</p>}
           </Card>
-          {marketCards}
 
           {d && f && (
             <section className="patti verdict-patti" aria-live="polite">
@@ -361,8 +371,6 @@ export default function Today() {
               <Useful crop={crop.name} advice={d.why} />
             </section>
           )}
-          {d && info && <StorageCard info={info} kind={crop.storage_type} option={storageName} place={distName(district)} />}
-          {valid && <MspCard idx={idx} crop={crop.name} cropName={cropName} date={date} P={P} />}
           {f && doc.tier === "caution" && <Notice kind="warn">{t("lessSure", { crop: cropName })}</Notice>}
 
           {f && crop.perishable && (
@@ -383,7 +391,14 @@ export default function Today() {
             gain={d ? Math.round(d.best.gainPerQ * qtyQ * 100) / 100 : null}
             forecast={f ? Object.fromEntries(HORIZONS.map((h) => [`${h}w`, { price: Math.round(P * Math.exp(f.fc[h].mid)), low: Math.round(P * Math.exp(f.fc[h].q10)), high: Math.round(P * Math.exp(f.fc[h].q90)) }])) : {}} />}
 
+          {valid && <SellExpenses crop={crop.name} perQ={P} entry={qEntry} edited={edited} />}
           {f && guest && <JoinCard why="joinWhySave" compact />}
+          <details className="more-sec more-info"><summary>{moreTitle}</summary>
+          {weatherEl}
+          {marketCards}
+          {d && info && <StorageCard info={info} kind={crop.storage_type} option={storageName} place={distName(district)} />}
+          {valid && <MspCard idx={idx} crop={crop.name} cropName={cropName} date={date} P={P} />}
+          <LedTicker />
           {f && (
             <button type="button" className="btn btn-ghost details-btn" onClick={() => setDetails(!details)} aria-expanded={details}>
               {details ? "▲ " + t("hideDetails") : "▼ " + t("showDetails")}
@@ -402,6 +417,7 @@ export default function Today() {
               </dl>
             </Card>)}
           {f && details && <Details crop={crop.name} doc={doc} district={district} date={date} P={P} qtyQ={qtyQ} f={f} st={st} d={d} live={nearToday ? live : []} perishable={crop.perishable} storage={storageName} />}
+          </details>
         </>
       )}
     </div>

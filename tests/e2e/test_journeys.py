@@ -32,6 +32,7 @@ async def open_with(b, sel, lang="en"):
     try: await pg.wait_for_selector(".price-big .live-line", timeout=20000)
     except Exception: pass
     await pg.wait_for_timeout(3000)
+    await pg.evaluate("document.querySelectorAll('details.more-sec').forEach(d => d.open = true)")   # secondary cards live in "More" (Prompt 5)
     return ctx, pg, errs
 
 
@@ -119,6 +120,7 @@ async def main():
             ctx, pg, errs = await open_with(b, {"crop": "Cotton", "place": "511", "qtyBy": {"Cotton": {"n": 20, "u": "quintal"}}}, lang)
             await ctx.route("**/mandi_forecasts.json", lambda r: r.fulfill(status=200, content_type="application/json", body=fx, headers={"access-control-allow-origin": "*"}))
             await pg.reload(); await pg.wait_for_selector(".qty-pick", timeout=60000); await pg.wait_for_timeout(4000)
+            await pg.evaluate("document.querySelectorAll('details.more-sec').forEach(d => d.open = true)")
             card = await pg.locator(".mandi-fc").inner_text() if await pg.locator(".mandi-fc").count() else ""
             market_now = await pg.locator(".price-big").first.inner_text()
             if "Adoni" in market_now:

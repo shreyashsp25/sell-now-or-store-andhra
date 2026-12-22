@@ -138,7 +138,7 @@ textarea.inp { min-height: 90px; resize: vertical; }
 .btn-danger { background: var(--brick); color: #fff; } .btn-plain { background: transparent; color: var(--leaf); padding: 8px 10px; min-height: 44px; }
 .btn-plain.neg { color: var(--brick); }
 .details-btn { width: 100%; }
-.link { background: none; border: 0; padding: 0; color: var(--leaf); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; min-height: 32px; }
+.link { background: none; border: 0; padding: 0; color: var(--leaf); font: inherit; font-weight: 700; cursor: pointer; text-decoration: underline; min-height: 44px; }
 .link.pos { color: var(--pos); } .link.neg { color: var(--neg); } .show-pw { align-self: flex-start; margin: -4px 0 8px; }
 .spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: sp .7s linear infinite; display: inline-block; }
 .spin.big { width: 34px; height: 34px; color: var(--leaf); } @keyframes sp { to { transform: rotate(360deg); } }
@@ -621,3 +621,36 @@ html[lang=te] .sig-list .sig { line-height: 1.85; }
 .sig-src { margin: 6px 0 0; padding-left: 1.1em; font-size: .85rem; color: var(--muted, #555); overflow-wrap: anywhere; }
 .sig-src li { line-height: 1.6; margin: 3px 0; }
 html[lang=te] .sig-src li { line-height: 1.9; }
+
+/* ── Prompt 5: roles, workspace, expenses, compact crop chooser ── */
+.role-picker .role-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.role-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 84px; padding: 8px 4px; border: 2px solid var(--line); border-radius: var(--radius);
+  background: var(--paper); font: inherit; font-weight: 600; color: var(--soil); cursor: pointer; text-align: center; }
+.role-btn.on { border-color: var(--leaf); background: #E6F1DF; } .role-ic { font-size: 2rem; line-height: 1; }
+.role-tag { font-weight: 600; }
+.more-sec { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 12px; }
+.more-sec > summary, .in-more > summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; color: var(--soil); cursor: pointer; list-style: none; }
+.more-sec > summary::before, .in-more > summary::before { content: "▸"; margin-right: 8px; transition: transform .15s; }
+.more-sec[open] > summary::before, .in-more[open] > summary::before { transform: rotate(90deg); }
+.more-sec[open] { padding-bottom: 12px; } .more-sec[open] > * + * { margin-top: 12px; }
+.in-more { margin-top: 10px; } .in-more > summary { color: inherit; }
+.exp-ed { display: grid; gap: 8px; }
+.exp-row, .out-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(70px, .8fr) minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
+.out-row { grid-template-columns: minmax(0, 1.4fr) minmax(56px, .6fr) minmax(70px, .8fr) auto 44px; }
+.exp-row .inp, .out-row .inp { min-height: 44px; padding: 6px 8px; min-width: 0; }
+.exp-cost { grid-column: 1 / -1; margin-top: -4px; color: var(--muted); } .exp-cost.warn, .warn-text { color: #8A4B00; }
+.btn.x { min-width: 44px; min-height: 44px; padding: 0; }
+.src-tag { display: inline-block; font-size: .8rem; color: #5B4A30; background: #F1E6CC; border-radius: 6px; padding: 1px 6px; margin-top: 4px; }
+.net-box .net b { font-size: 1.3rem; color: var(--pos); }
+.legs { display: grid; gap: 8px; } .leg { border: 1px solid var(--line); border-radius: 10px; padding: 8px; } .leg.on { border-color: var(--leaf); background: #F2F8EE; }
+.leg label { display: flex; gap: 8px; align-items: center; min-height: 44px; flex-wrap: wrap; }
+.biz-h { margin: 0 0 4px; font-size: 1.25rem; } .biz .lbl { margin-top: 10px; font-weight: 700; }
+.tbl.sens td, .tbl.sens th { text-align: right; font-size: .82rem; padding: 6px 4px; } .tbl.sens td.pos { color: var(--pos); } .tbl.sens td.neg { color: var(--neg); }
+.biz-mk td small { display: block; }
+.picker.compact .tiles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.picker.compact .tile { flex-direction: row; justify-content: flex-start; min-height: 48px; padding: 6px 10px; text-align: left; }
+.picker.compact .tile .crop-ic { font-size: 1.4rem; }
+.grp-chips { margin: 6px 0 8px; } .row-btns.wrap { flex-wrap: wrap; }
+.ask-und { background: #EEF5E8; border-radius: 8px; padding: 6px 8px; }
+@media (max-width: 360px) { .out-row { grid-template-columns: 1fr 1fr; } .out-row .x { justify-self: end; } }
+.role-btn span { overflow-wrap: anywhere; max-width: 100%; }

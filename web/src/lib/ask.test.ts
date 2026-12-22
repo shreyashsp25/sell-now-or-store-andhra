@@ -28,4 +28,15 @@ describe("ask", () => {
     expect(parse("what is the weather", idx)).toEqual({ kind: "unknown", why: "notUnderstood" });
     expect(parse("msp", idx)).toEqual({ kind: "unknown", why: "noCrop" });
   });
+  it("Prompt 5 examples: role-aware intents, Telugu, Romanised Telugu", () => {
+    expect(parse("What is today's paddy price?", idx)).toMatchObject({ kind: "price", crop: "Paddy" });
+    expect(parse("నా వరి ఇప్పుడు అమ్మాలా?", idx)).toEqual({ kind: "sell", crop: "Paddy" });
+    expect(parse("na vari ippudu ammala", idx)).toEqual({ kind: "sell", crop: "Paddy" });
+    expect(parse("How much will I receive for 25 bags of 80 kg?", idx)).toMatchObject({ kind: "bags", count: 25, bagKg: 80, money: true });
+    expect(parse("80 kilola 25 bastalu vari ki entha vastundi", idx)).toMatchObject({ kind: "bags", count: 25, bagKg: 80, crop: "Paddy", money: true });
+    expect(parse("Which mandi gives me more after expenses?", idx)).toMatchObject({ kind: "best" });
+    expect(parse("Should I purchase groundnut today?", idx)).toEqual({ kind: "buy", crop: "Groundnut" });
+    expect(parse("ఈరోజు వేరుశనగ కొనాలా?", idx)).toEqual({ kind: "buy", crop: "Groundnut" });
+    expect(parse("What is my mill's break-even purchase price?", idx)).toMatchObject({ kind: "breakeven" });
+  });
 });

@@ -9,42 +9,58 @@ import type { CropMeta } from "../lib/data";
  *  (the farmer's own crops first), with a search box for the long list. */
 const GROUP_ORDER = ["Cereal", "Pulse", "Oilseed", "Spice", "Fibre", "Sugar", "Plantation", "Bulb and tuber", "Vegetable", "Fruit", "Flower", "Medicinal", "Other"];
 
+const AP_COMMON = ["Paddy", "Cotton", "Groundnut", "Dry Chillies", "Maize", "Turmeric", "Black Gram", "Green Gram", "Bengal Gram", "Red Gram", "Tomato", "Onion", "Banana"];
+const RECENT = "recentCrops";
+const recentCrops = (): string[] => { try { return JSON.parse(localStorage.getItem(RECENT) || "[]"); } catch { return []; } };
+
+/** Compact crop chooser: search first, then recent, my crops, common in Andhra, and every crop by category (all 146 stay searchable). */
 export function CropPicker({ crops, value, onChange, favourites = [] }: { crops: CropMeta[]; value: string; onChange: (c: string) => void; favourites?: string[] }) {
   const { t, lang } = useT();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
+  const [grp, setGrp] = useState<string>("");
   const name = (c: CropMeta) => (lang === "te" ? c.te : c.name);
   const cur = crops.find((c) => c.name === value) ?? crops[0];
   if (!cur) return null;
   if (!open) return (
-    <button type="button" className="crop-current" onClick={() => { setQ(""); setOpen(true); }} aria-label={`${t("yourCrop")}: ${name(cur)}. ${t("change")}`}>
+    <button type="button" className="crop-current" onClick={() => { setQ(""); setGrp(""); setOpen(true); }} aria-label={`${t("yourCrop")}: ${name(cur)}. ${t("change")}`}>
       <span className="crop-ic big" aria-hidden>{cropIcon(cur.name)}</span>
       <span className="crop-nm"><b>{name(cur)}</b>{lang === "te" && <small>{cur.name}</small>}</span>
       <span className="chg">{t("change")}</span>
     </button>
   );
-  const needle = q.trim().toLowerCase();
-  const shown = needle ? crops.filter((c) => cropMatches(q, c.name, c.te)) : crops;
-  const mine = shown.filter((c) => favourites.includes(c.name));
-  const groups = GROUP_ORDER.map((g) => [g, shown.filter((c) => c.group === g && !mine.includes(c))] as const)
-    .concat([["Other", shown.filter((c) => !GROUP_ORDER.includes(c.group) && !mine.includes(c))] as const])
-    .filter(([, list]) => list.length);
+  const pick = (c: CropMeta) => {
+    try { localStorage.setItem(RECENT, JSON.stringify([c.name, ...recentCrops().filter((x) => x !== c.name)].slice(0, 6))); } catch { /* private mode */ }
+    onChange(c.name); setOpen(false);
+  };
+  const byName = (n: string) => crops.find((c) => c.name === n);
+  const needle = q.trim();
   const tile = (c: CropMeta) => (
-    <button type="button" key={c.slug} role="option" aria-selected={c.name === value} className={`tile ${c.name === value ? "on" : ""}`}
-            onClick={() => { onChange(c.name); setOpen(false); }}>
+    <button type="button" key={c.slug} role="option" aria-selected={c.name === value} className={`tile ${c.name === value ? "on" : ""}`} onClick={() => pick(c)}>
       <span className="crop-ic" aria-hidden>{cropIcon(c.name)}</span><span>{name(c)}</span>
-      {c.tier === "prices" && <small className="tile-tag">{t(c.outlook_h?.length ? "outlookTag" : "noForecastTag")}</small>}
     </button>);
+  const section = (title: string, list: (CropMeta | undefined)[]) => {
+    const l = list.filter((c): c is CropMeta => !!c);
+    return l.length ? <div key={title}><div className="tile-h">{title}</div><div className="tiles">{l.map(tile)}</div></div> : null;
+  };
+  const groups = GROUP_ORDER.filter((g) => crops.some((c) => c.group === g));
+  const shown = needle ? crops.filter((c) => cropMatches(q, c.name, c.te)) : crops.filter((c) => !grp || c.group === grp || (grp === "Other" && !GROUP_ORDER.includes(c.group)));
   return (
-    <div className="picker">
-      {crops.length > 12 && (
-        <input className="inp crop-search" type="search" value={q} onChange={(e) => setQ(e.target.value)}
-               placeholder={`🔍 ${t("searchCrop")}`} aria-label={t("searchCrop")} />
-      )}
+    <div className="picker compact">
+      <input className="inp crop-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} autoFocus
+             placeholder={`🔍 ${t("searchCrop")}`} aria-label={t("searchCrop")} />
       <div role="listbox" aria-label={t("allCrops")}>
-        {mine.length > 0 && <><div className="tile-h">{t("myCrops")}</div><div className="tiles">{mine.map(tile)}</div></>}
-        {groups.map(([g, list], i) => (
-          <div key={g + i}><div className="tile-h">{groupLabel(t, g)}</div><div className="tiles">{list.map(tile)}</div></div>))}
+        {!needle && !grp && <>
+          {section(t("recentCrops"), recentCrops().map(byName))}
+          {section(t("myCrops"), favourites.map(byName))}
+          {section(t("commonAp"), AP_COMMON.map(byName))}
+        </>}
+        <div className="tile-h">{t("allCrops")} ({shown.length})</div>
+        {!needle && <div className="chips grp-chips">
+          <button type="button" className={`chip ${grp === "" ? "on" : ""}`} onClick={() => setGrp("")}>{t("allWord")}</button>
+          {groups.map((g) => <button type="button" key={g} className={`chip ${grp === g ? "on" : ""}`} onClick={() => setGrp(g)}>{groupLabel(t, g)}</button>)}
+        </div>}
+        <div className="tiles">{shown.map(tile)}</div>
         {!shown.length && <p className="muted">{t("noCropMatch")}</p>}
       </div>
       <button type="button" className="btn btn-plain" onClick={() => setOpen(false)}>{t("close")}</button>

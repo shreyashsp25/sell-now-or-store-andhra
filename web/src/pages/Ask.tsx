@@ -10,15 +10,21 @@ import { convertQty, convertRate, parse, type Intent } from "../lib/ask";
 import { useSelection } from "../lib/selection";
 import { Card, Notice, Spinner } from "../components/ui";
 import { Listen } from "../components/Pickers";
+import { useNavigate } from "react-router-dom";
+import { useRole, type Role } from "../lib/roles";
+import { valueAt } from "../lib/commerce";
 
 const trim = (v: number) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 3 }).format(v);
-type Answer = { text: string; link?: { to: string; label: Key } } | null;
+type Answer = { text: string; link?: { to: string; label: Key; role?: Role } } | null;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const SR: any = typeof window !== "undefined" ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null;
 
 export default function Ask() {
   const { t, lang } = useT();
-  const [, setSel] = useSelection();
+  const [sel, setSel] = useSelection();
+  const { role, choose } = useRole();
+  const nav = useNavigate();
+  const [understood, setUnderstood] = useState("");
   const [idx, setIdx] = useState<Index | null>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,6 +37,31 @@ export default function Ask() {
   const distName = (d: string) => (lang === "te" ? idx?.district_te[d] ?? d : d);
   const uName = (u: string, kg?: number | null) => (u === "bag" ? t("askBagOf", { kg: kg ?? "" }) : t(`unit_${u}` as Key));
 
+  /** Latest Andhra mandi price for a crop (median of the newest day), with its date and number of mandis. */
+  async function latest(crop: string, district: string | null) {
+    const meta = idx!.crops.find((c) => c.name === crop)!;
+    const doc = await loadCrop(meta.slug).catch(() => null);
+    const live = await livePrices(crop, idx!, doc, 10);
+    const rows = district ? live.filter((r) => r.oldDistrict === district) : live;
+    if (!rows.length) return null;
+    const day = rows.reduce((a, r) => (r.date > a ? r.date : a), rows[0].date);
+    const d = rows.filter((r) => r.date === day);
+    return { day, d, p: median(d.map((r) => r.modal)) };
+  }
+  function summary(i: Intent): string {
+    const c = "crop" in i && i.crop ? cropName(i.crop) : "";
+    switch (i.kind) {
+      case "price": return t("undPrice", { crop: c, place: i.district ? distName(i.district) : t("rcAll") });
+      case "bags": return t(i.money ? "undBagsMoney" : "undBags", { n: num(i.count), kg: num(i.bagKg), crop: c || (sel.crop ? cropName(sel.crop) : "") });
+      case "convert": return t("undConvert", { v: trim(i.value), from: uName(i.from, i.bagKg), to: uName(i.to, i.bagKg) });
+      case "msp": return t("undMsp", { crop: c });
+      case "sell": return t("undSell", { crop: c || "–" });
+      case "best": return t("undBest", { crop: c || "–" });
+      case "buy": return t("undBuy", { crop: c || "–" });
+      case "breakeven": return t("undBreakeven");
+      case "unknown": return "";
+    }
+  }
   async function answer(i: Intent): Promise<Answer> {
     if (!idx) return null;
     switch (i.kind) {
@@ -47,8 +78,22 @@ export default function Ask() {
       }
       case "bags": {
         const kg = i.count * i.bagKg;
-        return { text: t("askBags", { n: num(i.count), kg: num(i.bagKg), total: num(kg), q: trim(kg / 100), tn: trim(kg / 1000) }), link: { to: "/calc", label: "calcOpen" } };
+        const base = t("askBags", { n: num(i.count), kg: num(i.bagKg), total: num(kg), q: trim(kg / 100), tn: trim(kg / 1000) });
+        const crop = i.crop ?? (i.money ? sel.crop ?? null : null);
+        if (!i.money || !crop) return { text: i.money ? `${base} ${t("askNameCrop")}` : base, link: { to: "/calc", label: "calcOpen" } };
+        const l = await latest(crop, i.district);
+        if (!l) return { text: `${base} ${t("askNoPrice", { crop: cropName(crop), place: "" })}`, link: { to: "/calc", label: "calcOpen" } };
+        return { text: `${base} ${t("askBagsMoney", { crop: cropName(crop), p: inr(l.p), date: dayLabel(l.day, lang, false), n: l.d.length, v: inr(valueAt(l.p, kg)) })}`, link: { to: "/", label: "askOpenAdvice" } };
       }
+      case "buy": {
+        if (!i.crop) return { text: t("askNoCrop") };
+        const l = await latest(i.crop, null);
+        const head = l ? t("askBuyPrice", { crop: cropName(i.crop), p: inr(l.p), date: dayLabel(l.day, lang, false), n: l.d.length }) : t("askNoPrice", { crop: cropName(i.crop), place: "" });
+        try { localStorage.setItem("biz:buyer:crop", JSON.stringify(i.crop)); localStorage.setItem("biz:mill:crop", JSON.stringify(i.crop)); } catch { /* private mode */ }
+        return { text: `${head} ${t("askBuyHow")}`, link: { to: "/biz", label: "askOpenBuyer", role: role === "mill" ? "mill" : "buyer" } };
+      }
+      case "breakeven":
+        return { text: t("askBreakeven"), link: { to: "/biz", label: "askOpenMill", role: "mill" } };
       case "msp": {
         const m = mspOn(idx, i.crop, todayIso());
         return { text: m ? t("askMsp", { crop: cropName(i.crop), msp: inr(m.msp), season: m.season }) : t("askNoMsp", { crop: cropName(i.crop) }) };
@@ -81,7 +126,9 @@ export default function Ask() {
     const s = text.trim();
     if (!s || !idx) return;
     setBusy(true); setAsked(s); setAns(null);
-    try { setAns(await answer(parse(s, idx))); } catch { setAns({ text: t("askError") }); }
+    const intent = parse(s, idx);
+    setUnderstood(summary(intent));
+    try { setAns(await answer(intent)); } catch { setAns({ text: t("askError") }); }
     setBusy(false);
   }
   function listen() {
@@ -93,7 +140,7 @@ export default function Ask() {
     r.onend = () => setListening(false); r.onerror = () => setListening(false);
     rec.current = r; setListening(true); r.start();
   }
-  const examples: Key[] = ["askEx1", "askEx2", "askEx3", "askEx4", "askEx5"];
+  const examples: Key[] = role === "farmer" ? ["askEx1", "askEx2", "askEx6", "askEx3", "askEx4", "askEx5"] : ["askEx1", "askEx7", "askEx8", "askEx6", "askEx3"];
   if (!idx) return <Spinner label={t("loading")} />;
   return (
     <div className="stack">
@@ -109,8 +156,10 @@ export default function Ask() {
       {ans && (
         <Card className="ask-answer">
           <p className="muted small">“{asked}”</p>
+          {understood && <p className="ask-und small">🧾 {t("askUnderstood")} <b>{understood}</b></p>}
           <p className="ask-text">{ans.text}</p>
-          {ans.link && <Link className="btn btn-primary" to={ans.link.to}>{t(ans.link.label)}</Link>}
+          {ans.link && !ans.link.role && <Link className="btn btn-primary" to={ans.link.to}>{t(ans.link.label)}</Link>}
+          {ans.link?.role && <button type="button" className="btn btn-primary" onClick={() => { choose(ans.link!.role!); nav(ans.link!.to); }}>{t(ans.link.label)}</button>}
           <Listen text={ans.text} />
         </Card>
       )}

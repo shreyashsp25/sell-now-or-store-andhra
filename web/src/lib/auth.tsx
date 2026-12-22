@@ -6,6 +6,7 @@ export interface Profile {
   id: string; email: string | null; full_name: string | null; phone: string | null; district: string | null;
   village: string | null; main_crops: string[] | null; farm_acres: number | null; language: string | null;
   role: "farmer" | "admin"; created_at: string;
+  user_roles?: string[] | null; prefs?: Record<string, unknown> | null;
 }
 interface AuthState {
   ready: boolean; session: Session | null; profile: Profile | null; isAdmin: boolean; recovering: boolean;

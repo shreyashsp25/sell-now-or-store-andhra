@@ -136,5 +136,18 @@ minute, 1,438 successful runs/day) + 3 via the daily build (World Bank, USDA PSD
 - [ ] Egress is not visible from SQL: check Dashboard > Usage monthly (daily CI reads ~10 MB of archive files).
 - [ ] Blocked / rate-limited: GDELT (429), CWC, IOCL/PPAC fuel, FRED, USDA API, India-WRIS.
 
+## Prompt 5: roles, farmer-first screen, commercial calculators, assistant (22 Dec 2026)
+Done (PASS, tested): first launch = language, then role (farmer default; guests need no login); five roles with
+4-tab navigation, multi-role accounts, switching under Me, returning users open their workspace; role never grants admin
+(protect_profile checked with a non-admin account). Farmer screen: one main flow; weather, mandis, MSP, storage cost,
+ticker and charts under "More"; storage options and "My selling expenses" collapsed; gross vs money in hand with unknown
+costs never zero; coconut by count; compact searchable crop chooser (146 crops). Shared engine `lib/commerce.ts`
+(expense bases, transport trips, mass balance, break-even, sensitivity, trade margin, delivered cost, FPO allocation in
+paise). Mill / trader / buyer / FPO workspace `pages/Business.tsx`. Assistant: buy / break-even / money-for-bags intents,
+Romanised Telugu, "I understood" line. Tables saved_calcs, fpo_orgs/members/records (`supabase/prompt5_roles.sql`);
+FPO privacy verified with two accounts (no read/write/update/delete across FPOs; member sees own records only).
+Open: FPO member invitation by phone (managers add members by account id only through the database today); saved
+calculations have no list screen yet (stored privately); Android APK push still needs FCM; Prompt 6 full regression.
+
 ## Prompts 4-6
 Not started (each begins only when asked).

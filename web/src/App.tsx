@@ -1,3 +1,4 @@
+import Business from "./pages/Business";
 import Calc from "./pages/Calc";
 import Ask from "./pages/Ask";
 import { HashRouter, Navigate, Route, Routes, Link } from "react-router-dom";
@@ -42,6 +43,7 @@ function Gate() {
           <Route index element={<Today />} />
           <Route path="prices" element={<Prices />} />
           <Route path="calc" element={<Calc />} />
+          <Route path="biz" element={<Business />} />
           <Route path="ask" element={<Ask />} />
           <Route path="records" element={<Records />} />
           <Route path="report" element={<Report />} />

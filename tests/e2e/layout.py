@@ -37,7 +37,7 @@ async def main():
                     await check(f"today {crop}")
                     if await pg.locator(".prices-only").count():
                         continue
-                    await pg.locator(".details-btn").click(); await pg.wait_for_selector(".chart"); await check(f"today {crop} details")
+                    await pg.locator(".more-info > summary").click(); await pg.locator(".details-btn").click(); await pg.wait_for_selector(".chart"); await check(f"today {crop} details")
                     await pg.locator(".details-btn").click()
                 await pg.locator(".crop-current").first.click(); await check("crop tiles"); await pg.locator(".crop-search").fill("go"); await check("crop search")
                 await pg.locator(".tile").first.click()

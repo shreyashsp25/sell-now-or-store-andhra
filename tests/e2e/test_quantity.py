@@ -66,6 +66,7 @@ async def main():
         ok(await pg.locator(".qty-stepper input").input_value() == "" and ("Choose the weight" in t6) and "₹" not in t6, f"unknown sack weight: no amount, no money: {t6!r}")
         await pg.locator(".qty-kg select").select_option("50"); await pg.wait_for_timeout(300)
         ok(await pg.locator(".qty-stepper input").input_value() == "25" and kg_of(await total(pg)) == 1250, "after choosing 50 kg sacks: 25 sacks, still 1,250 kg")
+        await pg.evaluate("document.querySelectorAll('details.more-sec').forEach(d => d.open = true)")
         # 7. verdict header and best-mandi card use the farmer's words
         if await pg.locator(".verdict-patti .s").count():
             ok("25 sacks of 50 kg" in await pg.locator(".verdict-patti .s").inner_text(), "advice header says '25 sacks of 50 kg'")
@@ -83,7 +84,7 @@ async def main():
         today = date.today().strftime("%-d %b")
         ok(("Today's" not in head) or (today in live), f"heading matches the quote's date: {head!r} / {live!r}")
         # 10. context list keeps the five places apart
-        await pg.locator(".details-btn").click(); await pg.wait_for_timeout(400)
+        await pg.evaluate("document.querySelectorAll('details.more-sec').forEach(d => d.open = true)"); await pg.locator(".details-btn").click(); await pg.wait_for_timeout(400)
         dl = pg.locator(".ctx-list")
         ok(await dl.count() == 1 and await dl.get_attribute("data-place") == "748" and await dl.get_attribute("data-weather") == "West Godavari",
            f"context: place 748, weather West Godavari, forecast {await dl.get_attribute('data-forecast') if await dl.count() else None}")
@@ -97,6 +98,7 @@ async def main():
         for c in ["Maize", "Groundnut", "Tomato"]:
             await pg.evaluate(f"(() => {{ const s = JSON.parse(localStorage.getItem('selection')); s.crop = '{c}'; localStorage.setItem('selection', JSON.stringify(s)); dispatchEvent(new Event('selection')); }})()")
             await pg.wait_for_timeout(2500)
+            await pg.evaluate("document.querySelectorAll('details.more-sec').forEach(d => d.open = true)")
             names.append(await pg.locator(".wx b").first.inner_text() if await pg.locator(".wx b").count() else "")
         ok(all(n == "Weather in Eluru" for n in names), f"weather stays in Eluru for every crop: {names}")
         await ctx.close()

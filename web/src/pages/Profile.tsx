@@ -10,6 +10,8 @@ import { PHONE_RE, validPin, mobileOf } from "../lib/format";
 import { Button, Card, Field, Input, Notice, Select } from "../components/ui";
 import { AP_DISTRICTS } from "./districts";
 import { BusinessCard } from "../components/BusinessCard";
+import { RolePicker } from "../components/RolePicker";
+import { useRole } from "../lib/roles";
 
 type Msg = { kind: "ok" | "err"; key: Key } | null;
 
@@ -40,12 +42,23 @@ export default function Profile() {
     if (error) setMsg({ kind: "err", key: errKey(error) }); else { setMsg({ kind: "ok", key: "savedOk" }); reloadProfile(); }
   };
   const toggle = (c: string) => setF((x) => ({ ...x, main_crops: x.main_crops.includes(c) ? x.main_crops.filter((y) => y !== c) : [...x.main_crops, c].slice(0, 8) }));
+  const { role } = useRole();
   return (
     <div className="stack">
       <Card title={t("language")}>
         <div className="lang-big">
           <button className={lang === "te" ? "on" : ""} onClick={() => setLang("te")}>తెలుగు</button>
           <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>English</button>
+        </div>
+      </Card>
+      <RolePicker mode="profile" />
+      <Card title={t("moreTools")}>
+        <div className="row-btns wrap">
+          <Link className="btn btn-ghost" to="/">🏠 {t("today")}</Link>
+          {role !== "farmer" && <Link className="btn btn-ghost" to="/biz">🧮 {t("bizTab")}</Link>}
+          <Link className="btn btn-ghost" to="/records">📋 {t("records")}</Link>
+          <Link className="btn btn-ghost" to="/report">📣 {t("report")}</Link>
+          <Link className="btn btn-ghost" to="/calc">➗ {t("calcOpen")}</Link>
         </div>
       </Card>
       <Card title={t("textSize")}>

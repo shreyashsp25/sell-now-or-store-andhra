@@ -9,7 +9,9 @@ import { ROMAN } from "./translit";
 type U = "kg" | "quintal" | "tonne" | "bag";
 export type Intent =
   | { kind: "convert"; value: number; from: U; to: U; bagKg: number | null; crop: string | null; price: boolean }
-  | { kind: "bags"; count: number; bagKg: number; crop: string | null; district: string | null }
+  | { kind: "bags"; count: number; bagKg: number; crop: string | null; district: string | null; money: boolean }
+  | { kind: "buy"; crop: string | null }
+  | { kind: "breakeven"; crop: string | null }
   | { kind: "msp"; crop: string }
   | { kind: "sell"; crop: string | null }
   | { kind: "best"; crop: string | null }
@@ -17,13 +19,16 @@ export type Intent =
   | { kind: "unknown"; why: "noCrop" | "notUnderstood" };
 
 const W = {
-  kg: ["kg", "kgs", "kilo", "kilos", "kilogram", "కిలో", "కేజీ", "కిలోల", "కేజీల"],
-  quintal: ["quintal", "quintals", "qtl", "క్వింటాల్", "క్వింటాళ్ల", "క్వింటా"],
+  kg: ["kg", "kgs", "kilo", "kilos", "kilolu", "kilola", "kilogram", "కిలో", "కేజీ", "కిలోల", "కేజీల"],
+  quintal: ["quintal", "quintals", "qtl", "kvintal", "kwintal", "quintalu", "క్వింటాల్", "క్వింటాళ్ల", "క్వింటా"],
   tonne: ["tonne", "tonnes", "ton", "tons", "టన్ను", "టన్నుల", "టన్"],
-  bag: ["bag", "bags", "sack", "sacks", "బస్తా", "బస్తాలు", "బస్తాల", "సంచి", "సంచులు"],
+  bag: ["bag", "bags", "sack", "sacks", "basta", "bastalu", "bastala", "bastaalu", "బస్తా", "బస్తాలు", "బస్తాల", "సంచి", "సంచులు"],
   msp: ["msp", "support price", "మద్దతు ధర", "కనీస మద్దతు"],
-  sell: ["sell", "store", "keep", "hold", "wait", "అమ్మ", "నిల్వ", "దాచ", "ఆగ"],
-  best: ["which mandi", "best mandi", "where to sell", "which market", "ఏ మండీ", "మంచి మండీ", "ఎక్కడ అమ్మ"],
+  sell: ["sell", "store", "keep", "hold", "wait", "ammala", "ammali", "ammana", "ammochha", "nilva", "dachala", "అమ్మ", "నిల్వ", "దాచ", "ఆగ"],
+  buy: ["buy", "purchase", "procure", "konala", "konali", "konuguolu", "kondama", "కొనాలా", "కొనాలి", "కొనుగోలు", "కొనడం", "కొందామా"],
+  breakeven: ["break-even", "break even", "breakeven", "no loss price", "mill", "nastam leni", "నష్టం లేని", "బ్రేక్ ఈవెన్", "మిల్లు"],
+  money: ["receive", "get", "earn", "value", "worth", "how much money", "vastundi", "vastaayi", "dabbu", "వస్తుంది", "వస్తాయి", "డబ్బు", "విలువ"],
+  best: ["which mandi", "best mandi", "where to sell", "which market", "after expenses", "e mandi", "ye mandi", "ekkada ammali", "ఏ మండీ", "మంచి మండీ", "ఎక్కడ అమ్మ", "ఖర్చుల తర్వాత"],
   convertHint: ["per", "convert", "in kg", "in quintal", "కు", "లో ఎంత", "మార్చు"],
 };
 const has = (q: string, list: string[]) => list.some((w) => (/^[a-z ]+$/.test(w) ? new RegExp(`(^|[^a-z])${w}([^a-z]|$)`).test(q) : q.includes(w)));
@@ -77,7 +82,7 @@ export function parse(text: string, idx: Index): Intent {
     const kg = kgWord ? [...nums].reverse().find((n) => n.at < kgWord.at) : nums[1];
     const count = [...nums].reverse().find((n) => n !== kg && n.at < bagWord.at) ?? nums.find((n) => n !== kg) ?? nums[0];
     if (kg && kg.v > 0 && kg.v <= 500 && count.v > 0 && !has(q, ["₹", "rs", "rupees", "రూపాయ", "ధర", "price"]))
-      return { kind: "bags", count: count.v, bagKg: kg.v, crop, district };
+      return { kind: "bags", count: count.v, bagKg: kg.v, crop, district, money: has(q, W.money) };
   }
   if (nums.length && units.length) {
     const n = nums[0];
@@ -89,6 +94,8 @@ export function parse(text: string, idx: Index): Intent {
     if (to !== after.u) return { kind: "convert", value: n.v, from: after.u, to, bagKg, crop, price };
   }
   if (has(q, W.msp)) return crop ? { kind: "msp", crop } : { kind: "unknown", why: "noCrop" };
+  if (has(q, W.breakeven)) return { kind: "breakeven", crop };
+  if (has(q, W.buy)) return { kind: "buy", crop };
   if (has(q, W.best)) return { kind: "best", crop };
   if (has(q, W.sell)) return { kind: "sell", crop };
   if (crop) return { kind: "price", crop, district };
