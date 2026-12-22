@@ -5,6 +5,8 @@ import { useAuth } from "../lib/auth";
 import { Notice } from "./ui";
 import { LoginButton } from "./JoinCard";
 import { navFor, useRole, ROLE_ICON } from "../lib/roles";
+import { RolePicker } from "./RolePicker";
+import { Signboard } from "./Art";
 
 
 export default function Layout() {
@@ -43,8 +45,8 @@ export default function Layout() {
         </div>
       </header>
       {!online && <div className="offline"><Notice kind="warn">{t("offline")}</Notice></div>}
-      <main className="content"><Outlet /></main>
-      <nav className="tabbar" aria-label="Main" ref={barRef}>
+      <main className="content">{chosen || isAdmin ? <Outlet /> : <div className="stack"><Signboard /><RolePicker /></div>}</main>
+      <nav className="tabbar" aria-label="Main" ref={barRef} hidden={!chosen && !isAdmin}>
         {items.map((it) => (
           <NavLink key={it.to} to={it.to} end={it.to === "/"} className={({ isActive }) => `tab ${isActive ? "on" : ""}`}>
             <svg viewBox="0 0 24 24" aria-hidden><path d={it.icon} /></svg><span>{t(it.key as Key)}</span>

@@ -13,7 +13,7 @@ async def main():
             for lang in ("te", "en"):
                 ctx = await b.new_context(viewport={"width": width, "height": 800}, device_scale_factor=2, is_mobile=True, has_touch=True)
                 pg = await ctx.new_page()
-                await pg.add_init_script(f"localStorage.setItem('lang','{lang}'); localStorage.setItem('textSize','{'big' if big else 'normal'}'); localStorage.setItem('guideSeen', '{'1' if big else '0'}')")
+                await pg.add_init_script(f"localStorage.setItem('lang','{lang}'); localStorage.setItem('roles', JSON.stringify({{active:'farmer',list:['farmer'],chosen:true}}));sessionStorage.setItem('roleSession','1'); localStorage.setItem('textSize','{'big' if big else 'normal'}'); localStorage.setItem('guideSeen', '{'1' if big else '0'}')")
                 async def check(label):
                     nonlocal total
                     await pg.wait_for_timeout(900)

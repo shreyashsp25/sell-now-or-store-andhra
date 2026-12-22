@@ -824,7 +824,7 @@ const T = {
   ask: ["Ask", "అడగండి"], bizTab: ["Work", "పని"], remove: ["Remove", "తీసివేయండి"], saveFailed: ["Could not save. Try again.", "సేవ్ కాలేదు. మళ్ళీ ప్రయత్నించండి."],
   ur_farmer: ["Farmer", "రైతు"], ur_mill: ["Mill / processor", "మిల్లు / ప్రాసెసర్"], ur_trader: ["Trader", "వ్యాపారి"], ur_buyer: ["Buyer", "కొనుగోలుదారు"], ur_fpo: ["FPO", "రైతు సంఘం (FPO)"],
   roleWho: ["Who are you?", "మీరు ఎవరు?"], roleWhoSub: ["We show the screens that fit your work. You can change this any time under Me.", "మీ పనికి తగిన స్క్రీన్లు చూపిస్తాం. 'నేను'లో ఎప్పుడైనా మార్చవచ్చు."],
-  roleLater: ["Not sure? Just continue: the farmer screen opens.", "తెలియదా? కొనసాగించండి: రైతు స్క్రీన్ తెరుచుకుంటుంది."],
+  roleLater: ["Not sure? Choose Farmer. Signed-in accounts keep the role; without signing in we ask each time you open the app.", "తెలియదా? రైతు ఎంచుకోండి. లాగిన్ అయితే పాత్ర గుర్తుంటుంది; లాగిన్ లేకుండా యాప్ తెరిచిన ప్రతిసారీ అడుగుతాం."],
   roleMine: ["I use the app as", "నేను యాప్‌ని ఇలా వాడుతాను"], roleMineSub: ["Tap to switch. This only changes the screens; it gives no extra access.", "మార్చడానికి నొక్కండి. ఇది స్క్రీన్లను మాత్రమే మారుస్తుంది; అదనపు అనుమతి ఇవ్వదు."],
   roleAlso: ["My roles:", "నా పాత్రలు:"], moreTools: ["More screens", "మరిన్ని స్క్రీన్లు"],
   roleWork_mill: ["Mill purchase and profit", "మిల్లు కొనుగోలు, లాభం"], roleWork_trader: ["Buy here, sell there", "ఇక్కడ కొని, అక్కడ అమ్మడం"], roleWork_buyer: ["Buy at the best delivered price", "తక్కువ చేరిన ధరకు కొనండి"], roleWork_fpo: ["Sell together, share costs fairly", "కలిసి అమ్మండి, ఖర్చులు న్యాయంగా పంచండి"], roleWork_farmer: ["Farmer", "రైతు"],

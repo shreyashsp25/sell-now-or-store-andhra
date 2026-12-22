@@ -17,7 +17,7 @@ async def open_with(b, sel, lang="en", w=360):
     ctx = await b.new_context(viewport={"width": w, "height": 900}, device_scale_factor=1, is_mobile=w < 600, has_touch=w < 600)
     pg = await ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    await pg.add_init_script(f"if(!sessionStorage.getItem('seeded')){{sessionStorage.setItem('seeded','1');localStorage.setItem('lang','{lang}');localStorage.setItem('selection', JSON.stringify({json.dumps(sel)}))}}")
+    await pg.add_init_script(f"if(!sessionStorage.getItem('seeded')){{sessionStorage.setItem('seeded','1');localStorage.setItem('roles', JSON.stringify({{active:'farmer',list:['farmer'],chosen:true}}));sessionStorage.setItem('roleSession','1');localStorage.setItem('lang','{lang}');localStorage.setItem('selection', JSON.stringify({json.dumps(sel)}))}}")
     await pg.goto(URL); await pg.wait_for_selector(".qty-pick", timeout=60000)
     try: await pg.wait_for_function("() => /Total estimated value|మొత్తం అంచనా విలువ/.test(document.querySelector('.qty-total')?.innerText || '')", timeout=30000)
     except Exception: pass

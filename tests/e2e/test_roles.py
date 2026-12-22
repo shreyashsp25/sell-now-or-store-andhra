@@ -16,7 +16,7 @@ WX = {"current": {"time": "2026-12-22T18:15", "temperature_2m": 24.6, "relative_
       "daily": {"precipitation_sum": [0], "temperature_2m_max": [29], "precipitation_probability_max": [10]}}
 
 
-async def page(b, lang="en", sel=None, roles=None, path=""):
+async def page(b, lang="en", sel=None, roles=None, path="", ask=False):
     ctx = await b.new_context(viewport={"width": 360, "height": 900}, is_mobile=True, has_touch=True)
     await ctx.route("**/api.open-meteo.com/**", lambda r: r.fulfill(status=200, content_type="application/json",
                     headers={"access-control-allow-origin": "*"}, body=json.dumps(WX)))
@@ -24,7 +24,7 @@ async def page(b, lang="en", sel=None, roles=None, path=""):
     pg.on("pageerror", lambda e: errs.append(str(e)))
     init = f"localStorage.setItem('lang','{lang}');localStorage.setItem('guideSeen','1');" if lang else ""
     if sel: init += f"localStorage.setItem('selection', JSON.stringify({json.dumps(sel)}));"
-    if roles: init += f"localStorage.setItem('roles', JSON.stringify({json.dumps(roles)}));"
+    if roles: init += f"localStorage.setItem('roles', JSON.stringify({json.dumps(roles)}));" + ("" if ask else "sessionStorage.setItem('roleSession','1');")
     await pg.add_init_script(f"if(!sessionStorage.getItem('seeded')){{sessionStorage.setItem('seeded','1');{init}}}")
     await pg.goto(URL + path)
     await pg.wait_for_timeout(2500)
@@ -135,9 +135,12 @@ async def main():
         await ctx.close()
 
         # 6. returning trader opens straight into the workspace; trader: two mandis after transport
-        ctx, pg, errs = await page(b, roles={"active": "trader", "list": ["trader"], "chosen": True})
-        await pg.wait_for_timeout(1500)
-        ok("#/biz" in pg.url and await pg.locator(".role-picker").count() == 0, f"returning trader: opens remembered workspace ({pg.url[-6:]})")
+        ctx, pg, errs = await page(b, roles={"active": "trader", "list": ["trader"], "chosen": True}, path="#/biz", ask=True)
+        await pg.wait_for_selector(".role-picker", timeout=30000)
+        ok("Trader" in await pg.locator(".role-btn.on").inner_text() and await pg.locator(".biz").count() == 0,
+           "guest opening the app again (even at #/biz): asked for the role, last choice highlighted")
+        await pg.locator(".role-btn.on").click(); await pg.wait_for_timeout(1500)
+        ok("#/biz" in pg.url and await pg.locator(".role-picker").count() == 0, f"after choosing: trader workspace ({pg.url[-6:]})")
         await pg.wait_for_selector(".biz-mk, .biz .legs, .biz p.small", timeout=60000); await pg.wait_for_timeout(3000)
         legs = pg.locator(".leg")
         if await legs.count() >= 2:

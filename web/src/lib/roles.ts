@@ -21,6 +21,9 @@ export function navFor(role: Role): NavItem[] {
 }
 
 const KEY = "roles";
+// Guests are asked for their role every time the app is opened (kept only for this visit); signed-in users keep it on the account.
+const SESSION = "roleSession";
+const askedThisVisit = () => { try { return sessionStorage.getItem(SESSION) === "1"; } catch { return false; } };
 interface Stored { active: Role; list: Role[]; chosen: boolean }
 const valid = (r: unknown): r is Role => typeof r === "string" && (ROLES as string[]).includes(r);
 export function readRoles(): Stored {
@@ -30,7 +33,11 @@ export function readRoles(): Stored {
   } catch { /* fall through */ }
   return { active: "farmer", list: ["farmer"], chosen: false };   // existing users without a role are farmers
 }
-function write(s: Stored) { localStorage.setItem(KEY, JSON.stringify(s)); dispatchEvent(new Event("roles")); }
+function write(s: Stored) {
+  localStorage.setItem(KEY, JSON.stringify(s));
+  if (s.chosen) try { sessionStorage.setItem(SESSION, "1"); } catch { /* private mode */ }
+  dispatchEvent(new Event("roles"));
+}
 
 /** Current role, all roles of this person, and a setter that also saves to the account when signed in. */
 export function useRole() {
@@ -53,7 +60,7 @@ export function useRole() {
     }
   };
   return {
-    role: s.active, roles: s.list, chosen: s.chosen,
+    role: s.active, roles: s.list, chosen: session ? s.chosen : s.chosen && askedThisVisit(),
     choose: (r: Role) => save({ active: r, list: s.list.includes(r) ? s.list : [...s.list, r], chosen: true }),
     toggle: (r: Role) => { const list = s.list.includes(r) ? s.list.filter((x) => x !== r) : [...s.list, r]; if (!list.length) return; save({ active: list.includes(s.active) ? s.active : list[0], list, chosen: true }); },
   };

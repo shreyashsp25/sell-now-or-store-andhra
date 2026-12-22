@@ -16,7 +16,6 @@ import { CropPicker, Listen, StoragePicker } from "../components/Pickers";
 import Chart from "../components/Chart";
 import { LedTicker, Sack, Signboard, Tarazu } from "../components/Art";
 import { useRole } from "../lib/roles";
-import { RolePicker } from "../components/RolePicker";
 import { SellExpenses } from "../components/SellExpenses";
 import { cropIcon } from "../lib/crops";
 import { IosInstallHint } from "../components/IosInstallHint";
@@ -253,7 +252,6 @@ export default function Today() {
   return (
     <div className="stack">
       <Signboard />
-      <RolePicker />
       {roleChosen && <IosInstallHint />}
       {roleChosen && <FirstTimeGuide />}
       {varHits.map((w) => <Notice key={`v${w.variety}${w.place}`} kind="ok">🔔 {t("lvWatchHit", { variety: vps.find((v) => v.key === w.variety)?.[lang === "te" ? "name_te" : "name_en"] ?? w.variety })}</Notice>)}

@@ -26,7 +26,7 @@ async def open_with(b, sel, lang="en"):
                     headers={"access-control-allow-origin": "*"}, body=json.dumps(WX)))
     pg = await ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    await pg.add_init_script(f"if(!sessionStorage.getItem('seeded')){{sessionStorage.setItem('seeded','1');localStorage.setItem('lang','{lang}');"
+    await pg.add_init_script(f"if(!sessionStorage.getItem('seeded')){{sessionStorage.setItem('seeded','1');localStorage.setItem('roles', JSON.stringify({{active:'farmer',list:['farmer'],chosen:true}}));sessionStorage.setItem('roleSession','1');localStorage.setItem('lang','{lang}');"
                              f"localStorage.setItem('selection', JSON.stringify({json.dumps(sel)}))}}")
     await pg.goto(URL); await pg.wait_for_selector(".qty-pick", timeout=60000)
     try: await pg.wait_for_selector(".price-big .live-line", timeout=20000)
