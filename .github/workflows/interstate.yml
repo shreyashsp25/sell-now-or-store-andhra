@@ -25,7 +25,7 @@ jobs:
           ARCHIVE_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
         run: |
           if [ -z "$ARCHIVE_TOKEN" ]; then echo "ARCHIVE_TOKEN secret missing: nothing archived or removed"; exit 1; fi
-          python pipeline/interstate_cycle.py --limit 40
+          python pipeline/interstate_cycle.py --limit 100 --snapshots
       - name: Move old years of the daily summary to private storage (verify, then trim)
         if: success() || failure()
         env:

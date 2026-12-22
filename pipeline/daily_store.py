@@ -197,7 +197,13 @@ def load_series():
         return None, set()
     m = latest_manifest()
     rows = read_years(m)
-    return [[r[0], r[1], r[2], r[3], float(r[5]) if r[5] not in (None, "") else None] for r in rows], {int(y) for y in m["years"]}
+    # incomplete groups (pages still to download, or partly archived) are never training data
+    url, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_ANON_KEY"]
+    req = urllib.request.Request(f"{url}/rest/v1/rpc/interstate_incomplete_groups", data=b"{}",
+                                 headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    skip = {tuple(x) for x in json.loads(urllib.request.urlopen(req, timeout=60).read().decode())}
+    return [[r[0], r[1], r[2], r[3], float(r[5]) if r[5] not in (None, "") else None] for r in rows if (r[0], r[1]) not in skip], \
+        {int(y) for y in m["years"]}
 
 
 if __name__ == "__main__":

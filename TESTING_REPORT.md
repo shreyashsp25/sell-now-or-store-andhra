@@ -330,3 +330,7 @@ Unit 44/44 · tsc pass · browser 248/248 checks in 17 files · layout audit 0 i
 - Prompt 4 continued: tests/e2e/test_journeys.py (journeys A-L, real database, controlled weather) 58/58;
   test_wxlive 19/19 and test_units_verify 132/132 with a controlled Open-Meteo reply; pooled.py routed smoke test
   (5 crops) end to end; vitest / tsc / build re-run after the prices-only offer field.
+- Prompt 4 final (22 Dec 2026): vitest 126/126, tsc, build; test_journeys.py 60/60 (A-L + mandi card EN/TE);
+  interstate_daily migration: training inputs identical (849,415 rows) and a 5-crop train + forecast run identical
+  (predictions and 348 score rows) between database and archive paths; restore of 2001 matched the fingerprint;
+  interstate cycle: verify-only and real runs (refusals for Andhra Pradesh / incomplete / unverified groups checked).

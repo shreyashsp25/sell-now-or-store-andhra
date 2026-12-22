@@ -116,19 +116,22 @@ minute, 1,438 successful runs/day) + 3 via the daily build (World Bank, USDA PSD
 
 
 ## Prompt 4 final round (22 Dec 2026) - done / open
-- [x] Crop reports 2004-05 .. 2024-25 (21 years, 2013-14 and 2016-17 by OCR) loaded: 105,050 rows for app crops
-      (85,508 valid, 19,542 flagged with reasons in SCR_VALIDATION_AUDIT.csv); estimated publication dates marked.
-- [x] Price-model test of yield / production / area (selection_p4.py, conservative dates = +12 months): routed only
-      where better on 2021-22 AND 2023: 15 cells (e.g. Red Gram district 60/90 d, Black Gram 60 d); median effect ~0.
-      Routing now 120 cells / 57 crops (pipeline/routing.json).
-- [x] Mandi / variety forecasts in the app (EN/TE card), daily build step; only series that passed their own test.
-- [x] Background push alerts: server side tested (token refusal, due query, cron); phone delivery to be confirmed.
-- [x] Interstate archive-then-clean cycle: code, RPCs, workflow, verified on one group; activation needs the
-      ARCHIVE_TOKEN repository secret (set at push).
-- [ ] STORAGE (owner decision): Supabase docs say Free Plan databases go read-only above 500 MB; the database is
-      719 MB (still writable today). Downloads are paused by the guard. Getting under 500 MB needs moving data out of
-      the database (e.g. interstate_daily 160 MB to the private bucket, raw rows of incomplete groups) - not approved yet.
-- [ ] Open: GDELT rate limit (429); CWC/IOCL/PPAC/FRED/USDA API/India-WRIS blocked (unchanged).
+- [x] Crop reports 2004-05 .. 2024-25 loaded (105,050 rows for app crops; 85,508 valid, 19,542 flagged with reasons).
+- [x] Production / yield / area features: tested with conservative dates; routed in 15 cells only (MODELS.md).
+- [x] Mandi / variety forecasts live (EN/TE): 153 series, 35 crops (33 mandi-level, 19 variety-level) on 22 Dec.
+- [x] Push alerts: tables, edge function push-alerts, cron, service worker, app toggle + test message. Real phone
+      delivery: owner to test. Android APK (Capacitor) has no Web Push: OUTSTANDING (needs Firebase Cloud Messaging).
+- [x] Interstate archive-then-clean: workflow interstate.yml (daily 03:11 IST + manual), ARCHIVE_TOKEN secret set,
+      first successful deletions logged 22 Dec (e.g. Karnataka cucumber 51,711 rows). Storage guard: downloads stop
+      above 480 MB, resume below 450 MB (Supabase Free Plan: read-only above 500 MB database size).
+- [x] interstate_daily 2001-2024 (767,034 rows) moved to private Parquet (verified, restore tested); 2025-2026 stay
+      in the database; daily step archives later rows as deltas. Database 719 MB -> 577 MB (before raw cleanup).
+- [x] NDVI recovered (777 tasks done, 236 new rows on 22 Dec).
+- [ ] Database still above 500 MB until the raw cleanup finishes; raw rows of incomplete groups (pages not all done)
+      stay by rule. Downloads resume automatically only below 450 MB.
+- [ ] Health check counts data.gov.in interstate page timeouts (125 on 22 Dec, before downloads were paused) as feed
+      failures; mandi feed itself is fine.
+- [ ] Blocked / rate-limited: GDELT (429), CWC, IOCL/PPAC fuel, FRED, USDA API, India-WRIS.
 
 ## Prompts 4-6
 Not started (each begins only when asked).

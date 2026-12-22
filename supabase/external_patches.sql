@@ -181,3 +181,10 @@ grant select on public.mandi_weekly_recent to anon, authenticated;
 --   verified (count, md5 fingerprint, modal sum, SHA-256 after re-download), training inputs and a full train +
 --   inference cycle identical to the database path, then trimmed; restore of 2001 tested (fingerprint match) and
 --   trimmed again; VACUUM FULL public.interstate_daily: database 719 MB -> 577 MB.
+-- * migration interstate_partial_groups + follow-ups (owner-approved page-by-page cleanup): private.interstate_partial,
+--   ingest_interstate_page skips the daily recompute for partial groups, interstate_series and
+--   interstate_incomplete_groups leave incomplete groups out of training, interstate_delete_snapshot (refuses AP,
+--   in-flight downloads, unverified or changed rows), interstate_daily_upsert (daily summary rebuilt from all pages at
+--   completion), interstate_partial_done, interstate_pages_reset (pagination changed -> full re-download),
+--   snapshot/finalize candidate RPCs, pg_cron job runner (interstate-jobs) for large groups; group digest ordered
+--   COLLATE "C". Reconstruction test: Tamil Nadu amla (5,000 rows, 1 of 14 pages) archived, removed, rebuilt identical.

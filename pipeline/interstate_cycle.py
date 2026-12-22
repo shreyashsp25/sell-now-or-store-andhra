@@ -190,6 +190,131 @@ def one_group(commodity, state, tmp, dry, verify_only=False):
 DELETE_IDS = []
 
 
+def snapshot_group(commodity, state, tmp):
+    """Incomplete group (pages still to download): archive the rows downloaded so far as a snapshot, verify exactly as
+    for complete groups, then let the database remove them (it refuses if a page download is in flight)."""
+    info = rpc("interstate_pages_info", {"p_commodity": commodity, "p_state": state})
+    if any(p[1] == "queued" for p in info["pages"]):
+        print(f"{state} / {commodity}: page download in flight, skipped"); return 0
+    try:
+        d = rpc("interstate_group_digest_rpc", {"p_commodity": commodity, "p_state": state})
+    except Exception:  # noqa: BLE001
+        d = job("digest", commodity, state)
+    n, h = int(d["n"]), d["hash"]
+    if n == 0:
+        return 0
+    rows = export(commodity, state)
+    if len(rows) != n or row_hash(rows) != h:
+        raise RuntimeError(f"snapshot export mismatch: {len(rows)} vs {n}")
+    base = f"{PREFIX}/state={safe(state)}/commodity={safe(commodity)}/h={h[:12]}"
+    files = []
+    by_year = {}
+    for r in rows:
+        by_year.setdefault(r[1][:4], []).append(r)
+    for y, rr in sorted(by_year.items()):
+        p = Path(tmp) / f"s_{safe(state)}__{safe(commodity)}__{y}.parquet"
+        pq.write_table(to_table(rr, commodity, state), p, compression="zstd")
+        files.append((p, f"{base}/year={y}/part.parquet"))
+    pages_done = [p[0] for p in info["pages"] if p[1] == "done"]
+    man = {"kind": "snapshot", "commodity": commodity, "state": state, "rows": n, "row_hash": h, "pages_done": pages_done,
+           "pages_total": len(info["pages"]), "files": [{"path": rp, "sha256": A.sha(lp)} for lp, rp in files],
+           "archived_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+    mp = Path(tmp) / f"s_{safe(state)}__{safe(commodity)}__MANIFEST.json"
+    mp.write_text(json.dumps(man, indent=1))
+    for lp, rp in files + [(mp, f"{base}/MANIFEST.json")]:
+        try:
+            A.put(str(lp), rp)
+        except Exception as e:  # noqa: BLE001
+            print(f"{rp}: {str(e)[:60]}")
+    back = []
+    for lp, rp in files:
+        q = Path(tmp) / ("b_" + lp.name)
+        A.get(rp, str(q))
+        if A.sha(q) != A.sha(lp):
+            raise RuntimeError(f"snapshot checksum differs: {rp}")
+        back += [[x["market"], x["day"].isoformat(), x["modal_price"], x["min_price"], x["max_price"]] for x in pq.read_table(q).to_pylist()]
+    if len(back) != n or row_hash(back) != h:
+        raise RuntimeError("snapshot files do not reproduce the database rows")
+    rpc("interstate_cycle_log_rpc", {"p_commodity": commodity, "p_state": state, "p_action": "archived", "p_n": n, "p_hash": h,
+                                     "p_path": base, "p_detail": json.dumps({"kind": "snapshot", "pages_done": len(pages_done), "pages": len(info["pages"])})})
+    try:
+        res = rpc("interstate_delete_snapshot", {"p_commodity": commodity, "p_state": state, "p_n": n, "p_hash": h})
+    except Exception:  # noqa: BLE001
+        res = job("delete_snapshot", commodity, state, n, h)
+    print(f"{state} / {commodity}: snapshot of {len(pages_done)}/{len(info['pages'])} pages, {n} rows archived and verified; deleted {res.get('deleted')} {res.get('reason', '')}")
+    return int(res.get("deleted") or 0)
+
+
+def group_snapshots(commodity, state, tmp):
+    """Every archived snapshot / final file set of a group, oldest first: rows keyed by (market, day), later wins."""
+    com = f"{PREFIX}/state={safe(state)}/commodity={safe(commodity)}"
+    lst = A.fn("list", com)
+    hs = [x["name"] for x in (lst if isinstance(lst, list) else lst.get("data", [])) if x.get("name", "").startswith("h=")]
+    mans = []
+    for hname in hs:
+        mp = Path(tmp) / f"m_{hname}.json"
+        A.get(f"{com}/{hname}/MANIFEST.json", str(mp))
+        mans.append(json.loads(mp.read_text()))
+    keyed = {}
+    for m in sorted(mans, key=lambda m: m.get("archived_at", "")):
+        for f in m["files"]:
+            if "/agg/" in f["path"]:
+                continue
+            q = Path(tmp) / "gs.parquet"
+            A.get(f["path"], str(q))
+            if A.sha(q) != f["sha256"]:
+                raise RuntimeError(f"archived file changed: {f['path']}")
+            for x in pq.read_table(q).to_pylist():
+                keyed[(x["market"], x["day"].isoformat())] = [x["market"], x["day"].isoformat(), x["modal_price"], x["min_price"], x["max_price"]]
+    return keyed
+
+
+def daily_from_rows(commodity, state, rows):
+    """State daily summary exactly as the database computes it (percentile_cont = linear interpolation)."""
+    import numpy as np
+    by = {}
+    for r in rows:
+        if r[2] in (None, "") or Decimal(str(r[2])) <= 0:
+            continue
+        by.setdefault(r[1], []).append(r)
+    out = []
+    q = lambda v, p: None if not v else float(np.percentile(np.array(v, float), p))   # noqa: E731
+    for day, rr in sorted(by.items()):
+        modal = [float(r[2]) for r in rr]
+        mins = [float(r[3]) for r in rr if r[3] not in (None, "")]
+        maxs = [float(r[4]) for r in rr if r[4] not in (None, "")]
+        out.append([commodity, state, day, len(rr), len(rr), q(modal, 50), q(modal, 25), q(modal, 75), q(mins, 50), q(maxs, 50)])
+    return out
+
+
+def finalize_group(commodity, state, tmp):
+    """A partial group whose pages are all done: check the pagination is consistent (one total, offsets cover it,
+    page rows add up), rebuild the daily summary from ALL archived + database rows, then archive/remove the rest as
+    for a complete group. Inconsistent pagination -> every page downloaded again (no gaps, upserts prevent duplicates)."""
+    info = rpc("interstate_pages_info", {"p_commodity": commodity, "p_state": state})
+    pages = info["pages"]
+    if any(p[1] != "done" for p in pages):
+        return 0
+    totals = {p[3] for p in pages if p[3] is not None}
+    offs = sorted(p[0] for p in pages)
+    tot = next(iter(totals)) if len(totals) == 1 else None
+    ok = tot is not None and offs == list(range(0, max(tot, 1), 5000)) and sum(int(p[2] or 0) for p in pages) == tot
+    if not ok:
+        rpc("interstate_pages_reset", {"p_commodity": commodity, "p_state": state})
+        print(f"{state} / {commodity}: pagination inconsistent (totals {sorted(totals)}), pages reset for re-download"); return 0
+    keyed = group_snapshots(commodity, state, tmp)
+    for r in export(commodity, state):                      # rows still in the database are the newest
+        keyed[(r[0], r[1])] = r
+    daily = daily_from_rows(commodity, state, list(keyed.values()))
+    for i in range(0, len(daily), 5000):
+        rpc("interstate_daily_upsert", {"p_rows": daily[i:i + 5000]})
+    if int(rpc("interstate_group_digest_rpc", {"p_commodity": commodity, "p_state": state})["n"]) > 0:
+        one_group(commodity, state, tmp, False)              # remaining rows: archive, verify, checked deletion
+    rpc("interstate_partial_done", {"p_commodity": commodity, "p_state": state})
+    print(f"{state} / {commodity}: completed; daily summary rebuilt for {len(daily)} days from {len(keyed)} rows")
+    return 1
+
+
 def restore_check(tmp):
     """Read one archived group back from the bucket and compare its hash with the archive log (no database writes)."""
     lst = A.fn("list", PREFIX)
@@ -226,6 +351,7 @@ def restore_check(tmp):
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--limit", type=int, default=20); a.add_argument("--dry-run", action="store_true")
+    a.add_argument("--snapshots", action="store_true", help="also archive downloaded pages of incomplete groups and finish completed partial groups")
     args = a.parse_args()
     c = rpc("interstate_cycle_candidates", {"p_limit": args.limit})
     print(f"database {int(c['db_bytes']) / 1e6:.0f} MB; {len(c['groups'])} complete groups with raw rows")
@@ -242,6 +368,19 @@ def main():
                                                      "p_hash": None, "p_path": None, "p_detail": str(e)[:1500]})
                 except Exception:  # noqa: BLE001
                     pass
+        if args.snapshots:
+            for commodity, state in (rpc("interstate_snapshot_candidates", {"p_limit": args.limit}) or []):
+                try:
+                    deleted += snapshot_group(commodity, state, tmp)
+                except Exception as e:  # noqa: BLE001
+                    failed += 1; print(f"{state} / {commodity}: snapshot NOT deleted: {str(e)[:200]}")
+                    rpc("interstate_cycle_log_rpc", {"p_commodity": commodity, "p_state": state, "p_action": "refused", "p_n": None,
+                                                     "p_hash": None, "p_path": None, "p_detail": "snapshot: " + str(e)[:1500]})
+            for commodity, state in (rpc("interstate_finalize_candidates", {}) or []):
+                try:
+                    finalize_group(commodity, state, tmp)
+                except Exception as e:  # noqa: BLE001
+                    failed += 1; print(f"{state} / {commodity}: completion NOT done: {str(e)[:200]}")
         for commodity, state, n, i in DELETE_IDS:
             try:
                 res = job("delete", commodity, state, i=i)

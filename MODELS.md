@@ -177,3 +177,15 @@ market / variety categories, 10% of markets held out of training. Test 2023+:
 | variety (seen) | 30 d | 0.1197 | 0.1337 | 80% | 35 of 121 (23) |
 Any horizon: 31 crops have a validated mandi-level cell, 26 crops a validated variety-level cell. Not yet shown in the
 app (the app's mandi and variety cards still show quotes, labelled; the district-area outlook stays labelled as such).
+
+### Crop reports in the price model, final routing and data source (22 Dec 2026)
+- AP Season and Crop Reports 2004-05 .. 2024-25 (yield, production and cultivated area per season, 26/13/23-district
+  layouts, OCR for 2013-14 and 2016-17) tested with every report made available 12 months after its estimated
+  publication date (D_SCRcons). Routed only where better than prices-only on 2021-22 and 2023: 15 cells (e.g. Red Gram
+  district 90 d 0.185 -> 0.165 on 2024+, Black Gram district 60 d 0.106 -> 0.094; Red Gram Andhra-wide got worse
+  0.151 -> 0.163). Median effect over all cells: none (D_SCRcons - D_noSCR = +0.00002).
+- Routing (pipeline/routing.json): 120 crop x level x horizon cells, 57 crops; 84 of 114 better on 2024+. In the daily
+  build (e24bbc5) a routed model was chosen and shown in 38 cells for 14 crops (calendar 11, economy 9, weather+calendar 8,
+  weather 8, production without crop reports 2).
+- Other-state daily summaries 2001-2024 are read from the private Parquet archive (pipeline/daily_store.py); inputs and a
+  full train + forecast run were identical to the database path before the old years were removed.
