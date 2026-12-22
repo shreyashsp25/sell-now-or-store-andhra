@@ -117,20 +117,23 @@ minute, 1,438 successful runs/day) + 3 via the daily build (World Bank, USDA PSD
 
 ## Prompt 4 final round (22 Dec 2026) - done / open
 - [x] Crop reports 2004-05 .. 2024-25 loaded (105,050 rows for app crops; 85,508 valid, 19,542 flagged with reasons).
-- [x] Production / yield / area features: tested with conservative dates; routed in 15 cells only (MODELS.md).
-- [x] Mandi / variety forecasts live (EN/TE): 153 series, 35 crops (33 mandi-level, 19 variety-level) on 22 Dec.
-- [x] Push alerts: tables, edge function push-alerts, cron, service worker, app toggle + test message. Real phone
-      delivery: owner to test. Android APK (Capacitor) has no Web Push: OUTSTANDING (needs Firebase Cloud Messaging).
-- [x] Interstate archive-then-clean: workflow interstate.yml (daily 03:11 IST + manual), ARCHIVE_TOKEN secret set,
-      first successful deletions logged 22 Dec (e.g. Karnataka cucumber 51,711 rows). Storage guard: downloads stop
-      above 480 MB, resume below 450 MB (Supabase Free Plan: read-only above 500 MB database size).
-- [x] interstate_daily 2001-2024 (767,034 rows) moved to private Parquet (verified, restore tested); 2025-2026 stay
-      in the database; daily step archives later rows as deltas. Database 719 MB -> 577 MB (before raw cleanup).
+- [x] Production / yield / area features tested with conservative dates; routed in 15 cells (MODELS.md).
+- [x] Mandi / variety forecasts live (EN/TE): 153 series, 35 crops (33 mandi-level, 19 variety-level).
+- [x] Push alerts deployed (server side tested). Real phone delivery: owner to test. Android APK (Capacitor) has no Web
+      Push: OUTSTANDING (needs Firebase Cloud Messaging).
+- [x] Storage (Supabase Free Plan: database read-only above 500 MB; storage 1 GB; egress 5 GB uncached + 5 GB cached):
+      database 719 MB -> 393 MB. interstate_daily 2001-2024 (767,034 rows) in private Parquet (verified, restore
+      tested, identical training inputs and train + forecast run); other-state raw rows: complete groups archived and
+      removed, incomplete groups archived page by page (81 partial groups, reconstruction tested on Tamil Nadu amla),
+      0 raw rows left; VACUUM FULL. Private storage 137 MB. Downloads resumed automatically by the guard at 393 MB.
+- [x] Incomplete other-state groups are left out of training (owner rule). Production after this (8da3a3d): 72
+      validated ML crops (42 shared + 30 own) vs 78 before the exclusion; coverage returns as groups complete.
 - [x] NDVI recovered (777 tasks done, 236 new rows on 22 Dec).
-- [ ] Database still above 500 MB until the raw cleanup finishes; raw rows of incomplete groups (pages not all done)
-      stay by rule. Downloads resume automatically only below 450 MB.
-- [ ] Health check counts data.gov.in interstate page timeouts (125 on 22 Dec, before downloads were paused) as feed
-      failures; mandi feed itself is fine.
+- [ ] Partial groups: their daily summaries are rebuilt from all pages when the last page arrives (finalize_group);
+      first completions still to be observed.
+- [ ] Health check counted 125 data.gov.in interstate page timeouts (22 Dec morning) as feed failures; the mandi feed
+      is fine. Watch it now that downloads have resumed.
+- [ ] Egress is not visible from SQL: check Dashboard > Usage monthly (daily CI reads ~10 MB of archive files).
 - [ ] Blocked / rate-limited: GDELT (429), CWC, IOCL/PPAC fuel, FRED, USDA API, India-WRIS.
 
 ## Prompts 4-6

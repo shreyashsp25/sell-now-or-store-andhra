@@ -188,3 +188,5 @@ grant select on public.mandi_weekly_recent to anon, authenticated;
 --   completion), interstate_partial_done, interstate_pages_reset (pagination changed -> full re-download),
 --   snapshot/finalize candidate RPCs, pg_cron job runner (interstate-jobs) for large groups; group digest ordered
 --   COLLATE "C". Reconstruction test: Tamil Nadu amla (5,000 rows, 1 of 14 pages) archived, removed, rebuilt identical.
+-- * 22 Dec 2026 evening: all other-state raw rows archived (complete groups + page snapshots), VACUUM FULL
+--   private.interstate_raw: database 577 MB -> 393 MB; storage guard resumed downloads.
