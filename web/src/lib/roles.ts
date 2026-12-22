@@ -13,11 +13,19 @@ const P = {
   home: "M12 3l8 6v12h-5v-7H9v7H4V9z", prices: "M4 19h16M6 16l4-5 3 3 5-7", ask: "M4 5h16v11H9l-5 4zM9 10h6",
   me: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0", calc: "M6 3h12v18H6zM9 7h6M9 11h2M13 11h2M9 15h2M13 15h2",
 };
-export interface NavItem { to: string; key: "today" | "prices" | "ask" | "profile" | "bizTab"; icon: string }
-/** About four destinations per role; farmers keep the familiar Today screen first. */
+export interface NavItem { to: string; key: string; icon: string }
+const I = { ...P, bell: "M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0", box: "M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8",
+  people: "M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M17 11a3 3 0 100-6M21 20a6 6 0 00-4-5.6", sale: "M4 7h16l-2 10H6zM9 7V5h6v2" };
+/** Four destinations per role; Ask is the floating microphone on every screen. */
 export function navFor(role: Role): NavItem[] {
-  const tail: NavItem[] = [{ to: "/prices", key: "prices", icon: P.prices }, { to: "/ask", key: "ask", icon: P.ask }, { to: "/profile", key: "profile", icon: P.me }];
-  return role === "farmer" ? [{ to: "/", key: "today", icon: P.home }, ...tail] : [{ to: "/biz", key: "bizTab", icon: P.calc }, ...tail];
+  const me = { to: "/profile", key: "profile", icon: I.me }, markets = { to: "/prices", key: "navMarkets", icon: I.prices };
+  switch (role) {
+    case "farmer": return [{ to: "/", key: "navHome", icon: I.home }, { to: "/prices", key: "prices", icon: I.prices }, { to: "/alerts", key: "navAlerts", icon: I.bell }, me];
+    case "mill": return [{ to: "/biz", key: "navMill", icon: I.calc }, markets, { to: "/stock", key: "navStock", icon: I.box }, me];
+    case "trader": return [{ to: "/biz", key: "navTrade", icon: I.calc }, markets, { to: "/stock", key: "navStock", icon: I.box }, me];
+    case "buyer": return [{ to: "/biz", key: "navBuy", icon: I.calc }, markets, { to: "/alerts", key: "navAlerts", icon: I.bell }, me];
+    case "fpo": return [{ to: "/biz", key: "navHome", icon: I.home }, { to: "/biz/members", key: "navMembers", icon: I.people }, { to: "/biz/sales", key: "navSales", icon: I.sale }, me];
+  }
 }
 
 const KEY = "roles";

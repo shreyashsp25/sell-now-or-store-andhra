@@ -45,11 +45,11 @@ export default function Prices() {
     return () => { current = false; };
   }, [crop?.slug, idx]);
   const shown = doc ? activeDistricts(doc) : [];
+  // only the user's own choice: a fresh guest sees all Andhra mandis until they pick a district (never one picked for them)
   const place = master ? master.districts.find((d) => d.lgd === sel.place) ?? districtByName(master, profile?.district)
-    ?? (sel.district ? currentForOld(master, sel.district) : null) ?? (shown.length ? currentForOld(master, shown[0]) : null)
-    ?? master.districts.find((d) => d.lgd === "506") ?? null : null;
+    ?? (sel.district ? currentForOld(master, sel.district) : null) ?? null : null;
   const area = doc ? modelArea(place, shown) : { district: null, exact: false };
-  const district = doc ? area.district ?? (sel.district && shown.includes(sel.district) ? sel.district : shown[0]) : null;
+  const district = doc && place ? area.district ?? (sel.district && shown.includes(sel.district) ? sel.district : null) : null;
   const series = useMemo(() => (doc && district ? districtSeries(doc, district) : []), [doc, district]);
   const [catTick, setCatTick] = useState(0);
   useEffect(() => { loadVarietyCatalog().then(() => setCatTick((x) => x + 1)); }, []);

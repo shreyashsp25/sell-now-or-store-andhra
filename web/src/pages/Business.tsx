@@ -1,14 +1,14 @@
 // Workspace for mill owners / processors, traders, buyers and FPOs. One page, one calculation engine (lib/commerce.ts),
 // the same prices, forecasts, offers and alerts as the farmer screens. What differs by role is configuration below.
 import { useEffect, useMemo, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import { useT, type Key } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { useRole, ROLE_ICON, type Role } from "../lib/roles";
 import { loadIndex, loadCrop, type Index } from "../lib/data";
 import type { CropDoc } from "../lib/forecast";
 import { livePrices, type LivePrice } from "../lib/live";
-import { qtyKg, entryLabel, baseOf, type QtyEntry } from "../lib/quantity";
+import { qtyKg, baseOf, type QtyEntry } from "../lib/quantity";
 import { inr } from "../lib/format";
 import { supabase } from "../lib/supabase";
 import { TEMPLATES, processCalc, sensitivity, tradeMargin, deliveredRank, netRank, settlement, settlementCsv, totalExpenses, r2,
@@ -41,6 +41,7 @@ function latestByMarket(live: LivePrice[]) {
 export default function Business() {
   const { t, lang } = useT();
   const { role } = useRole();
+  const { section } = useParams();
   const [idx, setIdx] = useState<Index | null>(null);
   const [doc, setDoc] = useState<CropDoc | null>(null);
   const [live, setLive] = useState<LivePrice[] | null>(null);
@@ -59,47 +60,60 @@ export default function Business() {
   if (!idx) return <Spinner label={t("loading")} />;
   const cropName = lang === "te" ? meta?.te ?? crop : crop;
   const markets = live ? latestByMarket(live) : [];
-  const kg = qtyKg(qty);
+  const kg = qty.n > 0 ? qtyKg(qty) : null;
+  const fpoPage = role === "fpo" ? (section === "members" ? "members" : section === "sales" ? "sales" : "home") : null;
   return (
     <div className="stack biz">
       <Card className="inputs">
         <h2 className="biz-h">{ROLE_ICON[role]} {t(`roleWork_${role}` as Key)}</h2>
-        <p className="small">{t(`roleWhat_${role}` as Key)}</p>
-        <div className="lbl">{t(role === "mill" ? "bizRawCrop" : "yourCrop")}</div>
-        <CropPicker crops={idx.crops} value={crop} onChange={setCrop} />
-        <div className="lbl">{t(role === "fpo" ? "fpoQtyNote" : "howMuch")}</div>
-        {role !== "fpo" && <QtyPicker crop={crop} value={qty} onChange={setQty} packKg={packKg} onPackKg={(u, k) => setPackKg({ ...packKg, [u]: k })} />}
-        {kg == null && role !== "fpo" && baseOf(qty).kind !== "weight" && <Notice kind="warn">{t("bizNeedWeight")}</Notice>}
+        {fpoPage !== "members" && <>
+          <div className="lbl">{t(role === "mill" ? "bizRawCrop" : "yourCrop")}</div>
+          <CropPicker crops={idx.crops} value={crop} onChange={setCrop} />
+        </>}
+        {role !== "fpo" && <>
+          <div className="lbl">{t(`bizQty_${role}` as Key)}</div>
+          <QtyPicker crop={crop} value={qty} onChange={setQty} packKg={packKg} onPackKg={(u, k) => setPackKg({ ...packKg, [u]: k })} />
+          {qty.n > 0 && kg == null && baseOf(qty).kind !== "weight" && <Notice kind="warn">{t("bizNeedWeight")}</Notice>}
+        </>}
       </Card>
-      <MarketTable rows={markets} loading={live == null} cropName={cropName} />
+      {fpoPage !== "members" && role !== "mill" && <MarketTable rows={markets} loading={live == null} cropName={cropName} cheapFirst={role === "buyer"} />}
       {role === "mill" && <MillCalc crop={crop} kg={kg} markets={markets} />}
+      {role === "mill" && <MarketTable rows={markets} loading={live == null} cropName={cropName} />}
       {role === "trader" && <TradeCalc kg={kg} markets={markets} />}
       {role === "buyer" && <BuyCalc kg={kg} markets={markets} />}
-      {role === "fpo" && <FpoCalc crop={crop} markets={markets} />}
-      <details className="more-sec">
+      {role === "fpo" && <FpoCalc crop={crop} markets={markets} page={fpoPage!} />}
+      {fpoPage !== "members" && <details className="more-sec">
         <summary>{t(role === "trader" || role === "fpo" ? "bizSellOrHold" : "bizBuyOrWait")}</summary>
         <MandiForecastCard crop={crop} market={markets[0]?.market} />
         <p className="muted small">{t("bizForecastNote")}</p>
-      </details>
-      {role !== "mill" && <details className="more-sec"><summary>{t("bizOffers")}</summary>
+      </details>}
+      {(role === "buyer" || role === "trader") && <details className="more-sec"><summary>{t("bizOffers")}</summary>
         <EvidenceCard crop={crop} district={null} lgd={null} fmt={(q) => `${inr(q)} ${t("perQuintal")}`} /></details>}
-      <details className="more-sec"><summary>{t(role === "buyer" ? "bizTargetAlert" : "bizAlerts")}</summary>
-        <AlertCard crop={crop} cropName={cropName} variety={null} varietyName="" uc={{ u: "quintal" }} unitOk nowQ={markets[0]?.modal ?? null} /></details>
+      {role !== "buyer" && <details className="more-sec"><summary>{t("bizAlerts")}</summary>
+        <AlertCard crop={crop} cropName={cropName} variety={null} varietyName="" uc={{ u: "quintal" }} unitOk nowQ={markets[0]?.modal ?? null} /></details>}
       {doc == null && live != null && <p className="muted tiny">{t("bizNoDoc")}</p>}
-      <p className="muted tiny">{t("bizQtyLine", { q: entryLabel(qty, lang) })}</p>
     </div>
   );
 }
 
-function MarketTable({ rows, loading, cropName }: { rows: LivePrice[]; loading: boolean; cropName: string }) {
+function MarketTable({ rows, loading, cropName, cheapFirst }: { rows: LivePrice[]; loading: boolean; cropName: string; cheapFirst?: boolean }) {
   const { t } = useT();
+  const [all, setAll] = useState(false);
+  const [q, setQ] = useState("");
+  // most relevant first: fresh quotes (a week) before older ones; buyers see the cheapest, others the newest
+  const fresh = (r: LivePrice) => dayAge(r.date) <= 7;
+  const sorted = [...rows].sort((a, b) => Number(fresh(b)) - Number(fresh(a)) || (cheapFirst ? a.modal - b.modal : b.date.localeCompare(a.date) || b.modal - a.modal));
+  const shown = (q.trim() ? sorted.filter((r) => `${r.market} ${r.district}`.toLowerCase().includes(q.trim().toLowerCase())) : sorted).slice(0, all || q.trim() ? 200 : 3);
   return (
-    <Card title={t("bizLatest", { crop: cropName })} sub={t("bizLatestSub")}>
-      {loading ? <Spinner label={t("loading")} /> : !rows.length ? <p className="small">{t("bizNoPrices")}</p> : (
+    <Card title={t("bizLatest", { crop: cropName })} sub={t(cheapFirst ? "bizLatestSubBuy" : "bizLatestSub")}>
+      {loading ? <Spinner label={t("loading")} /> : !rows.length ? <p className="small">{t("bizNoPrices")}</p> : (<>
+        {(all || rows.length > 3) && <input className="inp" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`🔍 ${t("bizFindMandi")}`} aria-label={t("bizFindMandi")} />}
         <table className="tbl biz-mk"><thead><tr><th>{t("mandi")}</th><th>{t("bizPriceQ")}</th><th>{t("date")}</th></tr></thead>
-          <tbody>{rows.slice(0, 8).map((r) => (
+          <tbody>{shown.map((r) => (
             <tr key={r.market}><td>{r.market}<small className="muted"> {r.district}</small></td><td><b>{inr(r.modal)}</b></td>
-              <td className={dayAge(r.date) > 7 ? "warn-text" : ""}>{r.date.slice(5).split("-").reverse().join("/")}{dayAge(r.date) > 7 ? ` · ${t("bizOld")}` : ""}</td></tr>))}</tbody></table>)}
+              <td className={dayAge(r.date) > 7 ? "warn-text" : ""}>{r.date.slice(5).split("-").reverse().join("/")}{dayAge(r.date) > 7 ? ` · ${t("bizOld")}` : ""}</td></tr>))}</tbody></table>
+        {rows.length > 3 && !q.trim() && <button type="button" className="btn btn-plain" onClick={() => setAll(!all)}>{all ? t("bizShowFewer") : t("bizShowAll", { n: rows.length })}</button>}
+      </>)}
     </Card>
   );
 }
@@ -144,7 +158,7 @@ function MillCalc({ crop, kg, markets }: { crop: string; kg: number | null; mark
   const [tpl, setTpl] = useStored<string>("biz:mill:tpl", "rice");
   const fresh = (k: string): Output[] => TEMPLATES[k].outputs.map((o) => ({ name: lang === "te" ? o.te : o.en, pct: null, perQ: null, main: o.main }));
   const [outs, setOuts] = useStored<Output[]>("biz:mill:outs", fresh("rice"));
-  const [buy, setBuy] = useState<{ perQ: number | null; source: PriceSource; name: string; date?: string }>({ perQ: null, source: "manual", name: "" });
+  const [buy, setBuy] = useStored<{ perQ: number | null; source: PriceSource; name: string; date?: string }>("biz:mill:buy", { perQ: null, source: "manual", name: "" });
   const [m, setM] = useStored<{ actual: string; standard: string; quality: string; loss: string; bags: string; trips: string; days: string }>("biz:mill:m",
     { actual: "", standard: "", quality: "", loss: "", bags: "", trips: "", days: "" });
   const [exp, setExp] = useState<Expense[]>(() => loadExpenses("mill"));
@@ -155,55 +169,66 @@ function MillCalc({ crop, kg, markets }: { crop: string; kg: number | null; mark
   const grid = r.profit != null ? sensitivity(input) : null;
   const setO = (i: number, p: Partial<Output>) => setOuts(outs.map((o, j) => (j === i ? { ...o, ...p } : o)));
   const mm = (k: keyof typeof m, label: Key) => <Field label={t(label)}><Input type="number" inputMode="decimal" min={0} value={m[k]} onChange={(e) => setM({ ...m, [k]: e.target.value })} /></Field>;
+  const ready = !r.errors.length && r.profit != null;
+  const setupDone = outs.every((o) => o.pct != null);
+  const [setupOpen] = useState(!setupDone);          // open the first time only; afterwards the user decides
   return (<>
-    <Card title={t("millSetup")}>
+    <section className="patti" aria-live="polite">
+      <div className="hd"><div className="kn">{t("millResult")}</div></div>
+      {!setupDone && <Notice kind="info">{t("millNeedSetup")}</Notice>}
+      {r.errors.filter((e) => e !== "missingPct" || setupDone).map((e) => <Notice key={e} kind="err">{t(`mErr_${e}` as Key)}</Notice>)}
+      {r.warnings.map((w) => <Notice key={w} kind="warn">{t(`mWarn_${w}` as Key)}</Notice>)}
+      {ready && <div className="mill-big">
+        <div><small>{t("millProfit")}</small><b className={r.profit! >= 0 ? "pos" : "neg"}>{inr(r.profit)}</b>{r.margin != null && <small>{(r.margin * 100).toFixed(1)}%</small>}</div>
+        <div><small>{t("millBreakEven")}</small><b>{inr(r.breakEvenRawPerQ)}</b><small>{t("perQuintal")}</small></div>
+        <div><small>{t("millInvest")}</small><b>{inr(r.totalCost)}</b></div>
+      </div>}
+      {!r.errors.length && <details className="more-sec"><summary>{t("millBreakdown")}</summary><div className="rows">
+        <Row k={t("millDry")} v={`${r2(r.dryKg).toLocaleString("en-IN")} kg`} />
+        {r.outputs.map((o) => <Row key={o.name} k={`${o.name}${o.main ? " ★" : ""}`} v={`${r2(o.kg).toLocaleString("en-IN")} kg · ${o.revenue == null ? "–" : inr(o.revenue)}`} />)}
+        <Row k={t("millRevenue")} v={r.revenue == null ? "–" : inr(r.revenue)} strong />
+        <Row k={t("millRawCost")} v={r.rawCost == null ? "–" : inr(r.rawCost)} />
+        <Row k={t("millOtherCost")} v={`${inr(r.otherCost.total)}${r.otherCost.unknown.length ? " + ?" : ""}`} />
+        {r.costPerMainQ != null && <Row k={t("millCostMain")} v={`${inr(r.costPerMainQ)} ${t("perQuintal")}`} />}
+      </div></details>}
+      {r.breakEvenRawPerQ != null && <Listen text={t("millSay", { be: inr(r.breakEvenRawPerQ), p: r.profit == null ? "–" : inr(r.profit) })} />}
+      <p className="muted tiny">{t("millEstimate")}</p>
+    </section>
+    <Card title={t("millToday")}>
+      <PriceIn label={t("millBuyPrice")} markets={markets} value={buy} onChange={setBuy} />
+      <div className="lbl">{t("millSellPrices")}</div>
+      {outs.map((o, i) => (
+        <label className="out-price" key={i}><span>{o.name || t("millProduct")}{o.main ? " ★" : ""}</span>
+          <input className="inp num" type="number" inputMode="decimal" aria-label={`${o.name} ${t("perQuintal")}`} placeholder={t("bizPriceQShort")} value={o.perQ ?? ""} onChange={(e) => setO(i, { perQ: num(e.target.value) })} /></label>))}
+      <p className="muted tiny">{t("millPriceSrc")}</p>
+    </Card>
+    <details className="more-sec mill-setup" open={setupOpen || undefined}>
+      <summary>⚙️ {t("millSetupTitle")}</summary>
+      <p className="muted tiny">{t("millSetupSaved")}</p>
       <Field label={t("millTemplate")}>
         <select className="inp" value={tpl} onChange={(e) => { setTpl(e.target.value); setOuts(fresh(e.target.value)); }}>
           {Object.keys(TEMPLATES).map((k) => <option key={k} value={k}>{t(`tpl_${k}` as Key)}</option>)}
         </select>
       </Field>
       <p className="muted tiny">{t("millNoDefaults")}{TEMPLATES[tpl].raw && TEMPLATES[tpl].raw !== crop ? ` ${t("millTplRaw", { crop: TEMPLATES[tpl].raw })}` : ""}</p>
-      <PriceIn label={t("millBuyPrice")} markets={markets} value={buy} onChange={setBuy} />
-      <div className="grid2">{mm("actual", "millMoist")}{mm("standard", "millMoistStd")}{mm("quality", "millQuality")}{mm("loss", "millLoss")}</div>
-    </Card>
-    <Card title={t("millOutputs")} sub={t("millOutputsSub")}>
+      <div className="lbl">{t("millOutputs")}</div><p className="muted tiny">{t("millOutputsSub")}</p>
       {outs.map((o, i) => (
         <div className="out-row" key={i}>
           <input className="inp" aria-label={t("millProduct")} value={o.name} onChange={(e) => setO(i, { name: e.target.value })} />
           <input className="inp num" aria-label={`${o.name} %`} type="number" inputMode="decimal" placeholder="%" value={o.pct ?? ""} onChange={(e) => setO(i, { pct: num(e.target.value) })} />
-          <input className="inp num" aria-label={`${o.name} ${t("perQuintal")}`} type="number" inputMode="decimal" placeholder={t("bizPriceQShort")} value={o.perQ ?? ""} onChange={(e) => setO(i, { perQ: num(e.target.value) })} />
           <label className="small"><input type="radio" name="main" checked={!!o.main} onChange={() => setOuts(outs.map((x, j) => ({ ...x, main: j === i })))} /> {t("millMain")}</label>
           <button type="button" className="btn btn-plain x" aria-label={t("remove")} onClick={() => setOuts(outs.filter((_, j) => j !== i))}>✕</button>
         </div>))}
       <button type="button" className="chip" onClick={() => setOuts([...outs, { name: "", pct: null, perQ: null }])}>+ {t("millAddOutput")}</button>
-      <p className="muted tiny">{t("millPriceSrc")}</p>
-    </Card>
-    <Card title={t("bizCosts")}>
+      <div className="grid2">{mm("actual", "millMoist")}{mm("standard", "millMoistStd")}{mm("quality", "millQuality")}{mm("loss", "millLoss")}</div>
+      <div className="lbl">{t("bizCosts")}</div>
       <div className="grid2">{mm("bags", "ctxBags")}{mm("trips", "ctxTrips")}{mm("days", "ctxDays")}</div>
       <ExpenseEditor list={exp} onChange={setExp} total={r.otherCost} />
-    </Card>
-    <section className="patti" aria-live="polite">
-      <div className="hd"><div className="kn">{t("millResult")}</div></div>
-      {r.errors.map((e) => <Notice key={e} kind="err">{t(`mErr_${e}` as Key)}</Notice>)}
-      {r.warnings.map((w) => <Notice key={w} kind="warn">{t(`mWarn_${w}` as Key)}</Notice>)}
-      {!r.errors.length && <div className="rows">
-        <Row k={t("millDry")} v={`${r2(r.dryKg).toLocaleString("en-IN")} kg`} />
-        {r.outputs.map((o) => <Row key={o.name} k={`${o.name}${o.main ? " ★" : ""}`} v={`${r2(o.kg).toLocaleString("en-IN")} kg · ${o.revenue == null ? "–" : inr(o.revenue)}`} />)}
-        <Row k={t("millRevenue")} v={r.revenue == null ? "–" : inr(r.revenue)} strong />
-        <Row k={t("millRawCost")} v={r.rawCost == null ? "–" : inr(r.rawCost)} />
-        <Row k={t("millOtherCost")} v={`${inr(r.otherCost.total)}${r.otherCost.unknown.length ? " + ?" : ""}`} />
-        <Row k={t("millTotalCost")} v={r.totalCost == null ? "–" : inr(r.totalCost)} />
-        <Row k={t("millProfit")} v={r.profit == null ? "–" : `${inr(r.profit)}${r.margin != null ? ` (${(r.margin * 100).toFixed(1)}%)` : ""}`} strong tone={r.profit != null ? (r.profit >= 0 ? "pos" : "neg") : undefined} />
-        <Row k={t("millBreakEven")} v={r.breakEvenRawPerQ == null ? "–" : `${inr(r.breakEvenRawPerQ)} ${t("perQuintal")}`} strong />
-        {r.costPerMainQ != null && <Row k={t("millCostMain")} v={`${inr(r.costPerMainQ)} ${t("perQuintal")}`} />}
-      </div>}
-      {r.breakEvenRawPerQ != null && <Listen text={t("millSay", { be: inr(r.breakEvenRawPerQ), p: r.profit == null ? "–" : inr(r.profit) })} />}
-      <p className="muted tiny">{t("millEstimate")}</p>
-    </section>
-    {grid && <Card title={t("millSens")} sub={t("millSensSub")}>
+    </details>
+    {grid && <details className="more-sec"><summary>{t("millSens")}</summary><p className="muted tiny">{t("millSensSub")}</p>
       <table className="tbl sens"><thead><tr><th>{t("millSensBuy")}</th>{grid[0].map((c) => <th key={c.sell}>{c.sell > 0 ? "+" : ""}{c.sell * 100}%</th>)}</tr></thead>
         <tbody>{grid.map((row) => <tr key={row[0].buy}><th>{row[0].buy > 0 ? "+" : ""}{row[0].buy * 100}%</th>{row.map((c) => <td key={c.sell} className={c.profit! >= 0 ? "pos" : "neg"}>{inr(c.profit)}</td>)}</tr>)}</tbody></table>
-    </Card>}
+    </details>}
     <SaveCalc kind="mill" title={`${crop} · ${t(`tpl_${tpl}` as Key)}`} data={{ input, result: { profit: r.profit, breakEven: r.breakEvenRawPerQ } }} />
   </>);
 }
@@ -215,22 +240,28 @@ function useLegs(markets: LivePrice[], key: string) {
     transport: num(extra[m.market]?.transport ?? ""), other: num(extra[m.market]?.other ?? "") }));
   return { legs, extra, setExtra };
 }
-function LegPicker({ markets, extra, setExtra, max = 4 }: { markets: LivePrice[]; extra: Record<string, { transport: string; other: string; on: boolean }>; setExtra: (x: Record<string, { transport: string; other: string; on: boolean }>) => void; max?: number }) {
+function LegPicker({ markets, extra, setExtra, cheapFirst }: { markets: LivePrice[]; extra: Record<string, { transport: string; other: string; on: boolean }>; setExtra: (x: Record<string, { transport: string; other: string; on: boolean }>) => void; cheapFirst?: boolean }) {
   const { t } = useT();
-  const onCount = Object.values(extra).filter((x) => x.on).length;
+  const [q, setQ] = useState("");
   if (!markets.length) return <p className="small">{t("bizNoPrices")}</p>;
+  const set = (m: string, p: Partial<{ transport: string; other: string; on: boolean }>) => setExtra({ ...extra, [m]: Object.assign({ transport: "", other: "", on: false }, extra[m], p) });
+  const picked = markets.filter((m) => extra[m.market]?.on);
+  // suggestions: three most relevant not yet picked (fresh first; cheapest for buying, dearest for selling), or search all
+  const rest = markets.filter((m) => !extra[m.market]?.on).sort((a, b) => Number(dayAge(b.date) <= 7) - Number(dayAge(a.date) <= 7) || (cheapFirst ? a.modal - b.modal : b.modal - a.modal));
+  const sugg = q.trim() ? rest.filter((m) => `${m.market} ${m.district}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 12) : rest.slice(0, 3);
   return (<div className="legs">
-    {markets.slice(0, 8).map((m) => {
-      const e = extra[m.market] ?? { transport: "", other: "", on: false };
-      const set = (p: Partial<typeof e>) => setExtra({ ...extra, [m.market]: { ...e, ...p } });
-      return (<div className={`leg ${e.on ? "on" : ""}`} key={m.market}>
-        <label><input type="checkbox" checked={e.on} disabled={!e.on && onCount >= max} onChange={(x) => set({ on: x.target.checked })} /> <b>{m.market}</b> · {inr(m.modal)} · {m.date}</label>
-        {e.on && <div className="grid2">
-          <Field label={t("legTransport")}><Input type="number" inputMode="decimal" min={0} value={e.transport} placeholder="₹ ?" onChange={(x) => set({ transport: x.target.value })} /></Field>
-          <Field label={t("legOther")}><Input type="number" inputMode="decimal" min={0} value={e.other} placeholder="₹ 0" onChange={(x) => set({ other: x.target.value })} /></Field>
-        </div>}
+    {picked.map((m) => {
+      const e = extra[m.market]!;
+      return (<div className="leg on" key={m.market}>
+        <label><input type="checkbox" checked onChange={() => set(m.market, { on: false })} /> <b>{m.market}</b> · {inr(m.modal)} · {m.date}</label>
+        <div className="grid2">
+          <Field label={t("legTransport")}><Input type="number" inputMode="decimal" min={0} value={e.transport} placeholder="₹ ?" onChange={(x) => set(m.market, { transport: x.target.value })} /></Field>
+          <Field label={t("legOther")}><Input type="number" inputMode="decimal" min={0} value={e.other} placeholder="₹ 0" onChange={(x) => set(m.market, { other: x.target.value })} /></Field>
+        </div>
       </div>);
     })}
+    <input className="inp" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`🔍 ${t("bizFindMandi")}`} aria-label={t("bizFindMandi")} />
+    {sugg.map((m) => <div className="leg" key={m.market}><label><input type="checkbox" checked={false} onChange={() => set(m.market, { on: true })} /> <b>{m.market}</b> · {inr(m.modal)} · {m.date}{dayAge(m.date) > 7 ? ` · ${t("bizOld")}` : ""}</label></div>)}
     <p className="muted tiny">{t("legNote")}</p>
   </div>);
 }
@@ -238,9 +269,14 @@ function LegPicker({ markets, extra, setExtra, max = 4 }: { markets: LivePrice[]
 // ───────────── trader ─────────────
 function TradeCalc({ kg, markets }: { kg: number | null; markets: LivePrice[] }) {
   const { t } = useT();
-  const [buy, setBuy] = useState<{ perQ: number | null; source: PriceSource; name: string; date?: string }>({ perQ: null, source: "manual", name: "" });
-  const [buyCost, setBuyCost] = useState("");
-  const [hold, setHold] = useState({ days: "", perDay: "" });
+  const [buy, setBuy] = useStored<{ perQ: number | null; source: PriceSource; name: string; date?: string }>("biz:trader:buy", { perQ: null, source: "manual", name: "" });
+  const [buyCost, setBuyCost] = useStored("biz:trader:buyCost", "");
+  const [hold, setHold] = useStored("biz:trader:hold", { days: "", perDay: "" });
+  // automatic comparison across every mandi with a quote in the last week: cheapest place to buy against the dearest
+  // places to sell, before costs (shown as gross differences; costs are added in the shortlist below)
+  const freshM = markets.filter((m) => dayAge(m.date) <= 7);
+  const buyAt = buy.perQ != null ? { market: buy.source === "market" ? buy.name : t("srcManual"), modal: buy.perQ } : [...freshM].sort((a, b) => a.modal - b.modal)[0];
+  const auto = buyAt ? freshM.filter((m) => m.market !== buyAt.market && m.modal > buyAt.modal).sort((a, b) => b.modal - a.modal).slice(0, 3) : [];
   const { legs, extra, setExtra } = useLegs(markets, "trader");
   const res = kg ? legs.map((l) => ({ l, m: tradeMargin(kg, { name: buy.name, perQ: buy.perQ, source: buy.source, transport: null, other: num(buyCost) }, l, { days: num(hold.days), perDay: num(hold.perDay) }) }))
     .sort((a, b) => (b.m.net ?? -Infinity) - (a.m.net ?? -Infinity)) : [];
@@ -252,6 +288,12 @@ function TradeCalc({ kg, markets }: { kg: number | null; markets: LivePrice[] })
         <Field label={t("trHoldDays")}><Input type="number" inputMode="numeric" min={0} value={hold.days} onChange={(e) => setHold({ ...hold, days: e.target.value })} /></Field>
         <Field label={t("trHoldPerDay")}><Input type="number" inputMode="decimal" min={0} value={hold.perDay} onChange={(e) => setHold({ ...hold, perDay: e.target.value })} /></Field>
       </div>
+    </Card>
+    <Card title={t("trAuto")} sub={t("trAutoSub", { n: freshM.length })}>
+      {!auto.length ? <p className="small">{t("trAutoNone")}</p> : <div className="rows">{auto.map((m) => (
+        <div className="row" key={m.market}><span>{buyAt!.market} → <b>{m.market}</b><small className="muted"> {m.date}</small></span>
+          <b className="pos">+{inr(m.modal - buyAt!.modal)}/{t("quintalWord")}</b></div>))}</div>}
+      <p className="muted tiny">{t("trAutoNote")}</p>
     </Card>
     <Card title={t("trSell")} sub={t("trSellSub")}><LegPicker markets={markets} extra={extra} setExtra={setExtra} /></Card>
     {res.length > 0 && <section className="patti" aria-live="polite">
@@ -274,7 +316,7 @@ function BuyCalc({ kg, markets }: { kg: number | null; markets: LivePrice[] }) {
   const all = own.name && num(own.price) != null ? [...legs, { name: own.name, perQ: num(own.price), source: "offer" as PriceSource, transport: num(own.transport), other: null }] : legs;
   const res = kg ? deliveredRank(kg, all) : [];
   return (<>
-    <Card title={t("byCompare")} sub={t("byCompareSub")}><LegPicker markets={markets} extra={extra} setExtra={setExtra} />
+    <Card title={t("byCompare")} sub={t("byCompareSub")}><LegPicker markets={markets} extra={extra} setExtra={setExtra} cheapFirst />
       <div className="lbl">{t("byOwnOffer")}</div>
       <div className="grid2">
         <Field label={t("byOfferFrom")}><Input value={own.name} onChange={(e) => setOwn({ ...own, name: e.target.value })} /></Field>
@@ -295,51 +337,84 @@ function BuyCalc({ kg, markets }: { kg: number | null; markets: LivePrice[] }) {
 }
 
 // ───────────── FPO ─────────────
+// One source of quantity: the members' contributions. Lots are kept apart by crop, variety and grade.
 interface Org { id: string; name: string }
-interface Rec { id?: string; member_name: string; qty_kg: number }
-function FpoCalc({ crop, markets }: { crop: string; markets: LivePrice[] }) {
-  const { t } = useT();
+interface Rec { id?: string; member_name: string; qty_kg: number; variety?: string | null; grade?: string | null; qty_label?: string | null; paid?: boolean; member_user?: string | null }
+interface MemberName { user_id: string; name: string; mobile_end: string; member_role: string }
+const FPO_UNITS = ["kg", "quintal", "tonne", "bag", "sack"] as const;
+function FpoCalc({ crop, markets, page }: { crop: string; markets: LivePrice[]; page: "home" | "members" | "sales" }) {
+  const { t, lang } = useT();
   const { session } = useAuth();
   const [orgs, setOrgs] = useState<Org[]>([]);
   const [org, setOrg] = useStored<string>("biz:fpo:org", "");
   const [recs, setRecs] = useState<Rec[]>([]);
+  const [names, setNames] = useState<MemberName[]>([]);
   const [localRecs, setLocalRecs] = useStored<Rec[]>("biz:fpo:local", []);
   const [newOrg, setNewOrg] = useState("");
-  const [form, setForm] = useState({ name: "", kg: "" });
-  const [price, setPrice] = useState<{ perQ: number | null; source: PriceSource; name: string; date?: string }>({ perQ: null, source: "manual", name: "" });
+  const [invite, setInvite] = useState("");
+  const [form, setForm] = useState({ name: "", n: "", u: "quintal", packKg: "", variety: "", grade: "", user: "" });
+  const [price, setPrice] = useStored<{ perQ: number | null; source: PriceSource; name: string; date?: string }>("biz:fpo:price", { perQ: null, source: "manual", name: "" });
+  const [lot, setLot] = useState("");
   const [exp, setExp] = useState<Expense[]>(() => loadExpenses("fpo"));
-  const [msg, setMsg] = useState<Key | null>(null);
+  const [msg, setMsg] = useState<string>("");
   useEffect(() => saveExpenses("fpo", exp), [exp]);
+  const signedOrg = !!(session && org);
   const loadOrgs = async () => { if (!session) return; const r = await supabase.from("fpo_orgs").select("id,name").order("created_at"); setOrgs((r.data as Org[]) ?? []); };
-  const loadRecs = async () => { if (!session || !org) return setRecs([]); const r = await supabase.from("fpo_records").select("id,member_name,qty_kg").eq("org_id", org).eq("crop", crop).order("created_at"); setRecs(((r.data as Rec[]) ?? []).map((x) => ({ ...x, qty_kg: Number(x.qty_kg) }))); };
+  const loadRecs = async () => {
+    if (!signedOrg) return setRecs([]);
+    const r = await supabase.from("fpo_records").select("id,member_name,qty_kg,variety,grade,qty_label,paid,member_user").eq("org_id", org).eq("crop", crop).order("created_at");
+    setRecs(((r.data as Rec[]) ?? []).map((x) => ({ ...x, qty_kg: Number(x.qty_kg) })));
+    const n = await supabase.rpc("fpo_member_names", { o: org }); setNames((n.data as MemberName[]) ?? []);
+  };
   useEffect(() => { loadOrgs(); }, [session]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { loadRecs(); }, [org, crop, session]);  // eslint-disable-line react-hooks/exhaustive-deps
-  const list = session && org ? recs : localRecs;
+  const all = signedOrg ? recs : localRecs.filter((r) => !("crop" in r) || (r as Rec & { crop?: string }).crop === crop);
+  const lotKey = (r: Rec) => [r.variety || "", r.grade || ""].join(" · ");
+  const lots = [...new Set(all.map(lotKey))];
+  const curLot = lots.includes(lot) ? lot : lots[0] ?? "";
+  const list = all.filter((r) => lotKey(r) === curLot);
   const totalKg = list.reduce((s, r) => s + r.qty_kg, 0);
+  const allKg = all.reduce((s, r) => s + r.qty_kg, 0);
   const ex = totalExpenses(exp, { kg: totalKg });
   const rows = useMemo(() => (price.perQ != null && list.length ? settlement(list.map((r) => ({ name: r.member_name, kg: r.qty_kg })), price.perQ, ex.total) : []), [list, price.perQ, ex.total]);
   const { legs, extra, setExtra } = useLegs(markets, "fpo");
   const ranked = totalKg ? netRank(totalKg, legs) : [];
+  const lotName = (k: string) => k.replace(/^ · | · $/g, "") || t("fpoLotAll");
   const add = async () => {
-    const k = num(form.kg);
-    if (!form.name.trim() || !(k && k > 0)) return setMsg("fpoAddBad");
-    if (session && org) {
-      const { error } = await supabase.from("fpo_records").insert({ org_id: org, member_name: form.name.trim(), crop, qty_kg: k });
-      if (error) return setMsg("saveFailed");
+    const q: QtyEntry = { n: Number(form.n), u: form.u, ...(form.u === "bag" || form.u === "sack" ? { kg: Number(form.packKg) } : {}) };
+    const b = baseOf(q);
+    if (!form.name.trim() || !(Number(form.n) > 0) || b.kind !== "weight") return setMsg(t("fpoAddBad"));
+    const kg = b.grams / 1000, label = `${form.n} ${form.u}${q.kg ? ` × ${q.kg} kg` : ""}`;
+    const rec: Rec = { member_name: form.name.trim(), qty_kg: kg, variety: form.variety.trim() || null, grade: form.grade.trim() || null, qty_label: label };
+    if (signedOrg) {
+      const { error } = await supabase.from("fpo_records").insert({ org_id: org, crop, ...rec, member_user: form.user || null });
+      if (error) return setMsg(t("saveFailed"));
       loadRecs();
-    } else setLocalRecs([...localRecs, { member_name: form.name.trim(), qty_kg: k }]);
-    setForm({ name: "", kg: "" }); setMsg(null);
+    } else setLocalRecs([...localRecs, { ...rec, crop } as Rec]);
+    setForm({ ...form, name: "", n: "", user: "" }); setMsg("");
   };
-  const remove = async (i: number) => {
-    const r = list[i];
-    if (session && org && r.id) { await supabase.from("fpo_records").delete().eq("id", r.id); loadRecs(); }
-    else setLocalRecs(localRecs.filter((_, j) => j !== i));
+  const remove = async (r: Rec) => {
+    if (signedOrg && r.id) { await supabase.from("fpo_records").delete().eq("id", r.id); loadRecs(); }
+    else setLocalRecs(localRecs.filter((x) => x !== r));
+  };
+  const togglePaid = async (r: Rec) => {
+    if (signedOrg && r.id) { await supabase.from("fpo_records").update({ paid: !r.paid }).eq("id", r.id); loadRecs(); }
+    else setLocalRecs(localRecs.map((x) => (x === r ? { ...x, paid: !x.paid } : x)));
   };
   const download = () => {
     const blob = new Blob([settlementCsv(rows, price.perQ ?? 0)], { type: "text/csv" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `settlement-${crop.replace(/[^A-Za-z0-9]+/g, "-")}.csv`; a.click(); URL.revokeObjectURL(a.href);
   };
-  return (<>
+  const lotPicker = lots.length > 1 && <Field label={t("fpoLot")}><select className="inp" value={curLot} onChange={(e) => setLot(e.target.value)}>{lots.map((k) => <option key={k} value={k}>{lotName(k)}</option>)}</select></Field>;
+  const summary = (
+    <Card title={t("fpoSummary")} sub={t("fpoTotal", { kg: allKg.toLocaleString("en-IN"), q: (allKg / 100).toLocaleString("en-IN") })}>
+      {!all.length ? <p className="small">{t("fpoNoContrib")}</p> : <div className="rows">{lots.map((k) => {
+        const kg = all.filter((r) => lotKey(r) === k).reduce((s, r) => s + r.qty_kg, 0);
+        return <div className="row" key={k}><span>{lotName(k)}</span><b>{(kg / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })} q</b></div>;
+      })}</div>}
+      {!session && <p className="muted tiny">{t("fpoGuest")}</p>}
+    </Card>);
+  if (page === "members") return (<>
     <Card title={t("fpoOrg")}>
       {!session ? <p className="small">{t("fpoGuest")}</p> : <>
         {orgs.length > 0 && <Field label={t("fpoChoose")}><select className="inp" value={org} onChange={(e) => setOrg(e.target.value)}>
@@ -347,35 +422,59 @@ function FpoCalc({ crop, markets }: { crop: string; markets: LivePrice[] }) {
         <div className="grid2"><Field label={t("fpoNew")}><Input value={newOrg} onChange={(e) => setNewOrg(e.target.value)} /></Field>
           <Button variant="ghost" disabled={newOrg.trim().length < 2} onClick={async () => {
             const { data, error } = await supabase.from("fpo_orgs").insert({ name: newOrg.trim() }).select("id").single();
-            if (error) return setMsg("saveFailed");
+            if (error) return setMsg(t("saveFailed"));
             setNewOrg(""); await loadOrgs(); setOrg((data as { id: string }).id);
           }}>{t("fpoCreate")}</Button></div>
+        {org && <div className="grid2"><Field label={t("fpoInvite")}><Input type="tel" inputMode="numeric" value={invite} placeholder="98xxxxxxxx" onChange={(e) => setInvite(e.target.value)} /></Field>
+          <Button variant="ghost" onClick={async () => {
+            const { data, error } = await supabase.rpc("fpo_invite", { o: org, mobile: invite });
+            setMsg(error ? t("saveFailed") : t(`fpoInvite_${data as string}` as Key)); if (!error && data === "added") { setInvite(""); loadRecs(); }
+          }}>{t("fpoInviteBtn")}</Button></div>}
+        {names.length > 0 && <div className="rows">{names.map((m) => <div className="row" key={m.user_id}><span>{m.name}{m.member_role === "manager" ? ` · ${t("fpoManager")}` : ""}</span><span className="muted">…{m.mobile_end}</span></div>)}</div>}
         <p className="muted tiny">{t("fpoPrivacy")}</p></>}
     </Card>
-    <Card title={t("fpoMembers")} sub={t("fpoTotal", { kg: totalKg.toLocaleString("en-IN"), q: (totalKg / 100).toLocaleString("en-IN") })}>
-      <div className="rows">{list.map((r, i) => <div className="row" key={r.id ?? i}><span>{r.member_name}</span><span>{r.qty_kg.toLocaleString("en-IN")} kg</span>
-        <button type="button" className="btn btn-plain x" aria-label={t("remove")} onClick={() => remove(i)}>✕</button></div>)}</div>
+    <Card title={t("fpoContrib")} sub={t("fpoTotal", { kg: allKg.toLocaleString("en-IN"), q: (allKg / 100).toLocaleString("en-IN") })}>
+      <div className="rows">{all.map((r, i) => <div className="row" key={r.id ?? i}><span>{r.member_name}<small className="muted"> · {lotName(lotKey(r))}</small></span>
+        <span>{r.qty_label ?? `${r.qty_kg.toLocaleString("en-IN")} kg`}</span>
+        <button type="button" className="btn btn-plain x" aria-label={t("remove")} onClick={() => remove(r)}>✕</button></div>)}</div>
       <div className="grid2">
         <Field label={t("fpoMember")}><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Field>
-        <Field label={t("fpoKg")}><Input type="number" inputMode="decimal" min={0} value={form.kg} onChange={(e) => setForm({ ...form, kg: e.target.value })} /></Field>
+        {names.length > 0 && <Field label={t("fpoLinkAccount")}><select className="inp" value={form.user} onChange={(e) => setForm({ ...form, user: e.target.value })}>
+          <option value="">{t("fpoNoAccount")}</option>{names.map((m) => <option key={m.user_id} value={m.user_id}>{m.name} …{m.mobile_end}</option>)}</select></Field>}
+        <Field label={t("stockQty")}><Input type="number" inputMode="decimal" min={0} value={form.n} onChange={(e) => setForm({ ...form, n: e.target.value })} /></Field>
+        <Field label={t("qtyUnit")}><select className="inp" value={form.u} onChange={(e) => setForm({ ...form, u: e.target.value })}>{FPO_UNITS.map((u) => <option key={u} value={u}>{t(`unit_${u}` as never)}</option>)}</select></Field>
+        {(form.u === "bag" || form.u === "sack") && <Field label={t("unitOtherKg")}><Input type="number" inputMode="decimal" min={0} value={form.packKg} onChange={(e) => setForm({ ...form, packKg: e.target.value })} /></Field>}
+        <Field label={t("fpoVariety")}><Input value={form.variety} onChange={(e) => setForm({ ...form, variety: e.target.value })} /></Field>
+        <Field label={t("fpoGrade")}><Input value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })} /></Field>
       </div>
-      <Button onClick={add}>{t("fpoAdd")}</Button>{msg && <Notice kind="warn">{t(msg)}</Notice>}
+      <Button onClick={add}>{t("fpoAdd")}</Button>{msg && <Notice kind="info">{msg}</Notice>}
     </Card>
-    <Card title={t("fpoSellWhere")} sub={t("trSellSub")}>
-      <LegPicker markets={markets} extra={extra} setExtra={setExtra} />
-      {ranked.length > 0 && <div className="rows">{ranked.map((r, i) => <div className="row" key={r.name}><span>{i === 0 && r.net != null ? "🏆 " : ""}{r.name}{r.transportUnknown && <small className="warn-text"> · {t("legNoTransport")}</small>}</span><b>{inr(r.net)}</b></div>)}</div>}
-    </Card>
-    <Card title={t("fpoSettle")}>
+  </>);
+  if (page === "sales") return (<>
+    {summary}
+    <Card title={t("fpoSettle")} className="print-area">
+      {lotPicker}
       <PriceIn label={t("fpoPrice")} markets={markets} value={price} onChange={setPrice} />
       <div className="lbl">{t("fpoShared")}</div>
       <ExpenseEditor list={exp} onChange={setExp} total={ex} />
       {ex.unknown.length > 0 && <Notice kind="warn">{t("fpoUnknownCosts")}</Notice>}
       {rows.length > 0 && <>
-        <table className="tbl"><thead><tr><th>{t("fpoMember")}</th><th>kg</th><th>{t("fpoGross")}</th><th>{t("fpoCost")}</th><th>{t("fpoNet")}</th></tr></thead>
-          <tbody>{rows.map((r, i) => <tr key={i}><td>{r.name}</td><td>{r.kg.toLocaleString("en-IN")}</td><td>{rs2(r.gross)}</td><td>{rs2(r.cost)}</td><td><b>{rs2(r.net)}</b></td></tr>)}</tbody></table>
+        <div className="tbl-wrap"><table className="tbl"><thead><tr><th>{t("fpoMember")}</th><th>kg</th><th>{t("fpoGross")}</th><th>{t("fpoCost")}</th><th>{t("fpoNet")}</th><th>{t("fpoPaid")}</th></tr></thead>
+          <tbody>{rows.map((r, i) => <tr key={i}><td>{r.name}</td><td>{r.kg.toLocaleString("en-IN")}</td><td>{rs2(r.gross)}</td><td>{rs2(r.cost)}</td><td><b>{rs2(r.net)}</b></td>
+            <td><label className="paid"><input type="checkbox" checked={!!list[i]?.paid} onChange={() => togglePaid(list[i])} aria-label={`${r.name} ${t("fpoPaid")}`} /></label></td></tr>)}</tbody></table></div>
         <p className="muted tiny">{t("fpoAllocNote")}</p>
-        <div className="row-btns"><Button variant="ghost" onClick={download}>⬇️ {t("fpoDownload")}</Button></div>
+        <div className="row-btns wrap"><Button variant="ghost" onClick={download}>⬇️ {t("fpoDownload")}</Button><Button variant="ghost" onClick={() => window.print()}>🖨️ {t("fpoPrint")}</Button></div>
       </>}
     </Card>
   </>);
+  return (<>
+    {summary}
+    {all.length === 0 && <Notice kind="info">{t("fpoGoMembers")}</Notice>}
+    <Card title={t("fpoSellWhere")} sub={t("trSellSub")}>
+      {lotPicker}
+      <LegPicker markets={markets} extra={extra} setExtra={setExtra} />
+      {ranked.length > 0 && <div className="rows">{ranked.map((r, i) => <div className="row" key={r.name}><span>{i === 0 && r.net != null ? "🏆 " : ""}{r.name}{r.transportUnknown && <small className="warn-text"> · {t("legNoTransport")}</small>}</span><b>{inr(r.net)}</b></div>)}</div>}
+    </Card>
+  </>);
+  void lang;
 }

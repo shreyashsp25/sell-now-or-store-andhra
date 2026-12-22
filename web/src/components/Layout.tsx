@@ -41,6 +41,7 @@ export default function Layout() {
         <div className="brand"><img src="./icon.svg" alt="" width={30} height={30} /><div><b>{t("appName")}</b><small>{t("appSub")} · <span className="role-tag">{ROLE_ICON[role]} {t(`ur_${role}` as Key)}</span></small></div></div>
         <div className="appbar-right">
           <button className={`lang ${lang === "en" ? "te-text" : ""}`} onClick={() => setLang(lang === "en" ? "te" : "en")} aria-label="Change language">{lang === "en" ? "తెలుగు" : "English"}</button>
+          {(chosen || isAdmin) && <NavLink to="/ask" className="mic-top" aria-label={t("askOpen")}>🎤</NavLink>}
           <LoginButton />
         </div>
       </header>
@@ -48,7 +49,7 @@ export default function Layout() {
       <main className="content">{chosen || isAdmin ? <Outlet /> : <div className="stack"><Signboard /><RolePicker /></div>}</main>
       <nav className="tabbar" aria-label="Main" ref={barRef} hidden={!chosen && !isAdmin}>
         {items.map((it) => (
-          <NavLink key={it.to} to={it.to} end={it.to === "/"} className={({ isActive }) => `tab ${isActive ? "on" : ""}`}>
+          <NavLink key={it.to} to={it.to} end={it.to === "/" || it.to === "/biz"} className={({ isActive }) => `tab ${isActive ? "on" : ""}`}>
             <svg viewBox="0 0 24 24" aria-hidden><path d={it.icon} /></svg><span>{t(it.key as Key)}</span>
           </NavLink>
         ))}

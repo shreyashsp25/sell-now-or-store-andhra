@@ -140,7 +140,18 @@ export default function Ask() {
     r.onend = () => setListening(false); r.onerror = () => setListening(false);
     rec.current = r; setListening(true); r.start();
   }
-  const examples: Key[] = role === "farmer" ? ["askEx1", "askEx2", "askEx6", "askEx3", "askEx4", "askEx5"] : ["askEx1", "askEx7", "askEx8", "askEx6", "askEx3"];
+  // suggestions for the active role, filled with the crop and quantity the user is working with
+  const bizCrop = (() => { try { return JSON.parse(localStorage.getItem(`biz:${role}:crop`) || "null"); } catch { return null; } })() as string | null;
+  const curCrop = role === "farmer" ? sel.crop ?? "Paddy" : bizCrop ?? "Paddy";
+  const cn = cropName(curCrop);
+  const qe = role === "farmer" && sel.qtyBy?.[curCrop];
+  const examples: string[] = ({
+    farmer: [t("exPrice", { crop: cn }), qe && qe.u === "bag" && qe.kg ? t("exBagsMoney", { n: qe.n, kg: qe.kg, crop: cn }) : t("askEx6"), t("exSell", { crop: cn }), t("exMsp", { crop: cn }), t("askEx2")],
+    mill: [t("askEx8"), t("exBuy", { crop: cn }), t("exPrice", { crop: cn }), t("askEx2")],
+    trader: [t("exBest", { crop: cn }), t("exPrice", { crop: cn }), t("exBuy", { crop: cn }), t("askEx3")],
+    buyer: [t("exBuy", { crop: cn }), t("exPrice", { crop: cn }), t("askEx2"), t("askEx3")],
+    fpo: [t("exPrice", { crop: cn }), t("exBest", { crop: cn }), t("exMsp", { crop: cn }), t("askEx3")],
+  } as Record<string, string[]>)[role];
   if (!idx) return <Spinner label={t("loading")} />;
   return (
     <div className="stack">
@@ -164,7 +175,7 @@ export default function Ask() {
         </Card>
       )}
       <Card title={t("askTry")}>
-        <div className="ask-ex">{examples.map((k) => <button key={k} type="button" className="chip" onClick={() => { setQ(t(k)); go(t(k)); }}>{t(k)}</button>)}</div>
+        <div className="ask-ex">{examples.map((k) => <button key={k} type="button" className="chip" onClick={() => { setQ(k); go(k); }}>{k}</button>)}</div>
         <Notice kind="info">{t("askHonest")}</Notice>
       </Card>
     </div>

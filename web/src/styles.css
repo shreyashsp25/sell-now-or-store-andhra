@@ -672,3 +672,13 @@ html[lang=te] .sig-src li { line-height: 1.9; }
 .shortcuts .chip { flex: 1 1 0; white-space: nowrap; }
 .board.slim .board-top { display: block; line-height: 1.6; margin-bottom: 4px; } .board.slim .board-title { display: block; line-height: 1.5; padding-top: 2px; } html[lang="te"] .board.slim .board-title { line-height: 1.7; }
 html.big-text .place-row { grid-template-columns: 1fr; }
+/* Prompt 6 business: floating microphone (Ask), mill headline numbers, print */
+.mic-top { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 50%; font-size: 1.3rem; text-decoration: none;
+  background: var(--gold); border: 2px solid var(--wood); } .mic-top.active { outline: 3px solid #fff; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mill-big { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin: 8px 0; }
+.mill-big > div { display: flex; flex-direction: column; background: rgba(255,255,255,.6); border-radius: 10px; padding: 8px; }
+.mill-big b { font-size: 1.25rem; } .out-price { display: grid; grid-template-columns: 1fr 120px; gap: 8px; align-items: center; margin-top: 6px; }
+.paid input { width: 24px; height: 24px; }
+@media print { .appbar, .tabbar, .biz > *:not(.print-area), .print-area .btn, .print-area select, .print-area .exp-ed { display: none !important; } .print-area { border: 0; box-shadow: none; } }
+.tbl-wrap { overflow-x: auto; max-width: 100%; } .tbl-wrap .tbl td, .tbl-wrap .tbl th { white-space: nowrap; }

@@ -163,5 +163,24 @@ px; open crop list 12,604 -> 1,961 px (sheet). Fresh guest: one screen (800 px).
 Open: primary flow is about 1.8 screens (target 1-1.5); mandi names are not translated to Telugu (no verified source);
 "common crops" is Andhra-wide, not per district.
 
+## Prompt 6 business-role corrections (23 Dec 2026, committed locally, not pushed)
+Done (PASS, local tests): no default quantity for any role; role wording ("How much raw material will you purchase?",
+"How much are you trading?", "How much do you want to buy?"); FPO quantity only from member contributions (the 0 kg /
+10 quintal contradiction is gone); Prices tab never picks a district for a fresh guest; mandi table shows the 3 most
+relevant (buyers: cheapest fresh) with search and "show all"; shortlists search all mandis (no 8/4 limits).
+Tabs: Farmer Home/Prices/Alerts/Me; Mill Mill/Markets/Stock/Me; Trader Trade/Markets/Stock/Me; Buyer Buy/Markets/Alerts/Me;
+FPO Home/Members/Sales/Me; Ask is a microphone button in the top bar (never covers content).
+Mill: profit, margin, money needed and break-even first; "My mill setup" (template, recovery %, losses, costs, kept on
+the phone) and sensitivity folded. Trader: automatic best price differences across all fresh mandis (gross, costs
+flagged), remembered buy price/costs/routes. Stock screen (shared lib/stock.ts) for mill raw/finished and trader
+purchase/sale history. FPO: contributions in kg/quintal/tonne/bag/sack, sale lots by variety and grade, add members by
+mobile (manager-only RPC), member names for managers only, paid/unpaid, CSV and print statement. Assistant suggestions per
+role using the current crop and quantity.
+Measured at 360x800 (fresh guest): buyer 2,598 -> 1,984 px; FPO 3,197 -> 1,730 px; trader 2,846 -> 2,691 px; mill
+4,010 -> 4,079 px on first use (setup open once), 2,362 px returning with profit/break-even at 618 px.
+Open: stock is kept on the phone only (no account sync); member invitations need the member to have an account first;
+FPO paid status for guests is local. Farmer items kept for final verification: primary flow 1.8 -> 1-1.5 screens;
+district-specific common crops from verified market data; verified Telugu mandi names.
+
 ## Prompts 4-6
 Not started (each begins only when asked).

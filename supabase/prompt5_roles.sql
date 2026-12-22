@@ -40,3 +40,10 @@ create policy "fpo_records manager delete" on public.fpo_records for delete usin
 revoke all on public.saved_calcs, public.fpo_orgs, public.fpo_members, public.fpo_records from anon;
 grant select, insert, update, delete on public.saved_calcs, public.fpo_orgs, public.fpo_members, public.fpo_records to authenticated;
 grant update (user_roles, prefs) on public.profiles to authenticated;
+
+-- Prompt 6 (23 Dec 2026): FPO paid status, quantity label, grade; manager adds members by mobile; manager-only member names.
+alter table public.fpo_records add column if not exists paid boolean not null default false;
+alter table public.fpo_records add column if not exists qty_label text check (char_length(qty_label) <= 60);
+alter table public.fpo_records add column if not exists grade text check (char_length(grade) <= 40);
+-- functions fpo_invite(o uuid, mobile text) and fpo_member_names(o uuid): security definer, manager-only (see migrations
+-- p6_fpo_paid_invite, p6_fpo_member_names); execute granted to authenticated only.
