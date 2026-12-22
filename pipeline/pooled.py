@@ -151,8 +151,25 @@ def load_rows():
     ap = ap[ap["crop"].isin(PRODUCE.keys())]
     inter = pd.DataFrame()
     if url and key:
-        rows = []
+        rows, archived = [], set()
+        # years moved to the private Parquet archive (pipeline/daily_store.py) are read from there; the rest from the
+        # database. INTERSTATE_SOURCE=db forces the old database-only path (used to prove both give identical inputs).
+        if os.environ.get("INTERSTATE_SOURCE") != "db":
+            try:
+                import daily_store as DS
+                if not os.environ.get("ARCHIVE_TOKEN"):
+                    raise RuntimeError("ARCHIVE_TOKEN not set")
+                arch, archived = DS.load_series()
+                if arch:
+                    rows += [dict(zip(("commodity", "state", "day", "markets", "modal_median"), r)) for r in arch]
+                    print(f"interstate: {len(arch):,} daily rows for {len(archived)} archived years from private storage")
+            except Exception as e:  # noqa: BLE001
+                # archived years are no longer in the database: training without them would silently change the
+                # model's inputs, so the build stops here and the published model of the previous day stays live
+                raise RuntimeError(f"interstate archive unreadable ({str(e)[:100]}); not training on partial data") from e
         for yr in range(2001, datetime.now(timezone.utc).year + 1):       # one RPC call per year (public.interstate_series)
+            if yr in archived:
+                continue
             for attempt in range(4):
                 try:
                     req = urllib.request.Request(f"{url}/rest/v1/rpc/interstate_series", data=json.dumps({"p_from": f"{yr}-01-01", "p_to": f"{yr + 1}-01-01"}).encode(),

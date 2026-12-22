@@ -176,3 +176,8 @@ grant select on public.mandi_weekly_recent to anon, authenticated;
 --   private-bucket URLs only), private.scr_process_queue (cron scr-load-queue), public.scr_queue_status.
 --   Loaded 2004-05 .. 2024-25 (21 reports): 105,050 rows for app crops; 4,473 earlier rows flagged "superseded".
 -- * MODIS task fix: '|a' split windows had end dates 'AA<yyyyddd>' (51 tasks reset to todo).
+-- * migration interstate_daily_archive (owner-approved 22 Dec 2026): interstate_daily_fp / _page / _log / _trim / _restore,
+--   private.interstate_daily_archive_log. Years 2001-2024 (767,034 rows) archived to interstate_daily/v1/ (Parquet),
+--   verified (count, md5 fingerprint, modal sum, SHA-256 after re-download), training inputs and a full train +
+--   inference cycle identical to the database path, then trimmed; restore of 2001 tested (fingerprint match) and
+--   trimmed again; VACUUM FULL public.interstate_daily: database 719 MB -> 577 MB.

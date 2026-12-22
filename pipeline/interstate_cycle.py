@@ -31,7 +31,14 @@ def rpc(name, body, timeout=180):
     url, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_ANON_KEY"]
     req = urllib.request.Request(f"{url}/rest/v1/rpc/{name}", data=json.dumps({"p_token": os.environ["ARCHIVE_TOKEN"], **body}).encode(),
                                  headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-    return json.loads(urllib.request.urlopen(req, timeout=timeout).read().decode(), parse_float=Decimal)
+    for attempt in range(4):                      # transient 500 / 503: retry, then fail the group (nothing deleted)
+        try:
+            body = urllib.request.urlopen(req, timeout=timeout).read().decode()
+            return json.loads(body, parse_float=Decimal) if body.strip() else None
+        except Exception:  # noqa: BLE001
+            if attempt == 3:
+                raise
+            import time; time.sleep(5 * (attempt + 1))
 
 
 def txt(v):

@@ -5,9 +5,26 @@
   python3 pipeline/archive_store.py get  remote/path.tar  local.tar
   python3 pipeline/archive_store.py list remote/prefix
 """
-import hashlib, json, os, sys, urllib.request
+import hashlib, json, os, sys, urllib.error, urllib.request
 
 
+def _retry(f):
+    def g(*a, **k):
+        import time
+        for attempt in range(4):
+            try:
+                return f(*a, **k)
+            except urllib.error.HTTPError as e:
+                if e.code < 500 or attempt == 3:
+                    raise
+            except (urllib.error.URLError, TimeoutError):
+                if attempt == 3:
+                    raise
+            time.sleep(5 * (attempt + 1))
+    return g
+
+
+@_retry
 def fn(action, path):
     url, key, tok = os.environ["SUPABASE_URL"], os.environ["SUPABASE_ANON_KEY"], os.environ["ARCHIVE_TOKEN"]
     req = urllib.request.Request(f"{url}/functions/v1/archive-store", data=json.dumps({"action": action, "path": path}).encode(),
@@ -31,6 +48,7 @@ def put(local, remote):
     print(urllib.request.urlopen(req, timeout=600).read().decode()[:200])
 
 
+@_retry
 def get(remote, local):
     s = fn("sign_download", remote)
     u = s.get("signedURL") or s.get("signedUrl")

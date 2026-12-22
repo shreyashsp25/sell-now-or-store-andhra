@@ -54,6 +54,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          ARCHIVE_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}     # reads the archived other-state years (private bucket)
         run: |
           pip install lightgbm==4.7.0
           mkdir -p web/public/data/pooled
