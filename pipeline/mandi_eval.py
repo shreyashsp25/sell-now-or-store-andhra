@@ -14,6 +14,7 @@ Outputs: data/mandi_eval/summary.json, cells.csv. Nothing is published to the ap
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -34,6 +35,15 @@ CAP = 25000
 
 def series():
     a = pd.read_parquet(P.DATA / "andhra_all_years_raw.parquet", columns=["Market", "Commodity", "Variety", "Arrival_Date", "Modal_Price"])
+    url, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_ANON_KEY", "")
+    if url and key:                     # daily live quotes after the archive ends (same columns, same rules)
+        rows = P._get(url, key, "mandi_prices", "select=arrival_date,market,commodity,variety,modal_price,price_unit&crop=not.is.null"
+                      f"&arrival_date=gt.{pd.to_datetime(a['Arrival_Date']).max().date()}&order=arrival_date")
+        if rows:
+            l = pd.DataFrame(rows)
+            l = l[l["price_unit"].fillna("quintal") == "quintal"]
+            a = pd.concat([a, pd.DataFrame({"Market": l["market"], "Commodity": l["commodity"], "Variety": l["variety"].fillna(""),
+                                            "Arrival_Date": l["arrival_date"], "Modal_Price": pd.to_numeric(l["modal_price"], errors="coerce")})], ignore_index=True)
     a["crop"] = a["Commodity"].map(lambda c: COMMODITY_TO_CROP.get(ckey(c)))
     a = a[a["crop"].isin(PRODUCE.keys()) & (a["Modal_Price"] > 0)]
     a["date"] = pd.to_datetime(a["Arrival_Date"]); a["price"] = a["Modal_Price"].astype(float)
@@ -42,7 +52,9 @@ def series():
     m = a.groupby(["crop", "market", "date"])["price"].median().reset_index()
     m["geo"], m["level"] = "M:" + m["market"], "mandi"
     parts.append(m)
-    v = a[~a["Variety"].str.strip().str.lower().isin(GENERIC)]
+    vn = a["Variety"].fillna("").str.strip().str.lower()
+    # generic labels and labels that only repeat the commodity ("Paddy", "Cotton") are not varieties
+    v = a[~vn.isin(GENERIC) & (vn != a["crop"].str.lower()) & (vn != a["Commodity"].str.strip().str.lower()) & (vn != "")]
     v = v.groupby(["crop", "market", "Variety", "date"])["price"].median().reset_index()
     v["geo"], v["level"] = "V:" + v["market"] + "|" + v["Variety"].str.strip(), "variety"
     parts.append(v)
@@ -68,7 +80,7 @@ def main():
     held = set(np.random.default_rng(7).choice(mk, max(1, len(mk) // 10), replace=False))
     cats = {c: sorted(df[c].astype(str).unique()) for c in P.CATS}
     print(f"origins {len(df):,}; markets {len(mk)} (held out {len(held)}); {time.time() - t0:.0f}s", flush=True)
-    cells, summ = [], {}
+    cells, summ, pub = [], {}, {}
     d = pd.to_datetime(df["date"])
     for h in HS:
         df["seas"] = P.add_seasonal(df, h)
@@ -101,6 +113,26 @@ def main():
         g["validated"] = (g.n >= 30) & (g.weeks >= 8) & (g.mae <= 0.97 * g.mae_nochange) & g.cover80.between(0.65, 0.95)
         g["h"] = h
         cells.append(g)
+        # live forecasts: newest origin of every series whose cell passed the rule, if its last quote is from the last 3 days
+        newest = d.max()
+        okc = set(map(tuple, g[g.validated & ~g.held][["crop", "geo"]].values))
+        last = df[d >= newest - pd.Timedelta(days=3)].sort_values("date").groupby(["crop", "geo"]).tail(1)
+        last = last[[(c, gg) in okc for c, gg in zip(last["crop"], last["geo"])]]
+        if len(last):
+            Xl = P.cat_frame(last[P.FEATURES], cats)
+            pl = {q: ms[q].predict(Xl) for q in P.QS}
+            wl = np.array([widen.get(int(lv), 0.0) for lv in last["level"].values])
+            gi = g.set_index(["crop", "geo"])
+            for j, r in enumerate(last.itertuples()):
+                price = float(np.exp(r.logp)); st = gi.loc[(r.crop, r.geo)]
+                lo_, mid_, hi_ = min(pl[0.1][j] - wl[j], pl[0.5][j]), pl[0.5][j], max(pl[0.9][j] + wl[j], pl[0.5][j])
+                mk_, _, var_ = r.geo[2:].partition("|")
+                ent = pub.setdefault(r.crop, {}).setdefault(r.geo, {"level": "mandi" if r.level == 4 else "variety", "market": mk_,
+                                                                       "variety": var_ or None, "last_date": str(pd.Timestamp(r.date).date()),
+                                                                       "last_price": round(price), "fc": {}})
+                ent["fc"][str(h)] = {"mid": round(price * np.exp(mid_)), "lo": round(price * np.exp(lo_)), "hi": round(price * np.exp(hi_)),
+                                     "mae": round(float(st.mae), 4), "mae_nochange": round(float(st.mae_nochange), 4),
+                                     "cover80": round(float(st.cover80), 3), "n_test": int(st.n)}
         for lv, name in ((4, "mandi"), (5, "variety")):
             for hd in (False, True):
                 x = t[(t.level == lv) & (t.held == hd)]; gg = g[(g.level == lv) & (g.held == hd)]
@@ -115,8 +147,20 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     pd.concat(cells).to_csv(OUT / "cells.csv", index=False)
     (OUT / "summary.json").write_text(json.dumps(summ, indent=1))
+    if PUBLISH:
+        PUBLISH.parent.mkdir(parents=True, exist_ok=True)
+        PUBLISH.write_text(json.dumps({"generated": pd.Timestamp.now(tz="UTC").isoformat(timespec="seconds"),
+                                       "rule": "shown only for a mandi (or mandi + variety) whose own 2023+ test passed: MAE <= 0.97 x no change, "
+                                               "80% range held 65-95%, >= 30 tests over >= 8 weeks; last quote within 3 days of the newest report (a forecast made from an older quote is not shown)",
+                                       "horizons": list(HS), "forecasts": pub}, separators=(",", ":")))
+        print(f"published {sum(len(v) for v in pub.values())} mandi/variety series for {len(pub)} crops -> {PUBLISH}")
     print(f"done {time.time() - t0:.0f}s")
 
 
+PUBLISH = None
+
 if __name__ == "__main__":
+    import argparse
+    ap_ = argparse.ArgumentParser(); ap_.add_argument("--publish", help="write live forecasts of validated series to this JSON")
+    PUBLISH = Path(ap_.parse_args().publish) if ap_.parse_args().publish else None
     main()

@@ -17,6 +17,7 @@ check: ok | sum_mismatch(...) | no_state_total | duplicate_conflict | yield_mism
 import argparse, json, re, sys
 from collections import defaultdict
 import pdfplumber
+from pathlib import Path
 import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from produce import COMMODITY_TO_CROP, PRODUCE, key as ckey  # noqa: E402
@@ -59,7 +60,9 @@ NEW_ONLY = {"parvathipuram": "743", "alluri": "745", "anakapalli": "744", "anaka
             "drbrambedkar": "747", "ambedkar": "747", "eluru": "748", "ntr": "749", "bapatla": "750", "palnadu": "751", "nandyal": "755",
             "srisathya": "754", "sathyasai": "754", "annamayya": "753", "tirupati": "752"}
 SHARED = {"srikakulam": ("519", "Srikakulam"), "vizianagaram": ("521", "Vijayanagaram"), "vizianagram": ("521", "Vijayanagaram"),
-          "visakhapatnam": ("520", "Visakhapatnam"), "eastgodavari": ("505", "East Godavari"), "westgodavari": ("523", "West Godavari"),
+          "visakhapatnam": ("520", "Visakhapatnam"), "visakahapatnam": ("520", "Visakhapatnam"), "vishakhapatnam": ("520", "Visakhapatnam"),
+          "vishakapatnam": ("520", "Visakhapatnam"), "visakapatnam": ("520", "Visakhapatnam"), "prakasham": ("517", "Prakasam"),
+          "vijayanagaram": ("521", "Vijayanagaram"), "chitoor": ("503", "Chittor"), "anantapuramu": ("502", "Anantapur"), "eastgodavari": ("505", "East Godavari"), "westgodavari": ("523", "West Godavari"),
           "krishna": ("510", "Krishna"), "guntur": ("506", "Guntur"), "prakasam": ("517", "Prakasam"), "nellore": ("515", "Nellore"),
           "spsnellore": ("515", "Nellore"), "sripottisriramulunellore": ("515", "Nellore"), "sripottisriramulu": ("515", "Nellore"),
           "kurnool": ("511", "Kurnool"), "ananthapuramu": ("502", "Anantapur"), "anantapur": ("502", "Anantapur"), "ananthapur": ("502", "Anantapur"),
@@ -112,9 +115,29 @@ def by_name(rnames, rows):
     return geos, out
 
 
+def ocr_words(pdf_path, page_no, dpi=300):
+    """Words of one page by OCR (reports whose PDF text has no digits: 2013-14, 2016-17). Table rules are removed
+    before tesseract; boxes are scaled to PDF points so the normal table logic and all checks apply unchanged."""
+    import subprocess, tempfile
+    import cv2
+    import numpy as np
+    import pytesseract
+    with tempfile.TemporaryDirectory() as t:
+        subprocess.run(["pdftoppm", "-r", str(dpi), "-f", str(page_no), "-l", str(page_no), "-png", pdf_path, f"{t}/p"], check=True)
+        img = cv2.imread(next(Path(t).glob("p*.png")).as_posix(), cv2.IMREAD_GRAYSCALE)
+    bw = cv2.threshold(img, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
+    lines = cv2.morphologyEx(bw, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (60, 1))) | \
+        cv2.morphologyEx(bw, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, 60)))
+    clean = 255 - cv2.subtract(bw, cv2.dilate(lines, np.ones((3, 3), np.uint8)))
+    d = pytesseract.image_to_data(clean, config="--psm 6", output_type=pytesseract.Output.DICT)
+    k = 72 / dpi
+    return [{"text": d["text"][i], "x0": d["left"][i] * k, "x1": (d["left"][i] + d["width"][i]) * k, "top": d["top"][i] * k}
+            for i in range(len(d["text"])) if d["text"][i].strip() and float(d["conf"][i]) > 30]
+
+
 def parse_page(page, ndist, names=None):
     """Some reports print two tables on one page: each part from one "Detailed table" title to the next is parsed alone."""
-    ws = words_lines(page)
+    ws = page if isinstance(page, list) else words_lines(page)
     titles = sorted({round(w["top"]) for i, w in enumerate(ws) if w["text"].lower() == "detailed" and i + 1 < len(ws)
                      and ws[i + 1]["text"].lower().startswith("table")})
     if len(titles) < 2:
@@ -280,6 +303,7 @@ def parse_words(ws, ndist, names=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pdf"); ap.add_argument("year", type=int); ap.add_argument("--out")
+    ap.add_argument("--ocr", action="store_true", help="read the pages by OCR (PDF text without digits)")
     a = ap.parse_args()
     obs, skipped, pages = [], [], 0
     with pdfplumber.open(a.pdf) as pdf:
@@ -289,11 +313,15 @@ def main():
         except Exception:  # noqa: BLE001
             texts = None
         for i, page in enumerate(pdf.pages):
-            if texts is not None and i < len(texts):
+            if texts is not None and i < len(texts) and not a.ocr:
                 h = re.sub(r"\s+", " ", texts[i][:1500].lower())
                 if "district" not in h or not any(k in h for k in ("yield", "out-turn", "out turn", "outturn", "area under")):
                     continue
-            head = (page.extract_text() or "")[:900].lower()
+            head = "" if a.ocr else re.sub(r"\s+", " ", (page.extract_text() or "")[:1200].lower())   # titles can wrap
+            if a.ocr:
+                ws = ocr_words(a.pdf, i + 1)
+                head = re.sub(r"\s+", " ", " ".join(w["text"] for w in ws[:80]).lower())
+                page = ws
             if "by districts" not in head or not ("yield per hectare" in head or "out-turn" in head or "out turn" in head
                                                   or "area under" in head):
                 continue

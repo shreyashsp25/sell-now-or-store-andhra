@@ -41,7 +41,20 @@ def configs(ext_cols):
             "CK": g("weather_local", "weather_competing", "satellite", "calendar"),
             "D": g("production_india", "production_ap"),
             "D_noSCR": [c for c in g("production_india", "production_ap") if not c.startswith("scr_")],
+            # AP crop reports (yield, production, area 2004-2025): as published (estimated dates before 2023-24) and
+            # with every report made available 12 months later than estimated (conservative); only the latter is routable
+            "D_SCR": [c for c in g("production_india", "production_ap") if not c.endswith("__c")],
+            "D_SCRcons": [c for c in g("production_india", "production_ap") if not c.startswith("scr_") or c.endswith("__c")],
             "F": g("fx", "intl_price", "fertiliser_cost", "fuel_transport", "economy")}
+
+
+def conservative_scr(ext):
+    """scr_* features shifted 52 weeks later (each report treated as available a year after its estimated date)."""
+    ext = ext.sort_values(["crop", "date"]).copy()
+    cols = [c for c in ext.columns if c.startswith("scr_") and not c.endswith("__c")]
+    sh = ext.groupby("crop")[cols].shift(52)
+    sh.columns = [c + "__c" for c in cols]
+    return pd.concat([ext, sh], axis=1)
 
 
 def stratified(idx, crops, cap, seed):
@@ -58,6 +71,7 @@ def run(hs, cap):
     df = AB.pooled_frame()
     df = df[pd.to_datetime(df["date"]) >= AB.START].reset_index(drop=True)
     ext = AB.external_frame(sorted(df["crop"].unique()))
+    ext = conservative_scr(ext)
     ext_cols = [c for c in ext.columns if c not in ("crop", "date") and not c.endswith("_age")]
     df = AB.join_external(df, ext).copy()
     cfg = configs(ext_cols)
@@ -105,7 +119,7 @@ def decide(raw):
             continue
         a = a.iloc[0]
         best = None
-        for r in g[(g.config != "A") & (~g.config.isin(["D"]))].itertuples():      # D only as sensitivity (scr_ dates)
+        for r in g[(g.config != "A") & (~g.config.isin(["D", "D_SCR"]))].itertuples():   # D / D_SCR: sensitivity only (dates)
             if any(pd.isna(v) for v in (r.n_sel, r.n_val, a.mae_sel, a.mae_val)):
                 continue
             ok = (r.n_sel >= 30 and r.n_val >= 30 and r.mae_sel <= 0.98 * a.mae_sel and r.mae_val <= 0.98 * a.mae_val)
@@ -115,9 +129,11 @@ def decide(raw):
                "mae_test_A": a.get("mae_test"), "nochange_test": a.get("mae_nochange_test"),
                "routed": best.config if best is not None else "A",
                "mae_test_routed": best.mae_test if best is not None else a.get("mae_test")}
-        d = g[g.config == "D"]; dn = g[g.config == "D_noSCR"]
-        if len(d) and len(dn):
-            rec["D_minus_DnoSCR_test"] = float(d.iloc[0].mae_test - dn.iloc[0].mae_test)
+        dn = g[g.config == "D_noSCR"]
+        for nm in ("D_SCR", "D_SCRcons"):
+            d = g[g.config == nm]
+            if len(d) and len(dn):
+                rec[f"{nm}_minus_DnoSCR_test"] = float(d.iloc[0].mae_test - dn.iloc[0].mae_test)
         out.append(rec)
         if best is not None:
             routed[f"{crop}|{int(lv)}|{int(h)}"] = best.config

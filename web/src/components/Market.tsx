@@ -202,6 +202,32 @@ export function AlertCard({ crop, cropName, variety, varietyName, uc, unitOk, no
       {list.length > 0 && <ul className="al-list">{list.map((a) => (
         <li key={a.id}><span>{a.direction === "jump" ? "" : `${t(a.direction === "above" ? "alAbove" : "alBelow")} `}{show(a)}</span><button type="button" className="link" onClick={() => remove(a)}>{t("calcRemove")}</button></li>))}</ul>}
       <p className="muted tiny">{t(session ? "alHowSigned" : "alHowGuest")}</p>
+      {session && <PushToggle userId={session.user.id} />}
     </Card>
+  );
+}
+
+/** Background alerts (Web Push): price alerts without a variety are checked every 2 hours on the server and sent to
+ *  this phone even when the app is closed. Shown only to signed-in farmers on browsers that support it. */
+function PushToggle({ userId }: { userId: string }) {
+  const { t, lang } = useT();
+  const [st, setSt] = useState<import("../lib/push").PushState | "busy">("busy");
+  const [note, setNote] = useState("");
+  useEffect(() => { import("../lib/push").then((m) => m.pushState()).then(setSt).catch(() => setSt("unsupported")); }, []);
+  if (st === "unsupported") return <p className="muted tiny">{t("pushUnsupported")}</p>;
+  const P = () => import("../lib/push");
+  return (
+    <div className="push-box">
+      {st === "on" ? <>
+        <p className="small">✅ {t("pushOn")}</p>
+        <div className="row-btns">
+          <Button variant="ghost" onClick={async () => { const r = await (await P()).testPush(); setNote(r && r.ok > 0 ? t("pushTestSent") : t("pushTestFail")); }}>{t("pushTest")}</Button>
+          <Button variant="ghost" onClick={async () => setSt(await (await P()).disablePush())}>{t("pushOff")}</Button>
+        </div></> :
+        st === "blocked" ? <p className="small err">{t("pushBlocked")}</p> :
+        <Button variant="ghost" onClick={async () => { setSt("busy"); try { setSt(await (await P()).enablePush(userId, lang)); } catch { setSt("off"); setNote(t("pushTestFail")); } }}>🔔 {t("pushEnable")}</Button>}
+      {note && <p className="muted tiny">{note}</p>}
+      <p className="muted tiny">{t("pushNote")}</p>
+    </div>
   );
 }

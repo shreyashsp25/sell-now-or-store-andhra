@@ -196,7 +196,7 @@ def build(crops, dates, data):
         x = o[(o.source_id == "ap_scr") & (o.geo == "AP") & (o.commodity.isin(scr_names))] if {"status", "published_at"} <= set(o.columns) else o.iloc[0:0]
         x = x[x.status == "valid"] if len(x) else x
         if len(x):
-            for kind, short in (("production", "prod"), ("yield", "yield")):
+            for kind, short in (("production", "prod"), ("yield", "yield"), ("area", "area")):
                 for season in ("kharif", "rabi", "total"):
                     cur = x[x.indicator == f"scr_{kind}_{season}"]
                     if cur.empty:

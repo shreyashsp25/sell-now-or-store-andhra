@@ -1,0 +1,187 @@
+"""Archive-then-clean cycle for other-state raw prices (owner approval 22 Dec 2026). Runs in GitHub Actions
+(.github/workflows/interstate.yml), never on a personal computer. For each complete (commodity, state) group with raw
+rows in the database (never Andhra Pradesh):
+  1. read the group's live row count and hash (md5 of every row in a fixed order) from the database
+  2. export the rows (token-gated RPC), check count and hash match, write Zstandard Parquet per year
+     (state=/commodity=/year=, same layout as the verified v2 archive) plus the compact market-day file
+  3. upload to the private bucket (interstate_raw/v3/...), download every file again, check SHA-256, read the Parquet
+     back and recompute the row hash; check the compact file has one row per market and day; check the database's
+     daily state aggregate covers the group's days
+  4. log "archived" (count, hash, path); then ask the database to delete the group's raw rows: the database recomputes
+     count and hash itself and refuses if anything differs, if the group is incomplete, or if it is Andhra Pradesh
+  5. once per run, a restore check: one archived group is read back from the bucket and its hash compared (no writes)
+Any failure stops that group before deletion and is logged. The daily state aggregate (public.interstate_daily) is
+never touched. Recovery: pipeline/archive_restore.py (rows back into private.interstate_raw).
+  SUPABASE_URL=... SUPABASE_ANON_KEY=... ARCHIVE_TOKEN=... python3 pipeline/interstate_cycle.py [--limit 20] [--dry-run]
+"""
+import argparse, datetime as dt, hashlib, json, os, random, sys, tempfile, urllib.request
+from decimal import Decimal
+from pathlib import Path
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import archive_store as A  # noqa: E402
+
+PREFIX = "interstate_raw/v3"
+
+
+def rpc(name, body, timeout=180):
+    url, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_ANON_KEY"]
+    req = urllib.request.Request(f"{url}/rest/v1/rpc/{name}", data=json.dumps({"p_token": os.environ["ARCHIVE_TOKEN"], **body}).encode(),
+                                 headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    return json.loads(urllib.request.urlopen(req, timeout=timeout).read().decode(), parse_float=Decimal)
+
+
+def txt(v):
+    return "" if v is None else str(v)
+
+
+def row_hash(rows):
+    """Same text as private.interstate_group_digest: market|day|modal|min|max, ordered by day then market."""
+    rows = sorted(rows, key=lambda r: (str(r[1]), r[0]))
+    return hashlib.md5("\n".join(f"{r[0]}|{r[1]}|{txt(r[2])}|{txt(r[3])}|{txt(r[4])}" for r in rows).encode()).hexdigest()
+
+
+def export(commodity, state):
+    rows, after = [], "1900-01-01"
+    while True:
+        part = rpc("archive_interstate_raw", {"p_commodity": commodity, "p_state": state, "p_after": after, "p_limit": 50000})
+        if not part:
+            break
+        rows += part
+        last = part[-1][1]
+        if len(part) < 50000:
+            break
+        # rows of the last day may straddle the page boundary: re-read from the day before it, de-duplicated below
+        rows = [r for r in rows if r[1] != last]
+        after = str(dt.date.fromisoformat(last) - dt.timedelta(days=1))
+    seen, out = set(), []
+    for r in rows:
+        k = (r[0], r[1])
+        if k not in seen:
+            seen.add(k); out.append(r)
+    return out
+
+
+def to_table(rows, commodity, state):
+    return pa.table({"state": [state] * len(rows), "commodity": [commodity] * len(rows), "market": [r[0] for r in rows],
+                     "day": pa.array([dt.date.fromisoformat(r[1]) for r in rows], pa.date32()),
+                     "modal_price": [txt(r[2]) or None for r in rows], "min_price": [txt(r[3]) or None for r in rows],
+                     "max_price": [txt(r[4]) or None for r in rows]})
+
+
+def safe(s):
+    return "".join(c if c.isalnum() else "_" for c in s)
+
+
+def one_group(commodity, state, tmp, dry, verify_only=False):
+    d = rpc("interstate_group_digest_rpc", {"p_commodity": commodity, "p_state": state})
+    n, h = int(d["n"]), d["hash"]
+    rows = export(commodity, state)
+    if len(rows) != n or row_hash(rows) != h:
+        raise RuntimeError(f"export mismatch: {len(rows)} rows vs {n}, hash {row_hash(rows)} vs {h}")
+    base = f"{PREFIX}/state={safe(state)}/commodity={safe(commodity)}"
+    files = []
+    by_year = {}
+    for r in rows:
+        by_year.setdefault(r[1][:4], []).append(r)
+    for y, rr in sorted(by_year.items()):
+        p = Path(tmp) / f"{safe(state)}__{safe(commodity)}__{y}.parquet"
+        pq.write_table(to_table(rr, commodity, state), p, compression="zstd")
+        files.append((p, f"{base}/year={y}/part.parquet"))
+    # compact market-day file (one row per market and day; the raw data already has one, checked here)
+    md = Path(tmp) / f"{safe(state)}__{safe(commodity)}__market_day.parquet"
+    pq.write_table(to_table(rows, commodity, state), md, compression="zstd")
+    if len({(r[0], r[1]) for r in rows}) != len(rows):
+        raise RuntimeError("market-day file would not have one row per market and day")
+    files.append((md, f"interstate_raw/agg/v3/{safe(state)}__{safe(commodity)}.parquet"))
+    if d.get("daily_days", 0) < len({r[1] for r in rows}) * 0.95:
+        raise RuntimeError(f"daily state aggregate covers {d.get('daily_days')} of {len({r[1] for r in rows})} days")
+    manifest = {"commodity": commodity, "state": state, "rows": n, "row_hash": h, "d0": d["d0"], "d1": d["d1"],
+                "files": [{"path": rp, "sha256": A.sha(lp), "bytes": lp.stat().st_size} for lp, rp in files]}
+    mp = Path(tmp) / f"{safe(state)}__{safe(commodity)}__MANIFEST.json"
+    mp.write_text(json.dumps(manifest, indent=1, default=str))
+    files.append((mp, f"{base}/MANIFEST.json"))
+    if dry:
+        print(f"[dry run] {state} / {commodity}: {n} rows, {len(files)} files"); return 0
+    for lp, rp in files:
+        A.put(str(lp), rp)
+    # verify: download again, compare SHA-256, read the Parquet back and recompute the row hash
+    back = []
+    for lp, rp in files[:-1]:
+        q = Path(tmp) / ("back_" + lp.name)
+        A.get(rp, str(q))
+        if A.sha(q) != A.sha(lp):
+            raise RuntimeError(f"checksum differs after upload: {rp}")
+        if "/agg/" not in rp:
+            t = pq.read_table(q).to_pylist()
+            back += [[x["market"], x["day"].isoformat(), x["modal_price"], x["min_price"], x["max_price"]] for x in t]
+    if len(back) != n or row_hash(back) != h:
+        raise RuntimeError("archived files do not reproduce the database rows")
+    if verify_only:
+        print(f"[verify only] {state} / {commodity}: {n} rows archived, re-downloaded and verified; nothing logged or deleted"); return 0
+    rpc("interstate_cycle_log_rpc", {"p_commodity": commodity, "p_state": state, "p_action": "archived", "p_n": n, "p_hash": h,
+                                     "p_path": base, "p_detail": json.dumps({"files": len(files)})})
+    res = rpc("interstate_delete_archived", {"p_commodity": commodity, "p_state": state, "p_n": n, "p_hash": h})
+    print(f"{state} / {commodity}: {n} rows archived and verified; deleted {res.get('deleted')} {res.get('reason', '')}")
+    return int(res.get("deleted") or 0)
+
+
+def restore_check(tmp):
+    """Read one archived group back from the bucket and compare its hash with the archive log (no database writes)."""
+    lst = A.fn("list", PREFIX)
+    states = [x["name"] for x in (lst if isinstance(lst, list) else lst.get("data", [])) if x.get("name", "").startswith("state=")]
+    if not states:
+        return
+    st = random.choice(states)
+    lst2 = A.fn("list", f"{PREFIX}/{st}")
+    coms = [x["name"] for x in (lst2 if isinstance(lst2, list) else lst2.get("data", [])) if x.get("name", "").startswith("commodity=")]
+    if not coms:
+        return
+    base = f"{PREFIX}/{st}/{random.choice(coms)}"
+    mp = Path(tmp) / "restore_manifest.json"
+    A.get(f"{base}/MANIFEST.json", str(mp))
+    m = json.loads(mp.read_text())
+    rows = []
+    for f in m["files"]:
+        if "/agg/" in f["path"]:
+            continue
+        q = Path(tmp) / "restore.parquet"
+        A.get(f["path"], str(q))
+        rows += [[x["market"], x["day"].isoformat(), x["modal_price"], x["min_price"], x["max_price"]] for x in pq.read_table(q).to_pylist()]
+    res = rpc("interstate_restore_check", {"p_commodity": m["commodity"], "p_state": m["state"], "p_rows": rows, "p_hash": m["row_hash"]})
+    print(f"restore check {m['state']} / {m['commodity']}: {res}")
+    if not res.get("match"):
+        raise RuntimeError("restore check failed")
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("--limit", type=int, default=20); a.add_argument("--dry-run", action="store_true")
+    args = a.parse_args()
+    c = rpc("interstate_cycle_candidates", {"p_limit": args.limit})
+    print(f"database {int(c['db_bytes']) / 1e6:.0f} MB; {len(c['groups'])} complete groups with raw rows")
+    deleted, failed = 0, 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for commodity, state in c["groups"]:
+            try:
+                deleted += one_group(commodity, state, tmp, args.dry_run)
+            except Exception as e:  # noqa: BLE001  any failure: nothing deleted for this group
+                failed += 1
+                print(f"{state} / {commodity}: NOT deleted: {str(e)[:200]}")
+                try:
+                    rpc("interstate_cycle_log_rpc", {"p_commodity": commodity, "p_state": state, "p_action": "refused", "p_n": None,
+                                                     "p_hash": None, "p_path": None, "p_detail": str(e)[:1500]})
+                except Exception:  # noqa: BLE001
+                    pass
+        if not args.dry_run:
+            restore_check(tmp)
+    print(f"done: {deleted} raw rows removed after verification; {failed} groups kept because a check failed")
+    if failed:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

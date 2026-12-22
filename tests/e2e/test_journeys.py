@@ -110,7 +110,24 @@ async def main():
         else:
             ok(False, "L offer: 'My price is different' button present")
         ok(not errs, f"L: no page errors {errs[:2]}")
-        await ctx.close(); await b.close()
+        await ctx.close()
+        # M. mandi-level forecast card (EN and TE): shown only for a mandi whose own series passed its test
+        fx = json.dumps({"generated": "2026-12-22T00:00:00+00:00", "rule": "test", "horizons": [7, 30], "forecasts": {"Cotton": {"M:Adoni": {
+            "level": "mandi", "market": "Adoni", "variety": None, "last_date": "2026-12-21", "last_price": 9359,
+            "fc": {"7": {"mid": 9351, "lo": 8911, "hi": 9805, "mae": 0.03, "mae_nochange": 0.04, "cover80": 0.8, "n_test": 60}}}}}})
+        for lang, word in (("en", "Expected price at Adoni"), ("te", "అంచనా ధర")):
+            ctx, pg, errs = await open_with(b, {"crop": "Cotton", "place": "511", "qtyBy": {"Cotton": {"n": 20, "u": "quintal"}}}, lang)
+            await ctx.route("**/mandi_forecasts.json", lambda r: r.fulfill(status=200, content_type="application/json", body=fx, headers={"access-control-allow-origin": "*"}))
+            await pg.reload(); await pg.wait_for_selector(".qty-pick", timeout=60000); await pg.wait_for_timeout(4000)
+            card = await pg.locator(".mandi-fc").inner_text() if await pg.locator(".mandi-fc").count() else ""
+            market_now = await pg.locator(".price-big").first.inner_text()
+            if "Adoni" in market_now:
+                ok(word in card and "8,911" in card and "9,805" in card, f"M {lang}: mandi forecast card for Adoni ({card[:80]!r})")
+            else:
+                ok(card == "", f"M {lang}: no mandi card when today's quote is from another market")
+            ok(not errs, f"M {lang}: no page errors {errs[:2]}")
+            await ctx.close()
+        await b.close()
     print(f"SUMMARY {sum(1 for c, _ in res if c)} of {len(res)}")
 
 

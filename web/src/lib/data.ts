@@ -74,3 +74,10 @@ export const normKey = (s: string) => s.trim().toLowerCase().replace(/\s+apmc$/,
 export function mspOn(idx: Index, crop: string, dateIso: string) {
   return (idx.msp?.[crop] ?? []).find((m) => m.from <= dateIso && dateIso <= m.to) ?? null;
 }
+
+let mandiFc: Promise<import("./mandiForecast").MandiForecasts | null> | null = null;
+/** Validated mandi / variety forecasts (missing file -> null: nothing is shown). */
+export function loadMandiForecasts() {
+  mandiFc ??= pickBase().then((b) => getJson<import("./mandiForecast").MandiForecasts>(b + "mandi_forecasts.json")).catch(() => null);
+  return mandiFc;
+}

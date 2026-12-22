@@ -162,3 +162,17 @@ grant select on public.mandi_weekly_recent to anon, authenticated;
 -- check reasons and page numbers: scr_parsed_raw_2010_2025.tgz). published_at/effective_date: 2023-24 = 2025-01-08,
 -- 2024-25 = 2026-05-05, older = crop year start + 24 months (estimated; noted per row). Rows from the earlier parser that
 -- v3 did not reproduce: status 'flagged', note 'superseded ...' (kept, not deleted).
+
+-- 22 Dec 2026 (Prompt 4 final round), all applied through the Supabase connection:
+-- * migration interstate_archive_cycle: private.interstate_cycle_log, interstate_group_digest, RPCs
+--   interstate_cycle_candidates / interstate_group_digest_rpc / interstate_cycle_log_rpc / interstate_delete_archived
+--   (refuses: Andhra Pradesh, incomplete groups, no verified archive entry, rows changed) / interstate_restore_check;
+--   private.interstate_storage_guard (cron interstate-storage-guard, every 10 min). Thresholds after checking the
+--   Supabase docs (Free Plan read-only above 500 MB database size): downloads stop above 480 MB, resume below 450 MB.
+-- * migration push_alerts: public.push_subscriptions (RLS own rows), private.push_log (one message per alert per day),
+--   push_config / push_due / push_record (service_role only), VAPID keys in private.config; edge function push-alerts
+--   (verify_jwt off, own token / session checks); cron push-alerts '17 */2 * * *'.
+-- * migration scr_load_queue: private.scr_load_content, private.scr_load_queue, public.scr_queue_year (token-gated,
+--   private-bucket URLs only), private.scr_process_queue (cron scr-load-queue), public.scr_queue_status.
+--   Loaded 2004-05 .. 2024-25 (21 reports): 105,050 rows for app crops; 4,473 earlier rows flagged "superseded".
+-- * MODIS task fix: '|a' split windows had end dates 'AA<yyyyddd>' (51 tasks reset to todo).

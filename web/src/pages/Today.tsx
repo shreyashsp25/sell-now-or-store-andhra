@@ -31,6 +31,7 @@ import { QtyPicker } from "../components/QtyPicker";
 import { entryFor, entryLabel, qtyQuintals, type QtyEntry } from "../lib/quantity";
 import { ShortCard } from "../components/ShortCard";
 import { OutlookCard } from "../components/OutlookCard";
+import { MandiForecastCard } from "../components/MandiForecastCard";
 import { EvidenceCard } from "../components/EvidenceCard";
 import { SignalsCard } from "../components/SignalsCard";
 
@@ -192,6 +193,7 @@ export default function Today() {
       {hereRows.length > 0 && <MoveCard rows={hereRows} all={liveV} place={distName(district)} seasonalPct={seasonalPct} mspRsQ={mspOn(idx, crop.name, date)?.msp ?? null}
         rainAlert={rainAlert} uc={uc} unitOk={unitOk} />}
       <ShortCard short={doc.short} district={district} place={distName(district)} uc={uc} unitOk={unitOk} varietyChosen={!!(vSel && vSel.price != null)} />
+      <MandiForecastCard crop={crop.name} market={liveHere?.market} spellings={vSel && vSel.price != null ? vSel.spellings : null} varietyLabel={vName} />
       <EvidenceCard crop={crop.name} district={district} lgd={place?.lgd ?? null} fmt={fmtLine} />
       {/* shared-model outlook: every crop; crops with their own advice get only the horizons their model lacks */}
       <OutlookCard outlook={doc.outlook} district={district} distName={distName} cropName={cropName} P={valid ? P : null} qtyQ={qtyQ}

@@ -22,6 +22,7 @@ EXTRA = {"Rice", "Sugarcane", "Cotton Lint", "Mesta"}          # kept apart from
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+"); ap.add_argument("--out", required=True); ap.add_argument("--audit")
+    ap.add_argument("--load", action="store_true", help="load each year into the database (token-gated RPC scr_load_year)")
     a = ap.parse_args()
     obs, audit = [], collections.Counter()
     for f in a.files:
@@ -39,6 +40,29 @@ def main():
                "meta": [[o[1], o[2], o[3], o[5], o[11], o[12]] for o in obs],
                "sources": [{"id": "ap_scr", "ok": True, "rows": len(obs), "calls": 0}]}, open(a.out, "w"), separators=(",", ":"))
     print(f"{len(obs)} rows for app crops; by year {dict(sorted(by_year.items()))}")
+    if a.load:   # upload each year to the private bucket, then queue the database load (pg_cron loads it)
+        import os, tempfile, urllib.request
+        import archive_store as A
+        url, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_ANON_KEY"]
+        def rpc(name, body):
+            req = urllib.request.Request(f"{url}/rest/v1/rpc/{name}", data=json.dumps({"p_token": os.environ["ARCHIVE_TOKEN"], **body}).encode(),
+                                         headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+            return urllib.request.urlopen(req, timeout=60).read().decode()
+        with tempfile.TemporaryDirectory() as t:
+            for y in sorted(by_year):
+                rows = [o[:11] for o in obs if int(o[5][:4]) == y]
+                f = Path(t) / f"scr_{y}.json"
+                f.write_text(json.dumps({"published_at": date.today().isoformat(), "observations": rows,
+                                         "sources": [{"id": "ap_scr", "ok": True, "rows": len(rows), "calls": 0}]}, separators=(",", ":")))
+                remote = f"production/scr_v4/scr_{y}.json"
+                try:
+                    A.put(str(f), remote)
+                except Exception as e:  # noqa: BLE001  already uploaded (x-upsert false)
+                    print(f"{remote}: {str(e)[:60]}")
+                s_ = A.fn("sign_download", remote); u = s_.get("signedURL") or s_.get("signedUrl")
+                u = u if u.startswith("http") else url + "/storage/v1" + u
+                rpc("scr_queue_year", {"p_year": y, "p_url": u, "p_published": DATED.get(y) or f"{y + 2}-06-01T00:00:00+00:00", "p_estimated": y not in DATED})
+                print(f"queued {y}: {len(rows)} rows")
     if a.audit:
         with open(a.audit, "w") as fh:
             fh.write("crop_year,status,check,values\n")

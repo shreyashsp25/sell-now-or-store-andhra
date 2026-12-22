@@ -30,6 +30,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
         navigateFallback: "index.html",
+        importScripts: ["push-sw.js"],          // background price alerts (Web Push)
         runtimeCaching: [
           // a function (not a RegExp) so the rule also covers the newer data copy on GitHub Pages (another origin):
           // Workbox applies a RegExp to other origins only when it matches from the start of the URL

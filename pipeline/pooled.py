@@ -52,7 +52,7 @@ SHOW_GAIN, COVER = 0.97, (0.65, 0.95)          # same rule as the short-term for
 ROUTING_FILE = ROOT / "pipeline" / "routing.json"
 ROUTE_GROUPS = {"C": ("weather_local", "weather_competing", "satellite"), "K": ("calendar",),
                 "CK": ("weather_local", "weather_competing", "satellite", "calendar"),
-                "D_noSCR": ("production_india", "production_ap"),
+                "D_noSCR": ("production_india", "production_ap"), "D_SCRcons": ("production_india", "production_ap"),
                 "F": ("fx", "intl_price", "fertiliser_cost", "fuel_transport", "economy")}
 
 
@@ -67,7 +67,11 @@ def route_columns(ext_cols, cfg):
     import external_features as X
     gs = ROUTE_GROUPS[cfg]
     cols = [c for c in ext_cols if next((g for p, g in X.GROUP_OF if c.startswith(p)), "other") in gs and not c.endswith("_age")]
-    return [c for c in cols if not c.startswith("scr_")] if cfg == "D_noSCR" else cols
+    if cfg == "D_noSCR":
+        return [c for c in cols if not c.startswith("scr_")]
+    if cfg == "D_SCRcons":            # crop reports one year later than their (estimated) publication date
+        return [c for c in cols if not c.startswith("scr_") or c.endswith("__c")]
+    return [c for c in cols if not c.endswith("__c")]
 
 
 def add_external(df, routes):
@@ -81,6 +85,11 @@ def add_external(df, routes):
         dates = pd.date_range("2015-12-28", pd.Timestamp.today().normalize(), freq="W-MON")
         crops = sorted({k.split("|")[0] for k in routes})
         ext = X.build(crops, dates, data)
+        if "D_SCRcons" in set(routes.values()):
+            ext = ext.sort_values(["crop", "date"])
+            sc = [c for c in ext.columns if c.startswith("scr_")]
+            sh = ext.groupby("crop")[sc].shift(52); sh.columns = [c + "__c" for c in sc]
+            ext = pd.concat([ext, sh], axis=1)
         cols = sorted({c for cfg in set(routes.values()) for c in route_columns([c for c in ext.columns if c not in ("crop", "date")], cfg)})
         ext = ext[["crop", "date"] + cols].rename(columns={"date": "wk"})
         for c in cols:

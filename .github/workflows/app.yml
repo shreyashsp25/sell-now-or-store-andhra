@@ -60,6 +60,12 @@ jobs:
           curl -sfL -o /tmp/champion.json.gz "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/pooled/pooled_model.json.gz" || rm -f /tmp/champion.json.gz
           if [ -s /tmp/champion.json.gz ]; then CH="--champion /tmp/champion.json.gz"; else CH=""; fi
           python pipeline/pooled.py --quick --out web/public/data/pooled $CH
+      - name: Mandi and variety forecasts (only series that pass their own test are published)
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: python pipeline/mandi_eval.py --publish web/public/data/mandi_forecasts.json
       - name: Train and export (checks the export matches scikit-learn exactly)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

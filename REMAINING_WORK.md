@@ -114,5 +114,21 @@ minute, 1,438 successful runs/day) + 3 via the daily build (World Bank, USDA PSD
       (web push needs VAPID keys + service-worker push handler; in-app and open-app notifications work). Show
       validated mandi / variety forecasts in the app.
 
+
+## Prompt 4 final round (22 Dec 2026) - done / open
+- [x] Crop reports 2004-05 .. 2024-25 (21 years, 2013-14 and 2016-17 by OCR) loaded: 105,050 rows for app crops
+      (85,508 valid, 19,542 flagged with reasons in SCR_VALIDATION_AUDIT.csv); estimated publication dates marked.
+- [x] Price-model test of yield / production / area (selection_p4.py, conservative dates = +12 months): routed only
+      where better on 2021-22 AND 2023: 15 cells (e.g. Red Gram district 60/90 d, Black Gram 60 d); median effect ~0.
+      Routing now 120 cells / 57 crops (pipeline/routing.json).
+- [x] Mandi / variety forecasts in the app (EN/TE card), daily build step; only series that passed their own test.
+- [x] Background push alerts: server side tested (token refusal, due query, cron); phone delivery to be confirmed.
+- [x] Interstate archive-then-clean cycle: code, RPCs, workflow, verified on one group; activation needs the
+      ARCHIVE_TOKEN repository secret (set at push).
+- [ ] STORAGE (owner decision): Supabase docs say Free Plan databases go read-only above 500 MB; the database is
+      719 MB (still writable today). Downloads are paused by the guard. Getting under 500 MB needs moving data out of
+      the database (e.g. interstate_daily 160 MB to the private bucket, raw rows of incomplete groups) - not approved yet.
+- [ ] Open: GDELT rate limit (429); CWC/IOCL/PPAC/FRED/USDA API/India-WRIS blocked (unchanged).
+
 ## Prompts 4-6
 Not started (each begins only when asked).

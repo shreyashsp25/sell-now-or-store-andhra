@@ -1,0 +1,28 @@
+name: Interstate archive cycle
+# Owner-approved (22 Dec 2026): complete other-state groups are archived to the private bucket, verified (checksums,
+# row counts, row hashes, compact market-day file, daily aggregate coverage) and only then removed from the database.
+# Any failed check keeps the rows and fails this run. See pipeline/interstate_cycle.py.
+on:
+  schedule:
+    - cron: "41 21 * * *"     # 03:11 IST daily
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pyarrow==17.0.0
+      - name: Archive, verify, then remove verified raw rows
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          ARCHIVE_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
+        run: |
+          if [ -z "$ARCHIVE_TOKEN" ]; then echo "ARCHIVE_TOKEN secret missing: nothing archived or removed"; exit 1; fi
+          python pipeline/interstate_cycle.py --limit 40
