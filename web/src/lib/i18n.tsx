@@ -959,6 +959,7 @@ const T = {
   qtyEnterHint: ["Enter how much to see the total value", "మొత్తం విలువ చూడడానికి పరిమాణం రాయండి"],
   olSumSame: ["About the same as now; it could end up between {a} and {b}.", "ఇప్పటిలాగే ఉండవచ్చు; ధర {a} నుండి {b} మధ్య ఉండవచ్చు."],
   rolesMore: ["I also work as… (more than one role)", "నేను ఇంకా ఇలా కూడా పని చేస్తాను… (ఒకటి కంటే ఎక్కువ పాత్రలు)"],
+  updAvailable: ["A new version ({v}) of the app is ready.", "యాప్ కొత్త వెర్షన్ ({v}) సిద్ధంగా ఉంది."], updDownload: ["Download", "డౌన్‌లోడ్"],
 } as const;
 
 export type Key = keyof typeof T;

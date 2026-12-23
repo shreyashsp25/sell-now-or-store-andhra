@@ -6,6 +6,7 @@ import { Notice } from "./ui";
 import { LoginButton } from "./JoinCard";
 import { navFor, useRole, ROLE_ICON } from "../lib/roles";
 import { RolePicker } from "./RolePicker";
+import { UpdateNotice } from "./UpdateNotice";
 import { Signboard } from "./Art";
 
 
@@ -38,7 +39,7 @@ export default function Layout() {
   return (
     <div className="shell">
       <header className="appbar">
-        <div className="brand"><img src="./icon.svg" alt="" width={30} height={30} /><div><b>{t("appName")}</b><small>{t("appSub")} · <span className="role-tag">{ROLE_ICON[role]} {t(`ur_${role}` as Key)}</span></small></div></div>
+        <div className="brand"><img src="./icon.svg" alt="" width={30} height={30} /><div><b>{t("appName")}</b><small><span className="app-sub">{t("appSub")} · </span><span className="role-tag">{ROLE_ICON[role]} {t(`ur_${role}` as Key)}</span></small></div></div>
         <div className="appbar-right">
           <button className={`lang ${lang === "en" ? "te-text" : ""}`} onClick={() => setLang(lang === "en" ? "te" : "en")} aria-label="Change language">{lang === "en" ? "తెలుగు" : "English"}</button>
           {(chosen || isAdmin) && <NavLink to="/ask" className="mic-top" aria-label={t("askOpen")}>🎤</NavLink>}
@@ -46,7 +47,7 @@ export default function Layout() {
         </div>
       </header>
       {!online && <div className="offline"><Notice kind="warn">{t("offline")}</Notice></div>}
-      <main className="content">{chosen || isAdmin ? <Outlet /> : <div className="stack"><Signboard /><RolePicker /></div>}</main>
+      <main className="content"><UpdateNotice />{chosen || isAdmin ? <Outlet /> : <div className="stack"><Signboard /><RolePicker /></div>}</main>
       <nav className="tabbar" aria-label="Main" ref={barRef} hidden={!chosen && !isAdmin}>
         {items.map((it) => (
           <NavLink key={it.to} to={it.to} end={it.to === "/" || it.to === "/biz"} className={({ isActive }) => `tab ${isActive ? "on" : ""}`}>

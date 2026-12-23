@@ -56,8 +56,8 @@ export function SellExpenses({ crop, perQ, entry, edited }: { crop: string; perQ
           <div className="row"><span>{t("confirmedDeduct")}</span><span>{ded != null ? `− ${inr(ded)}` : t("notEntered")}</span></div>
           {mode === "me" && <div className="row"><span>{t("estDelivery")}</span><span>{delivery != null ? `− ${inr(delivery)}` : "?"}</span></div>}
           <div className="row net"><span>{t("netInHand")}</span><b>{net != null ? (unknown.length ? `${t("atMost")} ${inr(net)}` : inr(net)) : "–"}</b></div>
-          {unknown.length > 0 && <small className="warn-text">{t("unknownCosts", { list: unknown.join(", ") })}</small>}
-          <small className="muted">{t(edited ? "srcYourPrice" : "srcMandiPrice")} · {crop}</small>
+          {unknown.length > 0 && <small className="warn-text block">{t("unknownCosts", { list: unknown.join(", ") })}</small>}
+          <small className="muted block">{t(edited ? "srcYourPrice" : "srcMandiPrice")} · {crop}</small>
         </div>)}
       {mode === "me" && (
         <details className="qty-adv"><summary>{t("detailedCosts")}</summary>

@@ -222,8 +222,8 @@ async def main():
         row = pg.locator(".exp-row").last
         await row.locator("input").first.fill("Lorry"); await row.locator("input.num").fill("5000")
         await pg.wait_for_timeout(400)
-        cells = await pg.locator(".print-area .tbl tbody tr").all_inner_texts()
-        shares = [money(c)[1] for c in cells]
+        cells = await pg.locator(".print-area .settle-row").all_inner_texts()
+        shares = [money(c)[2] for c in cells]          # net, gross, cost share
         ok(len(cells) == 3 and abs(sum(shares) - 5000) < 1e-6, f"FPO: shares {shares} add up to ₹5,000 exactly")
         await pg.locator(".paid input").first.check(); await pg.wait_for_timeout(200)
         ok(await pg.locator(".paid input").first.is_checked(), "FPO: paid status can be marked")

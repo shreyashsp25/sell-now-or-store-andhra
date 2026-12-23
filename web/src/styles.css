@@ -694,3 +694,23 @@ html[lang="te"] .patti [role="status"], html[lang="te"] .patti [role="alert"] { 
 .ask-form .inp { flex: 1 1 auto; min-width: 120px; }
 .leg-p { display: inline; color: var(--muted); font-size: .9rem; }
 .roles-more { margin-top: 8px; }
+/* second pass (23 Dec night): readable results, member settlement cards, update notice, chooser without tabs */
+.tabbar[hidden] { display: none !important; }
+.block { display: block; margin-top: 4px; }
+.qty-adv > summary, .sell-exp details > summary { color: var(--soil); opacity: 1; font-weight: 700; min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.mill-big { grid-template-columns: 1fr; gap: 6px; font-family: var(--font); }
+.mill-big > div { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); }
+.mill-big > div small { font-size: .9rem; color: var(--muted); } .mill-big > div small:first-child { flex: 1 1 60%; color: var(--text); font-weight: 600; }
+.mill-big b { font-size: 1.35rem; white-space: nowrap; }
+.biz .patti .rows .row { font-family: var(--font); flex-wrap: wrap; gap: 2px 8px; }
+.biz .patti .rows .row > span { flex: 1 1 60%; min-width: 0; } .biz .patti .rows .row > b { margin-left: auto; white-space: nowrap; }
+html[lang="te"] .biz .patti .rows .row, html[lang="te"] .mill-big { font-family: var(--font-te); }
+.settle { display: grid; gap: 8px; margin-top: 8px; }
+.settle-row { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #FFFDF6; }
+.settle-row.paid-on { background: #EEF6E8; border-color: var(--leaf); }
+.settle-top { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; } .settle-net { margin-left: auto; font-size: 1.15rem; color: var(--pos); }
+.settle-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); }
+.settle-sub .paid { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--text); font-weight: 600; }
+.update-notice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #FFF4D6; border: 2px solid var(--gold); border-radius: 12px;
+  padding: 8px 10px; margin-bottom: 10px; font-weight: 600; } .update-notice span { flex: 1 1 60%; } .update-notice .btn { width: auto; }
+@media (max-width: 380px) { .app-sub { display: none; } .brand small { white-space: nowrap; } }

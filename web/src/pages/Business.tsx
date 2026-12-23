@@ -80,10 +80,10 @@ export default function Business() {
       </Card>
       {role === "buyer" && <MarketTable rows={markets} loading={live == null} cropName={cropName} cheapFirst={role === "buyer"} />}
       {role === "mill" && <MillCalc crop={crop} kg={kg} markets={markets} />}
-      {(role === "mill" || role === "trader" || fpoPage === "home") && <MarketTable rows={markets} loading={live == null} cropName={cropName} />}
       {role === "trader" && <TradeCalc kg={kg} markets={markets} />}
       {role === "buyer" && <BuyCalc kg={kg} markets={markets} />}
       {role === "fpo" && <FpoCalc crop={crop} markets={markets} page={fpoPage!} />}
+      {(role === "mill" || role === "trader" || fpoPage === "home") && <MarketTable rows={markets} loading={live == null} cropName={cropName} />}
       {fpoPage !== "members" && <details className="more-sec">
         <summary>{t(role === "trader" || role === "fpo" ? "bizSellOrHold" : "bizBuyOrWait")}</summary>
         <MandiForecastCard crop={crop} market={markets[0]?.market} />
@@ -478,9 +478,12 @@ function FpoCalc({ crop, markets, page }: { crop: string; markets: LivePrice[]; 
       <ExpenseEditor list={exp} onChange={setExp} total={ex} />
       {ex.unknown.length > 0 && <Notice kind="warn">{t("fpoUnknownCosts")}</Notice>}
       {rows.length > 0 && <>
-        <div className="tbl-wrap"><table className="tbl"><thead><tr><th>{t("fpoMember")}</th><th>kg</th><th>{t("fpoGross")}</th><th>{t("fpoCost")}</th><th>{t("fpoNet")}</th><th>{t("fpoPaid")}</th></tr></thead>
-          <tbody>{rows.map((r, i) => <tr key={i}><td>{r.name}</td><td>{r.kg.toLocaleString("en-IN")}</td><td>{rs2(r.gross)}</td><td>{rs2(r.cost)}</td><td><b>{rs2(r.net)}</b></td>
-            <td><label className="paid"><input type="checkbox" checked={!!list[i]?.paid} onChange={() => togglePaid(list[i])} aria-label={`${r.name} ${t("fpoPaid")}`} /></label></td></tr>)}</tbody></table></div>
+        <div className="settle">{rows.map((r, i) => (
+          <div className={`settle-row ${list[i]?.paid ? "paid-on" : ""}`} key={i}>
+            <div className="settle-top"><b>{r.name}</b><span className="muted"> · {r.kg.toLocaleString("en-IN")} kg</span><b className="settle-net">{rs2(r.net)}</b></div>
+            <div className="settle-sub"><span>{t("fpoGross")} {rs2(r.gross)} − {t("fpoCost")} {rs2(r.cost)}</span>
+              <label className="paid"><input type="checkbox" checked={!!list[i]?.paid} onChange={() => togglePaid(list[i])} aria-label={`${r.name} ${t("fpoPaid")}`} /> {t("fpoPaid")}</label></div>
+          </div>))}</div>
         <p className="muted tiny">{t("fpoAllocNote")}</p>
         <div className="row-btns wrap"><Button variant="ghost" onClick={download}>⬇️ {t("fpoDownload")}</Button><Button variant="ghost" onClick={() => window.print()}>🖨️ {t("fpoPrint")}</Button></div>
       </>}
