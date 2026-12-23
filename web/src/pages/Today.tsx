@@ -479,8 +479,8 @@ function WeatherStrip({ w, place, district, lgd, oldName, durable }: { w: Distri
   const at = now ? now.time.slice(11, 16) : "";
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const stale = now ? now.time.slice(0, 10) !== today || Date.now() - Date.parse(now.time + ":00+05:30") > 60 * 60 * 1000 : false;
-  const weekLine = t("wxLine", { t: Math.round(k.t), rh: Math.round(k.rh), rain: Math.round(k.rain_mm) });
-  const text = `${t("wxNowTitle", { place })}: ${now ? nowLine : ""}. ${t("wxWeekShort")}: ${weekLine}.`
+  const weekLine = k ? t("wxLine", { t: Math.round(k.t), rh: Math.round(k.rh), rain: Math.round(k.rain_mm) }) : "";   // no weekly forecast this build: say nothing rather than crash
+  const text = `${t("wxNowTitle", { place })}: ${now ? nowLine : ""}.${weekLine ? ` ${t("wxWeekShort")}: ${weekLine}.` : ""}`
     + (durable ? " " + alerts.map((a) => t(`wxAlert_${a}` as Key)).join(" ") : "");
   return (
     <section className={`wx ${alerts.length ? "wx-warn" : ""}`} aria-label={t("wxTitle")}>
@@ -488,7 +488,7 @@ function WeatherStrip({ w, place, district, lgd, oldName, durable }: { w: Distri
       {now ? <div className="wx-now"><span className="wx-temp">{Math.round(now.t)}°C</span><span className="small">{nowLine}<br /><span className="muted tiny">{t(stale ? "wxUpdatedAt" : "wxUpdated", { at })}</span></span></div>
         : <div className="small muted">{!tried ? t("wxNowLoading") : navigator.onLine ? t("wxNowFailed") : t("wxNowOffline")}</div>}
       {nowNearby && <div className="muted tiny wx-area">{t("wxAreaNote", { place: oldName })}</div>}
-      <div className="small"><b>{t("wxWeekShort")}:</b> {weekLine}{weekNearby ? <span className="muted tiny"> ({t("wxAreaWeek", { place: oldName })})</span> : null}</div>
+      {weekLine && <div className="small"><b>{t("wxWeekShort")}:</b> {weekLine}{weekNearby ? <span className="muted tiny"> ({t("wxAreaWeek", { place: oldName })})</span> : null}</div>}
       {durable && alerts.map((a) => <p key={a} className="wx-alert">{t(`wxAlert_${a}` as Key)}</p>)}
       <div className="muted tiny">{t("wxSource")}</div>
       <Listen text={text} />

@@ -207,3 +207,7 @@ Not started (each begins only when asked).
   "More" opened). Where live data changed (e.g. no paddy price in Kurnool/Guntur this week), suites use a district that has one.
 - Data, not code: test_outlook_kinds Coconut baseline (no Coconut outlook passed its test in the current build);
   test_units_verify one check hit Open-Meteo 429 from the test machine (the app's 429 message is tested in test_wxlive).
+- Live fix (24 Dec, after app-v3.65): when the build cannot fetch the weekly weather forecast (Open-Meteo), index.json has
+  `week: null` for every district and Today crashed ("Cannot read properties of null (reading 't')"). The weather strip now
+  hides the weekly line and the assistant says there is no weather data. Follow-up: the pipeline could keep the last good
+  weekly forecast with its date instead of null.

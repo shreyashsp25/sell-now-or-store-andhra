@@ -104,7 +104,7 @@ export default function Ask() {
         const d = i.district ?? sel.district ?? null;
         const w = d ? idx.weather?.districts?.[d] : null;
         if (!d) return { text: t("askWeatherWhere") };
-        if (!w) return { text: t("askWeatherNone", { place: distName(d) }) };
+        if (!w || !w.week) return { text: t("askWeatherNone", { place: distName(d) }) };
         const alerts = (w.alerts ?? []) as unknown[];
         return { text: t("askWeather", { place: distName(d), t: Math.round(w.week.t), tmax: Math.round(w.week.tmax ?? w.week.t), rh: Math.round(w.week.rh), rain: Math.round(w.week.rain_mm), date: dayLabel(String(idx.weather!.updated).slice(0, 10), lang, false) })
           + (alerts.length ? ` ${t("askWeatherAlert", { n: alerts.length })}` : ""), link: { to: "/", label: "askOpenAdvice" } };

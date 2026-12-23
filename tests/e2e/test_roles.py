@@ -260,7 +260,15 @@ async def main():
         body = await ask("and in Guntur?")
         ok("Maize" in body and "Guntur" in body, "assistant: follow-up 'and in Guntur?' keeps Maize")
         body = await ask("will it rain this week?")
-        ok("this week" in body and "°C" in body, "assistant: weather answer from the app's weather data")
+        # the same copy of the data the app uses (lib/data.ts pickBase: the newer of the bundled and the published index)
+        has_week = await pg.evaluate("""Promise.all([fetch(location.href.split('#')[0] + 'data/index.json').then(r => r.json()).catch(() => null),
+            fetch('https://shreyashsp25.github.io/sell-now-or-store-andhra/data/index.json').then(r => r.json()).catch(() => null)])
+            .then(([l, r]) => { const d = r && (!l || r.generated_at > l.generated_at) ? r : l;
+                                return d ? !!Object.values(d.weather?.districts ?? {}).find(w => w && w.week) : null; })""")
+        if has_week is False:   # this build's weekly forecast could not be fetched: the assistant must say so, not invent one
+            ok("No weather data" in body and "°C" not in body, f"assistant: no weekly forecast in this build -> says so: {body[:90]!r}")
+        else:
+            ok("this week" in body and "°C" in body, "assistant: weather answer from the app's weather data")
         await ask("should I sell now?")
         ok("Maize" in (await pg.locator(".ask-und").inner_text()), "assistant: 'should I sell now?' uses the crop of the conversation")
         await pg.goto(URL + "#/"); await pg.wait_for_selector(".crop-current", timeout=60000); await pg.wait_for_timeout(2000)
