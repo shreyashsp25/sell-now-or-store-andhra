@@ -37,3 +37,6 @@ grant execute on function public.feed_health() to anon, authenticated;
 drop table if exists private.probe;
 
 select public.feed_health() as health;
+
+-- 23 Dec 2026: feed_health counts Andhra feed fetches (fetches_24h / fetch_errors_24h) apart from other-state page
+-- downloads (interstate_fetches_24h / interstate_errors_24h); applied as migration feed_health_separate_interstate.

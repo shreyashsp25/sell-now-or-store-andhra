@@ -65,6 +65,11 @@ def main():
             if h["fetches_24h"] and h["fetch_errors_24h"] > 0.2 * h["fetches_24h"]:
                 problems.append(f"{h['fetch_errors_24h']} of {h['fetches_24h']} fetches failed in 24 h. "
                                 "data.gov.in may have changed or the key expired (MAINTENANCE.md).")
+            # other-state pages time out now and then and are retried; only a lasting, large share is worth a look
+            ie, it_ = h.get("interstate_errors_24h") or 0, h.get("interstate_fetches_24h") or 0
+            if it_ >= 20 and ie > 0.5 * it_:
+                warnings.append(f"{ie} of {it_} other-state page downloads failed in 24 h (timeouts are retried automatically; "
+                                "Andhra prices are not affected).")
             # external intelligence (Prompt 3): counted separately so a rate-limited news API never looks like a broken price feed
             ext = h.get("ext_sources_status") or []
             bad = [e for e in ext if e.get("status") in ("failing", "stale")]
