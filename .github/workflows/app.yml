@@ -14,6 +14,10 @@ on:
         description: "Build the Android app too"
         type: boolean
         default: true
+      retrain:
+        description: "Retrain the models (off = publish the app with the current production models)"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -25,8 +29,57 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Decide whether this run retrains the models. App-only changes (screens, styles, wording) reuse the current production
+  # models, so a frontend fix publishes in minutes instead of waiting ~45 minutes for retraining.
+  plan:
+    name: Plan (retrain or app only)
+    runs-on: ubuntu-latest
+    outputs:
+      retrain: ${{ steps.p.outputs.retrain }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 50 }
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EV: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          RETRAIN_INPUT: ${{ inputs.retrain }}
+        run: |
+          r=true
+          if [ "$EV" = "push" ]; then
+            if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+              echo "$changed"
+              if ! echo "$changed" | grep -qE '^(pipeline/|data/|notebooks/apconfig\.py|models/)'; then r=false; fi
+            fi
+          elif [ "$EV" = "workflow_dispatch" ] && [ "$RETRAIN_INPUT" = "false" ]; then r=false; fi
+          # app-only runs need the last production model data; without it, retrain
+          if [ "$r" = "false" ] && ! gh release view model-data --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then r=true; fi
+          echo "retrain=$r" >> "$GITHUB_OUTPUT"; echo "retrain=$r"
+
+  # App-only: the exact model data that production is serving (saved by the last successful retrain), never an older copy.
+  current-models:
+    name: Use current production models
+    needs: plan
+    if: needs.plan.outputs.retrain == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download model-data --repo "$GITHUB_REPOSITORY" -p model-data.tgz
+          mkdir -p web && tar xzf model-data.tgz -C web && ls web/public/data | head
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-data
+          path: |
+            web/public/data
+            web/src/lib/__fixtures__/forecasts.json
+
   models:
     name: Retrain models
+    needs: plan
+    if: needs.plan.outputs.retrain == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -82,10 +135,18 @@ jobs:
           path: |
             web/public/data
             web/src/lib/__fixtures__/forecasts.json
+      # keep this retrain's model data as the production copy that app-only runs reuse (replaced only by a successful retrain)
+      - name: Save as the current production models
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          tar czf model-data.tgz -C web public/data src/lib/__fixtures__/forecasts.json
+          gh release view model-data >/dev/null 2>&1 || gh release create model-data --prerelease --title "Model data (production)" --notes "Model data of the last successful retrain. Used by app-only deployments; not an app release."
+          gh release upload model-data model-data.tgz --clobber
 
   web:
     name: Test and build web app
-    needs: models
+    needs: [plan, models, current-models]
+    if: always() && needs.plan.result == 'success' && (needs.models.result == 'success' || needs.current-models.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -120,6 +181,7 @@ jobs:
   deploy:
     name: Publish to GitHub Pages
     needs: web
+    if: always() && needs.web.result == 'success'
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
     steps:
@@ -129,7 +191,7 @@ jobs:
   android:
     name: Build Android app
     needs: web
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.android)
+    if: always() && needs.web.result == 'success' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.android))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -182,7 +244,7 @@ jobs:
   desktop:
     name: Build ${{ matrix.name }} app
     needs: web
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.android)
+    if: always() && needs.web.result == 'success' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.android))
     strategy:
       fail-fast: false
       matrix:
@@ -216,6 +278,7 @@ jobs:
   release:
     name: Publish release
     needs: [android, desktop]
+    if: always() && needs.android.result == 'success' && needs.desktop.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

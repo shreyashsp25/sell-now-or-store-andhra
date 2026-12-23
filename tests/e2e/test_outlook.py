@@ -1,6 +1,7 @@
 """Prompt 1: every crop gets the decision tools; Wheat in Eluru / Bhimadole gets a tested outlook from another state's
 prices, labelled as not local, with break-even and what-if sums. Real data (no mocks). EN + TE, 360 px + desktop."""
 import asyncio, json, re, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "https://shreyashsp25.github.io/sell-now-or-store-andhra/"
 res = []
@@ -24,12 +25,13 @@ async def main():
         ctx, pg, errs = await open_with(b, wheat)
         inp = await pg.locator(".inputs").inner_text()
         ok("Bhimadole" in inp and "Eluru" in inp, "Eluru district and Bhimadole mandi chosen")
+        inp = await pg.locator("main").inner_text()   # storage and money timing now sit under "Storage and payment options" (opened by seed.py)
         ok(await pg.locator(".qty-pick").count() == 1, "Wheat: quantity selector shown")
         ok("Where will you store it?" in inp and "When do you need the money?" in inp, "Wheat: storage and money-timing inputs shown")
         card = pg.locator(".outlook")
         ok(await card.count() == 1, "Wheat: price outlook card shown")
         if await card.count():
-            where = pg.locator(".ol-where")
+            where = pg.locator(".ol-where[data-level]")   # the summary line repeats "where" for reading; the tagged one carries the level
             lvl = await where.get_attribute("data-level") if await where.count() else None
             txt = await card.inner_text()
             ok(lvl in ("2", "3") and "Not a local forecast" in txt, f"outlook is from another state / all-India and says it is not local (level {lvl}): {txt[:120]!r}")
@@ -50,7 +52,8 @@ async def main():
         ctx, pg, errs = await open_with(b, wheat)
         await pg.locator(".crop-current, .picker button").first.click(); await pg.wait_for_timeout(800)
         tags = await pg.locator(".tile-tag").all_inner_texts()
-        ok("Prices only" not in tags and "Outlook" in tags, f"picker tags: Outlook / No forecast yet ({sorted(set(tags))})")
+        # the simplified crop sheet (farmer UX corrections) shows only icon + name: no tags at all, so never "Prices only"
+        ok("Prices only" not in tags, f"picker: no blanket 'Prices only' tags ({sorted(set(tags))})")
         await ctx.close()
         # a crop with its own model: only the 1- and 3-day outlooks are added
         ctx, pg, errs = await open_with(b, {"crop": "Paddy", "place": "748"})

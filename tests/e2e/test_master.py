@@ -3,6 +3,7 @@ changes, Telugu search, mandi directory (reporting first, any mandi, search all 
 district or mandi, no-local-price options (nearby, last, notify), Prices tab district picker, variety market labels,
 Admin "Districts & mandis" (mocked admin session; nothing written to the real database), Telugu, 360 px layout."""
 import asyncio, base64, json, re, sys, time
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
 REF = "ynokxkmmuxvthlmzjtql"
@@ -80,7 +81,7 @@ async def guest(b):
     await sh.locator(".vp-row .vp-main", has_text="Guntur").first.click(); await pg.wait_for_timeout(1500)
     ok("Guntur" in await pg.locator(".pp-current", has_text="My mandi").inner_text(), "mandi chosen")
     line = await pg.locator(".price-big").inner_text()
-    ok(re.search(r"Mandi price .* at Guntur", line) is not None or ("No Paddy price from Guntur mandi" in line and "Guntur district" in line),
+    ok(re.search(r"Mandi price .* at Guntur", line) is not None or ("No Paddy price from Guntur mandi" in line and "Guntur district" in line) or ("No price from Guntur mandis in the last 7 days" in line and "not your district" in line and "only to compare" in line),
        f"price labelled by the chosen mandi, or says the mandi has none and which district price is shown: {line[:200]!r}")
     ok("1 mandis" not in line, "no '1 mandis'")
     # Prices tab

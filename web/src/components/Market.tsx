@@ -209,6 +209,22 @@ export function AlertCard({ crop, cropName, variety, varietyName, uc, unitOk, no
 
 /** Background alerts (Web Push): price alerts without a variety are checked every 2 hours on the server and sent to
  *  this phone even when the app is closed. Shown only to signed-in farmers on browsers that support it. */
+/** Kinds of background messages and their language; the phone keeps in-app alerts either way. */
+function PushPrefs() {
+  const { t, lang } = useT();
+  const [p, setP] = useState<{ categories: string[]; lang: string } | null>(null);
+  useEffect(() => { import("../lib/push").then((m) => m.pushPrefs()).then(setP).catch(() => setP(null)); }, []);
+  if (!p) return null;
+  const set = async (np: { categories: string[]; lang: string }) => { setP(np); await (await import("../lib/push")).setPushPrefs(np); };
+  return (
+    <div className="push-prefs">
+      {(["target", "sudden"] as const).map((c) => (
+        <label key={c} className="chip"><input type="checkbox" checked={p.categories.includes(c)} disabled={p.categories.length === 1 && p.categories.includes(c)}
+          onChange={() => set({ ...p, categories: p.categories.includes(c) ? p.categories.filter((x) => x !== c) : [...p.categories, c] })} /> {t(`pushCat_${c}` as Key)}</label>))}
+      {p.lang !== lang && <button type="button" className="btn btn-plain" onClick={() => set({ ...p, lang })}>{t("pushLangHere")}</button>}
+    </div>);
+}
+
 function PushToggle({ userId }: { userId: string }) {
   const { t, lang } = useT();
   const [st, setSt] = useState<import("../lib/push").PushState | "busy">("busy");
@@ -220,6 +236,7 @@ function PushToggle({ userId }: { userId: string }) {
     <div className="push-box">
       {st === "on" ? <>
         <p className="small">✅ {t("pushOn")}</p>
+        <PushPrefs />
         <div className="row-btns">
           <Button variant="ghost" onClick={async () => { const r = await (await P()).testPush(); setNote(r && r.ok > 0 ? t("pushTestSent") : t("pushTestFail")); }}>{t("pushTest")}</Button>
           <Button variant="ghost" onClick={async () => setSt(await (await P()).disablePush())}>{t("pushOff")}</Button>

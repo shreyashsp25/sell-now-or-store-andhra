@@ -6,8 +6,9 @@ import { loadCrop, loadIndex, mspOn, type Index } from "../lib/data";
 import { livePrices } from "../lib/live";
 import { median } from "../lib/forecast";
 import { inr, dayLabel, num, todayIso } from "../lib/format";
-import { convertQty, convertRate, parse, type Intent } from "../lib/ask";
+import { convertQty, convertRate, parseFollowUp, type Intent } from "../lib/ask";
 import { useSelection } from "../lib/selection";
+import { useAuth } from "../lib/auth";
 import { Card, Notice, Spinner } from "../components/ui";
 import { Listen } from "../components/Pickers";
 import { useNavigate } from "react-router-dom";
@@ -25,6 +26,8 @@ export default function Ask() {
   const { role, choose } = useRole();
   const nav = useNavigate();
   const [understood, setUnderstood] = useState("");
+  const last = useRef<{ crop: string | null; district: string | null }>({ crop: sel.crop ?? null, district: sel.district ?? null });
+  const [clarify, setClarify] = useState<string | null>(null);
   const [idx, setIdx] = useState<Index | null>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
@@ -33,6 +36,7 @@ export default function Ask() {
   const [listening, setListening] = useState(false);
   const rec = useRef<{ stop: () => void } | null>(null);
   useEffect(() => { loadIndex().then(setIdx).catch(() => undefined); }, []);
+  const { profile } = useAuth();
   const cropName = (c: string) => (lang === "te" ? idx?.crops.find((x) => x.name === c)?.te ?? c : c);
   const distName = (d: string) => (lang === "te" ? idx?.district_te[d] ?? d : d);
   const uName = (u: string, kg?: number | null) => (u === "bag" ? t("askBagOf", { kg: kg ?? "" }) : t(`unit_${u}` as Key));
@@ -59,6 +63,8 @@ export default function Ask() {
       case "best": return t("undBest", { crop: c || "–" });
       case "buy": return t("undBuy", { crop: c || "–" });
       case "breakeven": return t("undBreakeven");
+      case "weather": return t("undWeather", { place: i.district ? distName(i.district) : "–" });
+      case "storage": return t("undStorage", { crop: c || "–" });
       case "unknown": return "";
     }
   }
@@ -94,6 +100,19 @@ export default function Ask() {
       }
       case "breakeven":
         return { text: t("askBreakeven"), link: { to: "/biz", label: "askOpenMill", role: "mill" } };
+      case "weather": {
+        const d = i.district ?? sel.district ?? null;
+        const w = d ? idx.weather?.districts?.[d] : null;
+        if (!d) return { text: t("askWeatherWhere") };
+        if (!w) return { text: t("askWeatherNone", { place: distName(d) }) };
+        const alerts = (w.alerts ?? []) as unknown[];
+        return { text: t("askWeather", { place: distName(d), t: Math.round(w.week.t), tmax: Math.round(w.week.tmax ?? w.week.t), rh: Math.round(w.week.rh), rain: Math.round(w.week.rain_mm), date: dayLabel(String(idx.weather!.updated).slice(0, 10), lang, false) })
+          + (alerts.length ? ` ${t("askWeatherAlert", { n: alerts.length })}` : ""), link: { to: "/", label: "askOpenAdvice" } };
+      }
+      case "storage":
+        if (!i.crop) return { text: t("askNoCrop") };
+        setSel({ crop: i.crop });
+        return { text: t("askStorage", { crop: cropName(i.crop) }), link: { to: "/", label: "askOpenAdvice" } };
       case "msp": {
         const m = mspOn(idx, i.crop, todayIso());
         return { text: m ? t("askMsp", { crop: cropName(i.crop), msp: inr(m.msp), season: m.season }) : t("askNoMsp", { crop: cropName(i.crop) }) };
@@ -126,7 +145,10 @@ export default function Ask() {
     const s = text.trim();
     if (!s || !idx) return;
     setBusy(true); setAsked(s); setAns(null);
-    const intent = parse(s, idx);
+    const intent = parseFollowUp(s, idx, last.current);
+    if ("crop" in intent && intent.crop) last.current.crop = intent.crop;
+    if ("district" in intent && intent.district) last.current.district = intent.district;
+    setClarify(intent.kind === "unknown" && intent.why === "noCrop" || ((intent.kind === "sell" || intent.kind === "best" || intent.kind === "buy") && !intent.crop) ? s : null);
     setUnderstood(summary(intent));
     try { setAns(await answer(intent)); } catch { setAns({ text: t("askError") }); }
     setBusy(false);
@@ -168,6 +190,9 @@ export default function Ask() {
         <Card className="ask-answer">
           <p className="muted small">“{asked}”</p>
           {understood && <p className="ask-und small">🧾 {t("askUnderstood")} <b>{understood}</b></p>}
+          {clarify && idx && <div className="ask-clarify"><p className="small">{t("askWhichCrop")}</p><div className="chips">
+            {[...new Set([sel.crop, ...(profile?.main_crops ?? []), "Paddy", "Cotton", "Groundnut", "Maize", "Dry Chillies"].filter(Boolean) as string[])].slice(0, 6)
+              .map((c) => <button type="button" key={c} className="chip" onClick={() => { const nq = `${clarify} ${cropName(c)}`; setQ(nq); go(nq); }}>{cropName(c)}</button>)}</div></div>}
           <p className="ask-text">{ans.text}</p>
           {ans.link && !ans.link.role && <Link className="btn btn-primary" to={ans.link.to}>{t(ans.link.label)}</Link>}
           {ans.link?.role && <button type="button" className="btn btn-primary" onClick={() => { choose(ans.link!.role!); nav(ans.link!.to); }}>{t(ans.link.label)}</button>}

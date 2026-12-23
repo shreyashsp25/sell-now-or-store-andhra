@@ -10,10 +10,11 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2, is_mobile=True, has_touch=True)
-        pg = await ctx.new_page(); errors = []
+        pg = await ctx.new_page(); await pg.add_init_script("if(!localStorage.getItem('roles'))localStorage.setItem('roles',JSON.stringify({active:'farmer',list:['farmer'],chosen:true}));sessionStorage.setItem('roleSession','1');"); errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         await pg.add_init_script("if(!localStorage.getItem('lang')){localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'Paddy', district:'Kurnool'}))}")
-        await pg.goto(URL); await pg.wait_for_selector(".price-big", timeout=60000)
+        await pg.goto(URL); await pg.wait_for_selector(".price-big", timeout=60000); await pg.wait_for_timeout(3000)
+        await pg.evaluate("document.querySelectorAll('details.more-sec, details.in-more').forEach(d => d.open = true)"); await pg.wait_for_timeout(1500)   # price movement, best mandi and alerts live under "More"
         try: await pg.wait_for_selector(".mv-row", timeout=20000)
         except Exception: pass
         mv = pg.locator(".card", has=pg.locator(".mv"))
@@ -26,7 +27,8 @@ async def main():
         ok("not proof of the cause" in why, "why list labelled as observations, not proof")
         ok(len(await pg.locator(".why li").all()) >= 2, f"at least one observation: {why[:200]!r}")
         # best mandi
-        bm = pg.locator(".card", has_text="Best mandi after transport")
+        await pg.locator(".qty-stepper input").first.fill("20"); await pg.wait_for_timeout(500)   # no default quantity: the farmer types it
+        bm = pg.locator(".card", has=pg.locator("h2", has_text="Best mandi after transport"))
         ok("Type what a vehicle costs" in await bm.inner_text(), "best mandi asks for the vehicle cost first, no guess")
         await bm.get_by_label("Vehicle hire per km (₹)").fill("40"); await pg.wait_for_timeout(500)
         items = await bm.locator(".bm li").all()
@@ -39,7 +41,7 @@ async def main():
         ok(nets0 and nets0[0] >= nets[0], "free transport: top net price is at least as high")
         # alerts as guest, in bags
         await choose_unit(pg, "bag")
-        al = pg.locator(".card", has_text="Price alert")
+        al = pg.locator(".card", has=pg.locator("h2", has_text="Price alert"))
         ok("80 kg bag" in await al.inner_text() or "bag" in await al.inner_text(), "alert price asked in the farmer's unit")
         await al.get_by_role("button", name="Falls below").click()
         await al.locator("input").fill("100000"); await al.get_by_role("button", name=re.compile("Set alert")).click(); await pg.wait_for_timeout(600)
@@ -54,6 +56,7 @@ async def main():
         if hit: ok("₹1,00,000" in await pg.locator(".al-hit").first.inner_text(), "hit shown in the bag unit: " + await pg.locator(".al-hit").first.inner_text())
         issues = await pg.evaluate(open("audit.js").read()); ok(not issues, f"Today no overlap {issues}")
         await pg.locator("header .lang").click(); await pg.wait_for_timeout(800)
+        await pg.evaluate("document.querySelectorAll('details.more-sec, details.in-more').forEach(d => d.open = true)"); await pg.wait_for_timeout(800)
         try:
             await pg.get_by_role("button", name=re.compile("ధర ఎందుకు మారింది")).click(); await pg.wait_for_timeout(300)
         except Exception: pass
@@ -61,7 +64,7 @@ async def main():
         issues = await pg.evaluate(open("audit.js").read()); ok(not issues, f"Telugu no overlap {issues}")
         ok("రవాణా ఖర్చు తర్వాత" in await pg.locator("main").inner_text(), "Telugu labels")
         # remove alert
-        al = pg.locator(".card", has_text="ధర అలర్ట్")
+        al = pg.locator(".card", has=pg.locator("h2", has_text="ధర అలర్ట్"))
         await al.get_by_role("button", name="తీసివేయి").click(); await pg.wait_for_timeout(300)
         ok(await pg.evaluate("JSON.parse(localStorage.getItem('priceAlerts')||'[]').length") == 0, "alert removed")
         ok(not errors, f"no page errors {errors}")

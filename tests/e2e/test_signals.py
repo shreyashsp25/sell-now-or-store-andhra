@@ -1,6 +1,7 @@
 """Prompt 3: verified market signals card on Today (real data from public.market_signals), English and Telugu, 360 px,
 no overlap; nothing shown for a crop without verified signals; no price changed by a signal."""
 import asyncio, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 from test_outlook import open_with, ok, res
 import test_outlook

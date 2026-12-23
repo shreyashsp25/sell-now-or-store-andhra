@@ -53,8 +53,11 @@ Deno.serve(async (req) => {
   if (error) return json({ error: error.message }, 500);
   let sent = 0, failed = 0;
   for (const a of due ?? []) {
-    const { data: subs } = await admin.from("push_subscriptions").select("*").eq("user_id", a.user_id);
-    if (!subs?.length) continue;
+    // only phones that asked for this kind of message (Settings: target price / sudden change)
+    const kind = a.direction === "jump" ? "sudden" : "target";
+    const { data: all } = await admin.from("push_subscriptions").select("*").eq("user_id", a.user_id);
+    const subs = (all ?? []).filter((s: { categories?: string[] }) => (s.categories ?? ["target", "sudden"]).includes(kind));
+    if (!subs.length) continue;
     const L = TXT[(subs[0].lang as "en" | "te") ?? "en"];
     const title = a.direction === "jump" ? L.jump(a.crop, a.now, a.pct) : a.direction === "above" ? L.above(a.crop, a.now) : L.below(a.crop, a.now);
     const r = await send(subs, { title, body: L.body, tag: `alert-${a.alert_id}`, url: "./" });

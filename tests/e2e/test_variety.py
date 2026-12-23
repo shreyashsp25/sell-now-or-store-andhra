@@ -1,6 +1,7 @@
 """Varieties: each variety's own mandi price (Prices tab card: compare, search, mandi list), chosen on Today with the
 variety selector; the main price follows the variety; Telugu/English keep the choice."""
 import asyncio, re, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
 res = []
@@ -34,8 +35,11 @@ async def main():
         # Today: the same variety is chosen and the main price follows it
         await pg.locator(".tabbar a").nth(0).click(force=True); await pg.wait_for_selector(".vp-current", timeout=30000); await pg.wait_for_timeout(1500)
         ok(tname in await pg.locator(".vp-current").inner_text(), f"Today shows the variety chosen on Prices: {tname}")
-        p1 = num(await pg.locator(".pb-v").inner_text())
-        ok(abs(p1 - tprice) <= 10, f"price follows the chosen variety '{tname}': {p1} (variety {tprice})")
+        pb = await pg.locator(".price-big").inner_text(); p1 = num(await pg.locator(".pb-v").inner_text())
+        # since the farmer price-reliability rules, Today shows the variety's price only from the farmer's own district;
+        # otherwise it must say so and name the variety (never pass another district's price off as local)
+        ok(abs(p1 - tprice) <= 10 or (p1 == 0 and f"Price of {tname}" in pb and "none in your district" in pb),
+           f"price follows the chosen variety '{tname}' or says honestly it has no local price: {p1} (variety {tprice}) {pb[:120]!r}")
         ok(await pg.locator(".var-tag").count() == 1, "price card says whose price it is")
         await pg.locator(".vp-current").click(); await pg.wait_for_selector(".sheet")
         await pg.locator(".sheet .vp-dk").click(); await pg.wait_for_timeout(800)

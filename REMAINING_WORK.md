@@ -163,6 +163,20 @@ px; open crop list 12,604 -> 1,961 px (sheet). Fresh guest: one screen (800 px).
 Open: primary flow is about 1.8 screens (target 1-1.5); mandi names are not translated to Telugu (no verified source);
 "common crops" is Andhra-wide, not per district.
 
+## Prompt 6 final (23 Dec 2026)
+Done: app-only pushes publish with the current production models (release asset "model-data", replaced only by a
+successful retrain), retraining on pipeline/data changes and daily; cleanup workflow single-instance; FPO invitations
+(manager invites a mobile; only that account accepts within 14 days), member removal / leaving, last manager protected;
+Saved calculations screen (open, rename, copy, delete; guests on the phone, signed-in in the account, copy-to-account);
+district "most traded" crops in the crop chooser (master data report counts, last 2 years); assistant: weather, storage
+cost, follow-up questions, "which crop?" choices; alert kinds (target / sudden) and message language per phone;
+update notice inside installed apps; health check separates other-state page timeouts from the Andhra feed; storage
+guard pause 465 MB / resume 440 MB (checked every minute) + daily VACUUM FULL of private.interstate_raw.
+Open (genuine blockers): Android push needs a Firebase project and google-services.json (not available); in-browser
+receipt OCR not added (would add a large download on rural phones; manual entry with admin verification stays);
+no verified Telugu names for mandis; nearby-market / new-variety / weather / policy messages are in-app only (background
+push covers target price and sudden change); database base size ~428 MB leaves little room on the 500 MB free plan.
+
 ## Prompt 6 business-role corrections (23 Dec 2026, committed locally, not pushed)
 Done (PASS, local tests): no default quantity for any role; role wording ("How much raw material will you purchase?",
 "How much are you trading?", "How much do you want to buy?"); FPO quantity only from member contributions (the 0 kg /
@@ -184,3 +198,12 @@ district-specific common crops from verified market data; verified Telugu mandi 
 
 ## Prompts 4-6
 Not started (each begins only when asked).
+
+### Prompt 6 final regression (24 Dec 2026)
+- Fixed from the regression: crops with no active Andhra district series (e.g. Coconut) showed an endless spinner on Today
+  (now the prices-only screen, plus an outlook from another state when one passed its test); month boxes overflowed their
+  card on 360 px phones; "ఎండు మిర్చి" (dry chillies) price questions were answered as weather ("ఎండ" = sun).
+- Old e2e suites updated for the Prompt 5 onboarding through tests/e2e/seed.py (role chosen this visit, own district,
+  "More" opened). Where live data changed (e.g. no paddy price in Kurnool/Guntur this week), suites use a district that has one.
+- Data, not code: test_outlook_kinds Coconut baseline (no Coconut outlook passed its test in the current build);
+  test_units_verify one check hit Open-Meteo 429 from the test machine (the app's 429 message is tested in test_wxlive).

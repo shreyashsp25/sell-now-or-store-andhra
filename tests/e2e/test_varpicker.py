@@ -1,6 +1,7 @@
 """Variety selector on Today: one line, opens a list with search, "I don't know my variety", favourites, recent;
 every variety stays listed (also without a price); the price card names the kind of price. variety_status is mocked."""
 import asyncio, json, re, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
 res = []

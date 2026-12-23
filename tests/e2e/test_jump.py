@@ -1,4 +1,5 @@
 import asyncio, json, re, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
 res = []
@@ -9,7 +10,7 @@ async def main():
         pg.on("pageerror", lambda e: errors.append(str(e)))
         await pg.add_init_script("if(!localStorage.getItem('lang')){localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'Tomato', district:'Chittor'}))}")
         await pg.goto(URL); await pg.wait_for_selector(".price-big", timeout=60000); await pg.wait_for_timeout(2500)
-        al = pg.locator(".card", has_text="Price alert")
+        al = pg.locator(".card", has=pg.locator("h2", has_text="Price alert"))
         await al.get_by_role("button", name="Sudden change").click()
         await al.locator("input").fill("1"); await al.get_by_role("button", name=re.compile("Set alert")).click(); await pg.wait_for_timeout(300)
         ok("between 3 and 100" in await al.inner_text(), "1% refused")

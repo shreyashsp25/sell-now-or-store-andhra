@@ -38,3 +38,16 @@ export async function testPush(): Promise<{ ok: number; bad: number } | null> {
   const { data, error } = await supabase.functions.invoke("push-alerts", { body: { action: "test" } });
   return error ? null : (data as { ok: number; bad: number });
 }
+
+/** Which background messages this phone gets ('target' price reached, 'sudden' change) and their language. */
+export async function pushPrefs(): Promise<{ categories: string[]; lang: string } | null> {
+  const reg = await navigator.serviceWorker?.getRegistration(); const sub = await reg?.pushManager.getSubscription();
+  if (!sub) return null;
+  const { data } = await supabase.from("push_subscriptions").select("categories,lang").eq("endpoint", sub.endpoint).maybeSingle();
+  return (data as { categories: string[]; lang: string } | null) ?? null;
+}
+export async function setPushPrefs(p: { categories?: string[]; lang?: string }) {
+  const reg = await navigator.serviceWorker?.getRegistration(); const sub = await reg?.pushManager.getSubscription();
+  if (!sub) return false;
+  return !(await supabase.from("push_subscriptions").update(p).eq("endpoint", sub.endpoint)).error;
+}

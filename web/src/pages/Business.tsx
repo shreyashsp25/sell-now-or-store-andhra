@@ -1,7 +1,8 @@
 // Workspace for mill owners / processors, traders, buyers and FPOs. One page, one calculation engine (lib/commerce.ts),
 // the same prices, forecasts, offers and alerts as the farmer screens. What differs by role is configuration below.
 import { useEffect, useMemo, useState } from "react";
-import { Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
+import { addSaved, snapshot } from "../lib/saved";
 import { useT, type Key } from "../lib/i18n";
 import { useAuth } from "../lib/auth";
 import { useRole, ROLE_ICON, type Role } from "../lib/roles";
@@ -140,15 +141,15 @@ function PriceIn({ label, markets, value, onChange }: { label: string; markets: 
   );
 }
 
-function SaveCalc({ kind, title, data }: { kind: string; title: string; data: unknown }) {
+/** Save this workspace's inputs (exactly as entered) and a short summary: to the account when signed in, else on this phone. */
+function SaveCalc({ kind, title, summary }: { kind: string; title: string; summary: Record<string, number | null | undefined> }) {
   const { t } = useT();
   const { session } = useAuth();
   const [msg, setMsg] = useState<Key | null>(null);
-  if (!session) return <p className="muted tiny">{t("bizSaveSignIn")}</p>;
-  return <div className="row-btns"><Button variant="ghost" onClick={async () => {
-    const { error } = await supabase.from("saved_calcs").insert({ kind, title: title.slice(0, 120), data });
-    setMsg(error ? "saveFailed" : "bizSaved");
-  }}>💾 {t("bizSave")}</Button>{msg && <span className="small">{t(msg)}</span>}</div>;
+  return <div className="row-btns wrap"><Button variant="ghost" onClick={async () => {
+    const ok = await addSaved(!!session, kind, title, { snapshot: snapshot(kind), summary: Object.fromEntries(Object.entries(summary).filter(([, v]) => v != null)) as Record<string, number> });
+    setMsg(!ok ? "saveFailed" : session ? "bizSaved" : "bizSavedPhone");
+  }}>💾 {t("bizSave")}</Button><Link className="btn btn-plain" to="/saved">📂 {t("savedTitle")}</Link>{msg && <span className="small">{t(msg)}</span>}</div>;
 }
 
 const Row = ({ k, v, strong, tone }: { k: string; v: string; strong?: boolean; tone?: "pos" | "neg" }) =>
@@ -235,7 +236,7 @@ function MillCalc({ crop, kg, markets }: { crop: string; kg: number | null; mark
       <table className="tbl sens"><thead><tr><th>{t("millSensBuy")}</th>{grid[0].map((c) => <th key={c.sell}>{c.sell > 0 ? "+" : ""}{c.sell * 100}%</th>)}</tr></thead>
         <tbody>{grid.map((row) => <tr key={row[0].buy}><th>{row[0].buy > 0 ? "+" : ""}{row[0].buy * 100}%</th>{row.map((c) => <td key={c.sell} className={c.profit! >= 0 ? "pos" : "neg"}>{inr(c.profit)}</td>)}</tr>)}</tbody></table>
     </details>}
-    <SaveCalc kind="mill" title={`${crop} · ${t(`tpl_${tpl}` as Key)}`} data={{ input, result: { profit: r.profit, breakEven: r.breakEvenRawPerQ } }} />
+    <SaveCalc kind="mill" title={`${crop} · ${t(`tpl_${tpl}` as Key)} · ${kg ? `${(kg / 100).toLocaleString("en-IN")} q` : ""}`} summary={{ profit: r.profit, breakEven: r.breakEvenRawPerQ, invest: r.totalCost }} />
   </>);
 }
 
@@ -323,7 +324,7 @@ function TradeCalc({ kg, markets }: { kg: number | null; markets: LivePrice[] })
       {res[0]?.m.missing.includes("holding") && <Notice kind="warn">{t("trHoldMissing")}</Notice>}
       <p className="muted tiny">{t("trNoRiskFree")}</p>
     </section>}
-    <SaveCalc kind="trader" title={`${t("trResult")} · ${legs.map((l) => l.name).join(", ")}`} data={{ buy, buyCost, hold, legs, kg }} />
+    <SaveCalc kind="trader" title={`${t("trResult")} · ${legs.map((l) => l.name).join(", ")}`} summary={{ bestNet: res[0]?.m.net ?? null, buyPrice: buy.perQ }} />
   </>);
 }
 
@@ -351,7 +352,7 @@ function BuyCalc({ kg, markets }: { kg: number | null; markets: LivePrice[] }) {
           <b>{r.total == null ? "–" : `${inr(r.total)} · ${inr(r.perQDelivered)}/${t("quintalWord")}`}</b></div>))}</div>
       <p className="muted tiny">{t("byIndicativeNote")}</p>
     </section>}
-    <SaveCalc kind="buyer" title={`${t("byResult")} · ${all.map((l) => l.name).join(", ")}`} data={{ legs: all, kg }} />
+    <SaveCalc kind="buyer" title={`${t("byResult")} · ${all.map((l) => l.name).join(", ")}`} summary={{ cheapest: res[0]?.total ?? null }} />
   </>);
 }
 
@@ -385,7 +386,15 @@ function FpoCalc({ crop, markets, page }: { crop: string; markets: LivePrice[]; 
     setRecs(((r.data as Rec[]) ?? []).map((x) => ({ ...x, qty_kg: Number(x.qty_kg) })));
     const n = await supabase.rpc("fpo_member_names", { o: org }); setNames((n.data as MemberName[]) ?? []);
   };
+  const [myInv, setMyInv] = useState<{ id: string; org_name: string }[]>([]);
+  const [pending, setPending] = useState<{ id: string; mobile: string; expires_at: string }[]>([]);
+  const loadInvites = async () => {
+    if (!session) return;
+    const m = await supabase.rpc("my_fpo_invites"); setMyInv((m.data as { id: string; org_name: string }[]) ?? []);
+    if (org) { const p = await supabase.from("fpo_invites").select("id,mobile,expires_at").eq("org_id", org).eq("status", "pending"); setPending((p.data as typeof pending) ?? []); }
+  };
   useEffect(() => { loadOrgs(); }, [session]);  // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { loadInvites(); }, [session, org]);  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { loadRecs(); }, [org, crop, session]);  // eslint-disable-line react-hooks/exhaustive-deps
   const all = signedOrg ? recs : localRecs.filter((r) => !("crop" in r) || (r as Rec & { crop?: string }).crop === crop);
   const lotKey = (r: Rec) => [r.variety || "", r.grade || ""].join(" · ");
@@ -434,6 +443,10 @@ function FpoCalc({ crop, markets, page }: { crop: string; markets: LivePrice[]; 
       {!session && <p className="muted tiny">{t("fpoGuest")}</p>}
     </Card>);
   if (page === "members") return (<>
+    {myInv.length > 0 && <Card title={t("fpoInvitesForYou")}>{myInv.map((i) => (
+      <div className="row" key={i.id}><span>🤝 <b>{i.org_name}</b></span><Button onClick={async () => {
+        const { data } = await supabase.rpc("fpo_accept_invite", { inv: i.id }); setMsg(t(`fpoAcc_${data ?? "error"}` as Key)); await loadOrgs(); loadInvites();
+      }}>{t("fpoAccept")}</Button></div>))}</Card>}
     <Card title={t("fpoOrg")}>
       {!session ? <p className="small">{t("fpoGuest")}</p> : <>
         {orgs.length > 0 && <Field label={t("fpoChoose")}><select className="inp" value={org} onChange={(e) => setOrg(e.target.value)}>
@@ -447,9 +460,20 @@ function FpoCalc({ crop, markets, page }: { crop: string; markets: LivePrice[]; 
         {org && <div className="grid2"><Field label={t("fpoInvite")}><Input type="tel" inputMode="numeric" value={invite} placeholder="98xxxxxxxx" onChange={(e) => setInvite(e.target.value)} /></Field>
           <Button variant="ghost" onClick={async () => {
             const { data, error } = await supabase.rpc("fpo_invite", { o: org, mobile: invite });
-            setMsg(error ? t("saveFailed") : t(`fpoInvite_${data as string}` as Key)); if (!error && data === "added") { setInvite(""); loadRecs(); }
+            setMsg(error ? t("saveFailed") : t(`fpoInvite_${data as string}` as Key)); if (!error && data === "invited") { setInvite(""); loadInvites(); }
           }}>{t("fpoInviteBtn")}</Button></div>}
-        {names.length > 0 && <div className="rows">{names.map((m) => <div className="row" key={m.user_id}><span>{m.name}{m.member_role === "manager" ? ` · ${t("fpoManager")}` : ""}</span><span className="muted">…{m.mobile_end}</span></div>)}</div>}
+        {names.length > 0 && <div className="rows">{names.map((m) => <div className="row" key={m.user_id}><span>{m.name}{m.member_role === "manager" ? ` · ${t("fpoManager")}` : ""}</span><span className="muted">…{m.mobile_end}</span>
+          {m.user_id !== session?.user.id && <button type="button" className="btn btn-plain x" aria-label={`${t("fpoRemove")} ${m.name}`} onClick={async () => {
+            if (!confirm(t("fpoRemoveAsk", { name: m.name }))) return;
+            const { data } = await supabase.rpc("fpo_remove_member", { o: org, u: m.user_id }); setMsg(t(`fpoRm_${data ?? "error"}` as Key)); loadRecs();
+          }}>✕</button>}</div>)}</div>}
+        {pending.length > 0 && <div className="lbl">{t("fpoPending")}</div>}
+        {pending.map((p) => <div className="row" key={p.id}><span>…{p.mobile.slice(-4)} · {t("fpoUntil", { d: new Date(p.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) })}</span>
+          <button type="button" className="btn btn-plain" onClick={async () => { await supabase.from("fpo_invites").update({ status: "revoked" }).eq("id", p.id); loadInvites(); }}>{t("fpoRevoke")}</button></div>)}
+        {org && names.length === 0 && <div className="row-btns"><Button variant="ghost" onClick={async () => {
+          if (!confirm(t("fpoLeaveAsk"))) return;
+          const { data } = await supabase.rpc("fpo_remove_member", { o: org, u: session!.user.id }); setMsg(t(`fpoRm_${data ?? "error"}` as Key)); loadOrgs();
+        }}>🚪 {t("fpoLeave")}</Button></div>}
         <p className="muted tiny">{t("fpoPrivacy")}</p></>}
     </Card>
     <Card title={t("fpoContrib")} sub={t("fpoTotal", { kg: allKg.toLocaleString("en-IN"), q: (allKg / 100).toLocaleString("en-IN") })}>
@@ -486,6 +510,7 @@ function FpoCalc({ crop, markets, page }: { crop: string; markets: LivePrice[]; 
           </div>))}</div>
         <p className="muted tiny">{t("fpoAllocNote")}</p>
         <div className="row-btns wrap"><Button variant="ghost" onClick={download}>⬇️ {t("fpoDownload")}</Button><Button variant="ghost" onClick={() => window.print()}>🖨️ {t("fpoPrint")}</Button></div>
+        <SaveCalc kind="fpo" title={`${crop} · ${lotName(curLot)} · ${(totalKg / 100).toLocaleString("en-IN")} q`} summary={{ price: price.perQ, total: rows.reduce((x, r) => x + r.net, 0) }} />
       </>}
     </Card>
   </>);

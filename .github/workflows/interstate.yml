@@ -8,6 +8,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:            # never two cleanups at once (they would refuse each other's groups)
+  group: interstate-cycle
+  cancel-in-progress: false
+
 jobs:
   cycle:
     runs-on: ubuntu-latest

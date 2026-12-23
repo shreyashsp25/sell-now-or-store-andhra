@@ -110,8 +110,13 @@ async def main():
             await btn.first.click(); await pg.get_by_label(re.compile("Price you were offered")).fill("2600"); await pg.wait_for_timeout(1500)
             total = await pg.locator(".qty-total").inner_text()
             ok(num(re.sub(r"\(at.*$", "", total.split("\n")[-1])) == 26000, f"L offer: 10 q x Rs 2,600 = Rs 26,000 ({total.splitlines()[-1]!r})")
-        else:
-            ok(False, "L offer: 'My price is different' button present")
+        else:   # no recent mandi price in the district (data, e.g. Guntur paddy this week): the offer box is shown directly
+            box = pg.get_by_label(re.compile("Price a buyer offered you"))
+            ok(await box.count() == 1, "L offer: no local price -> the buyer's offer can be typed directly")
+            if await box.count():
+                await box.first.fill("2600"); await pg.wait_for_timeout(1500)
+                total = await pg.locator(".qty-total").inner_text()
+                ok(num(re.sub(r"\(at.*$", "", total.split("\n")[-1])) == 26000, f"L offer: 10 q x Rs 2,600 = Rs 26,000 ({total.splitlines()[-1]!r})")
         ok(not errs, f"L: no page errors {errs[:2]}")
         await ctx.close()
         # M. mandi-level forecast card (EN and TE): shown only for a mandi whose own series passed its test

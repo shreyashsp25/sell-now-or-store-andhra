@@ -1,4 +1,5 @@
 import asyncio, re, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 from unitpick import choose_unit
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"

@@ -16,6 +16,8 @@ export type Intent =
   | { kind: "sell"; crop: string | null }
   | { kind: "best"; crop: string | null }
   | { kind: "price"; crop: string; district: string | null }
+  | { kind: "weather"; district: string | null }
+  | { kind: "storage"; crop: string | null }
   | { kind: "unknown"; why: "noCrop" | "notUnderstood" };
 
 const W = {
@@ -26,6 +28,8 @@ const W = {
   msp: ["msp", "support price", "మద్దతు ధర", "కనీస మద్దతు"],
   sell: ["sell", "store", "keep", "hold", "wait", "ammala", "ammali", "ammana", "ammochha", "nilva", "dachala", "అమ్మ", "నిల్వ", "దాచ", "ఆగ"],
   buy: ["buy", "purchase", "procure", "konala", "konali", "konuguolu", "kondama", "కొనాలా", "కొనాలి", "కొనుగోలు", "కొనడం", "కొందామా"],
+  weather: ["weather", "rain", "raining", "temperature", "humidity", "forecast weather", "varsham", "vaana", "vatavaranam", "endalu", "వర్షం", "వాన", "వాతావరణం", "ఎండలు", "ఎండ ఎక్కువ", "ఉష్ణోగ్రత", "తేమ"],   // not "ఎండ" alone: it is inside "ఎండు మిర్చి" (dry chillies)
+  storagecost: ["storage cost", "store cost", "godown", "warehouse", "cold storage", "storage rent", "godown rent", "nilva kharchu", "గోదాం", "నిల్వ ఖర్చు", "కోల్డ్ స్టోరేజ్", "అద్దె"],
   breakeven: ["break-even", "break even", "breakeven", "no loss price", "mill", "nastam leni", "నష్టం లేని", "బ్రేక్ ఈవెన్", "మిల్లు"],
   money: ["receive", "get", "earn", "value", "worth", "how much money", "vastundi", "vastaayi", "dabbu", "వస్తుంది", "వస్తాయి", "డబ్బు", "విలువ"],
   best: ["which mandi", "best mandi", "where to sell", "which market", "after expenses", "e mandi", "ye mandi", "ekkada ammali", "ఏ మండీ", "మంచి మండీ", "ఎక్కడ అమ్మ", "ఖర్చుల తర్వాత"],
@@ -93,6 +97,9 @@ export function parse(text: string, idx: Index): Intent {
     const price = has(q, ["₹", "rs", "rupees", "rupee", "per", "price", "rate", "రూపాయ", "ధర", "రేటు"]) || /₹|rs\.?\s*\d/.test(q);
     if (to !== after.u) return { kind: "convert", value: n.v, from: after.u, to, bagKg, crop, price };
   }
+  // a named crop with a price word is a price question even if a weather-like word appears ("rain-fed paddy price")
+  if (has(q, W.weather) && !(crop && has(q, ["price", "rate", "ధర", "రేటు", "dhara", "rate enta"]))) return { kind: "weather", district };
+  if (has(q, W.storagecost)) return { kind: "storage", crop };
   if (has(q, W.msp)) return crop ? { kind: "msp", crop } : { kind: "unknown", why: "noCrop" };
   if (has(q, W.breakeven)) return { kind: "breakeven", crop };
   if (has(q, W.buy)) return { kind: "buy", crop };
@@ -100,6 +107,21 @@ export function parse(text: string, idx: Index): Intent {
   if (has(q, W.sell)) return { kind: "sell", crop };
   if (crop) return { kind: "price", crop, district };
   return { kind: "unknown", why: "notUnderstood" };
+}
+
+/** Follow-up questions: "and in Guntur?", "what about the price there?" reuse the crop (and place) of the last question;
+ *  a question that names only a district becomes that crop's price there. Nothing is filled in that the user did not say before. */
+export function parseFollowUp(text: string, idx: Index, last: { crop: string | null; district: string | null }): Intent {
+  const i = parse(text, idx);
+  const q = " " + text.toLowerCase() + " ";
+  if (i.kind === "unknown" && last.crop) {
+    const d = findDistrict(q, idx);
+    if (d || /\b(there|again|now|today|ippudu|akkada|ఇప్పుడు|అక్కడ)\b/.test(q)) return { kind: "price", crop: last.crop, district: d ?? last.district };
+  }
+  if ((i.kind === "sell" || i.kind === "best" || i.kind === "buy" || i.kind === "storage" || i.kind === "breakeven") && !i.crop && last.crop) return { ...i, crop: last.crop };
+  if (i.kind === "msp" || (i.kind === "unknown" && i.why === "noCrop")) return i;
+  if (i.kind === "weather" && !i.district && last.district) return { ...i, district: last.district };
+  return i;
 }
 
 /** Rupees per `from` unit → rupees per `to` unit (bag needs its weight). null when it cannot be done honestly.

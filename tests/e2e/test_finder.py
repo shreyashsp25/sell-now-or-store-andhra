@@ -1,6 +1,7 @@
 """Part 3.5B on the real database (no mocks): Rice + Sona Masuri in Guntur shows the best verified quote with its
 level, place and date, never as Guntur's price; BPT 5204 in Visakhapatnam has today's local price; Telugu; 360 px."""
 import asyncio, json, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "https://shreyashsp25.github.io/sell-now-or-store-andhra/"
 res = []

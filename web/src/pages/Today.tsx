@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { loadCrop, loadIndex, mspOn, normKey, type Index } from "../lib/data";
 import { activeDistricts, breakEven, decide, districtSeries, farmerForecast, HORIZONS, receipt, type CropDoc, type Horizon, type Forecast, type Storage } from "../lib/forecast";
 import { latestIn, latestInPlace, livePrices, withGeo, type LivePrice } from "../lib/live";
-import { loadMaster, districtByName, currentForOld, modelArea, marketsFor, parentsOf, type Master } from "../lib/geo";
+import { loadMaster, districtByName, districtCrops, currentForOld, modelArea, marketsFor, parentsOf, type Master } from "../lib/geo";
 import { DistrictPicker, MarketPicker } from "../components/PlacePicker";
 import { useSelection } from "../lib/selection";
 import { useT, type Key } from "../lib/i18n";
@@ -192,7 +192,8 @@ export default function Today() {
   const hereRows = district ? liveV.filter((x) => x.oldDistrict === district) : [];
   const nowQ = vSel?.price ?? (allHere ? allHere.price : null);
   // prices-only crops: the tested outlook is their main forecast, so it stays on the main screen
-  const outlookEl = doc && district && nearToday && <OutlookCard outlook={doc.outlook} district={district} distName={distName} cropName={cropName} P={valid ? P : null} qtyQ={qtyQ}
+  // no Andhra district series for this crop (e.g. Coconut since June): the card still shows a tested outlook from another state, labelled as such
+  const outlookEl = doc && (district || place) && nearToday && <OutlookCard outlook={doc.outlook} district={district ?? null} distName={distName} cropName={cropName} P={valid ? P : null} qtyQ={qtyQ}
     st={crop.perishable || noCosts ? null : st} moneyWeeks={moneyWeeks} only={pricesOnly ? undefined : [1, 3]} fmt={fmtLine} />;
   const marketCards = doc && district && nearToday && (
     <>
@@ -299,17 +300,18 @@ export default function Today() {
           onChange={(id) => setSel({ markets: { ...(sel.markets ?? {}), [place.lgd]: id } })}
           fav={sel.favMarkets ?? []} onFav={(id) => setSel({ favMarkets: (sel.favMarkets ?? []).includes(id) ? (sel.favMarkets ?? []).filter((x) => x !== id) : [...(sel.favMarkets ?? []), id] })} />}
         </div>
-        <CropPicker crops={idx.crops} value={crop.name} favourites={favs} onChange={(c) => setSel({ crop: c })} />
+        <CropPicker crops={idx.crops} value={crop.name} favourites={favs} onChange={(c) => setSel({ crop: c })}
+          local={master && place ? { place: lang === "te" ? place.te : place.name, crops: districtCrops(master, place.lgd) } : undefined} />
         {doc && vps.length > 0 && <VarietyPicker crop={crop.name} vps={vps} selected={vKey || null} onSelect={chooseVariety} status={vStatus} distName={distName} fmt={fmtLine} />}
       </Card>
 
       <AlertHits cropName={(c) => (lang === "te" ? idx.crops.find((x) => x.name === c)?.te ?? c : c)} />
 
 
-      {master && !place ? null : !doc || !district ? <Spinner label={t("loading")} /> : pricesOnly ? (
+      {master && !place ? null : !doc ? <Spinner label={t("loading")} /> : pricesOnly || !district ? (   /* no Andhra district series for this crop (all stale): mandi prices, not an endless spinner */
         <>
           {/* prices-only crops: the farmer can still type an offer (no other district's price is used for the totals) */}
-          <PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={liveV} district={district} distName={distName} lastSeen={doc.last_seen} listen={!valid} />
+          <PricesOnly idx={idx} crop={crop.name} cropName={cropName} live={liveV} district={district ?? ""} distName={distName} lastSeen={doc.last_seen} listen={!valid} />
           <Card className="po-own">
             {!valid && <p className="small">{t("poOwnPrice")}</p>}
             <Field label={t("yourOfferPrice")} error={price && !valid ? t("errPrice") : null}>

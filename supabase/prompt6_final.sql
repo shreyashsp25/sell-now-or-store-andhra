@@ -1,0 +1,13 @@
+-- Prompt 6 final (23 Dec 2026), applied through MCP migrations: p6_fpo_invites, p6_fpo_invite_fix, p6_push_categories,
+-- p6_guard_reachable_and_vacuum, feed_health_separate_interstate (see supabase/health_and_reports.sql).
+-- FPO invitations: fpo_invites (RLS: managers of the FPO read / withdraw); RPCs, security definer:
+--   fpo_invite(o, mobile)      manager only; creates a 14-day invitation, never reveals whether the number has an account
+--   my_fpo_invites()           pending invitations for the caller's own mobile number
+--   fpo_accept_invite(inv)     only the invited mobile's account, before expiry; joins as 'member'
+--   fpo_remove_member(o, u)    manager removes, or a member leaves; the last manager cannot be removed
+--   my_mobile()                caller's 10-digit mobile from their profile
+-- Verified (rolled back): another account cannot see/accept/send invitations; a member cannot promote itself or remove
+-- the manager; the last manager cannot be removed.
+-- push_subscriptions.categories text[] default '{target,sudden}' (check: subset); push-alerts v2 sends only chosen kinds.
+-- Storage guard: pause > 465 MB or > 150,000 waiting raw rows; resume < 440 MB with < 20,000 waiting; checks every minute.
+-- cron 'interstate-raw-vacuum' 23:30 UTC daily: VACUUM FULL private.interstate_raw after the nightly archive.

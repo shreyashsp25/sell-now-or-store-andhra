@@ -1,5 +1,6 @@
 """Storage buttons show each crop's own loss (not paddy's for every crop)."""
 import asyncio, json, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
 res = []
@@ -10,10 +11,9 @@ async def main():
         b = await p.chromium.launch()
         for crop, want in EXPECT.items():
             ctx = await b.new_context(viewport={"width": 360, "height": 780}, is_mobile=True)
-            pg = await ctx.new_page(); await pg.add_init_script("localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'%s'}))" % crop)
-            await pg.goto(URL); await pg.wait_for_selector(".verdict-patti", timeout=60000); await pg.wait_for_timeout(800)
+            pg = await ctx.new_page(); await pg.add_init_script("localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'%s', district:'West Godavari'}))" % crop)
+            await pg.goto(URL); await pg.wait_for_selector(".choice", timeout=60000); await pg.wait_for_timeout(800)   # storage choices (under "Storage and payment options") show with or without a local price
             first = await pg.locator(".choice").first.inner_text()
-            card = await pg.locator(".card", has_text="Storage costs here").inner_text()
             ok(f"loses {want}" in first, f"{crop}: button says {first.splitlines()[-1]!r}")
             iss = await pg.evaluate(open("audit.js").read()); ok(not iss, f"{crop}: no overlap {iss}")
             await ctx.close()

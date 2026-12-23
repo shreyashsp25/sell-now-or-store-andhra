@@ -1,5 +1,6 @@
 """Weather strip, storage costs card, own rent, storage-rent form (insert mocked: nothing written to the real table)."""
 import asyncio, json, random, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
 mobile = "9" + "".join(random.choice("0123456789") for _ in range(9))
@@ -27,7 +28,7 @@ async def main():
             await pg.get_by_label("Your name").fill("Storage Test")
             await pg.get_by_label("Mobile number").fill(mobile)
             await pg.get_by_label("PIN (6 numbers)").fill("246813")
-            await pg.locator("select").first.select_option("Guntur")
+            await pg.locator("select").first.select_option("West Godavari")   # a district with a recent paddy price
             await pg.locator(".check input").check()
             await pg.get_by_role("button", name="Create my account").click()
             await pg.wait_for_selector(".verdict-patti", timeout=60000); await pg.wait_for_timeout(1500)
@@ -35,7 +36,7 @@ async def main():
             wx = pg.locator(".wx")
             ok(await wx.count() == 1, "weather strip shown")
             txt = await wx.inner_text()
-            ok("Weather in Guntur" in txt and "This week" in txt and "°C" in txt and "Open-Meteo" in txt, f"weather for the district with attribution: {txt[:90]!r}")
+            ok("Weather in West Godavari" in txt and "This week" in txt and "°C" in txt and "Open-Meteo" in txt, f"weather for the district with attribution: {txt[:90]!r}")
             card = pg.locator(".card", has_text="Storage costs here")
             ok(await card.count() == 1, "storage costs card shown")
             ctext = await card.inner_text()

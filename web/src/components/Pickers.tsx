@@ -16,7 +16,7 @@ const SRC: any = typeof window !== "undefined" ? (window as any).SpeechRecogniti
 const recentCrops = (): string[] => { try { return JSON.parse(localStorage.getItem(RECENT) || "[]"); } catch { return []; } };
 
 /** Compact crop chooser: search first, then recent, my crops, common in Andhra, and every crop by category (all 146 stay searchable). */
-export function CropPicker({ crops, value, onChange, favourites = [] }: { crops: CropMeta[]; value: string; onChange: (c: string) => void; favourites?: string[] }) {
+export function CropPicker({ crops, value, onChange, favourites = [], local }: { crops: CropMeta[]; value: string; onChange: (c: string) => void; favourites?: string[]; local?: { place: string; crops: string[] } }) {
   const { t, lang } = useT();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -69,7 +69,7 @@ export function CropPicker({ crops, value, onChange, favourites = [] }: { crops:
           {!needle && !all && <>
             {section(t("myCrops"), favourites.map(byName), 3)}
             {section(t("recentCrops"), recentCrops().map(byName), 6)}
-            {section(t("commonAp"), AP_COMMON.map(byName), 6)}
+            {local && local.crops.length >= 3 ? section(t("commonIn", { place: local.place }), local.crops.map(byName), 6) : section(t("commonAp"), AP_COMMON.map(byName), 6)}
             <button type="button" className="btn btn-ghost all-crops" onClick={() => setAll(true)}>{t("viewAllCrops", { n: crops.length })}</button>
           </>}
           {(needle || all) && <>

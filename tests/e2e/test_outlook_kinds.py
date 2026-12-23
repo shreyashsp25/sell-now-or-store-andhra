@@ -1,6 +1,7 @@
 """Prompt 2: statistical outlooks carry a 'not machine learning' note; a no-change baseline is shown as 'No forecast'
 with a tested range, never as a predicted price. Real data. EN + TE, 360 px."""
 import asyncio, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 from test_outlook import open_with, ok, res
 import test_outlook

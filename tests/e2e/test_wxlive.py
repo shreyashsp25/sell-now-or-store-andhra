@@ -34,11 +34,14 @@ async def main():
                 else: await r.abort()      # cache miss -> the direct Open-Meteo path below is tested
             await ctx.route("**/rest/v1/weather_now*", shared_route)
             await ctx.route("**/rest/v1/weather_daily*", lambda r: r.abort())
-            pg = await ctx.new_page(); await pg.add_init_script(f"localStorage.setItem('lang','{lang}')")
+            pg = await ctx.new_page(); await pg.add_init_script("if(!localStorage.getItem('roles'))localStorage.setItem('roles',JSON.stringify({active:'farmer',list:['farmer'],chosen:true}));sessionStorage.setItem('roleSession','1');"); await pg.add_init_script(f"localStorage.setItem('lang','{lang}')")
             if mode == "saved":   # a reading from 2 hours ago, saved on the phone; the server cannot be reached now
                 old = dict(BODY["current"], time="2026-01-01T09:00"); w = {"time": old["time"], "t": 30.2, "rh": 55, "rain": 0, "code": 1, "todayRain": 0, "todayMax": 32, "rainChance": 0}
                 await pg.add_init_script("localStorage.setItem('liveWeather', JSON.stringify({Kurnool: {at: Date.now() - 2*3600*1000, w: %s}}))" % json.dumps(w))
-            await pg.goto(URL); await pg.wait_for_selector(".wx", timeout=60000)
+            await pg.add_init_script("if(!localStorage.getItem('selection'))localStorage.setItem('selection', JSON.stringify({crop:'Groundnut', district:'Kurnool', place:'511'}))")   # a crop with a recent Kurnool price
+            await pg.goto(URL); await pg.wait_for_selector(".price-big, .prices-only", timeout=60000)
+            await pg.evaluate("document.querySelectorAll('details.more-sec').forEach(d => d.open = true)")   # weather lives under "More"
+            await pg.wait_for_selector(".wx", timeout=60000)
             try: await pg.wait_for_selector(".wx-temp", timeout=25000 if mode != "offline" else 1)
             except Exception: pass
             if mode in ("offline", "busy"): await pg.wait_for_timeout(14000 if mode == "offline" else 4000)

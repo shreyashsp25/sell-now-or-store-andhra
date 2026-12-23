@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertQty, convertRate, parse } from "./ask";
+import { convertQty, convertRate, parse, parseFollowUp } from "./ask";
 import type { Index } from "./data";
 const idx = { crops: [{ name: "Paddy", te: "వరి" }, { name: "Groundnut", te: "వేరుశనగ" }, { name: "Groundnut Kernels", te: "వేరుశనగ పప్పు" }, { name: "Dry Chillies", te: "ఎండు మిర్చి" }],
   district_te: { Guntur: "గుంటూరు", Kurnool: "కర్నూలు", Chittor: "చిత్తూరు" }, new_to_old: { Palnadu: "Guntur" } } as unknown as Index;
@@ -25,7 +25,7 @@ describe("ask", () => {
     expect(parse("80 కిలోల 25 బస్తాలు", idx)).toMatchObject({ kind: "bags" });
     expect(parse("msp of paddy", idx)).toEqual({ kind: "msp", crop: "Paddy" });
     expect(parse("should I sell or store groundnut", idx)).toEqual({ kind: "sell", crop: "Groundnut" });
-    expect(parse("what is the weather", idx)).toEqual({ kind: "unknown", why: "notUnderstood" });
+    expect(parse("what is the weather", idx)).toEqual({ kind: "weather", district: null });   // weather questions are answered since Prompt 6
     expect(parse("msp", idx)).toEqual({ kind: "unknown", why: "noCrop" });
   });
   it("Prompt 5 examples: role-aware intents, Telugu, Romanised Telugu", () => {
@@ -38,5 +38,19 @@ describe("ask", () => {
     expect(parse("Should I purchase groundnut today?", idx)).toEqual({ kind: "buy", crop: "Groundnut" });
     expect(parse("ఈరోజు వేరుశనగ కొనాలా?", idx)).toEqual({ kind: "buy", crop: "Groundnut" });
     expect(parse("What is my mill's break-even purchase price?", idx)).toMatchObject({ kind: "breakeven" });
+  });
+  it("Prompt 6: weather, storage cost and follow-up questions", () => {
+    expect(parse("Will it rain in Guntur this week?", idx)).toMatchObject({ kind: "weather", district: "Guntur" });
+    expect(parse("గుంటూరులో వర్షం వస్తుందా", idx)).toMatchObject({ kind: "weather" });
+    expect(parse("godown rent for paddy", idx)).toMatchObject({ kind: "storage", crop: "Paddy" });
+    const last = { crop: "Paddy", district: null };
+    expect(parseFollowUp("and in Guntur?", idx, last)).toEqual({ kind: "price", crop: "Paddy", district: "Guntur" });
+    expect(parseFollowUp("should I sell now?", idx, last)).toEqual({ kind: "sell", crop: "Paddy" });
+    expect(parseFollowUp("what about maize?", idx, last)).toMatchObject({ kind: "price", crop: "Maize" });
+    expect(parseFollowUp("hello", idx, { crop: null, district: null })).toMatchObject({ kind: "unknown" });
+  });
+  it("dry chillies are not weather (ఎండు ≠ ఎండ)", () => {
+    expect(parse("గుంటూరులో ఎండు మిర్చి ధర", idx).kind).not.toBe("weather");
+    expect(parse("ఎండలు ఎలా ఉన్నాయి", idx).kind).toBe("weather");
   });
 });

@@ -66,4 +66,12 @@ export function marketsFor(m: Master, lgd: string | null, crop: string | null, l
 }
 
 /** Markets where a crop has ever been reported, anywhere in Andhra (for "find nearby prices"). */
+/** Crops most often reported by the mandis of a district (verified Agmarknet reports in the master data), reported in the
+ *  last two years; most reports first. */
+export function districtCrops(m: Master, lgd: string, n = 6): string[] {
+  const cutoff = new Date(Date.now() - 730 * 864e5).toISOString().slice(0, 10), tot = new Map<string, number>();
+  for (const x of m.markets) if (x.district === lgd)
+    for (const [crop, [last, reports]] of Object.entries(m.market_crops[x.id] ?? {})) if (last >= cutoff) tot.set(crop, (tot.get(crop) ?? 0) + reports);
+  return [...tot.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([c]) => c);
+}
 export const marketsTrading = (m: Master, crop: string) => m.markets.filter((x) => m.market_crops[x.id]?.[crop]);

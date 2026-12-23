@@ -10,7 +10,9 @@ res = []
 def ok(c, m): res.append((c, m)); print(("PASS " if c else "FAIL ") + m, flush=True)
 num = lambda s: float(re.sub(r"[^0-9.]", "", s.replace(",", "")) or 0)
 AUDIT = open(__file__.rsplit("/", 1)[0] + "/audit.js").read() if "/" in __file__ else open("audit.js").read()
-PADDY = "if(!localStorage.getItem('lang')){localStorage.setItem('lang','%s');localStorage.setItem('selection', JSON.stringify({crop:'%s', district:'%s'}))}"
+PADDY = "if(!localStorage.getItem('lang')){localStorage.setItem('lang','%s');localStorage.setItem('selection', JSON.stringify({crop:'%s', district:'%s', place:'%s'}))}"
+LGD = {"West Godavari": "748", "Kurnool": "511", "Guntur": "506", "Chittoor": "503"}   # the farmer's own district (never auto-picked)
+def paddy(lang, crop, dist): return PADDY % (lang, crop, dist, LGD[dist])
 
 def watch(pg, bag, ignore=()):
     pg.on("pageerror", lambda e: bag.append("pageerror: " + str(e)))
@@ -22,8 +24,8 @@ async def price(pg): return num((await pg.locator(".pb-v").inner_text()).split("
 
 async def guest(b):
     ctx = await b.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2, is_mobile=True, has_touch=True)
-    pg = await ctx.new_page(); bag = []; watch(pg, bag)
-    await pg.add_init_script(PADDY % ("en", "Paddy", "Kurnool"))
+    pg = await ctx.new_page(); await pg.add_init_script("if(!localStorage.getItem('roles'))localStorage.setItem('roles',JSON.stringify({active:'farmer',list:['farmer'],chosen:true}));sessionStorage.setItem('roleSession','1');"); bag = []; watch(pg, bag)
+    await pg.add_init_script(paddy("en", "Paddy", "West Godavari"))
     await pg.goto(URL); await pg.wait_for_selector(".up-current", timeout=60000)
     try: await pg.wait_for_selector(".price-big .live-line", timeout=15000)
     except Exception: pass
@@ -65,11 +67,12 @@ async def guest(b):
         ok(await sh.locator(".unit-kg input").input_value() == okv, f"typed weight {v} -> {okv or 'empty (asks again)'}")
     await sh.locator(".unit-kg input").fill("80"); await sh.get_by_role("button", name="Done").click(); await pg.wait_for_timeout(300)
     # working panel opens and closes
+    await pg.locator("details.equiv > summary").click(); await pg.wait_for_timeout(200)   # the working sits under "How was this worked out?"
     d = pg.locator(".up-work")
     await d.locator("summary").click(); ok(await d.get_attribute("open") is not None, "working panel opens")
     await d.locator("summary").click(); ok(await d.get_attribute("open") is None, "working panel closes")
     # calculator controls
-    await pg.locator(".calc-btn").click(); await pg.wait_for_selector(".calc-result", timeout=20000)
+    await pg.goto(URL + "#/calc"); await pg.wait_for_selector(".calc-result", timeout=20000)   # bag calculator page (Today's quantity box takes bags directly)
     await pg.locator(".calc input").first.fill("2400")
     await pg.get_by_label("Number of bags / crates").fill("10")
     await pg.get_by_role("button", name=re.compile("Bags of another weight")).click()
@@ -89,9 +92,10 @@ async def widths(b):
     for lang in ["en", "te"]:
         for w, h, mob in [(320, 640, True), (360, 780, True), (390, 844, True), (430, 932, True), (768, 1024, True), (1280, 900, False)]:
             ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=mob, has_touch=mob)
-            pg = await ctx.new_page(); bag = []; watch(pg, bag)
-            await pg.add_init_script(PADDY % (lang, "Paddy", "Kurnool") + ";localStorage.setItem('selection', JSON.stringify({crop:'Paddy', district:'Kurnool', units:{Paddy:{u:'bag',kg:80}}}))")
-            await pg.goto(URL); await pg.wait_for_selector(".up-work", timeout=60000); await pg.wait_for_timeout(1500)
+            pg = await ctx.new_page(); await pg.add_init_script("if(!localStorage.getItem('roles'))localStorage.setItem('roles',JSON.stringify({active:'farmer',list:['farmer'],chosen:true}));sessionStorage.setItem('roleSession','1');"); bag = []; watch(pg, bag)
+            await pg.add_init_script(paddy(lang, "Paddy", "West Godavari") + ";localStorage.setItem('selection', JSON.stringify({crop:'Paddy', district:'West Godavari', place:'748', units:{Paddy:{u:'bag',kg:80}}}))")
+            await pg.goto(URL); await pg.wait_for_selector("details.equiv", timeout=60000); await pg.wait_for_timeout(1500)
+            await pg.locator("details.equiv > summary").click(); await pg.wait_for_timeout(200)
             await pg.locator(".up-work summary").click(); await pg.wait_for_timeout(200)
             iw = await pg.evaluate("innerWidth"); ok(iw == w, f"{lang} {w}px: page never grew wider than the screen while loading ({iw}px)")
             i1 = await pg.evaluate(AUDIT)
@@ -110,9 +114,9 @@ async def widths(b):
 async def failures(b):
     async def tomato(route_fn, label, expect_rule):
         ctx = await b.new_context(viewport={"width": 360, "height": 780}, is_mobile=True, has_touch=True)
-        pg = await ctx.new_page(); bag = []; watch(pg, bag, ignore=("unit_rules", "Failed to load resource"))
+        pg = await ctx.new_page(); await pg.add_init_script("if(!localStorage.getItem('roles'))localStorage.setItem('roles',JSON.stringify({active:'farmer',list:['farmer'],chosen:true}));sessionStorage.setItem('roleSession','1');"); bag = []; watch(pg, bag, ignore=("unit_rules", "Failed to load resource"))
         if route_fn: await pg.route(re.compile(r".*/rest/v1/unit_rules\?.*"), route_fn)
-        await pg.add_init_script(PADDY % ("en", "Tomato", "Chittoor"))
+        await pg.add_init_script(paddy("en", "Tomato", "Chittoor"))
         await pg.goto(URL); await pg.wait_for_selector(".up-current", timeout=60000); await pg.wait_for_timeout(1500)
         t0 = time.time(); await pg.locator(".up-current").click(); sh = pg.locator(".sheet")
         await sh.get_by_role("radio", name="crate", exact=True).click(); await pg.wait_for_timeout(300)
@@ -138,8 +142,8 @@ async def failures(b):
     await ctx.route("**/api.open-meteo.com/**", lambda r: r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"},
                     body=json.dumps({"current": {"time": "2026-12-16T18:15", "temperature_2m": 24.6, "relative_humidity_2m": 71, "precipitation": 0, "weather_code": 1},
                                      "daily": {"precipitation_sum": [0], "temperature_2m_max": [29], "precipitation_probability_max": [10]}})))
-    pg = await ctx.new_page(); bag = []; watch(pg, bag, ignore=("supabase.co", "Failed to load resource", "Failed to fetch", "ERR_INTERNET"))
-    await pg.add_init_script(PADDY % ("en", "Paddy", "Kurnool"))
+    pg = await ctx.new_page(); await pg.add_init_script("if(!localStorage.getItem('roles'))localStorage.setItem('roles',JSON.stringify({active:'farmer',list:['farmer'],chosen:true}));sessionStorage.setItem('roleSession','1');"); bag = []; watch(pg, bag, ignore=("supabase.co", "Failed to load resource", "Failed to fetch", "ERR_INTERNET"))
+    await pg.add_init_script(paddy("en", "Paddy", "West Godavari"))
     await pg.goto(URL); await pg.wait_for_timeout(6000)
     has = await pg.locator(".up-current").count()
     ok(has == 1, "backend unreachable: Today still shows the unit selector")
@@ -191,8 +195,8 @@ async def handle(route):
 async def admin(b):
     ctx = await b.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2, is_mobile=True, has_touch=True)
     await ctx.route(f"https://{REF}.supabase.co/**", handle)
-    pg = await ctx.new_page(); bag = []; watch(pg, bag)
-    await pg.add_init_script(f"localStorage.setItem('sb-{REF}-auth-token', {json.dumps(json.dumps(SESSION))});" + PADDY % ("en", "Paddy", "Guntur"))
+    pg = await ctx.new_page(); await pg.add_init_script("if(!localStorage.getItem('roles'))localStorage.setItem('roles',JSON.stringify({active:'farmer',list:['farmer'],chosen:true}));sessionStorage.setItem('roleSession','1');"); bag = []; watch(pg, bag)
+    await pg.add_init_script(f"localStorage.setItem('sb-{REF}-auth-token', {json.dumps(json.dumps(SESSION))});" + paddy("en", "Paddy", "Guntur"))
     # package-size report form
     await pg.goto(URL + "#/report"); await pg.wait_for_selector("#unit", timeout=60000); await pg.wait_for_timeout(1000)
     u = pg.locator("#unit"); sel = u.locator("select").nth(2)

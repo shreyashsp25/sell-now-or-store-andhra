@@ -686,6 +686,7 @@ html.big-text .place-row { grid-template-columns: 1fr; }
 @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 300px) { .grid2 { grid-template-columns: 1fr; } }
 .grid2 > .field label, .grid2 label { font-size: .88rem; }
+.grid2 > * { min-width: 0; } .grid2 .inp, .grid2 input { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; }   /* month/date boxes have a wide built-in size: keep them inside their card on phones */
 .place-row { grid-template-columns: 1fr !important; gap: 6px; }
 .out-row { grid-template-columns: minmax(0, 1fr) 70px auto 44px !important; }
 .patti [role="status"], .patti [role="alert"], .patti .note, .patti .notice, .patti .muted.tiny, .patti .tiny { font-family: var(--font) !important; letter-spacing: normal; }
@@ -714,3 +715,7 @@ html[lang="te"] .biz .patti .rows .row, html[lang="te"] .mill-big { font-family:
 .update-notice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #FFF4D6; border: 2px solid var(--gold); border-radius: 12px;
   padding: 8px 10px; margin-bottom: 10px; font-weight: 600; } .update-notice span { flex: 1 1 60%; } .update-notice .btn { width: auto; }
 @media (max-width: 380px) { .app-sub { display: none; } .brand small { white-space: nowrap; } }
+.saved-list { display: grid; gap: 10px; } .saved-row { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #FFFDF6; }
+.saved-top { display: flex; gap: 8px; align-items: center; } .saved-top .role-ic { font-size: 1.4rem; }
+.saved-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .saved-acts .btn { width: auto; min-height: 44px; padding: 0 12px; }
+.ask-clarify { margin-top: 8px; } .ask-clarify .chips { margin-top: 4px; }

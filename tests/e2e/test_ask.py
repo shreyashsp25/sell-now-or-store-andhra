@@ -1,4 +1,5 @@
 import asyncio, re, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
 res = []
@@ -10,8 +11,8 @@ async def main():
         pg = await ctx.new_page(); errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         await pg.add_init_script("if(!localStorage.getItem('lang')){localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'Groundnut', district:'Kurnool'}))}")
-        await pg.goto(URL); await pg.wait_for_selector(".ask-entry", timeout=60000)
-        await pg.locator(".ask-entry").click(); await pg.wait_for_selector(".ask-form", timeout=20000)
+        await pg.goto(URL); await pg.wait_for_selector(".mic-top", timeout=60000)   # Ask opens from the 🎤 in the top bar
+        await pg.locator(".mic-top").click(); await pg.wait_for_selector(".ask-form", timeout=20000)
         async def ask(q):
             await pg.locator(".ask-form input").fill(q); await pg.locator(".ask-form button[type=submit]").click()
             await pg.wait_for_selector(".ask-text", timeout=20000); await pg.wait_for_timeout(1500)
@@ -30,7 +31,7 @@ async def main():
         await pg.goto(URL + "#/ask"); await pg.wait_for_selector(".ask-ex")
         await pg.locator("header .lang").click(); await pg.wait_for_timeout(600)
         await pg.locator(".ask-ex .chip").first.click(); await pg.wait_for_selector(".ask-text"); await pg.wait_for_timeout(2500)
-        a = await pg.locator(".ask-text").inner_text(); ok("వరి" in a and "కర్నూలు" in a, f"Telugu example answered in Telugu: {a}")
+        a = await pg.locator(".ask-text").inner_text(); ok("వేరుశనగ" in a and "ధర" in a, f"Telugu example (now uses the farmer's own crop, Groundnut) answered in Telugu: {a}")
         a = await ask("గుంటూరులో ఎండు మిర్చి ధర"); ok("గుంటూరు" in a and "ఎండు మిర్చి" in a, f"Telugu typed question: {a}")
         a = await ask("80 కిలోల 25 బస్తాలు"); ok("2,000 కిలోలు" in a, f"Telugu bags: {a}")
         await pg.screenshot(path="ask_te.png", full_page=True)

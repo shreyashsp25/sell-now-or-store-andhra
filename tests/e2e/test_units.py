@@ -2,6 +2,7 @@
 per-crop memory, sourced package rule (mocked unit_rules), owner's conversion examples in the calculator, gross/tare/cut,
 Telugu, 360 px layout, coconut (no conversion)."""
 import asyncio, json, re, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 from unitpick import choose_unit, open_units
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
@@ -18,7 +19,7 @@ async def main():
         rule = [{"commodity": "Tomato", "unit": "crate", "net_kg": 25, "pieces": None, "district": None, "market": None, "variety_key": None,
                  "valid_from": "2024-01-01", "valid_to": None, "verified": True, "source": "TEST SOURCE", "source_url": None}]
         await pg.route(re.compile(r".*/rest/v1/unit_rules\?.*commodity=eq\.Tomato.*"), lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(rule)))
-        await pg.add_init_script("if(!localStorage.getItem('lang')){localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'Paddy', district:'Kurnool'}))}")
+        await pg.add_init_script("if(!localStorage.getItem('lang')){localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'Paddy', district:'West Godavari'}))}")
         await pg.goto(URL); await pg.wait_for_selector(".up-current", timeout=60000)
         try: await pg.wait_for_selector(".price-big .live-line", timeout=15000)
         except Exception: pass
@@ -27,7 +28,7 @@ async def main():
         ok(q > 500, f"price per quintal shown: {q}")
         btn = await pg.locator(".up-current").inner_text()
         ok("quintal" in btn and num(btn.split("₹")[-1]) == q, f"unit button shows unit and price: {btn!r}")
-        ok(await pg.locator(".inputs .up-current").count() == 1, "unit sits with crop and variety (Crop / Variety / Unit)")
+        ok(await pg.locator(".price-unit .up-current").count() == 1, "unit button sits right under the price it changes")
         sh = await open_units(pg)
         await sh.get_by_role("radio", name="bag", exact=True).click(); await pg.wait_for_timeout(300)
         sizes = [int(x) for x in await sh.locator(".unit-chips[aria-label^='One holds'] .chip").all_inner_texts()]

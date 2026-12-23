@@ -1,4 +1,5 @@
 import asyncio, json, sys
+import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
 from unitpick import choose_unit
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
@@ -12,7 +13,7 @@ async def main():
         pg.on("pageerror", lambda e: errors.append(str(e)))
         rows = [{"district": "Kurnool", "market": "Adoni", "unit": "bag", "net_kg": 75, "n": 3}, {"district": "Guntur", "market": "", "unit": "bag", "net_kg": 70, "n": 2}]
         await pg.route("**/rpc/unit_sizes", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(rows)))
-        await pg.add_init_script("if(!localStorage.getItem('lang')){localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'Paddy', district:'Kurnool'}))}")
+        await pg.add_init_script("if(!localStorage.getItem('lang')){localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'Groundnut', district:'Kurnool'}))}")   # a crop with a recent Kurnool price
         await pg.goto(URL); await pg.wait_for_selector(".up-current", timeout=60000); await pg.wait_for_timeout(1500)
         await choose_unit(pg, "bag", close=False)
         chips = await pg.locator(".unit-told .chip").all_inner_texts()

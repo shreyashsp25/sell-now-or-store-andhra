@@ -59,6 +59,7 @@ export default function Profile() {
           <Link className="btn btn-ghost" to="/">🏠 {t("navHome")}</Link>
           {role !== "farmer" && <Link className="btn btn-ghost" to="/biz">🧮 {t("bizTab")}</Link>}
           <Link className="btn btn-ghost" to="/records">📋 {t("records")}</Link>
+          <Link className="btn btn-ghost" to="/saved">📂 {t("savedTitle")}</Link>
           <Link className="btn btn-ghost" to="/report">📣 {t("report")}</Link>
           <Link className="btn btn-ghost" to="/calc">➗ {t("calcOpen")}</Link>
         </div>
