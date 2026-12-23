@@ -393,8 +393,12 @@ def main():
         if not args.dry_run:
             restore_check(tmp)
     print(f"done: {deleted} raw rows removed after verification; {failed} groups kept because a check failed")
+    # Groups held back by a safety check are expected (incomplete downloads, a storage hiccup): they are retried next run.
+    # The run fails only when checks failed and nothing at all could be cleaned, which points to a real breakage.
     if failed:
-        sys.exit(1)
+        print(f"::warning::{failed} groups kept back by safety checks; they will be retried on the next run")
+        if not deleted:
+            sys.exit(1)
 
 
 if __name__ == "__main__":
