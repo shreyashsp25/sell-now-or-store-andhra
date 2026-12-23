@@ -682,3 +682,15 @@ html.big-text .place-row { grid-template-columns: 1fr; }
 .paid input { width: 24px; height: 24px; }
 @media print { .appbar, .tabbar, .biz > *:not(.print-area), .print-area .btn, .print-area select, .print-area .exp-ed { display: none !important; } .print-area { border: 0; box-shadow: none; } }
 .tbl-wrap { overflow-x: auto; max-width: 100%; } .tbl-wrap .tbl td, .tbl-wrap .tbl th { white-space: nowrap; }
+/* walkthrough fixes (23 Dec): two short fields per row on phones, one-line product rows, readable notices, Ask box */
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 300px) { .grid2 { grid-template-columns: 1fr; } }
+.grid2 > .field label, .grid2 label { font-size: .88rem; }
+.place-row { grid-template-columns: 1fr !important; gap: 6px; }
+.out-row { grid-template-columns: minmax(0, 1fr) 70px auto 44px !important; }
+.patti [role="status"], .patti [role="alert"], .patti .note, .patti .notice, .patti .muted.tiny, .patti .tiny { font-family: var(--font) !important; letter-spacing: normal; }
+html[lang="te"] .patti [role="status"], html[lang="te"] .patti [role="alert"] { font-family: var(--font-te) !important; }
+.ask-form .btn-primary { flex: 0 0 auto; width: auto; padding: 0 18px; }
+.ask-form .inp { flex: 1 1 auto; min-width: 120px; }
+.leg-p { display: inline; color: var(--muted); font-size: .9rem; }
+.roles-more { margin-top: 8px; }

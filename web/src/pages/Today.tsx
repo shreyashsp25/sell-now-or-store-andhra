@@ -338,7 +338,6 @@ export default function Today() {
               {!edited && !liveHere && vState && <div className="live-line"><span className="dot" /> {t("varPriceState", { date: dayLabel(vState.date!, lang, false), n: vState.markets })}</div>}
               {!edited && nearbyQuote && <div className="small ref-line">↗ {t("nearbyRef", { market: nearbyQuote.market, date: dayLabel(nearbyQuote.date, lang, false), price: fmtLine(nearbyQuote.price) })}</div>}
               {noLocal && place && <NoLocalPrice crop={crop.name} cropName={cropName} place={place.lgd} placeName={placeName} live={liveG} master={master} />}
-              {areaNote && <p className="muted tiny">{areaNote}</p>}
               {vSel && vSel.price == null && (() => {
                 const tier = priceTier(vSel, vStatus[vSel.key]);
                 return (
@@ -374,6 +373,7 @@ export default function Today() {
             )}
             {f && f.gap > 0.25 && <p className="muted small">{t("oldData", { district: distName(district), months: Math.round(f.gap * 12) })}</p>}
           </Card>
+          {qtyCard}
 
           {d && f && (
             <section className="patti verdict-patti" aria-live="polite">
@@ -414,7 +414,6 @@ export default function Today() {
             forecast={f ? Object.fromEntries(HORIZONS.map((h) => [`${h}w`, { price: Math.round(P * Math.exp(f.fc[h].mid)), low: Math.round(P * Math.exp(f.fc[h].q10)), high: Math.round(P * Math.exp(f.fc[h].q90)) }])) : {}} />}
 
           {valid && <Listen text={sayAll} />}
-          {qtyCard}
           {valid && <SellExpenses crop={crop.name} perQ={P} entry={qEntry} edited={edited} />}
           <details className="more-sec more-info"><summary>{moreTitle}</summary>
           {weatherEl}
@@ -543,6 +542,7 @@ const showVariety = (v: string) => Boolean(v) && !/^(other|local|faq)$/i.test(v.
 
 /** Crops without enough past prices: today's prices at each mandi (highest first, the farmer's district on top). */
 function PricesOnly({ idx, crop, cropName, live, district, distName, lastSeen, listen }: { idx: Index; crop: string; cropName: string; live: LivePrice[]; district: string; distName: (x: string) => string; lastSeen?: CropDoc["last_seen"]; listen: boolean }) {
+  const [moreOld, setMoreOld] = useState(false);
   const { t, lang } = useT();
   const latestDay = live.length ? live.reduce((a, x) => (x.date > a ? x.date : a), live[0].date) : null;
   const weekAgo = latestDay ? new Date(Date.parse(latestDay) - 7 * DAY).toISOString().slice(0, 10) : "";
@@ -565,11 +565,11 @@ function PricesOnly({ idx, crop, cropName, live, district, distName, lastSeen, l
         {!best && lastSeen && Object.keys(lastSeen).length > 0 && (
           <div className="last-seen">
             <div className="small"><b>{t("lastSeenTitle")}</b></div>
-            <ul className="list">{Object.entries(lastSeen).sort((a, b) => Number(b[0] === district) - Number(a[0] === district) || (b[1].date > a[1].date ? 1 : -1)).slice(0, 8).map(([d, x]) => (
+            <ul className="list">{Object.entries(lastSeen).sort((a, b) => Number(b[0] === district) - Number(a[0] === district) || (b[1].date > a[1].date ? 1 : -1)).slice(0, moreOld ? 8 : 3).map(([d, x]) => (
               <li key={d} className={`item price-row ${d === district ? "mine" : ""}`}>
                 <div><b>{distName(d)}</b><div className="muted tiny">{x.market}{x.variety ? ` · ${x.variety}` : ""} · {dayLabel(x.date, lang, false)}</div></div>
                 <div className="right"><b className="pr">{inr(x.price)}</b><div className="muted tiny">{t("perQuintal")}</div></div>
-              </li>))}</ul>
+              </li>))}</ul>{!moreOld && Object.keys(lastSeen).length > 3 && <button type="button" className="btn btn-plain" onClick={() => setMoreOld(true)}>{t("bizShowAll", { n: Math.min(8, Object.keys(lastSeen).length) })}</button>}
             <p className="muted tiny">{t("lastSeenNote")}</p>
           </div>)}
         {listen && <Listen text={best ? `${text} ${t("highestMandi")}: ${best.market}, ${inr(best.modal)}` : text} />}

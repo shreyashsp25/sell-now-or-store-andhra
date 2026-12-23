@@ -56,7 +56,7 @@ export default function Profile() {
       <IosInstallHint />
       <Card title={t("moreTools")}>
         <div className="row-btns wrap">
-          <Link className="btn btn-ghost" to="/">🏠 {t("today")}</Link>
+          <Link className="btn btn-ghost" to="/">🏠 {t("navHome")}</Link>
           {role !== "farmer" && <Link className="btn btn-ghost" to="/biz">🧮 {t("bizTab")}</Link>}
           <Link className="btn btn-ghost" to="/records">📋 {t("records")}</Link>
           <Link className="btn btn-ghost" to="/report">📣 {t("report")}</Link>

@@ -24,6 +24,8 @@ import { AlertCard } from "../components/Market";
 const DEFAULT_CROP: Record<Exclude<Role, "farmer">, string> = { mill: "Paddy", trader: "Paddy", buyer: "Paddy", fpo: "Paddy" };
 const num = (s: string) => (s.trim() === "" || !Number.isFinite(Number(s)) ? null : Number(s));
 const rs2 = (v: number) => `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const showV = (v?: string) => !!v && !/^(other|local|faq|-)$/i.test(v.trim());
+const dShort = (d: string) => new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 const dayAge = (d: string) => Math.round((Date.now() - new Date(d + "T00:00:00").getTime()) / 86400000);
 
 function useStored<T>(key: string, init: T): [T, (v: T) => void] {
@@ -76,9 +78,9 @@ export default function Business() {
           {qty.n > 0 && kg == null && baseOf(qty).kind !== "weight" && <Notice kind="warn">{t("bizNeedWeight")}</Notice>}
         </>}
       </Card>
-      {fpoPage !== "members" && role !== "mill" && <MarketTable rows={markets} loading={live == null} cropName={cropName} cheapFirst={role === "buyer"} />}
+      {role === "buyer" && <MarketTable rows={markets} loading={live == null} cropName={cropName} cheapFirst={role === "buyer"} />}
       {role === "mill" && <MillCalc crop={crop} kg={kg} markets={markets} />}
-      {role === "mill" && <MarketTable rows={markets} loading={live == null} cropName={cropName} />}
+      {(role === "mill" || role === "trader" || fpoPage === "home") && <MarketTable rows={markets} loading={live == null} cropName={cropName} />}
       {role === "trader" && <TradeCalc kg={kg} markets={markets} />}
       {role === "buyer" && <BuyCalc kg={kg} markets={markets} />}
       {role === "fpo" && <FpoCalc crop={crop} markets={markets} page={fpoPage!} />}
@@ -89,7 +91,7 @@ export default function Business() {
       </details>}
       {(role === "buyer" || role === "trader") && <details className="more-sec"><summary>{t("bizOffers")}</summary>
         <EvidenceCard crop={crop} district={null} lgd={null} fmt={(q) => `${inr(q)} ${t("perQuintal")}`} /></details>}
-      {role !== "buyer" && <details className="more-sec"><summary>{t("bizAlerts")}</summary>
+      {role !== "buyer" && fpoPage !== "members" && <details className="more-sec"><summary>{t("bizAlerts")}</summary>
         <AlertCard crop={crop} cropName={cropName} variety={null} varietyName="" uc={{ u: "quintal" }} unitOk nowQ={markets[0]?.modal ?? null} /></details>}
       {doc == null && live != null && <p className="muted tiny">{t("bizNoDoc")}</p>}
     </div>
@@ -129,7 +131,7 @@ function PriceIn({ label, markets, value, onChange }: { label: string; markets: 
         onChange(m ? { perQ: m.modal, source: "market", name: m.market, date: m.date } : { perQ: null, source: "manual", name: t("srcManual") });
       }}>
         <option value="__own">{t("srcManualPick")}</option>
-        {markets.map((m) => <option key={m.market} value={m.market}>{m.market} · {inr(m.modal)} · {m.date}</option>)}
+        {markets.map((m) => <option key={m.market} value={m.market}>{m.market} · {inr(m.modal)} · {dShort(m.date)}</option>)}
       </select>
       {value.source !== "market" && <Input type="number" inputMode="decimal" min={0} aria-label={`${label} ${t("perQuintal")}`} placeholder={t("bizTypePriceQ")} value={value.perQ ?? ""}
         onChange={(e) => onChange({ ...value, perQ: num(e.target.value) })} />}
@@ -171,13 +173,39 @@ function MillCalc({ crop, kg, markets }: { crop: string; kg: number | null; mark
   const mm = (k: keyof typeof m, label: Key) => <Field label={t(label)}><Input type="number" inputMode="decimal" min={0} value={m[k]} onChange={(e) => setM({ ...m, [k]: e.target.value })} /></Field>;
   const ready = !r.errors.length && r.profit != null;
   const setupDone = outs.every((o) => o.pct != null);
-  const [setupOpen] = useState(!setupDone);          // open the first time only; afterwards the user decides
+  const [setupOpen] = useState(!setupDone);          // first use: setup comes first and open; afterwards folded below the result
+  const setupBlock = (
+    <details className="more-sec mill-setup" open={setupOpen || undefined}>
+      <summary>⚙️ {t("millSetupTitle")}</summary>
+      <p className="muted tiny">{t("millSetupSaved")}</p>
+      <Field label={t("millTemplate")}>
+        <select className="inp" value={tpl} onChange={(e) => { setTpl(e.target.value); setOuts(fresh(e.target.value)); }}>
+          {Object.keys(TEMPLATES).map((k) => <option key={k} value={k}>{t(`tpl_${k}` as Key)}</option>)}
+        </select>
+      </Field>
+      <p className="muted tiny">{t("millNoDefaults")}{TEMPLATES[tpl].raw && TEMPLATES[tpl].raw !== crop ? ` ${t("millTplRaw", { crop: TEMPLATES[tpl].raw })}` : ""}</p>
+      <div className="lbl">{t("millOutputs")}</div><p className="muted tiny">{t("millOutputsSub")}</p>
+      {outs.map((o, i) => (
+        <div className="out-row" key={i}>
+          <input className="inp" aria-label={t("millProduct")} value={o.name} onChange={(e) => setO(i, { name: e.target.value })} />
+          <input className="inp num" aria-label={`${o.name} %`} type="number" inputMode="decimal" placeholder="%" value={o.pct ?? ""} onChange={(e) => setO(i, { pct: num(e.target.value) })} />
+          <label className="small"><input type="radio" name="main" checked={!!o.main} onChange={() => setOuts(outs.map((x, j) => ({ ...x, main: j === i })))} /> {t("millMain")}</label>
+          <button type="button" className="btn btn-plain x" aria-label={t("remove")} onClick={() => setOuts(outs.filter((_, j) => j !== i))}>✕</button>
+        </div>))}
+      <button type="button" className="chip" onClick={() => setOuts([...outs, { name: "", pct: null, perQ: null }])}>+ {t("millAddOutput")}</button>
+      <div className="grid2">{mm("actual", "millMoist")}{mm("standard", "millMoistStd")}{mm("quality", "millQuality")}{mm("loss", "millLoss")}</div>
+      <div className="lbl">{t("bizCosts")}</div>
+      <div className="grid2">{mm("bags", "ctxBags")}{mm("trips", "ctxTrips")}{mm("days", "ctxDays")}</div>
+      <ExpenseEditor list={exp} onChange={setExp} total={r.otherCost} />
+    </details>
+  );
   return (<>
+    {!setupOpen ? null : setupBlock}
     <section className="patti" aria-live="polite">
       <div className="hd"><div className="kn">{t("millResult")}</div></div>
       {!setupDone && <Notice kind="info">{t("millNeedSetup")}</Notice>}
-      {r.errors.filter((e) => e !== "missingPct" || setupDone).map((e) => <Notice key={e} kind="err">{t(`mErr_${e}` as Key)}</Notice>)}
-      {r.warnings.map((w) => <Notice key={w} kind="warn">{t(`mWarn_${w}` as Key)}</Notice>)}
+      {r.errors.filter((e) => (e !== "missingPct" || setupDone) && e !== "rawKg").map((e) => <Notice key={e} kind="err">{t(`mErr_${e}` as Key)}</Notice>)}
+      {setupDone && r.warnings.map((w) => <Notice key={w} kind="warn">{t(`mWarn_${w}` as Key)}</Notice>)}
       {ready && <div className="mill-big">
         <div><small>{t("millProfit")}</small><b className={r.profit! >= 0 ? "pos" : "neg"}>{inr(r.profit)}</b>{r.margin != null && <small>{(r.margin * 100).toFixed(1)}%</small>}</div>
         <div><small>{t("millBreakEven")}</small><b>{inr(r.breakEvenRawPerQ)}</b><small>{t("perQuintal")}</small></div>
@@ -202,29 +230,7 @@ function MillCalc({ crop, kg, markets }: { crop: string; kg: number | null; mark
           <input className="inp num" type="number" inputMode="decimal" aria-label={`${o.name} ${t("perQuintal")}`} placeholder={t("bizPriceQShort")} value={o.perQ ?? ""} onChange={(e) => setO(i, { perQ: num(e.target.value) })} /></label>))}
       <p className="muted tiny">{t("millPriceSrc")}</p>
     </Card>
-    <details className="more-sec mill-setup" open={setupOpen || undefined}>
-      <summary>⚙️ {t("millSetupTitle")}</summary>
-      <p className="muted tiny">{t("millSetupSaved")}</p>
-      <Field label={t("millTemplate")}>
-        <select className="inp" value={tpl} onChange={(e) => { setTpl(e.target.value); setOuts(fresh(e.target.value)); }}>
-          {Object.keys(TEMPLATES).map((k) => <option key={k} value={k}>{t(`tpl_${k}` as Key)}</option>)}
-        </select>
-      </Field>
-      <p className="muted tiny">{t("millNoDefaults")}{TEMPLATES[tpl].raw && TEMPLATES[tpl].raw !== crop ? ` ${t("millTplRaw", { crop: TEMPLATES[tpl].raw })}` : ""}</p>
-      <div className="lbl">{t("millOutputs")}</div><p className="muted tiny">{t("millOutputsSub")}</p>
-      {outs.map((o, i) => (
-        <div className="out-row" key={i}>
-          <input className="inp" aria-label={t("millProduct")} value={o.name} onChange={(e) => setO(i, { name: e.target.value })} />
-          <input className="inp num" aria-label={`${o.name} %`} type="number" inputMode="decimal" placeholder="%" value={o.pct ?? ""} onChange={(e) => setO(i, { pct: num(e.target.value) })} />
-          <label className="small"><input type="radio" name="main" checked={!!o.main} onChange={() => setOuts(outs.map((x, j) => ({ ...x, main: j === i })))} /> {t("millMain")}</label>
-          <button type="button" className="btn btn-plain x" aria-label={t("remove")} onClick={() => setOuts(outs.filter((_, j) => j !== i))}>✕</button>
-        </div>))}
-      <button type="button" className="chip" onClick={() => setOuts([...outs, { name: "", pct: null, perQ: null }])}>+ {t("millAddOutput")}</button>
-      <div className="grid2">{mm("actual", "millMoist")}{mm("standard", "millMoistStd")}{mm("quality", "millQuality")}{mm("loss", "millLoss")}</div>
-      <div className="lbl">{t("bizCosts")}</div>
-      <div className="grid2">{mm("bags", "ctxBags")}{mm("trips", "ctxTrips")}{mm("days", "ctxDays")}</div>
-      <ExpenseEditor list={exp} onChange={setExp} total={r.otherCost} />
-    </details>
+    {setupOpen ? null : setupBlock}
     {grid && <details className="more-sec"><summary>{t("millSens")}</summary><p className="muted tiny">{t("millSensSub")}</p>
       <table className="tbl sens"><thead><tr><th>{t("millSensBuy")}</th>{grid[0].map((c) => <th key={c.sell}>{c.sell > 0 ? "+" : ""}{c.sell * 100}%</th>)}</tr></thead>
         <tbody>{grid.map((row) => <tr key={row[0].buy}><th>{row[0].buy > 0 ? "+" : ""}{row[0].buy * 100}%</th>{row.map((c) => <td key={c.sell} className={c.profit! >= 0 ? "pos" : "neg"}>{inr(c.profit)}</td>)}</tr>)}</tbody></table>
@@ -253,7 +259,7 @@ function LegPicker({ markets, extra, setExtra, cheapFirst }: { markets: LivePric
     {picked.map((m) => {
       const e = extra[m.market]!;
       return (<div className="leg on" key={m.market}>
-        <label><input type="checkbox" checked onChange={() => set(m.market, { on: false })} /> <b>{m.market}</b> · {inr(m.modal)} · {m.date}</label>
+        <label><input type="checkbox" checked onChange={() => set(m.market, { on: false })} /> <b>{m.market}</b> <span className="leg-p">{inr(m.modal)} · {dShort(m.date)}{showV(m.variety) ? ` · ${m.variety}` : ""}</span></label>
         <div className="grid2">
           <Field label={t("legTransport")}><Input type="number" inputMode="decimal" min={0} value={e.transport} placeholder="₹ ?" onChange={(x) => set(m.market, { transport: x.target.value })} /></Field>
           <Field label={t("legOther")}><Input type="number" inputMode="decimal" min={0} value={e.other} placeholder="₹ 0" onChange={(x) => set(m.market, { other: x.target.value })} /></Field>
@@ -261,7 +267,7 @@ function LegPicker({ markets, extra, setExtra, cheapFirst }: { markets: LivePric
       </div>);
     })}
     <input className="inp" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`🔍 ${t("bizFindMandi")}`} aria-label={t("bizFindMandi")} />
-    {sugg.map((m) => <div className="leg" key={m.market}><label><input type="checkbox" checked={false} onChange={() => set(m.market, { on: true })} /> <b>{m.market}</b> · {inr(m.modal)} · {m.date}{dayAge(m.date) > 7 ? ` · ${t("bizOld")}` : ""}</label></div>)}
+    {sugg.map((m) => <div className="leg" key={m.market}><label><input type="checkbox" checked={false} onChange={() => set(m.market, { on: true })} /> <b>{m.market}</b> <span className="leg-p">{inr(m.modal)} · {dShort(m.date)}{showV(m.variety) ? ` · ${m.variety}` : ""}{dayAge(m.date) > 7 ? ` · ${t("bizOld")}` : ""}</span></label></div>)}
     <p className="muted tiny">{t("legNote")}</p>
   </div>);
 }
@@ -275,12 +281,31 @@ function TradeCalc({ kg, markets }: { kg: number | null; markets: LivePrice[] })
   // automatic comparison across every mandi with a quote in the last week: cheapest place to buy against the dearest
   // places to sell, before costs (shown as gross differences; costs are added in the shortlist below)
   const freshM = markets.filter((m) => dayAge(m.date) <= 7);
-  const buyAt = buy.perQ != null ? { market: buy.source === "market" ? buy.name : t("srcManual"), modal: buy.perQ } : [...freshM].sort((a, b) => a.modal - b.modal)[0];
-  const auto = buyAt ? freshM.filter((m) => m.market !== buyAt.market && m.modal > buyAt.modal).sort((a, b) => b.modal - a.modal).slice(0, 3) : [];
+  // like with like: a gap counts only between quotes of the same variety (different grades of paddy are not one product)
+  const pairs = (() => {
+    if (buy.perQ != null) {
+      const v = buy.source === "market" ? markets.find((m) => m.market === buy.name)?.variety : undefined;
+      return freshM.filter((m) => m.market !== buy.name && m.modal > buy.perQ! && m.modal <= buy.perQ! * 1.35 && (v == null || m.variety === v))
+        .map((m) => ({ from: buy.source === "market" ? buy.name : t("srcManual"), fromP: buy.perQ!, to: m })).sort((a, b) => b.to.modal - a.to.modal).slice(0, 3);
+    }
+    const byV = new Map<string, LivePrice[]>();
+    freshM.forEach((m) => { const k = `${m.variety}|${m.grade}`; byV.set(k, [...(byV.get(k) ?? []), m]); });
+    return [...byV.values()].filter((l) => l.length > 1).flatMap((l) => {
+      const lo = [...l].sort((a, b) => a.modal - b.modal)[0];
+      // a gap of more than 35% between quotes of the "same" product usually means a different quality: left out
+      return l.filter((m) => m !== lo && m.modal > lo.modal && m.modal <= lo.modal * 1.35).map((m) => ({ from: lo.market, fromP: lo.modal, to: m }));
+    }).sort((a, b) => (b.to.modal - b.fromP) - (a.to.modal - a.fromP)).slice(0, 3);
+  })();
   const { legs, extra, setExtra } = useLegs(markets, "trader");
   const res = kg ? legs.map((l) => ({ l, m: tradeMargin(kg, { name: buy.name, perQ: buy.perQ, source: buy.source, transport: null, other: num(buyCost) }, l, { days: num(hold.days), perDay: num(hold.perDay) }) }))
     .sort((a, b) => (b.m.net ?? -Infinity) - (a.m.net ?? -Infinity)) : [];
   return (<>
+    <Card title={t("trAuto")} sub={t("trAutoSub", { n: freshM.length })}>
+      {!pairs.length ? <p className="small">{t("trAutoNone")}</p> : <div className="rows">{pairs.map((p) => (
+        <div className="row" key={p.from + p.to.market}><span>{p.from} → <b>{p.to.market}</b><small className="muted"> · {showV(p.to.variety) ? `${p.to.variety} · ` : ""}{dShort(p.to.date)}</small></span>
+          <b className="pos">+{inr(p.to.modal - p.fromP)}/{t("quintalWord")}</b></div>))}</div>}
+      <p className="muted tiny">{t("trAutoNote")}</p>
+    </Card>
     <Card title={t("trBuy")}>
       <PriceIn label={t("trBuyPrice")} markets={markets} value={buy} onChange={setBuy} />
       <Field label={t("trBuyCosts")}><Input type="number" inputMode="decimal" min={0} value={buyCost} placeholder="₹ 0" onChange={(e) => setBuyCost(e.target.value)} /></Field>
@@ -288,12 +313,6 @@ function TradeCalc({ kg, markets }: { kg: number | null; markets: LivePrice[] })
         <Field label={t("trHoldDays")}><Input type="number" inputMode="numeric" min={0} value={hold.days} onChange={(e) => setHold({ ...hold, days: e.target.value })} /></Field>
         <Field label={t("trHoldPerDay")}><Input type="number" inputMode="decimal" min={0} value={hold.perDay} onChange={(e) => setHold({ ...hold, perDay: e.target.value })} /></Field>
       </div>
-    </Card>
-    <Card title={t("trAuto")} sub={t("trAutoSub", { n: freshM.length })}>
-      {!auto.length ? <p className="small">{t("trAutoNone")}</p> : <div className="rows">{auto.map((m) => (
-        <div className="row" key={m.market}><span>{buyAt!.market} → <b>{m.market}</b><small className="muted"> {m.date}</small></span>
-          <b className="pos">+{inr(m.modal - buyAt!.modal)}/{t("quintalWord")}</b></div>))}</div>}
-      <p className="muted tiny">{t("trAutoNote")}</p>
     </Card>
     <Card title={t("trSell")} sub={t("trSellSub")}><LegPicker markets={markets} extra={extra} setExtra={setExtra} /></Card>
     {res.length > 0 && <section className="patti" aria-live="polite">

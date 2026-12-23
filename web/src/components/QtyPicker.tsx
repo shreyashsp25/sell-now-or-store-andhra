@@ -78,7 +78,7 @@ export function QtyPicker({ crop, value, onChange, perQuintal, packKg, onPackKg,
       <div className="stepper qty-stepper">
         <button type="button" aria-label="−" onClick={() => setN(value.n - step > 0 ? value.n - step : value.n)}>−</button>
         <label>
-          <input type="number" inputMode="decimal" min={0} step="any" value={typed ?? (holding || !(value.n > 0) ? "" : value.n)} placeholder={t("qtyTypeAmount")} aria-label={t("qtyWord")}
+          <input type="number" inputMode="decimal" min={0} step="any" value={typed ?? (holding || !(value.n > 0) ? "" : value.n)} placeholder="0" aria-label={t("qtyWord")}
             onChange={(e) => { const s = e.target.value; setTyped(s); const v = Number(s); if (s !== "" && Number.isFinite(v) && v >= 0) setN(Math.min(v, 10000000)); }}
             onBlur={() => setTyped(null)} />
         </label>
@@ -112,7 +112,7 @@ export function QtyPicker({ crop, value, onChange, perQuintal, packKg, onPackKg,
 
       <p className="qty-total" aria-live="polite">
         {holding || b.kind === "unknown" && b.why === "needKg" ? t("qtyNeedKg", { unit: one(value.u) })
-          : !(value.n > 0) ? t("qtyTypeAmount")
+          : !(value.n > 0) ? t("qtyEnterHint")
           : b.kind === "weight" ? t("qtyTotal", { kg: kgFmt(b.grams / 1000), q: kgFmt(b.grams / 100000) })
           : b.kind === "count" ? t("qtyTotalCount", { n: kgFmt(b.pieces) })
           : t("qtyInvalid")}

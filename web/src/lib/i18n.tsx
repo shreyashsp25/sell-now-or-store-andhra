@@ -878,7 +878,7 @@ const T = {
   legNote: ["Distances and transport are your own figures; the app does not estimate them.", "దూరం, రవాణా మీ అంకెలు; యాప్ వాటిని అంచనా వేయదు."],
   trBuy: ["Where you buy", "మీరు కొనే చోటు"], trBuyPrice: ["Buying price", "కొనుగోలు ధర"], trBuyCosts: ["Costs at the buying place (₹, whole lot)", "కొనే చోట ఖర్చులు (₹, మొత్తం)"],
   trHoldDays: ["Days you hold the stock", "సరుకు ఉంచే రోజులు"], trHoldPerDay: ["Holding cost per day (₹)", "రోజుకు నిల్వ ఖర్చు (₹)"],
-  trSell: ["Where you could sell", "మీరు అమ్మగల చోట్లు"], trSellSub: ["Tick up to 4 mandis of the same crop and enter your transport to each.", "అదే పంట 4 మండీల వరకు ఎంచుకుని, ప్రతిదానికి రవాణా రాయండి."],
+  trSell: ["Where you could sell", "మీరు అమ్మగల చోట్లు"], trSellSub: ["Pick mandis of the same crop and enter your transport to each.", "అదే పంట 4 మండీల వరకు ఎంచుకుని, ప్రతిదానికి రవాణా రాయండి."],
   trResult: ["Estimated net margin", "అంచనా నికర మార్జిన్"], trNeedBuy: ["enter buying price", "కొనుగోలు ధర రాయండి"], trHoldMissing: ["Holding cost per day is not entered, so holding is not counted.", "రోజుకు నిల్వ ఖర్చు రాయలేదు, నిల్వ లెక్కలో లేదు."],
   trNoRiskFree: ["Not a guaranteed profit: mandi prices change daily and quality affects the price you get.", "హామీ లాభం కాదు: మండీ ధరలు రోజూ మారతాయి, నాణ్యత మీకు వచ్చే ధరను మారుస్తుంది."],
   byCompare: ["Where to buy from", "ఎక్కడ నుండి కొనాలి"], byCompareSub: ["Tick mandis and enter transport to your place.", "మండీలు ఎంచుకుని, మీ స్థలానికి రవాణా రాయండి."], byOwnOffer: ["An offer you received", "మీకు వచ్చిన ఆఫర్"], byOfferFrom: ["From whom", "ఎవరి నుండి"],
@@ -936,7 +936,7 @@ const T = {
   millSetupTitle: ["My mill setup", "నా మిల్లు సెటప్"], millSetupSaved: ["Your recovery %, products, losses and running costs. Kept on this phone; change them any time.", "మీ రికవరీ %, ఉత్పత్తులు, నష్టాలు, నడిపే ఖర్చులు. ఈ ఫోన్‌లో ఉంటాయి; ఎప్పుడైనా మార్చవచ్చు."],
   trAuto: ["Best price differences now", "ఇప్పుడు ఎక్కువ ధర తేడాలు"], trAutoSub: ["From all {n} mandis with a quote in the last week", "గత వారం ధర ఉన్న మొత్తం {n} మండీల నుండి"],
   trAutoNone: ["No mandi quotes higher than your buying price this week.", "ఈ వారం మీ కొనుగోలు ధర కంటే ఎక్కువ మండీ ధర లేదు."],
-  trAutoNote: ["Before transport and other costs, which are not included here. Add mandis below with your costs to see the net margin.", "రవాణా, ఇతర ఖర్చుల ముందు; అవి ఇక్కడ లెక్కలో లేవు. నికర మార్జిన్ కోసం క్రింద మీ ఖర్చులతో మండీలు చేర్చండి."],
+  trAutoNote: ["Same variety and grade only, before transport and other costs. Gaps over 35% are left out: they usually mean a different quality. Add mandis below with your costs to see the net margin.", "ఒకే రకం, గ్రేడ్ మాత్రమే; రవాణా, ఇతర ఖర్చుల ముందు. 35% కంటే ఎక్కువ తేడాలు చూపలేదు: అవి సాధారణంగా వేరే నాణ్యత. నికర మార్జిన్ కోసం క్రింద మీ ఖర్చులతో మండీలు చేర్చండి."],
   stockTitle: ["My stock", "నా సరుకు"], stockTitleMill: ["Raw material and products in stock", "నిల్వలో ముడి సరుకు, ఉత్పత్తులు"],
   stockSub: ["Balance in quintals; average buying / selling price per quintal", "క్వింటాళ్లలో నిల్వ; సగటు కొనుగోలు / అమ్మకం ధర (క్వింటాల్‌కు)"],
   stockEmpty: ["Nothing recorded yet.", "ఇంకా ఏమీ రాయలేదు."], stockItem: ["Item", "సరుకు"], stockBal: ["In stock", "నిల్వ"], stockAvg: ["Avg ₹ buy / sell", "సగటు ₹ కొను / అమ్ము"],
@@ -956,6 +956,9 @@ const T = {
   exPrice: ["{crop} price today", "ఈ రోజు {crop} ధర"], exBagsMoney: ["How much will I get for {n} bags of {kg} kg {crop}?", "{kg} కిలోల {n} బస్తాల {crop}కు ఎంత వస్తుంది?"],
   exSell: ["Should I sell {crop} now?", "{crop} ఇప్పుడు అమ్మాలా?"], exMsp: ["MSP of {crop}", "{crop} మద్దతు ధర"], exBuy: ["Should I purchase {crop} today?", "ఈ రోజు {crop} కొనాలా?"],
   exBest: ["Which mandi gives more for {crop} after expenses?", "ఖర్చుల తర్వాత {crop}కు ఏ మండీ ఎక్కువ ఇస్తుంది?"],
+  qtyEnterHint: ["Enter how much to see the total value", "మొత్తం విలువ చూడడానికి పరిమాణం రాయండి"],
+  olSumSame: ["About the same as now; it could end up between {a} and {b}.", "ఇప్పటిలాగే ఉండవచ్చు; ధర {a} నుండి {b} మధ్య ఉండవచ్చు."],
+  rolesMore: ["I also work as… (more than one role)", "నేను ఇంకా ఇలా కూడా పని చేస్తాను… (ఒకటి కంటే ఎక్కువ పాత్రలు)"],
 } as const;
 
 export type Key = keyof typeof T;

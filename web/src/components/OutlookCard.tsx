@@ -50,7 +50,8 @@ export function OutlookCard({ outlook, district, distName, cropName, P, qtyQ, st
       {g && (
         <div className="ol-summary">
           <p className="ol-sum"><b className={sumKey === "olSumUp" ? "pos" : sumKey === "olSumDown" ? "neg" : ""}>{t(sumKey)}</b>{first ? <> · {t(H_KEY[first[0]])}</> : null}</p>
-          {first && ref ? <p className="small">{t("olSumMoney", { d: inr(ref * (first[1].mid - 1), true), a: fmt(ref * first[1].lo), b: fmt(ref * first[1].hi) })}</p> : null}
+          {first && ref ? <p className="small">{Math.abs(ref * (first[1].mid - 1)) < 10 ? t("olSumSame", { a: fmt(ref * first[1].lo), b: fmt(ref * first[1].hi) })
+            : t("olSumMoney", { d: inr(Math.round(ref * (first[1].mid - 1) / 10) * 10, true), a: fmt(ref * first[1].lo), b: fmt(ref * first[1].hi) })}</p> : null}
           <p className={`small ol-where lv-${g.level}`}>{where}</p>
         </div>)}
       <details className="more-sec ol-more"><summary>{t("olDetails")}</summary>

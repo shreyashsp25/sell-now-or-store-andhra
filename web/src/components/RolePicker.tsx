@@ -20,10 +20,9 @@ export function RolePicker({ mode = "first" }: { mode?: "first" | "profile" }) {
           </button>))}
       </div>
       {mode === "profile" && (
-        <div className="chips" aria-label={t("roleAlso")}>
-          <span className="small">{t("roleAlso")}</span>
+        <details className="more-sec roles-more"><summary>{t("rolesMore")}</summary><div className="chips" aria-label={t("roleAlso")}>
           {ROLES.map((r) => <label key={r} className="chip"><input type="checkbox" checked={roles.includes(r)} disabled={roles.length === 1 && roles.includes(r)} onChange={() => toggle(r)} /> {t(`ur_${r}` as Key)}</label>)}
-        </div>)}
+        </div></details>)}
       {mode === "first" && <p className="muted tiny">{t("roleLater")}</p>}
     </Card>
   );

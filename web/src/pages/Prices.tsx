@@ -19,7 +19,15 @@ import { catalogFor, loadVarietyCatalog, onlyVariety, varietyKey, varietyPrices,
 
 const ageDays = (iso: string) => Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 86400000));
 
+/** Newest report of each mandi (and variety/grade), newest first: the same mandi is not listed once per day. */
+function newestPerMandi<T extends { market: string; date: string; variety?: string; grade?: string }>(rows: T[]): T[] {
+  const m = new Map<string, T>();
+  for (const x of rows) { const k = `${x.market}|${x.variety ?? ""}|${x.grade ?? ""}`; const o = m.get(k); if (!o || x.date > o.date) m.set(k, x); }
+  return [...m.values()].sort((a, b) => b.date.localeCompare(a.date));
+}
+
 export default function Prices() {
+  const [showAllMandis, setShowAllMandis] = useState(false);
   const { t, lang } = useT();
   const { profile } = useAuth();
   const [sel, setSel] = useSelection();
@@ -91,8 +99,6 @@ export default function Prices() {
         <CropPicker crops={idx.crops} value={crop.name} favourites={profile?.main_crops ?? []} onChange={(c) => setSel({ crop: c })} />
         {master && <DistrictPicker districts={master.districts} value={place} recent={sel.recentPlaces ?? []}
           onChange={(lgd) => { const d = master.districts.find((x) => x.lgd === lgd)!; setSel({ place: lgd, district: parentsOf(d)[0], recentPlaces: [lgd, ...(sel.recentPlaces ?? []).filter((x) => x !== lgd)].slice(0, 5) }); }} />}
-        {place && district && !area.exact && <p className="muted tiny">{area.district ? t("modelWider", { old: distName(district) })
-          : t("modelOther", { crop: lang === "te" ? crop.te : crop.name, place: lang === "te" ? place.te : place.name, old: distName(district) })}</p>}
       </Card>
       {live && district && (vps.filter((v) => v.price != null).length >= 2 || vps.length >= 3) && (
         <VarietyCard vps={vps} selected={vKey} cropName={lang === "te" ? crop.te : crop.name} district={district} distName={distName}
@@ -100,12 +106,13 @@ export default function Prices() {
       )}
       <Card title={t("mandiPrices")} sub={vSel ? `${lang === "te" ? vSel.name_te : vSel.name_en} · ${t("updatedTwice")}` : t("updatedTwice")}>
         {live === null ? <Spinner /> : latest.length === 0 ? <p className="muted">{t("noPricesRecent")}</p> : (
-          <ul className="list">{latest.slice(0, 40).map((x, i) => (
+          <ul className="list">{newestPerMandi(latest).slice(0, showAllMandis ? 200 : 8).map((x, i) => (
             <li key={i} className={`item price-row ${x.oldDistrict === district ? "mine" : ""}`}>
               <div><b>{x.market}</b><div className="muted tiny">{x.district} · {dayLabel(x.date, lang, false)}{vLabel(x.variety) && ` · ${vLabel(x.variety)}`}{x.grade && x.grade !== "FAQ" && x.grade !== "Local" && ` · ${t("gradeWord")}: ${x.grade}`}{ageDays(x.date) > 3 && <span className="stale"> · {t("daysOld", { n: ageDays(x.date) })}</span>}</div></div>
               <div className="right"><b className="pr">{inr(x.modal)}</b><div className="muted tiny">{t("perQuintal")}</div></div>
             </li>))}</ul>
         )}
+        {newestPerMandi(latest).length > 8 && <button type="button" className="btn btn-plain" onClick={() => setShowAllMandis(!showAllMandis)}>{showAllMandis ? t("bizShowFewer") : t("bizShowAll", { n: newestPerMandi(latest).length })}</button>}
       </Card>
       {live && district && live.length > 0 && (() => {
         const lv = vSel && vSel.price != null ? onlyVariety(live, crop.name, vKey, defs) : live;
