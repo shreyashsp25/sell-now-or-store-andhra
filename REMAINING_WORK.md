@@ -211,3 +211,8 @@ Not started (each begins only when asked).
   `week: null` for every district and Today crashed ("Cannot read properties of null (reading 't')"). The weather strip now
   hides the weekly line and the assistant says there is no weather data. Follow-up: the pipeline could keep the last good
   weekly forecast with its date instead of null.
+- Assistant (24 Dec, from live use): answers are said again in the new language when the farmer switches language after
+  asking; misheard district names from speech are matched by sound ("srika column" → Srikakulam, one-letter tolerance on a
+  consonant skeleton, Latin text only); no price in the asked district → the latest Andhra price elsewhere, marked
+  "not your district, use only to compare". Mic recognition language follows the app language when 🎤 is pressed; on
+  browsers without Telugu speech (e.g. some Safari versions) speech comes back in English letters.

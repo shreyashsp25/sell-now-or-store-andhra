@@ -28,6 +28,7 @@ export default function Ask() {
   const [understood, setUnderstood] = useState("");
   const last = useRef<{ crop: string | null; district: string | null }>({ crop: sel.crop ?? null, district: sel.district ?? null });
   const [clarify, setClarify] = useState<string | null>(null);
+  const lastIntent = useRef<ReturnType<typeof parseFollowUp> | null>(null);
   const [idx, setIdx] = useState<Index | null>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
@@ -128,7 +129,15 @@ export default function Ask() {
         const doc = await loadCrop(meta.slug).catch(() => null);
         const live = await livePrices(i.crop, idx, doc, 10);
         const rows = i.district ? live.filter((r) => r.oldDistrict === i.district) : live;
-        if (!rows.length) return { text: t(i.district ? "askNoPriceHere" : "askNoPrice", { crop: cropName(i.crop), place: i.district ? distName(i.district) : "" }) };
+        if (!rows.length) {
+          const none = t(i.district ? "askNoPriceHere" : "askNoPrice", { crop: cropName(i.crop), place: i.district ? distName(i.district) : "" });
+          if (!i.district || !live.length) return { text: none };
+          // none in the asked district: the latest Andhra price elsewhere, clearly marked as not theirs
+          const day2 = live.reduce((a, r) => (r.date > a ? r.date : a), live[0].date);
+          const d2 = live.filter((r) => r.date === day2);
+          const places = [...new Set(d2.map((r) => (r.oldDistrict ? distName(r.oldDistrict) : r.market)))].slice(0, 2).join(", ");
+          return { text: `${none} ${t("askAlsoAndhra", { p: inr(median(d2.map((r) => r.modal))), date: dayLabel(day2, lang, false), places })}`, link: { to: "/prices", label: "askOpenPrices" } };
+        }
         const day = rows.reduce((a, r) => (r.date > a ? r.date : a), rows[0].date);
         const d = rows.filter((r) => r.date === day);
         const p = median(d.map((r) => r.modal));
@@ -149,10 +158,19 @@ export default function Ask() {
     if ("crop" in intent && intent.crop) last.current.crop = intent.crop;
     if ("district" in intent && intent.district) last.current.district = intent.district;
     setClarify(intent.kind === "unknown" && intent.why === "noCrop" || ((intent.kind === "sell" || intent.kind === "best" || intent.kind === "buy") && !intent.crop) ? s : null);
+    lastIntent.current = intent;
     setUnderstood(summary(intent));
     try { setAns(await answer(intent)); } catch { setAns({ text: t("askError") }); }
     setBusy(false);
   }
+  // language switched after asking: say the same answer again in the new language (the stored text was in the old one)
+  useEffect(() => {
+    const intent = lastIntent.current;
+    if (!intent || !idx) return;
+    setUnderstood(summary(intent));
+    answer(intent).then(setAns).catch(() => setAns({ text: t("askError") }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
   function listen() {
     if (!SR) return;
     if (listening) { rec.current?.stop(); return; }

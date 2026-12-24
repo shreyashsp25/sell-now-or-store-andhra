@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertQty, convertRate, parse, parseFollowUp } from "./ask";
+import { convertQty, convertRate, parse, parseFollowUp, soundKey } from "./ask";
 import type { Index } from "./data";
 const idx = { crops: [{ name: "Paddy", te: "వరి" }, { name: "Groundnut", te: "వేరుశనగ" }, { name: "Groundnut Kernels", te: "వేరుశనగ పప్పు" }, { name: "Dry Chillies", te: "ఎండు మిర్చి" }],
   district_te: { Guntur: "గుంటూరు", Kurnool: "కర్నూలు", Chittor: "చిత్తూరు" }, new_to_old: { Palnadu: "Guntur" } } as unknown as Index;
@@ -52,5 +52,12 @@ describe("ask", () => {
   it("dry chillies are not weather (ఎండు ≠ ఎండ)", () => {
     expect(parse("గుంటూరులో ఎండు మిర్చి ధర", idx).kind).not.toBe("weather");
     expect(parse("ఎండలు ఎలా ఉన్నాయి", idx).kind).toBe("weather");
+  });
+  it("misheard district names from speech are matched by sound", () => {
+    const sx = { ...idx, crops: [...idx.crops, { name: "Mango", te: "మామిడి" }], district_te: { ...idx.district_te, Srikakulam: "శ్రీకాకుళం" } } as unknown as Index;
+    expect(parse("Praise in srika column mango", sx)).toEqual({ kind: "price", crop: "Mango", district: "Srikakulam" });   // speech heard "Prices in Srikakulam" this way
+    expect(soundKey("srika column")).toBe(soundKey("srikakulam") + "n");
+    expect(parse("groundnut price today", sx)).toMatchObject({ district: null });      // no district invented
+    expect(parse("groundnut rate in guntur", sx)).toMatchObject({ district: "Guntur" });
   });
 });

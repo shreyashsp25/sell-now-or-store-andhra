@@ -72,7 +72,33 @@ export function findDistrict(q: string, idx: Index): string | null {
   pairs.push(["chittoor", "Chittor"], ["kadapa", "Cuddapah"], ["vizag", "Visakhapatnam"], ["vizianagaram", "Vijayanagaram"], ["anantapuram", "Anantapur"]);
   pairs.sort((a, b) => b[0].length - a[0].length);
   for (const [w, d] of pairs) if (w && q.includes(w)) return d;
-  return null;
+  return fuzzyDistrict(q, pairs);
+}
+
+/** Speech often splits or mishears a district name ("srika column" for Srikakulam). Compare by sound:
+ *  consonant skeleton (c/q→k, v→w, z→j, no vowels or h after the first letter, no doubled letters) of 1–3 words joined,
+ *  at most one letter different, same first letter, and only for names of 5+ skeleton letters. Latin text only. */
+export function soundKey(s: string): string {
+  const x = s.toLowerCase().replace(/[^a-z]/g, "").replace(/ph/g, "f").replace(/[cq]/g, "k").replace(/v/g, "w").replace(/z/g, "j").replace(/x/g, "ks");
+  return (x[0] ?? "") + x.slice(1).replace(/[aeiouhy]/g, "").replace(/(.)\1+/g, "$1");
+}
+function lev(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function fuzzyDistrict(q: string, pairs: [string, string][]): string | null {
+  const words = q.trim().split(" ").filter((w) => /^[a-z]+$/.test(w));
+  const keys = pairs.filter(([w]) => /^[a-z ]+$/.test(w)).map(([w, d]) => [soundKey(w), d] as [string, string]).filter(([k]) => k.length >= 5);
+  let best: [number, string] | null = null;
+  for (let n = 1; n <= 3; n++) for (let i = 0; i + n <= words.length; i++) {
+    const k = soundKey(words.slice(i, i + n).join(""));
+    if (k.length < 5) continue;
+    for (const [dk, d] of keys) if (dk[0] === k[0]) { const e = lev(k, dk); if (e <= 1 && (!best || e < best[0])) best = [e, d]; }
+  }
+  return best ? best[1] : null;
 }
 
 export function parse(text: string, idx: Index): Intent {

@@ -503,6 +503,7 @@ const T = {
   askPrice: ["{crop} in {place} on {date}: middle price {p} per quintal ({kg} per kg), from {n} reports, lowest {lo} to highest {hi}.", "{date}న {place}లో {crop}: మధ్య ధర క్వింటాల్‌కు {p} (కిలోకు {kg}), {n} రిపోర్టుల నుండి, కనిష్ఠం {lo} నుండి గరిష్ఠం {hi}."],
   askNoPriceHere: ["No mandi in {place} reported {crop} in the last 10 days.", "గత 10 రోజుల్లో {place}లో ఏ మండీ {crop} రిపోర్ట్ చేయలేదు."],
   askNoPrice: ["No mandi reported {crop} in the last 10 days.", "గత 10 రోజుల్లో ఏ మండీ {crop} రిపోర్ట్ చేయలేదు."],
+  askAlsoAndhra: ["Elsewhere in Andhra: {p} per quintal on {date} ({places}). Not your district, use only to compare.", "ఆంధ్రలో వేరే చోట: {date}న క్వింటాల్‌కు {p} ({places}). మీ జిల్లా కాదు, పోల్చడానికి మాత్రమే."],
   askError: ["Could not get the answer. Check the internet and try again.", "జవాబు రాలేదు. ఇంటర్నెట్ చూసి మళ్లీ ప్రయత్నించండి."],
   askOpen: ["Ask a question", "ప్రశ్న అడగండి"],
   customRange: ["Choose dates", "తేదీలు ఎంచుకోండి"],
