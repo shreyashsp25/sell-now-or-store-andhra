@@ -15,7 +15,7 @@ PASS (fixed and tested), PARTIAL (fixed in part; the rest is written down), BLOC
 | 5 | Advice almost always "Sell now" | The advice still comes from tested models (no change to the rule). Each result now says the price at which storing would pay ("Storing pays only if the price reaches ₹X by March") and, when the test showed storing rarely paid, says so | PASS (test_ask, test_journeys) |
 | 6 | Advice shown before quantity and money timing were answered | The advice waits. Until both are answered, a card asks "How much do you have?" and "When do you need the money?" | PASS (e2e2, test_guest, test_storage) |
 | 7 | Minus quantity accepted | The minus key is blocked; a pasted minus number shows "Quantity cannot be below zero" and is not used. An emptied box means no amount | PASS (test_quantity, test_guest) |
-| 8 | Distances far too short (district centres) | Each mandi has its own map point where one is known: 214 of 272 mandis (OpenStreetMap / Wikidata / GeoNames, sources in data/master/market_places.csv). Road distance = straight line x 1.3, labelled "about". The other 58 fall back to their district centre and say "distance between district centres" | PARTIAL: 58 mandis without a point |
+| 8 | Distances far too short (district centres) | Each mandi has its own map point where one is known: 223 of 272 mandis (25 Dec: wrong points corrected, see KNOWN_ISSUES) (OpenStreetMap / Wikidata / GeoNames, sources in data/master/market_places.csv). Road distance = straight line x 1.3, labelled "about". The other 49 fall back to their district centre and say "distance between district centres" | PARTIAL: 49 mandis without a point |
 
 ## Farmer screens (9 to 31)
 
@@ -107,7 +107,7 @@ PASS (fixed and tested), PARTIAL (fixed in part; the rest is written down), BLOC
 | 67 | Crop not shown on Members | Shown, with a crop picker | PASS (test_roles) |
 | 68 | No phone or village; no member list | Phone (10 digits) and village saved; past members suggested | PASS |
 | 69 | No edit or import | Edit; import from CSV | PASS |
-| 70 | Sign-in only after the first entry | Sign-in asked before the form | PASS (test_roles) |
+| 70 | Sign-in only after the first entry | Sign-in offered before the first entry; the form also works without an account, kept on the phone (25 Dec) | PASS (test_roles) |
 | 71 | No Markets tab | Added | PASS (test_roles) |
 
 ## Questions, alerts, login (72 to 79)

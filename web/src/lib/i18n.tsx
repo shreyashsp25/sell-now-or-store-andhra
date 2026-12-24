@@ -1125,6 +1125,16 @@ const T = {
   askPlaceUnknown: ["I could not find \"{place}\" as a mandi or district, so this is for all of Andhra.", "\"{place}\" అనే మండీ లేదా జిల్లా దొరకలేదు, కాబట్టి ఇది మొత్తం ఆంధ్ర ధర."],
   pinCallBackFirst: ["Call back the registered number first and tick the box.", "ముందుగా నమోదైన నంబరుకు తిరిగి ఫోన్ చేసి పెట్టెను టిక్ చేయండి."],
   pinCalledBack: ["I called back the registered number {mobile} myself and the person who answered asked for this new PIN.", "నమోదైన నంబరు {mobile}కు నేనే తిరిగి ఫోన్ చేశాను, ఎత్తిన వ్యక్తే ఈ కొత్త పిన్ అడిగారు."],
+  millTplWrong: ["This setup is for {raw}, not {crop}: no result is shown. Choose the setup for {crop} (or Custom) under \"My mill setup\".", "ఈ సెటప్ {raw} కోసం, {crop} కోసం కాదు: ఫలితం చూపడం లేదు. \"నా మిల్లు సెటప్\" లో {crop} సెటప్ (లేదా కస్టమ్) ఎంచుకోండి."],
+  sellReasonH: ["Storing {h} weeks will not pay more than selling today, after storage loss and costs.", "{h} వారాలు నిల్వ చేసినా, నిల్వ నష్టం, ఖర్చుల తర్వాత ఇప్పుడు అమ్మినదానికంటే ఎక్కువ రాదు."],
+  sellTooLittle: ["Storing {h} weeks may give only about {gain} more: less than 1 rupee in every 100, too little for the risk that the price falls. Sell now.", "{h} వారాలు నిల్వ చేస్తే సుమారు {gain} మాత్రమే ఎక్కువ రావచ్చు: ప్రతి 100 రూపాయలకు 1 రూపాయి కూడా కాదు, ధర పడిపోయే ప్రమాదంతో పోలిస్తే ఇది చాలా తక్కువ. ఇప్పుడే అమ్మండి."],
+  reasonRiskyGain: ["Storing {h} weeks may give about {gain} more, but it worked in only about {n} out of 10 past cases. That is too risky, so sell now.", "{h} వారాలు నిల్వ చేస్తే సుమారు {gain} ఎక్కువ రావచ్చు, కానీ గతంలో 10 లో సుమారు {n} సార్లు మాత్రమే అలా జరిగింది. ఇది రిస్క్, కాబట్టి ఇప్పుడే అమ్మండి."],
+  reasonPastLossGain: ["The forecast shows about {gain} more for storing {h} weeks, but in past years storing {crop} on such forecasts lost money on average, so we advise selling.", "{h} వారాలు నిల్వ చేస్తే సుమారు {gain} ఎక్కువ వస్తుందని అంచనా, కానీ గత సంవత్సరాల్లో ఇలాంటి అంచనాలతో {crop} నిల్వ చేస్తే సగటున నష్టమే వచ్చింది, కాబట్టి అమ్మమని సలహా."],
+  mspFirst: ["Ask about MSP first", "ముందు మద్దతు ధర గురించి అడగండి"],
+  mspFirstWhy: ["This price is {diff} below the support price (MSP {msp}). Before selling, ask at your Rythu Seva Kendram (RSK) whether a government centre is buying {crop} at MSP now.", "ఈ ధర మద్దతు ధర (MSP {msp}) కంటే {diff} తక్కువ. అమ్మే ముందు, ప్రభుత్వ కేంద్రం ఇప్పుడు {crop}ను MSPకి కొంటుందో మీ రైతు సేవా కేంద్రంలో (RSK) అడగండి."],
+  mspIfNot: ["If no centre is buying:", "ఏ కేంద్రమూ కొనకపోతే:"],
+  fpoGuestForm: ["You can add members without an account: they are kept on this phone only (not shared with your FPO, and lost if the phone is lost). Sign in first to keep them safe in your FPO's account.", "ఖాతా లేకుండా కూడా సభ్యులను చేర్చవచ్చు: వారు ఈ ఫోన్‌లో మాత్రమే ఉంటారు (మీ సంఘంతో పంచుకోబడరు, ఫోన్ పోతే పోతారు). మీ సంఘం ఖాతాలో భద్రంగా ఉంచాలంటే ముందు సైన్ ఇన్ చేయండి."],
+  fpoNoOrgLocal: ["No FPO chosen yet: members you add now are kept on this phone only. Choose or create your FPO above to keep them in its account.", "ఇంకా సంఘం ఎంచుకోలేదు: ఇప్పుడు చేర్చే సభ్యులు ఈ ఫోన్‌లో మాత్రమే ఉంటారు. వారిని సంఘం ఖాతాలో ఉంచాలంటే పైన మీ సంఘాన్ని ఎంచుకోండి లేదా సృష్టించండి."],
 } as const;
 
 export type Key = keyof typeof T;

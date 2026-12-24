@@ -210,11 +210,20 @@ async def main():
         ok([x.strip() for x in tabs] == ["Home", "Members", "Sales", "Markets", "Me"], f"FPO tabs (Markets added for the person who sells for everyone) {tabs}")
         ok(await pg.locator(".qty-pick").count() == 0 and "0 kg" in await pg.locator("main").inner_text(), "FPO: no separate quantity; total comes from members (0 kg before any)")
         await pg.locator(".tabbar .tab", has_text="Members").click(); await pg.wait_for_timeout(800)
-        # records belong to the FPO account: a guest is asked to sign in before the first entry (no entry form)
-        ok(await pg.get_by_label("Member", exact=True).count() == 0 and "Sign in before the first entry" in await pg.locator("main").inner_text(), "FPO guest: sign in before the first entry")
+        # works without an account, as the page says (kept on this phone); signing in is offered before the first entry
+        main = await pg.locator("main").inner_text()
+        ok(await pg.get_by_label("Member", exact=True).count() == 1 and "kept on this phone only" in main and await pg.locator("main a", has_text="Sign in").count() >= 1,
+           "FPO guest: member form shown, with 'kept on this phone only' and a sign-in link before the first entry")
         ok("Paddy" in await pg.locator(".card", has_text="Member contributions").inner_text(), "FPO Members: says which crop it shows")
-        # older phone-only records (made before this rule) still work: 12 q + 800 kg + 1 kg
-        await pg.evaluate("""localStorage.setItem('biz:fpo:local', JSON.stringify([{member_name:'Ravi',qty_kg:1200,qty_label:'12 quintal',crop:'Paddy'},
+        await pg.get_by_label("Member", exact=True).fill("Ravi"); await pg.get_by_label("Quantity", exact=True).fill("12")
+        await pg.get_by_label("Quantity unit", exact=True).select_option("quintal")
+        await pg.get_by_role("button", name="Add member quantity").click(); await pg.wait_for_timeout(500)
+        ok("Ravi" in await pg.locator("main").inner_text() and "1,200 kg" in await pg.locator("main").inner_text(), "FPO guest: member added through the form (12 q = 1,200 kg)")
+        await pg.get_by_role("button", name="Edit Ravi").click(); await pg.wait_for_timeout(300)
+        await pg.get_by_label("Member", exact=True).fill("Ravi Kumar"); await pg.get_by_role("button", name="Save", exact=True).click(); await pg.wait_for_timeout(500)
+        ok("Ravi Kumar" in await pg.locator("main").inner_text() and "1,200 kg" in await pg.locator("main").inner_text(), "FPO guest: a member on this phone can be edited")
+        # older phone-only records (without an id) still work beside the new one: 12 q + 800 kg + 1 kg
+        await pg.evaluate("""localStorage.setItem('biz:fpo:local', JSON.stringify([...JSON.parse(localStorage.getItem('biz:fpo:local')||'[]'),
             {member_name:'Lakshmi',qty_kg:800,qty_label:'800 kg',crop:'Paddy'},{member_name:'Suresh',qty_kg:1,qty_label:'1 kg',crop:'Paddy'}]))""")
         await pg.reload(); await pg.wait_for_selector(".biz", timeout=60000); await pg.wait_for_timeout(1200)
         ok("2,001 kg" in await pg.locator("main").inner_text(), "FPO: 12 q + 800 kg + 1 kg = 2,001 kg")

@@ -358,6 +358,21 @@ def place_details():
         hq = json.load(open(h))
     return places, hq
 
+def check_places(markets_out, districts_out, limit_km=130):
+    """A mandi's map point must lie near its own district (the farthest real one, Sompeta, is ~105 km from Srikakulam).
+    Stops the build otherwise: two same-name places once put Parvathipuram ~500 km and Madanapalle ~80 km off."""
+    import math
+    def hav(a, b):
+        r = math.pi / 180; dl = (b[0] - a[0]) * r; dn = (b[1] - a[1]) * r
+        h = math.sin(dl / 2) ** 2 + math.cos(a[0] * r) * math.cos(b[0] * r) * math.sin(dn / 2) ** 2
+        return 2 * 6371 * math.asin(math.sqrt(h))
+    centre = {d["lgd"]: (d["lat"], d["lon"]) for d in districts_out if d.get("lat") is not None}
+    bad = [f'{m["name"]} ({m["district"]}): {hav((m["lat"], m["lon"]), centre[m["district"]]):.0f} km'
+           for m in markets_out if m.get("lat") is not None and m["district"] in centre and hav((m["lat"], m["lon"]), centre[m["district"]]) > limit_km]
+    ap = [d["name"] for d in districts_out if d.get("lat") is not None and not (12.5 <= d["lat"] <= 19.3 and 76.6 <= d["lon"] <= 84.9)]
+    if bad or ap:
+        raise SystemExit("map points too far from their district (fix data/master/market_places.csv or district_hq_coords.json): " + "; ".join(bad + ap))
+
 def write_json(dist, mandal_rows, markets, alias_of, committees, obs):
     places, hq = place_details()
     today = datetime.date.today().isoformat()
@@ -389,6 +404,7 @@ def write_json(dist, mandal_rows, markets, alias_of, committees, obs):
            "committees": [{"id": c["id"], "name": c["name"], "district": c["district"], "old": c["old_district"], "yard": c["yard"]} for c in committees],
            "market_crops": mc, "aliases": alias_of,
            "district_aliases": {**CURRENT_ALIASES, "Cuddapah": "504", "Kadapa": "504", "Anantapur": "502", "Nellore": "515"}}
+    check_places(app["markets"], app["districts"])
     json.dump(app, open(os.path.join(ROOT, "web", "public", "data", "master.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     full = {"generated_at": today, "districts": districts, "mandals": [[m["code"], m["name"], m["district"], m["old_district"], m["census2011"]] for m in mandal_rows],
             "district_aliases": [[a, "current", c, None] for a, c in CURRENT_ALIASES.items()] + [[a, "old13", None, o_] for a, o_ in OLD_ALIASES.items()],

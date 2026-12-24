@@ -3,6 +3,19 @@
 Latest verified results. Commands and status words as in `CLAUDE.md`. Replace this file's tables after every phase;
 keep older runs only as one line in "History".
 
+## Run of 25 Dec 2026 (owner's follow-up: 7 problems)
+
+| Check | Command / place | Result | Status |
+|---|---|---|---|
+| Unit tests | `npx vitest run` | **145 / 145** (new: Parvathipuram, Madanapalle, Markapur at their towns; every mandi point within 130 km of its district) | PASS |
+| Type check / build | `npx tsc --noEmit -p .`, `npm run build` | no errors; built | PASS |
+| New: price never carries over | `test_switch.py` | **20 / 20** locally; on the live site before the fix 13 / 20 (paddy showed groundnut's ₹7,410; mill cotton got paddy's ₹2,450) | PASS |
+| New: advice agrees with its scale; below MSP | `test_advice_agree.py` (7 crops x 4 money times, EN + TE) | **76 / 76** locally; on the live site before the fix it failed (e.g. groundnut "will not pay more" beside +₹1,175; bare "Sell now" below MSP) | PASS |
+| Layout + new contrast check | `layout.py` with `contrast.js` (text below 3:1) | **0 issues** on every screen (360/390 px, EN/TE, normal and big text); found and fixed: time choices, chalkboard links, Prices district label, rent-report storage choices | PASS |
+| Every other suite | e2e2 42/42 · roles 69/69 · market 21/21 · master 46/46 · guest 22/22 · storage 16/16 · ask 17/17 · journeys 64/64 · units_verify 132/132 · board 15/15 · catalogue 12/12 · finder 19/19 · help 4/4 · jump 5/5 · loggedin 18/18 · names 8/8 · outlook 22/22 · outlook_kinds 18/18 · picker 10/10 · providers 17/17 · quantity 30/30 · short 14/14 · signals 13/13 · translit 1/1 · units 38/38 · unitsize 8/8 · variety 18/18 · varpicker 18/18 · wxlive 19/19 | all pass | PASS |
+| Re-runs | units_verify (weather service answered 429 after the geocoding pass), finder and variety (one slow database answer each under load) | pass when re-run alone | PASS |
+| Data check | `check_places()` in `pipeline/master_data.py` on the new points | ok (223 points, all within 130 km of their district) | PASS |
+
 ## Run of 24 Dec 2026 (five-user review, 79 issues: `USER_REVIEW_FIXES.md`)
 
 | Check | Command / place | Result | Status |
@@ -15,6 +28,9 @@ keep older runs only as one line in "History".
 | Database | migrations `p7_alert_market`, `p7_fpo_member_details`, `p7_alert_market_names` applied | `push_due()`: anon execute **false**, service_role **true**, returns `[]`; short and feed mandi names both match (4 = 4 rows for Adoni groundnut) | PASS |
 | Edge function | `push-alerts` v3 | POST without the token → 401 | PASS |
 | Secret scan | 66 files to commit | no matches | PASS |
+| Deploy | commit f0803d7, Actions run 51643208800 (retrain) | plan, retrain, test/build, Pages, Android, Windows, release: all success; release **app-v3.68** (apk, aab, Windows, Mac); live index generated 24 Dec 18:59 UTC; live master.json 214 mandi points, 259 Telugu names | PASS |
+| Live site, after deploy | e2e2 42/42 · test_market 21/21 · test_short 14/14 · test_catalogue 12/12 · test_roles 67/67 · test_ask 16/16 · test_guest 22/22 · layout 0 issues | all pass | PASS |
+| Live, test_outlook_kinds | Coconut (en, te) 0 baseline rows: today's models have no passing Coconut outlook in any area. The same rows show on live for Lemon (West Godavari), Lime (Guntur), Mango (Chittoor), EN + TE, 0 overlaps, 0 errors | 12 / 14 | FAIL (test tied to one crop; Known issue 31) |
 
 Per suite: market 21/21 · units_verify 132/132 · e2e2 42/42 · ask 16/16 · board 15/15 · catalogue 12/12 · finder 19/19 ·
 guest 22/22 · help 4/4 · journeys 64/64 · jump 5/5 · loggedin 18/18 · master 46/46 · names 8/8 · outlook 22/22 ·

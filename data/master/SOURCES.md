@@ -18,4 +18,14 @@
   telugu_names_manual.csv (te_src = manual, 107: standard spellings of well-known towns written by the app team, to be
   checked), else pipeline/telugu_letters.py for plain one-word names (te_src = translit, 2: approximate). Names made of
   initials or English landmarks (13 Rythu Bazars) keep their English name.
-- district_hq_coords.json: GeoNames point of each district's HQ town (26 of 28; Open-Meteo geocoding API).
+- district_hq_coords.json: GeoNames point of each district's HQ town, all 28 (Open-Meteo geocoding API). Corrected
+  25 Dec 2026: Parvathipuram Manyam (was a village "Parvathipuram" in Prakasam; now Parvatipuram town, GeoNames 1260222)
+  and Markapuram (was a "Markapuram" in Kurnool district; now Markapur, GeoNames 1263504); added Anakapalli (Anakapalle,
+  1278688) and Palnadu (Narasaraopet, 1261848).
+- Third pass of the mandi points (25 Dec 2026), after Parvathipuram (~500 km) and Madanapalle (~80 km) were reported
+  wrong: corrected district centres; spelling variants searched (Madanapalli -> Madanapalle, Parvathipuram ->
+  Parvatipuram); among same-name places the mandal's own town (GeoNames admin3 = the name) wins over a hamlet, then
+  the larger town. 223 of 272 mandis have a point. Three were set by hand (loc_src = geonames_checked): Koduru = Railway
+  Kodur (committee "Kodur, Cuddapah"; GeoNames 1266383), Rajam (GeoNames spells it Razam; 1258270), Ravulapalem
+  (Kothapeta) yard = Ravulapalem town (12519388). pipeline/master_data.py now stops the build if any point is more
+  than 130 km from its district's centre (the farthest real one, Sompeta, is ~105 km).

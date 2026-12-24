@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { loadCrop, loadIndex, mspOn, normKey, type Index } from "../lib/data";
-import { activeDistricts, breakEven, decide, districtSeries, farmerForecast, HORIZONS, receipt, type CropDoc, type Horizon, type Forecast, type Storage } from "../lib/forecast";
+import { activeDistricts, breakEven, decide, districtSeries, farmerForecast, HORIZONS, MIN_CHANCE, MIN_GAIN_SHARE, receipt, type CropDoc, type Horizon, type Forecast, type Storage } from "../lib/forecast";
 import { latestIn, latestInPlace, livePrices, withGeo, type LivePrice } from "../lib/live";
 import { loadMaster, districtByName, districtCrops, currentForOld, modelArea, marketsFor, parentsOf, marketXY, marketXYApprox, originXY, marketLabel, OLD_DISTRICT_EN, type Master } from "../lib/geo";
 import { kmBetween } from "../lib/market";
@@ -47,16 +47,19 @@ export function storageOptions(idx: Index, kind: string | null, doc?: CropDoc | 
   return { ...(own ?? idx.storage_sets[kind ?? "Durable"] ?? idx.storage_sets.Durable), [NO_COSTS]: [0, 0, 0] };
 }
 
+const NO_ROWS: LivePrice[] = [];
+
 export default function Today() {
   const { t, lang } = useT();
   const { profile, session } = useAuth();
   const [sel, setSel] = useSelection();
   const [idx, setIdx] = useState<Index | null>(null);
-  const [doc, setDoc] = useState<CropDoc | null>(null);
+  const [docRaw, setDoc] = useState<CropDoc | null>(null);
   const [err, setErr] = useState<Key | null>(null);
-  const [live, setLive] = useState<LivePrice[]>([]);
+  const [liveAll, setLiveAll] = useState<{ crop: string; rows: LivePrice[] }>({ crop: "", rows: [] });
   const [date, setDate] = useState(todayIso());
   const [price, setPrice] = useState("");
+  const [priceFor, setPriceFor] = useState("");   // which crop, place and day the price in the box belongs to
   const [edited, setEdited] = useState(false);
   const [editing, setEditing] = useState(false);
   const [details, setDetails] = useState(false);
@@ -74,15 +77,19 @@ export default function Today() {
     const fav = favs.find((c) => idx.crops.some((x) => x.name === c));
     return idx.crops.find((c) => c.name === sel.crop) ?? idx.crops.find((c) => c.name === fav) ?? idx.crops.find((c) => c.name === "Paddy")!;
   }, [idx, sel.crop, favs.join()]);
+  // Prices and the crop file belong to one crop. Right after a crop change they still hold the previous crop's until the
+  // new ones load, so they are only used when they are for the crop on screen (paddy showed groundnut's ₹7,410 before).
+  const doc = docRaw && crop && docRaw.crop === crop.name ? docRaw : null;
+  const live = useMemo(() => (crop && liveAll.crop === crop.name ? liveAll.rows : NO_ROWS), [liveAll, crop]);
 
   useEffect(() => {
     if (!crop || !idx) return;
     let current = true;                                  // ignore late answers for a crop no longer shown
-    setDoc(null); setLive([]); setErr(null); setPrice(""); setEdited(false); setRefMandi(null);
+    setDoc(null); setLiveAll({ crop: "", rows: [] }); setErr(null); setPrice(""); setPriceFor(""); setEdited(false); setRefMandi(null);
     loadCrop(crop.slug).then((d) => {
       if (!current) return;
       setDoc(d);
-      livePrices(crop.name, idx, d).then((l) => { if (current) setLive(l); });
+      livePrices(crop.name, idx, d).then((l) => { if (current) setLiveAll({ crop: crop.name, rows: l }); });
     }).catch(() => { if (current) setErr("errLoadCrop"); });
     return () => { current = false; };
   }, [crop, idx]);
@@ -159,8 +166,11 @@ export default function Today() {
   void base;
   const autoPrice = liveHere ? Math.round(liveHere.price / 10) * 10 : 0;
   const priceKey = `${crop?.name}|${district}|${date}|${vKey ?? ""}`;
-  const [priceFor, setPriceFor] = useState("");
-  useEffect(() => { if (!edited && autoPrice) { setPrice(String(autoPrice)); setPriceFor(priceKey); } }, [autoPrice, edited, priceKey]);
+  // the mandi price fills the box; when this crop and place have none, the box is emptied (never another crop's or place's price)
+  useEffect(() => {
+    if (edited) return;
+    if (autoPrice) { setPrice(String(autoPrice)); setPriceFor(priceKey); } else { setPrice(""); setPriceFor(""); }
+  }, [autoPrice, edited, priceKey]);
   useEffect(() => { setEdited(false); setEditing(false); setRefMandi(null); }, [crop?.name, district, date, vKey]);
 
   const P = Number(price);
@@ -183,6 +193,19 @@ export default function Today() {
   const d0 = f && crop && !crop.perishable ? decide(P, f, st, moneyWeeks) : null;
   // crops where following the advice lost money on average in unseen years: advise selling (store_ok from the pipeline)
   const d = d0 && doc?.store_ok === false && d0.why === "store" ? { ...d0, best: d0.options[0], why: "pastLoss" as const } : d0;
+  // The scale and the sentence talk about the same storing option: the advised one when the advice is to store; otherwise
+  // the time the farmer chose (or, if that one would be worth storing, the option the advice turned down).
+  const scaleOpt = (() => {
+    if (!d) return null;
+    if (d.best.label !== "sell") return d.best;
+    const chosen = hChosen ? d.options.find((o) => o.label === hChosen) ?? null : null;
+    const good = (o: typeof chosen) => !!o && o.gainPerQ >= MIN_GAIN_SHARE * P && (o.chance ?? 0) >= MIN_CHANCE;
+    if (good(chosen) && d.why !== "pastLoss") {
+      const turned = d.options.slice(1).filter((o) => (o.label as number) <= moneyWeeks).reduce<typeof chosen>((a, o) => (!a || o.gainPerQ > a.gainPerQ ? o : a), null);
+      return turned ?? chosen;
+    }
+    return chosen;
+  })();
 
   if (err) return <Notice kind="err">{t(err)} <button className="link" onClick={() => location.reload()}>{t("retry")}</button></Notice>;
   if (!idx || !crop) return <Spinner label={t("loading")} />;
@@ -269,14 +292,18 @@ export default function Today() {
     const n = Math.round((d.bestStore.chance ?? 0) * 10);
     // totals for the farmer's quantity; per quintal while the weight of their bags is not known
     const total = (perQ: number) => (qtyQ != null ? inr(perQ * qtyQ) : t("perQuintalShort", { v: inr(perQ) }));
+    const so = scaleOpt, g = so ? so.gainPerQ : 0, sh = so ? (so.label as number) : 0;
     sentence = d.why === "store" ? `${t("storeReason", { gain: total(d.best.gainPerQ) })} ${t("chanceWords", { n: Math.round((d.best.chance ?? 0) * 10) })}`
-      : d.why === "risky" ? t("reasonRisky", { n })
       : d.why === "needMoney" ? t("reasonNeedMoney", { h: d.bestStore.label, gain: total(d.bestStore.gainPerQ) })
-      : d.why === "pastLoss" ? t("reasonPastLoss", { crop: cropName })
-      : t("sellReason");
+      : d.why === "pastLoss" ? (so && g > 0 ? t("reasonPastLossGain", { h: sh, gain: total(g), crop: cropName }) : t("reasonPastLoss", { crop: cropName }))
+      // selling is the advice: say what the scale shows for the storing option it weighs, and why that is still not enough
+      : !so ? (d.why === "risky" ? t("reasonRisky", { n }) : t("sellReason"))
+      : g <= 0 ? t("sellReasonH", { h: sh })
+      : (so.chance ?? 0) < MIN_CHANCE ? t("reasonRiskyGain", { h: sh, gain: total(g), n: Math.round((so.chance ?? 0) * 10) })
+      : t("sellTooLittle", { h: sh, gain: total(g) });
     stampKind = sell ? "sell" : "go";
     // selling is the advice: say openly when storing almost never wins, and at what price it would start to pay
-    if (sell && hChosen > 0) {
+    if (sell && hChosen > 0 && !(scaleOpt && scaleOpt.gainPerQ > 0)) {   // only when the forecast is below the price storing needs
       const be = P * Math.exp(breakEven(P, hChosen, st));
       storeNote = t("storePaysIf", { h: hChosen, p: inr(Math.round(be / 10) * 10), now: inr(P) });
       const sp = doc?.safe_backtest?.stored_pct;
@@ -286,6 +313,14 @@ export default function Today() {
     if (lowOffer && sell && liveHere) {
       headline = t("bargainFirst"); stampKind = "warn";
       sentence = t("offerBelow", { diff: inr(offerGap), mandi: inr(mandiQ!), market: mName(liveHere.market) });
+    }
+    // below the support price: never a bare "Sell now". Say the gap, where to ask, and the advice for when no centre buys.
+    const mspGap = sell && msp ? msp.msp - P : 0;
+    if (mspGap > 0) {
+      const ifNot = lowOffer && liveHere ? t("offerBelow", { diff: inr(offerGap), mandi: inr(mandiQ!), market: mName(liveHere.market) }) : sentence;
+      headline = t("mspFirst"); stampKind = "warn";
+      sentence = `${t("mspFirstWhy", { diff: inr(mspGap), msp: inr(msp!.msp), crop: cropName })} ${t("mspIfNot")} ${ifNot}`;
+      storeNote = "";
     }
   }
 
@@ -430,12 +465,12 @@ export default function Today() {
             </Card>)}
           {d && f && !askFirst && (() => {
             // the scale compares selling now with storing for the time the farmer chose (not some other period)
-            const cmp = hChosen ? d.options.find((o) => o.label === hChosen) ?? null : null;
+            const cmp = scaleOpt;
             return (
             <section className="patti verdict-patti" aria-live="polite">
               <div className="hd"><div className="kn">{t("answer")}</div><div className="s">{cropName} · {qtyLabel} · {dayLabel(date, lang)}</div></div>
               {qtyQ != null && cmp && (
-                <Tarazu sell={P * qtyQ} store={(P + cmp.gainPerQ) * qtyQ} sellLabel={t("sellNow")} storeLabel={`${t("storeWord")} · ${t("weeksN", { h: hChosen })}`} />)}
+                <Tarazu sell={P * qtyQ} store={(P + cmp.gainPerQ) * qtyQ} sellLabel={t("sellNow")} storeLabel={`${t("storeWord")} · ${t("weeksN", { h: cmp.label as number })}`} />)}
               <div className={`stamp ${stampKind}`}>{headline}</div>
               <p className="verdict-p">{sentence}</p>
               {storeNote && stampKind !== "warn" && <p className="small store-note">{storeNote}</p>}

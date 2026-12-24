@@ -60,7 +60,7 @@ export default function Business() {
   const { section } = useParams();
   const [idx, setIdx] = useState<Index | null>(null);
   const [doc, setDoc] = useState<CropDoc | null>(null);
-  const [live, setLive] = useState<LivePrice[] | null>(null);
+  const [liveAll, setLiveAll] = useState<{ crop: string; rows: LivePrice[] } | null>(null);
   // one crop for every tab (Mill, Markets, Alerts): the shared selection; the workspace keeps a copy for saved calculations
   const [sel, setSel] = useSelection();
   const [bizCrop, setBizCrop] = useStored<string>(`biz:${role}:crop`, role === "farmer" ? "Paddy" : DEFAULT_CROP[role]);
@@ -78,10 +78,12 @@ export default function Business() {
   const meta = idx?.crops.find((c) => c.name === crop) ?? null;
   useEffect(() => {
     if (!idx || !meta) return;
-    let on = true; setLive(null); setDoc(null);
-    loadCrop(meta.slug).catch(() => null).then((d) => { if (!on) return; setDoc(d); livePrices(crop, idx, d, 30).then((l) => on && setLive(l)).catch(() => on && setLive([])); });
+    let on = true; setLiveAll(null); setDoc(null);
+    loadCrop(meta.slug).catch(() => null).then((d) => { if (!on) return; setDoc(d); livePrices(crop, idx, d, 30).then((l) => on && setLiveAll({ crop, rows: l })).catch(() => on && setLiveAll({ crop, rows: [] })); });
     return () => { on = false; };
   }, [idx, crop]);  // eslint-disable-line react-hooks/exhaustive-deps
+  // prices belong to one crop: right after a crop change the old crop's are still in memory and are not used
+  const live = liveAll && liveAll.crop === crop ? liveAll.rows : null;
   if (role === "farmer") return <Navigate to="/" replace />;
   if (!idx) return <Spinner label={t("loading")} />;
   const cropName = lang === "te" ? meta?.te ?? crop : crop;
@@ -118,10 +120,11 @@ export default function Business() {
         </>}
       </Card>
       {role === "buyer" && <MarketTable rows={markets} loading={live == null} cropName={cropName} cheapFirst={role === "buyer"} varietyFilter />}
-      {role === "mill" && <MillCalc crop={crop} kg={kg} markets={markets} areaMid={areaMid} />}
-      {role === "trader" && <TradeCalc kg={kg} markets={markets} />}
-      {role === "buyer" && <BuyCalc kg={kg} markets={markets} />}
-      {role === "fpo" && <FpoCalc crop={crop} cropTe={meta?.te ?? crop} markets={markets} page={fpoPage!} />}
+      {/* key={crop}: a calculator never keeps another crop's prices or result (the mill showed a profit from milling cotton into rice) */}
+      {role === "mill" && <MillCalc key={crop} crop={crop} group={meta?.group ?? ""} cn={(c) => (lang === "te" ? idx.crops.find((x) => x.name === c)?.te ?? c : c)} kg={kg} markets={markets} areaMid={areaMid} />}
+      {role === "trader" && <TradeCalc key={crop} crop={crop} kg={kg} markets={markets} />}
+      {role === "buyer" && <BuyCalc key={crop} kg={kg} markets={markets} />}
+      {role === "fpo" && <FpoCalc key={crop} crop={crop} cropTe={meta?.te ?? crop} markets={markets} page={fpoPage!} />}
       {(role === "mill" || role === "trader" || fpoPage === "home") && <MarketTable rows={markets} loading={live == null} cropName={cropName} cheapFirst={role === "mill"} />}
       {/* "Buy now or wait?" only when a tested forecast exists (no heading over nothing) */}
       {fpoPage !== "members" && hasFc && <details className="more-sec">
@@ -226,14 +229,29 @@ const Row = ({ k, v, strong, tone }: { k: string; v: string; strong?: boolean; t
   <div className="row"><span>{k}</span>{strong ? <b className={tone}>{v}</b> : <span className={tone}>{v}</span>}</div>;
 
 // ───────────── mill / processor ─────────────
-function MillCalc({ crop, kg, markets, areaMid }: { crop: string; kg: number | null; markets: LivePrice[]; areaMid: number | null }) {
+/** A mill setup fits the crop when it is made for it (paddy -> rice), for its group (any pulse -> dal, any oilseed -> oil) or is custom. */
+export function tplFits(tpl: string, crop: string, group: string): boolean {
+  const raw = TEMPLATES[tpl]?.raw ?? "";
+  if (!raw || tpl === "custom" || raw === crop) return true;
+  if (tpl === "dal") return /pulse/i.test(group);
+  if (tpl === "oil") return /oil/i.test(group);
+  return false;
+}
+function MillCalc({ crop, group, cn, kg, markets, areaMid }: { crop: string; group: string; cn: (crop: string) => string; kg: number | null; markets: LivePrice[]; areaMid: number | null }) {
   const { t, lang } = useT();
-  const [tpl, setTpl] = useStored<string>("biz:mill:tpl", "rice");
+  // everything is kept per crop. A mill that used the app before 25 Dec has one shared setup: it stays with the crop it was made for.
+  const legacy = <T,>(k: string): T | null => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : null; } catch { return null; } };
+  const oldTpl = legacy<string>("biz:mill:tpl");
+  const keepOld = !!oldTpl && TEMPLATES[oldTpl]?.raw === crop;
+  const startTpl = keepOld ? oldTpl! : (Object.keys(TEMPLATES).find((k) => TEMPLATES[k].raw === crop) ?? Object.keys(TEMPLATES).find((k) => k !== "custom" && tplFits(k, crop, group) && TEMPLATES[k].raw !== "") ?? "custom");
+  const [tpl, setTpl] = useStored<string>(`biz:mill:${crop}:tpl`, startTpl);
   const fresh = (k: string): Output[] => TEMPLATES[k].outputs.map((o) => ({ name: lang === "te" ? o.te : o.en, pct: null, perQ: null, main: o.main }));
-  const [outs, setOuts] = useStored<Output[]>("biz:mill:outs", fresh("rice"));
-  const [buy, setBuy] = useStored<{ perQ: number | null; source: PriceSource; name: string; date?: string }>("biz:mill:buy", { perQ: null, source: "manual", name: "" });
-  const [m, setM] = useStored<{ actual: string; standard: string; quality: string; loss: string; bags: string; trips: string; days: string }>("biz:mill:m",
-    { actual: "", standard: "", quality: "", loss: "", bags: "", trips: "", days: "" });
+  const [outs, setOuts] = useStored<Output[]>(`biz:mill:${crop}:outs`, (keepOld && legacy<Output[]>("biz:mill:outs")) || fresh(startTpl));
+  const [buy, setBuy] = useStored<{ perQ: number | null; source: PriceSource; name: string; date?: string }>(`biz:mill:${crop}:buy`,
+    (keepOld && legacy<{ perQ: number | null; source: PriceSource; name: string; date?: string }>("biz:mill:buy")) || { perQ: null, source: "manual", name: "" });
+  const [m, setM] = useStored<{ actual: string; standard: string; quality: string; loss: string; bags: string; trips: string; days: string }>(`biz:mill:${crop}:m`,
+    (keepOld && legacy<{ actual: string; standard: string; quality: string; loss: string; bags: string; trips: string; days: string }>("biz:mill:m")) || { actual: "", standard: "", quality: "", loss: "", bags: "", trips: "", days: "" });
+  const fits = tplFits(tpl, crop, group);
   const [exp, setExp] = useState<Expense[]>(() => loadExpenses("mill"));
   useEffect(() => saveExpenses("mill", exp), [exp]);
   const input = { rawKg: kg ?? 0, rawPerQ: buy.perQ, moisture: { actual: num(m.actual), standard: num(m.standard) }, qualityDeductPct: num(m.quality),
@@ -242,7 +260,7 @@ function MillCalc({ crop, kg, markets, areaMid }: { crop: string; kg: number | n
   const grid = r.profit != null ? sensitivity(input) : null;
   const setO = (i: number, p: Partial<Output>) => setOuts(outs.map((o, j) => (j === i ? { ...o, ...p } : o)));
   const mm = (k: keyof typeof m, label: Key) => <Field label={t(label)}><Input type="number" inputMode="decimal" min={0} value={m[k]} onChange={(e) => setM({ ...m, [k]: e.target.value })} /></Field>;
-  const ready = !r.errors.length && r.profit != null;
+  const ready = fits && !r.errors.length && r.profit != null;   // no profit from a setup made for another crop
   const setupDone = outs.every((o) => o.pct != null);
   const [setupOpen] = useState(!setupDone);          // first use: setup comes first and open; afterwards folded below the result
   const setupBlock = (
@@ -254,7 +272,7 @@ function MillCalc({ crop, kg, markets, areaMid }: { crop: string; kg: number | n
           {Object.keys(TEMPLATES).map((k) => <option key={k} value={k}>{t(`tpl_${k}` as Key)}</option>)}
         </select>
       </Field>
-      <p className="muted tiny">{t("millNoDefaults")}{TEMPLATES[tpl].raw && TEMPLATES[tpl].raw !== crop ? ` ${t("millTplRaw", { crop: TEMPLATES[tpl].raw })}` : ""}</p>
+      <p className="muted tiny">{t("millNoDefaults")}{TEMPLATES[tpl].raw && TEMPLATES[tpl].raw !== crop ? ` ${t("millTplRaw", { crop: cn(TEMPLATES[tpl].raw) })}` : ""}</p>
       <div className="lbl">{t("millOutputs")}</div><p className="muted tiny">{t("millOutputsSub")}</p>
       <p className="muted tiny">{t("millMainHelp")}</p>
       {outs.map((o, i) => (
@@ -299,6 +317,7 @@ function MillCalc({ crop, kg, markets, areaMid }: { crop: string; kg: number | n
       {!setupDone && <Notice kind="info">{t("millNeedSetup")}</Notice>}
       {r.errors.filter((e) => (e !== "missingPct" || setupDone) && e !== "rawKg").map((e) => <Notice key={e} kind="err">{t(`mErr_${e}` as Key)}</Notice>)}
       {setupDone && r.warnings.map((w) => <Notice key={w} kind="warn">{t(`mWarn_${w}` as Key)}</Notice>)}
+      {!fits && <Notice kind="warn">⚠️ {t("millTplWrong", { raw: cn(TEMPLATES[tpl].raw), crop: cn(crop) })}</Notice>}
       {ready && <div className="mill-big">
         <div><small>{t("millProfit")}</small><b className={r.profit! >= 0 ? "pos" : "neg"}>{inr(r.profit)}</b>{noCosts ? <small className="warn-text">{t("millCostsMissing")}</small> : r.margin != null && <small>{(r.margin * 100).toFixed(1)}%</small>}</div>
         <div><small>{t("millBreakEven")}</small><b>{inr(r.breakEvenRawPerQ)}</b><small>{t("perQuintal")}</small></div>
@@ -397,11 +416,11 @@ function ToStock({ item, kg, perQ }: { item: string; kg: number; perQ: number | 
 }
 
 // ───────────── trader ─────────────
-function TradeCalc({ kg, markets }: { kg: number | null; markets: LivePrice[] }) {
+function TradeCalc({ crop, kg, markets }: { crop: string; kg: number | null; markets: LivePrice[] }) {
   const { t, lang } = useT();
   const g = useGeo();
   const [rate] = useStored("biz:lorryRate", "");
-  const [buy, setBuy] = useStored<{ perQ: number | null; source: PriceSource; name: string; date?: string }>("biz:trader:buy", { perQ: null, source: "manual", name: "" });
+  const [buy, setBuy] = useStored<{ perQ: number | null; source: PriceSource; name: string; date?: string }>(`biz:trader:${crop}:buy`, { perQ: null, source: "manual", name: "" });
   const [buyCost, setBuyCost] = useStored("biz:trader:buyCost", "");
   const [hold, setHold] = useStored("biz:trader:hold", { days: "", perDay: "" });
   // automatic comparison across every mandi with a quote in the last week: cheapest place to buy against the dearest
@@ -519,7 +538,7 @@ function FpoCalc({ crop, cropTe, markets, page }: { crop: string; cropTe: string
   const [form, setForm] = useState({ name: "", n: "", u: "quintal", packKg: "", variety: "", grade: "", user: "", phone: "", village: "" });
   const [editing, setEditing] = useState<string | null>(null);      // the record being edited (its id)
   const [known, setKnown] = useState<{ member_name: string; member_phone: string | null; member_village: string | null }[]>([]);
-  const [price, setPrice] = useStored<{ perQ: number | null; source: PriceSource; name: string; date?: string }>("biz:fpo:price", { perQ: null, source: "manual", name: "" });
+  const [price, setPrice] = useStored<{ perQ: number | null; source: PriceSource; name: string; date?: string }>(`biz:fpo:${crop}:price`, { perQ: null, source: "manual", name: "" });
   const [lot, setLot] = useState("");
   const [exp, setExp] = useState<Expense[]>(() => loadExpenses("fpo"));
   const [msg, setMsg] = useState<string>("");
@@ -582,7 +601,8 @@ function FpoCalc({ crop, cropTe, markets, page }: { crop: string; cropTe: string
         : await supabase.from("fpo_records").insert({ org_id: org, crop, ...rec, member_user: form.user || null });
       if (error) return setMsg(t("saveFailed"));
       loadRecs();
-    } else setLocalRecs([...localRecs, { ...rec, crop } as Rec]);
+    } else if (editing) setLocalRecs(localRecs.map((x) => (x.id === editing ? { ...x, ...rec } : x)));
+    else setLocalRecs([...localRecs, { ...rec, crop, id: `local-${Date.now()}` } as Rec]);   // an id on this phone, so it can be edited
     setForm({ ...form, name: "", n: "", user: "", phone: "", village: "" }); setEditing(null); setMsg("");
   };
   const edit = (r: Rec) => { setEditing(r.id ?? null); setForm({ ...form, name: r.member_name, n: String(r.qty_kg), u: "kg", packKg: "", variety: r.variety ?? "", grade: r.grade ?? "", user: r.member_user ?? "", phone: r.member_phone ?? "", village: r.member_village ?? "" }); };
@@ -593,7 +613,8 @@ function FpoCalc({ crop, cropTe, markets, page }: { crop: string; cropTe: string
     const good: Rec[] = [], bad: number[] = [];
     body.forEach((c, i) => { const r = recFrom({ name: c[0], phone: c[1] ?? "", village: c[2] ?? "", n: c[3] ?? "", u: (c[4] || "quintal").toLowerCase(), packKg: c[5] ?? "", variety: c[6] ?? "", grade: c[7] ?? "", user: "" });
       if (typeof r === "string") bad.push(i + 1); else good.push(r); });
-    if (good.length) { const { error } = await supabase.from("fpo_records").insert(good.map((r) => ({ org_id: org, crop, ...r }))); if (error) return setMsg(t("saveFailed")); loadRecs(); }
+    if (good.length && signedOrg) { const { error } = await supabase.from("fpo_records").insert(good.map((r) => ({ org_id: org, crop, ...r }))); if (error) return setMsg(t("saveFailed")); loadRecs(); }
+    else if (good.length) setLocalRecs([...localRecs, ...good.map((r, i) => ({ ...r, crop, id: `local-${Date.now()}-${i}` }) as Rec)]);
     setMsg(t("fpoImported", { n: good.length, bad: bad.length ? bad.slice(0, 10).join(", ") : "–" }));
   };
   const remove = async (r: Rec) => {
@@ -654,10 +675,11 @@ function FpoCalc({ crop, cropTe, markets, page }: { crop: string; cropTe: string
     <Card title={t("fpoContrib")} sub={`${t("fpoCropIs", { crop: lang === "te" ? cropTe : crop })} · ${t("fpoTotal", { kg: allKg.toLocaleString("en-IN"), q: (allKg / 100).toLocaleString("en-IN") })}`}>
       <div className="rows">{all.map((r, i) => <div className="row" key={r.id ?? i}><span>{r.member_name}<small className="muted">{r.member_village ? ` · ${r.member_village}` : ""}{r.member_phone ? ` · …${r.member_phone.slice(-4)}` : ""} · {lotName(lotKey(r))}</small></span>
         <span>{r.qty_label ?? `${r.qty_kg.toLocaleString("en-IN")} kg`}</span>
-        {signedOrg && r.id && <button type="button" className="btn btn-plain" aria-label={`${t("edit")} ${r.member_name}`} onClick={() => edit(r)}>✏️</button>}
+        {r.id && <button type="button" className="btn btn-plain" aria-label={`${t("edit")} ${r.member_name}`} onClick={() => edit(r)}>✏️</button>}
         <button type="button" className="btn btn-plain x" aria-label={t("remove")} onClick={() => remove(r)}>✕</button></div>)}</div>
-      {/* records belong to the FPO's account, not to one phone: sign in before the first entry */}
-      {!session ? <Notice kind="warn">{t("fpoSignInFirst")} <Link to="/login">{t("signIn")} →</Link></Notice> : <>
+      {/* works without an account (kept on this phone), as the page says; signing in is offered before the first entry, not after */}
+      {!signedOrg && <Notice kind="warn">{t(session ? "fpoNoOrgLocal" : "fpoGuestForm")} {!session && <Link to="/login">{t("signIn")} →</Link>}</Notice>}
+      <>
       {editing && <p className="small"><b>{t("fpoEditing")}</b> <button type="button" className="link" onClick={() => { setEditing(null); setForm({ ...form, name: "", n: "", phone: "", village: "" }); }}>{t("cancel")}</button></p>}
       <div className="grid2">
         <Field label={t("fpoMember")}><Input value={form.name} list="fpo-known" onChange={(e) => {
@@ -675,9 +697,9 @@ function FpoCalc({ crop, cropTe, markets, page }: { crop: string; cropTe: string
         <Field label={t("fpoGrade")}><Input value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })} /></Field>
       </div>
       <Button onClick={add}>{editing ? t("save") : t("fpoAdd")}</Button>
-      {signedOrg && <details className="more-sec"><summary>{t("fpoImport")}</summary><p className="muted tiny">{t("fpoImportHow")}</p>
-        <input type="file" accept=".csv,text/csv" onChange={(e) => { const f = e.target.files?.[0]; if (f) importCsv(f); e.target.value = ""; }} /></details>}
-      </>}
+      <details className="more-sec"><summary>{t("fpoImport")}</summary><p className="muted tiny">{t("fpoImportHow")}</p>
+        <input type="file" accept=".csv,text/csv" onChange={(e) => { const f = e.target.files?.[0]; if (f) importCsv(f); e.target.value = ""; }} /></details>
+      </>
       {msg && <Notice kind="info">{msg}</Notice>}
     </Card>
   </>);

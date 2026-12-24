@@ -1,6 +1,6 @@
 # Known issues
 
-Open items only; move fixed ones to the bottom with the date. Updated **24 Dec 2026** (five-user review: `USER_REVIEW_FIXES.md`).
+Open items only; move fixed ones to the bottom with the date. Updated **25 Dec 2026** (owner's follow-up report, see the bottom; five-user review: `USER_REVIEW_FIXES.md`).
 
 | # | Issue | Impact | Status | Next step |
 |---|---|---|---|---|
@@ -29,11 +29,12 @@ Open items only; move fixed ones to the bottom with the date. Updated **24 Dec 2
 | 24 | Forecast models still on the 13 older districts; a current district formed from two older districts uses its larger part (labelled) | Bapatla's Prakasam half sees the Guntur-area forecast | By design for now | District-level models need enough history per current district |
 | 19 | 11 older unused exports (knip) | None at run time | Open | Clean up in a refactor phase |
 | 25 | Telugu mandi names: 107 of 272 are standard town spellings written by the app team (`te_src = manual`), 2 letter-by-letter (`translit`), 13 Rythu Bazars named after English landmarks or initials stay English | A spelling may differ from local use | Open | Telugu reader checks `data/master/telugu_names_manual.csv`; more Wikidata look-ups (rate-limited from the cloud workspace; the same query from the owner's Mac was stopped by a safety check) |
-| 26 | 58 of 272 mandis have no map point; their distances use the district centre (labelled "distance between district centres") | Distances for those mandis are rough | Open | Add points to `data/master/market_places.csv` with a source (department yard list, OpenStreetMap) |
+| 26 | 49 of 272 mandis have no map point (was 58); their distances use the district centre (labelled "distance between district centres") | Distances for those mandis are rough | Open | Add points to `data/master/market_places.csv` with a source (department yard list, OpenStreetMap) |
 | 27 | No buyer-seller marketplace (review issue 59): the Buyer role compares mandi prices and links verified offers only | Buyers cannot contact sellers in the app | BLOCKED | Owner's decision; needs moderation, contact rules and a privacy review |
 | 28 | Alerts by WhatsApp or SMS, and SMS one-time codes for phone numbers (review issues 76, 79), need paid services | Guests get in-app checks only; numbers are not verified | BLOCKED (paid; ₹0 budget) | Phone notifications (web push) work for signed-in users; PIN resets need an admin call back |
 | 29 | Mill "Fill an example" exists for rice only (FCI 67% outturn); other crops have no official outturn figure we can cite | Other mills start from empty boxes | Open | Add an example when a sourced figure is found |
 | 30 | Distances are straight line x 1.3 (a common road factor), not road routes | A hill or river crossing can be longer | By design (no paid routing API) | Labelled "about" |
+| 31 | ~~`test_outlook_kinds.py` tied to Coconut~~ | Fixed 25 Dec 2026: the test takes the first of several crops with such rows today | Fixed | — |
 
 | 25 | Andhra history on data.gov.in is thin before 22 Jul 2026 (20–60 markets a day) | Older prices exist for fewer markets | Provider limit | Agmarknet 2.0 reports need an authorised token (CAPTCHA); CEDA API needs the owner's registration (non-commercial) |
 | 26 | 10-year backfill still running (267 / 3,411 days on 18 Dec 23:03 IST) | Daily history before Jul 2025 not yet in the table | In progress | Automatic; Admin → Price sources & jobs shows progress |
@@ -78,3 +79,12 @@ Open items only; move fixed ones to the bottom with the date. Updated **24 Dec 2
   only per-crop/geo test results decide what is shown, so nothing untested appears.
 - No market has verified coordinates; distance uses district centres.
 - Telegram, WhatsApp Business, YouTube: BLOCKED (accounts and permissions). OCR: not built.
+
+## Fixed 25 Dec 2026 (owner's report)
+- Another crop's or place's price was used after a change (Kurnool groundnut ₹7,410 shown as paddy's, 100 q valued at ₹7.41 lakh): prices and the crop file now belong to one crop; the price box empties when the new crop or place has none (`test_switch.py`).
+- Time choices cream on cream (darker-note change): light boxes on chalkboards keep the dark note colour; links on chalkboards are light; `layout.py` now also fails on text below 3:1 contrast (`contrast.js`).
+- Mill and Trader kept the previous crop's price (cotton "milled into rice" at a profit): each crop has its own setup and prices; a mill setup made for another crop shows no result (`test_switch.py`).
+- Scale and sentence disagreed: the sentence now describes the storing option the scale weighs, and the scale weighs the advised option when the advice is to store (`test_advice_agree.py`).
+- Below MSP the advice said only "Sell now": now "Ask about MSP first" with the gap, where to ask, and the advice if no centre buys (Home and the assistant).
+- Mandi points: Parvathipuram (~500 km off), Madanapalle (~80 km), Allagadda, Rapur, Rajam, Koduru, Polavaram, Tekkali and others corrected; two district centres were wrong and two missing; the build now stops if a point is over 130 km from its district.
+- FPO member form hidden for guests although the page said it works without an account: the form works on the phone, with sign-in offered first.

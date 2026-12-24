@@ -1,6 +1,6 @@
 # Implementation status
 
-Status words as in `CLAUDE.md` §4. Updated **24 Dec 2026** (five-user review: 79 issues, see `USER_REVIEW_FIXES.md`). Evidence: `TESTING_REPORT.md` (tests), `ML_VALIDATION_REPORT.md` (models).
+Status words as in `CLAUDE.md` §4. Updated **25 Dec 2026** (owner's follow-up fixes; five-user review in `USER_REVIEW_FIXES.md`). Evidence: `TESTING_REPORT.md` (tests), `ML_VALIDATION_REPORT.md` (models).
 
 ## Data and backend
 | Item | Status | Evidence / note |
@@ -188,3 +188,13 @@ Status words as in `CLAUDE.md` §4. Updated **24 Dec 2026** (five-user review: 7
 | Alerts per mandi (app and phone notifications) | PASS | migrations p7_alert_market, p7_alert_market_names; edge function push-alerts v3 |
 | FPO member phone and village, edit, CSV import | PASS | migration p7_fpo_member_details; test_roles |
 | Buyer marketplace; WhatsApp/SMS; SMS number check | BLOCKED | Known issues 27, 28 |
+
+## Owner's follow-up (25 Dec 2026)
+| Item | Status | Evidence / note |
+|---|---|---|
+| No price carried to another crop or place (Today, Mill, Trader, Buyer, FPO) | PASS | `test_switch.py` 20/20 |
+| Time choices and other low-contrast text | PASS | `layout.py` + `contrast.js`: 0 issues |
+| Advice sentence matches its scale | PASS | `test_advice_agree.py` 76/76 |
+| Below MSP: "Ask about MSP first" (Home and the assistant) | PASS | `test_advice_agree.py`, `test_ask.py` |
+| Mandi points (223 of 272), district centres (28 of 28), build-time distance check | PASS | `geo.test.ts`, `check_places()` |
+| FPO member form without an account | PASS | `test_roles.py` 69/69 |

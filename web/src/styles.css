@@ -109,6 +109,10 @@ html[lang="te"] .inputs .lbl, html[lang="te"] .lbl-light, html[lang="te"] .qin .
   border: 2px solid rgba(244,239,223,.3); background: rgba(255,255,255,.05); color: #F4EFDF; }
 .choice b { display: block; font-size: 1.05rem; } .choice small { color: #C9DCCD; font-size: .82rem; }
 .choice-ic { font-size: 1.6rem; } .choice.on { border-color: var(--gold); background: rgba(224,165,38,.18); }
+/* storage choices on a light card (the rent report page): dark text; they were cream on white */
+.card:not(.chalk):not(.inputs):not(.qin) .choice { color: var(--text); border-color: var(--line); background: #FFFDF6; }
+.card:not(.chalk):not(.inputs):not(.qin) .choice small { color: #5E5140; }
+.card:not(.chalk):not(.inputs):not(.qin) .choice.on { border-color: var(--leaf); background: #E6F1DF; }
 .lang-big { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 440px; }
 .lang-big button { min-height: 88px; border-radius: 14px; border: 3px solid var(--line); background: var(--paper); color: var(--soil); font-family: var(--font-te);
   font-size: 1.6rem; font-weight: 800; cursor: pointer; }
@@ -769,8 +773,15 @@ html.huge-text .place-row, html.huge-text .grid2 { grid-template-columns: 1fr; }
 .tile.old { opacity: .75; } .tile .twin { display: block; font-size: .72rem; color: #54483A; }
 .lbl-short { display: none; } .inputs.compact .lbl-short { display: inline; } .inputs.compact .lbl-long { display: none; }
 /* on the dark chalkboards notes stay light (the darker note colour is for light cards only) */
-.chalk { --muted: #E3D8BE; }
+.chalk, .inputs, .qin { --muted: #E3D8BE; }
+/* light boxes inside a chalkboard (choice buttons, notices, inputs) keep the dark note colour: the time choices were cream on cream */
+.chalk .seg, .chalk .notice, .chalk input, .chalk select, .chalk .sheet, .chalk .card, .chalk .chip:not(.on),
+.inputs .seg, .inputs .notice, .inputs input, .inputs select, .inputs .chip:not(.on), .qin .seg, .qin .notice { --muted: #5E5140; }
+/* links on a chalkboard: green on dark green was hard to read */
+.chalk .link, .inputs .link, .qin .link { color: #FFE08A; }
+.chalk .seg .link, .chalk .notice .link, .inputs .notice .link { color: var(--leaf); }
 .chalk .muted.tiny, .chalk .muted.small, .chalk .qty-at, .chalk .qty-adv summary, .chalk details > summary .muted { color: #E3D8BE; }
+.inputs .pp-current .muted, .inputs .vp-current .muted, .inputs .crop-current .muted { color: #E3D8BE; opacity: 1; }
 html[lang="te"] .tab { min-height: 66px; gap: 7px; line-height: 1.75; padding-top: 7px; padding-bottom: 6px; }
 html[lang="te"] .tab svg { flex: none; margin-bottom: 1px; }
 .role-btn b { display: block; line-height: 1.5; }

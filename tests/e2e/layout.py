@@ -4,6 +4,7 @@ from playwright.async_api import async_playwright
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
 import os
 AUDIT = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "audit.js")).read()
+CONTRAST = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "contrast.js")).read()   # text below 3:1 against its background
 async def main():
     mobile = "9" + "".join(random.choice("0123456789") for _ in range(9))
     total = 0
@@ -17,7 +18,7 @@ async def main():
                 async def check(label):
                     nonlocal total
                     await pg.wait_for_timeout(900)
-                    issues = await pg.evaluate(AUDIT)
+                    issues = await pg.evaluate(AUDIT) + ["hard to read: " + x for x in await pg.evaluate(CONTRAST)]
                     total += len(issues)
                     print(f"[{width}px{' big' if big else ''} {lang}] {label}: {'clean' if not issues else ''}")
                     for i in issues: print("     -", i)

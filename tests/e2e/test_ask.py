@@ -29,7 +29,9 @@ async def main():
         a = await ask("should I sell or store groundnut")
         # the advice itself in the answer (not "see another screen"), with a sane break-even price (1x-1.5x today's)
         nums = [num(x) for x in re.findall(r"₹[\d,]+", a)]
-        ok("Advice:" in a and (len(nums) < 2 or nums[0] <= nums[1] <= nums[0] * 1.5) or "no recent mandi price" in a, f"sell: {a}")
+        be = re.search(r"pay only if the price reached ₹([\d,]+)", a)   # the break-even, by its wording (an MSP gap may come first)
+        ok("Advice:" in a and (not be or nums[0] <= int(be.group(1).replace(",", "")) <= nums[0] * 1.5) or "no recent mandi price" in a, f"sell: {a}")
+        if "below the support price" in a: ok("Rythu Seva Kendram" in a and "If no centre is buying" in a, "sell below MSP: says where to ask first")
         await pg.get_by_role("link", name="Open advice").click(); await pg.wait_for_selector(".price-big", timeout=30000)
         ok(True, "advice opens")
         await pg.goto(URL + "#/ask"); await pg.wait_for_selector(".ask-ex")

@@ -148,10 +148,13 @@ export default function Ask() {
         const st = storageFor(idx, doc, meta.storage_type, dist, first, opts[first], undefined).st;   // the same units and season as Home
         const wait = sel.moneyWeeks ?? 12;
         const dcs = decide(l.p, f, st, wait);
-        const sell = dcs.best.label === "sell";
+        // the same rule as Home: where storing lost money in past years, the advice is to sell
+        const sell = dcs.best.label === "sell" || doc.store_ok === false;
         const be = l.p * Math.exp(breakEven(l.p, 12, st));
         const head = t("askSellHead", { crop: cropName(i.crop), place: distName(dist), p: inr(l.p), date: dayLabel(l.day, lang, false) });
-        const verdict = sell ? t("askSellNow", { be: inr(Math.round(be / 10) * 10) }) : t("askStoreWeeks", { h: dcs.best.label, gain: inr(Math.round(dcs.best.gainPerQ)) });
+        let verdict = sell ? t("askSellNow", { be: inr(Math.round(be / 10) * 10) }) : t("askStoreWeeks", { h: dcs.best.label, gain: inr(Math.round(dcs.best.gainPerQ)) });
+        const mspNow = mspOn(idx, i.crop, todayIso());   // below the support price: say so first, as Home does
+        if (sell && mspNow && mspNow.msp > l.p) verdict = `${t("mspFirstWhy", { diff: inr(mspNow.msp - l.p), msp: inr(mspNow.msp), crop: cropName(i.crop) })} ${t("mspIfNot")} ${verdict}`;
         const assume = t(sel.moneyWeeks == null ? "askSellAssume" : "askSellAssumed", { storage: storageLabel(t, first) });
         return { text: `${head} ${verdict} ${assume}`, link: { to: "/", label: "askOpenAdvice", crop: i.crop } };
       }

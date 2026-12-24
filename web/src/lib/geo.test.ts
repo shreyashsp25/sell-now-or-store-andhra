@@ -75,3 +75,26 @@ describe("every crop x every district", () => {
     expect(marketIdOf(M, "No Such Market", "Guntur")).toBeNull();
   });
 });
+
+describe("mandi map points (owner's report 25 Dec 2026)", () => {
+  const km = (a: { lat?: number; lon?: number }, b: { lat?: number; lon?: number }) => {
+    const r = Math.PI / 180, dl = (b.lat! - a.lat!) * r, dn = (b.lon! - a.lon!) * r;
+    const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat! * r) * Math.cos(b.lat! * r) * Math.sin(dn / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  };
+  type P = { lat?: number; lon?: number };
+  it("Parvathipuram and Madanapalle mandis are at their towns, which are their districts' centres", () => {
+    const m = (n: string) => M.markets.find((x) => x.name === n) as unknown as P;
+    const d = (n: string) => M.districts.find((x) => x.name === n) as unknown as P;
+    expect(km(m("Parvathipuram"), d("Parvathipuram Manyam"))).toBeLessThan(5);
+    expect(km(m("Madanapalli"), d("Annamayya"))).toBeLessThan(5);
+    expect(km(d("Markapuram"), m("Markapur"))).toBeLessThan(5);
+  });
+  it("every mandi with a map point lies within 130 km of its own district's centre", () => {
+    for (const x of M.markets as unknown as (P & { name: string; district: string })[]) {
+      const d = M.districts.find((k) => k.lgd === x.district) as unknown as P | undefined;
+      if (x.lat == null || !d || d.lat == null) continue;
+      expect(km(x, d), x.name).toBeLessThan(130);
+    }
+  });
+});
