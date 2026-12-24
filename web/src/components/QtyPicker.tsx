@@ -30,11 +30,12 @@ export function QtyPicker({ crop, value, onChange, perQuintal, packKg, onPackKg,
   const [hold, setHold] = useState<{ u: string; grams: number } | null>(null);   // physical amount kept while a weight is chosen
   const [typed, setTyped] = useState<string | null>(null);   // what the farmer is typing (may be empty while editing)
   // a change made elsewhere (unit, package weight, +/−) replaces what was being typed
-  useEffect(() => { setTyped((x) => (x !== null && x !== "" && Number(x) === value.n ? x : null)); }, [value.n, value.u, value.kg]);
+  useEffect(() => { setTyped((x) => (x !== null && x !== "" && (Number(x) === value.n || Number(x) < 0) ? x : null)); }, [value.n, value.u, value.kg]);
   const [custom, setCustom] = useState(false);
   const units = qtyUnits(crop);
-  const all = [...units.main, ...units.more.filter((u) => !units.main.includes(u))];
-  const opts = all.includes(value.u) ? all : [value.u, ...all];
+  const more = units.more.filter((u) => !units.main.includes(u));
+  const main = [...units.main, ...more].includes(value.u) ? units.main : [value.u, ...units.main];
+  const negative = typed !== null && typed.trim() !== "" && Number(typed) < 0;
   const kind = qtyKind(value.u);
   const needsKg = kind === "package";
   const countUnit = kind === "count";
@@ -79,14 +80,17 @@ export function QtyPicker({ crop, value, onChange, perQuintal, packKg, onPackKg,
         <button type="button" aria-label="−" onClick={() => setN(value.n - step > 0 ? value.n - step : value.n)}>−</button>
         <label>
           <input type="number" inputMode="decimal" min={0} step="any" value={typed ?? (holding || !(value.n > 0) ? "" : value.n)} placeholder="0" aria-label={t("qtyWord")}
-            onChange={(e) => { const s = e.target.value; setTyped(s); const v = Number(s); if (s !== "" && Number.isFinite(v) && v >= 0) setN(Math.min(v, 10000000)); }}
-            onBlur={() => setTyped(null)} />
+            aria-invalid={negative || undefined}
+            onKeyDown={(e) => { if (e.key === "-" || e.key === "e" || e.key === "E") e.preventDefault(); }}   // no minus quantities
+            onChange={(e) => { const s = e.target.value; setTyped(s); const v = Number(s); if (s !== "" && Number.isFinite(v) && v >= 0) setN(Math.min(v, 10000000)); else if (v < 0) setN(0); }}
+            onBlur={() => { if (negative) return; if (typed !== null && typed.trim() === "" && value.n > 0) setN(0); setTyped(null); }} />   {/* a box left empty means no amount, not the old one */}
         </label>
         <button type="button" aria-label="+" onClick={() => setN(value.n + step)}>+</button>
       </div>
       <label className="qty-unit">
         <select value={value.u} onChange={(e) => setUnit(e.target.value)} aria-label={t("qtyUnit")}>
-          {opts.map((u) => <option key={u} value={u}>{name(u)}</option>)}
+          {main.map((u) => <option key={u} value={u}>{name(u)}</option>)}
+          {more.length > 0 && <optgroup label={t("qtyOtherUnits")}>{more.filter((u) => !main.includes(u)).map((u) => <option key={u} value={u}>{name(u)}</option>)}</optgroup>}
         </select>
       </label>
 
@@ -110,9 +114,11 @@ export function QtyPicker({ crop, value, onChange, perQuintal, packKg, onPackKg,
             </label>)}
         </div>)}
 
+      {negative && <p className="field-err qty-neg" role="alert">{t("qtyNegative")}</p>}
       <p className="qty-total" aria-live="polite">
-        {holding || b.kind === "unknown" && b.why === "needKg" ? t("qtyNeedKg", { unit: one(value.u) })
-          : !(value.n > 0) ? t("qtyEnterHint")
+        {negative ? t("qtyEnterHint")
+          : !(value.n > 0) && !holding ? t("qtyEnterHint")
+          : holding || b.kind === "unknown" && b.why === "needKg" ? t("qtyNeedKg", { unit: one(value.u) })
           : b.kind === "weight" ? t("qtyTotal", { kg: kgFmt(b.grams / 1000), q: kgFmt(b.grams / 100000) })
           : b.kind === "count" ? t("qtyTotalCount", { n: kgFmt(b.pieces) })
           : t("qtyInvalid")}

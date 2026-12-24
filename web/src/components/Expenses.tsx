@@ -1,5 +1,5 @@
 // "My expenses": one editor for every role. Blank amount = unknown (never treated as zero).
-import { BASES, COMMON_COSTS, type Basis, type Expense, type ExpenseTotal } from "../lib/commerce";
+import { BASES, COMMON_COSTS, localName, type Basis, type Expense, type ExpenseTotal } from "../lib/commerce";
 import { useT, type Key } from "../lib/i18n";
 import { inr } from "../lib/format";
 
@@ -9,14 +9,14 @@ export const newExpense = (label = "", basis: Basis = "fixed", amount: number | 
 export function ExpenseEditor({ list, onChange, total }: { list: Expense[]; onChange: (l: Expense[]) => void; total?: ExpenseTotal }) {
   const { t, lang } = useT();
   const set = (i: number, p: Partial<Expense>) => onChange(list.map((e, j) => (j === i ? { ...e, ...p } : e)));
-  const unused = COMMON_COSTS.filter((c) => !list.some((e) => e.label === (lang === "te" ? c.te : c.en)));
+  const unused = COMMON_COSTS.filter((c) => !list.some((e) => e.label === c.te || e.label === c.en));
   return (
     <div className="exp-ed">
       {list.map((e, i) => {
         const line = total?.lines.find((l) => l.id === e.id);
         return (
           <div className="exp-row" key={e.id}>
-            <input className="inp" aria-label={t("expName")} value={e.label} placeholder={t("expName")} onChange={(x) => set(i, { label: x.target.value })} />
+            <input className="inp" aria-label={t("expName")} value={localName(e.label, lang)} placeholder={t("expName")} onChange={(x) => set(i, { label: x.target.value })} />
             <input className="inp num" aria-label={t("expAmount")} type="number" inputMode="decimal" min={0} value={e.amount ?? ""} placeholder="₹ ?"
                    onChange={(x) => set(i, { amount: x.target.value === "" ? null : Math.max(0, Number(x.target.value)) })} />
             <select className="inp" aria-label={t("expPer")} value={e.basis} onChange={(x) => set(i, { basis: x.target.value as Basis })}>
@@ -31,7 +31,7 @@ export function ExpenseEditor({ list, onChange, total }: { list: Expense[]; onCh
         <button type="button" className="chip" onClick={() => onChange([...list, newExpense()])}>+ {t("expOther")}</button>
       </div>
       {total && (total.unknown.length > 0 || total.duplicates.length > 0) && (
-        <p className="small warn-text">{total.duplicates.length ? t("expDup", { list: total.duplicates.join(", ") }) + " " : ""}{total.unknown.length ? t("expMissing", { list: total.unknown.join(", ") }) : ""}</p>)}
+        <p className="small warn-text">{total.duplicates.length ? t("expDup", { list: total.duplicates.map((x) => localName(x, lang)).join(", ") }) + " " : ""}{total.unknown.length ? t("expMissing", { list: total.unknown.map((x) => localName(x, lang)).join(", ") }) : ""}</p>)}
     </div>
   );
 }

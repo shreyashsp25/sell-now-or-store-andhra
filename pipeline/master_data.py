@@ -343,7 +343,23 @@ def key_eq(m, tk, district, od):
     return town_key(m["name"]) == tk and ((district and m["district"] == district) or (not district and od in m["old_districts"]))
 
 # ------------------------------------------------------------------------------------------------ JSON (app + database import)
+def place_details():
+    """Map points and Telugu names (data/master/market_places.csv, data/master/district_hq_coords.json; see SOURCES.md):
+    mandi points from Wikidata / GeoNames matched to the mandi's district; Telugu names from Wikidata, else written in
+    Telugu letters by pipeline/telugu_letters.py (te_src = translit, to be checked)."""
+    import csv as _csv
+    places, hq = {}, {}
+    p = os.path.join(ROOT, "data", "master", "market_places.csv")
+    if os.path.exists(p):
+        for r in _csv.DictReader(open(p, encoding="utf-8")):
+            places[r["id"]] = r
+    h = os.path.join(ROOT, "data", "master", "district_hq_coords.json")
+    if os.path.exists(h):
+        hq = json.load(open(h))
+    return places, hq
+
 def write_json(dist, mandal_rows, markets, alias_of, committees, obs):
+    places, hq = place_details()
     today = datetime.date.today().isoformat()
     o = obs[obs.market.isin(alias_of.keys()) | (obs.market + "|" + obs.district.fillna("")).isin(alias_of.keys())].copy()
     o["market_id"] = [alias_of.get(m) or alias_of.get(f"{m}|{d}") for m, d in zip(o.market, o.district.fillna(""))]
@@ -360,12 +376,16 @@ def write_json(dist, mandal_rows, markets, alias_of, committees, obs):
                   "valid_from": "2025-12-31" if d["code"] in ("790", "791") else ("2022-04-04" if int(d["code"]) > 700 else "1956-11-01"),
                   "mandals": sum(1 for m in mandal_rows if m["district"] == d["code"]),
                   "old": {o_: n for (o_, c), n in lineage.items() if c == d["code"]}} for d in dist]
+    for d in districts:
+        if d["lgd"] in hq: d["lat"], d["lon"] = hq[d["lgd"]]
     districts.sort(key=lambda d: d["name"])
     mk = [{"id": m["id"], "name": m["name"], "kind": m["kind"], "district": m["district"], "mandal": m["mandal"],
            "old": sorted(m["old_districts"]), "committee": m.get("committee"), "basis": m["basis"], "confidence": m["confidence"],
            "first": m["first"], "last": m["last"]} for m in markets.values()]
     app = {"generated_at": today, "source": "LGD (districts, mandals); AP Agricultural Marketing Dept AMC list; Agmarknet market names",
-           "districts": districts, "markets": [{k: v for k, v in m.items() if k in ("id", "name", "kind", "district", "old", "committee", "confidence", "last")} for m in mk],
+           "districts": districts, "markets": [{**{k: v for k, v in m.items() if k in ("id", "name", "kind", "district", "old", "committee", "confidence", "last")},
+                                                **({"lat": float(places[m["id"]]["lat"]), "lon": float(places[m["id"]]["lon"])} if places.get(m["id"], {}).get("lat") else {}),
+                                                **({"te": places[m["id"]]["te"], "te_src": places[m["id"]]["te_src"]} if places.get(m["id"], {}).get("te") else {})} for m in mk],
            "committees": [{"id": c["id"], "name": c["name"], "district": c["district"], "old": c["old_district"], "yard": c["yard"]} for c in committees],
            "market_crops": mc, "aliases": alias_of,
            "district_aliases": {**CURRENT_ALIASES, "Cuddapah": "504", "Kadapa": "504", "Anantapur": "502", "Nellore": "515"}}

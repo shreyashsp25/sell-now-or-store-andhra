@@ -20,6 +20,9 @@ async def main():
             await pg.wait_for_selector(".role-picker", timeout=30000); await pg.locator(".role-btn", has_text="రైతు").first.click()
             await pg.wait_for_selector(".pp-current", timeout=60000); await pg.locator(".pp-current").first.click()
             await pg.locator(".var-search").fill("Eluru"); await pg.locator(".pp-row").first.click()
+            await pg.wait_for_selector(".ask-first", timeout=60000)            # the advice waits for "how much" and "when"
+            await pg.locator(".qty-pick > .qty-unit select").select_option("quintal"); await pg.locator(".qty-stepper input").fill("20")
+            await pg.get_by_role("radio", name="3 నెలలు ఆగగలను").click()
             await pg.wait_for_selector(".verdict-patti", timeout=60000); await pg.wait_for_timeout(1500)
             ok(await pg.locator(".auth-card").count() == 0, "app opens straight to the advice, no login screen")
             ok((await pg.locator("header .login-top").inner_text()).strip() == "లాగిన్", "login button at top right")
@@ -29,7 +32,7 @@ async def main():
             await pg.evaluate("document.querySelectorAll('details.more-sec, details.in-more').forEach(d => d.open = true)"); await pg.wait_for_timeout(1500)   # weather, MSP, LED board and details live under "More"
             try: await pg.wait_for_selector(".led-run", timeout=20000); ok(True, "LED price board works for guests")
             except Exception: ok(False, "LED price board works for guests")
-            ok(await pg.locator(".wx").count() == 1 and await pg.locator(".msp-card").count() == 1, "weather and MSP work for guests")
+            ok(await pg.locator(".wx").count() == 1 and (await pg.locator(".msp-line").count() == 1 or await pg.locator(".msp-card").count() == 1), "weather and MSP work for guests (MSP is one line under the price)")
             ok(await pg.get_by_role("button", name="ఈ సలహాను సేవ్ చేయండి").count() == 0, "no save button for guests")
             await pg.get_by_role("button", name="మరిన్ని వివరాలు చూపించు").click(); await pg.wait_for_selector(".sack")
             ok(True, "details work for guests")
@@ -62,7 +65,8 @@ async def main():
             await pg.locator(".crop-current").click(); await pg.locator(".crop-search").fill("వరి"); await pg.get_by_role("option", name="వరి").first.click()
             await pg.wait_for_selector(".verdict-patti", timeout=60000); await pg.wait_for_timeout(800)
             await pg.evaluate("document.querySelectorAll('details.more-sec, details.in-more').forEach(d => d.open = true)"); await pg.wait_for_timeout(800)
-            ok(await pg.get_by_role("button", name="ఈ సలహాను సేవ్ చేయండి").count() == 0, "no save before a quantity is typed (no default quantity)")
+            await pg.locator(".qty-stepper input").fill(""); await pg.locator(".qty-stepper input").blur(); await pg.wait_for_timeout(600)   # the amount typed as a guest is remembered: clear it
+            ok(await pg.get_by_role("button", name="ఈ సలహాను సేవ్ చేయండి").count() == 0, "no save without a quantity (no default quantity)")
             await pg.locator(".qty-stepper input").fill("20"); await pg.wait_for_timeout(600)
             ok(await pg.get_by_role("button", name="ఈ సలహాను సేవ్ చేయండి").count() == 1, "save button now shown")
             ok(not errors, f"no page errors {errors}")

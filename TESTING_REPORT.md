@@ -3,6 +3,38 @@
 Latest verified results. Commands and status words as in `CLAUDE.md`. Replace this file's tables after every phase;
 keep older runs only as one line in "History".
 
+## Run of 24 Dec 2026 (five-user review, 79 issues: `USER_REVIEW_FIXES.md`)
+
+| Check | Command / place | Result | Status |
+|---|---|---|---|
+| Unit tests | `npx vitest run` | **143 / 143** (19 files; new ask test: mandi names, unknown places, what it cannot do; quantity default = bags) | PASS |
+| Type check / build | `npx tsc --noEmit -p .`, `npm run build` | no errors; built | PASS |
+| Browser, local build, every suite | `tests/e2e/*.py http://localhost:4173/` (29 suites + layout) | **727 / 729** checks; layout **0 issues** on every screen (360/390 px, EN/TE) | PASS except below |
+| Pre-existing, data | `test_outlook_kinds` Coconut (en, te): no tested baseline outlook in the local data | 12 / 14 | FAIL (pre-existing, data; re-check on the live build) |
+| Suites re-run after the last fix | e2e2 42/42, layout, test_units_verify, test_guest, test_journeys | see below | PASS |
+| Database | migrations `p7_alert_market`, `p7_fpo_member_details`, `p7_alert_market_names` applied | `push_due()`: anon execute **false**, service_role **true**, returns `[]`; short and feed mandi names both match (4 = 4 rows for Adoni groundnut) | PASS |
+| Edge function | `push-alerts` v3 | POST without the token → 401 | PASS |
+| Secret scan | 66 files to commit | no matches | PASS |
+
+Per suite: market 21/21 · units_verify 132/132 · e2e2 42/42 · ask 16/16 · board 15/15 · catalogue 12/12 · finder 19/19 ·
+guest 22/22 · help 4/4 · journeys 64/64 · jump 5/5 · loggedin 18/18 · master 46/46 · names 8/8 · outlook 22/22 ·
+outlook_kinds 12/14 · picker 10/10 · providers 17/17 · quantity 30/30 · roles 67/67 · short 14/14 · signals 13/13 ·
+storage 16/16 · translit 1/1 · units 38/38 · unitsize 8/8 · variety 18/18 · varpicker 18/18 · wxlive 19/19.
+
+**Bugs found by the tests and fixed** (not test changes): stamp scale-in widened the page so the bottom tabs moved off
+screen (e2e2); mandi alerts saved "Adoni" while the feed says "Adoni APMC" so they could never fire (test_market; app and
+`push_due`); storage loss in kg 100x too high (test_picker); "Should I sell?" break-even from raw storage units (test_ask);
+an emptied quantity box kept the old amount (test_guest); the paddy helpline lost with the MSP card (e2e2); a twice-folded
+"How is this worked out?" overlapped a button (test_market); Telugu overlaps in forecast leads and role descriptions.
+
+**Test expectations changed because the screens changed on purpose** (each still checks the same thing):
+the advice now waits for amount and money timing (seed.py, layout, e2e2, test_guest, test_storage, test_wxlive answer
+them); per cent → rupees (test_market, test_outlook) and kg (test_picker, ±5% because the stored rates have more digits);
+"no forecast" card removed (test_short checks it is absent); test numbers under "For experts" (test_short opens them);
+year-old prices shown as "too old" with the year (test_catalogue); MSP as one line (e2e2, test_guest); folded pickers for a
+returning farmer (test_master, test_varpicker accept the short label); chart behind "See chart" (layout opens it);
+units: bags first, sacks gone (test_quantity); FPO sign-in first and Markets tab (test_roles); "హెచ్చరిక" for alerts.
+
 ## Run of 18 Dec 2026 (Part 3.5A: master data)
 
 | Check | Command / place | Result | Status |

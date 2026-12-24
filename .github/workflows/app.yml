@@ -69,6 +69,20 @@ jobs:
         run: |
           gh release download model-data --repo "$GITHUB_REPOSITORY" -p model-data.tgz
           mkdir -p web && tar xzf model-data.tgz -C web && ls web/public/data | head
+      # master data (districts, mandis, map points, Telugu names) does not depend on the models: rebuilt from the repo
+      - uses: actions/checkout@v4
+        with: { path: src }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Master data from this commit
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        continue-on-error: true      # if it fails, the saved master.json stays (the last good one)
+        run: |
+          pip install pandas pyarrow
+          cp web/public/data/master.json /tmp/master.saved.json
+          mkdir -p src/web/public/data && (cd src && python pipeline/master_data.py) && cp src/web/public/data/master.json src/web/public/data/master_full.json web/public/data/ || cp /tmp/master.saved.json web/public/data/master.json
       - uses: actions/upload-artifact@v4
         with:
           name: model-data

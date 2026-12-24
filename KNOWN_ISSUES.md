@@ -1,6 +1,6 @@
 # Known issues
 
-Open items only; move fixed ones to the bottom with the date. Updated **19 Dec 2026**.
+Open items only; move fixed ones to the bottom with the date. Updated **24 Dec 2026** (five-user review: `USER_REVIEW_FIXES.md`).
 
 | # | Issue | Impact | Status | Next step |
 |---|---|---|---|---|
@@ -28,6 +28,12 @@ Open items only; move fixed ones to the bottom with the date. Updated **19 Dec 2
 | 23 | 105 variety labels still unresolved (was 323; 218 classified by rules in 3.5B, all marked for review) | Shown in the main list with no class | Open | Admin → Varieties: set the kind; check the 218 rule-classified labels |
 | 24 | Forecast models still on the 13 older districts; a current district formed from two older districts uses its larger part (labelled) | Bapatla's Prakasam half sees the Guntur-area forecast | By design for now | District-level models need enough history per current district |
 | 19 | 11 older unused exports (knip) | None at run time | Open | Clean up in a refactor phase |
+| 25 | Telugu mandi names: 107 of 272 are standard town spellings written by the app team (`te_src = manual`), 2 letter-by-letter (`translit`), 13 Rythu Bazars named after English landmarks or initials stay English | A spelling may differ from local use | Open | Telugu reader checks `data/master/telugu_names_manual.csv`; more Wikidata look-ups (rate-limited from the cloud workspace; the same query from the owner's Mac was stopped by a safety check) |
+| 26 | 58 of 272 mandis have no map point; their distances use the district centre (labelled "distance between district centres") | Distances for those mandis are rough | Open | Add points to `data/master/market_places.csv` with a source (department yard list, OpenStreetMap) |
+| 27 | No buyer-seller marketplace (review issue 59): the Buyer role compares mandi prices and links verified offers only | Buyers cannot contact sellers in the app | BLOCKED | Owner's decision; needs moderation, contact rules and a privacy review |
+| 28 | Alerts by WhatsApp or SMS, and SMS one-time codes for phone numbers (review issues 76, 79), need paid services | Guests get in-app checks only; numbers are not verified | BLOCKED (paid; ₹0 budget) | Phone notifications (web push) work for signed-in users; PIN resets need an admin call back |
+| 29 | Mill "Fill an example" exists for rice only (FCI 67% outturn); other crops have no official outturn figure we can cite | Other mills start from empty boxes | Open | Add an example when a sourced figure is found |
+| 30 | Distances are straight line x 1.3 (a common road factor), not road routes | A hill or river crossing can be longer | By design (no paid routing API) | Labelled "about" |
 
 | 25 | Andhra history on data.gov.in is thin before 22 Jul 2026 (20–60 markets a day) | Older prices exist for fewer markets | Provider limit | Agmarknet 2.0 reports need an authorised token (CAPTCHA); CEDA API needs the owner's registration (non-commercial) |
 | 26 | 10-year backfill still running (267 / 3,411 days on 18 Dec 23:03 IST) | Daily history before Jul 2025 not yet in the table | In progress | Automatic; Admin → Price sources & jobs shows progress |

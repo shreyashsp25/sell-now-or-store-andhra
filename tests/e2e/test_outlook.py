@@ -39,7 +39,7 @@ async def main():
             ok(len(hs) >= 1 and set(hs) <= {"1", "3", "7", "14", "30", "60", "90"}, f"only tested horizons listed: {hs}")
             ok(await pg.locator(".ol-break li").count() == 3, "break-even for 1, 2 and 3 months")
             ok(await pg.locator(".whatif tr").count() == 3, "what-if: price falls 10%, same, rises 10% (for 25 bags of 50 kg)")
-            ok(re.search(r"(falls|rises) 10%", txt) is not None and "Compared with selling today" in txt, "what-if wording")
+            ok(re.search(r"If the price (falls|rises) to ₹[\d,]+", txt) is not None and "Compared with selling today" in txt, "what-if wording in rupees (not %)")
         weather = await pg.locator(".wx b").first.inner_text() if await pg.locator(".wx b").count() else ""
         ok(weather == "Weather in Eluru", f"weather stays in Eluru: {weather!r}")
         # quantity regression: 25 bags of 50 kg = 1,250 kg

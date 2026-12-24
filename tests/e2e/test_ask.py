@@ -1,6 +1,7 @@
 import asyncio, re, sys
 import seed  # returning farmer: role chosen this visit + own district (see seed.py)
 from playwright.async_api import async_playwright
+num = lambda s: float(re.sub(r"[^0-9.]", "", s.replace(",", "")) or 0)
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
 res = []
 def ok(c, m): res.append((c, m)); print(("PASS " if c else "FAIL ") + m, flush=True)
@@ -25,7 +26,10 @@ async def main():
         a = await ask("25 bags of 80 kg"); ok("2,000 kg" in a and "20 quintals" in a, f"bags: {a}")
         a = await ask("msp of paddy"); ok("per quintal" in a or "no MSP" in a, f"msp: {a}")
         a = await ask("tell me a joke"); ok("can't answer" in a, f"unknown is honest: {a}")
-        a = await ask("should I sell or store groundnut"); ok("Today screen" in a, f"sell: {a}")
+        a = await ask("should I sell or store groundnut")
+        # the advice itself in the answer (not "see another screen"), with a sane break-even price (1x-1.5x today's)
+        nums = [num(x) for x in re.findall(r"₹[\d,]+", a)]
+        ok("Advice:" in a and (len(nums) < 2 or nums[0] <= nums[1] <= nums[0] * 1.5) or "no recent mandi price" in a, f"sell: {a}")
         await pg.get_by_role("link", name="Open advice").click(); await pg.wait_for_selector(".price-big", timeout=30000)
         ok(True, "advice opens")
         await pg.goto(URL + "#/ask"); await pg.wait_for_selector(".ask-ex")

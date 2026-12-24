@@ -38,7 +38,7 @@ async def main():
             if mode == "saved":   # a reading from 2 hours ago, saved on the phone; the server cannot be reached now
                 old = dict(BODY["current"], time="2026-01-01T09:00"); w = {"time": old["time"], "t": 30.2, "rh": 55, "rain": 0, "code": 1, "todayRain": 0, "todayMax": 32, "rainChance": 0}
                 await pg.add_init_script("localStorage.setItem('liveWeather', JSON.stringify({Kurnool: {at: Date.now() - 2*3600*1000, w: %s}}))" % json.dumps(w))
-            await pg.add_init_script("if(!localStorage.getItem('selection'))localStorage.setItem('selection', JSON.stringify({crop:'Groundnut', district:'Kurnool', place:'511'}))")   # a crop with a recent Kurnool price
+            await pg.add_init_script("if(!localStorage.getItem('selection'))localStorage.setItem('selection', JSON.stringify({crop:'Groundnut', district:'Kurnool', place:'511', qty: 20, moneyWeeks: 12}))")   # a crop with a recent Kurnool price
             await pg.goto(URL); await pg.wait_for_selector(".price-big, .prices-only", timeout=60000)
             await pg.evaluate("document.querySelectorAll('details.more-sec').forEach(d => d.open = true)")   # weather lives under "More"
             await pg.wait_for_selector(".wx", timeout=60000)

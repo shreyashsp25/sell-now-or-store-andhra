@@ -41,7 +41,7 @@ export default function Saved() {
               <div className="saved-top"><span className="role-ic">{ROLE_ICON[s.kind as Role] ?? "🧮"}</span><b>{s.title}</b></div>)}
             <div className="muted small">{when(s.created_at)} · {s.local ? t("savedOnPhone") : t("savedInAccount")}{sum(s) ? ` · ${sum(s)}` : ""}</div>
             <div className="saved-acts">
-              <Button variant="ghost" onClick={() => { restore(s); if (["mill", "trader", "buyer", "fpo"].includes(s.kind)) { choose(s.kind as Role); nav("/biz"); } }}>📂 {t("savedOpen")}</Button>
+              <Button variant="ghost" onClick={() => { restore(s); if (["mill", "trader", "buyer", "fpo"].includes(s.kind)) { choose(s.kind as Role); nav("/biz"); } else if (s.kind === "farmer") { choose("farmer" as Role); location.hash = "#/"; location.reload(); } }}>📂 {t("savedOpen")}</Button>
               <Button variant="ghost" onClick={() => { setEditing(s.id); setName(s.title); }}>✏️ {t("savedRename")}</Button>
               <Button variant="ghost" onClick={async () => { await duplicateSaved(!!session, s, t("savedCopy")); reload(); }}>⧉ {t("savedDuplicate")}</Button>
               <Button variant="ghost" onClick={async () => { if (confirm(t("savedDeleteAsk"))) { await deleteSaved(s); reload(); } }}>🗑 {t("remove")}</Button>

@@ -12,7 +12,10 @@ OLD_TO_LGD = {"Chittoor": "503", "Kadapa": "504", "YSR Kadapa": "504", "Vizianag
 ROLE = ("(()=>{try{if(!localStorage.getItem('roles'))localStorage.setItem('roles',JSON.stringify({active:'farmer',list:['farmer'],chosen:true}));"
         "sessionStorage.setItem('roleSession','1')}catch(e){}})()")
 PLACE = ("(()=>{try{const M=%s;const s=JSON.parse(localStorage.getItem('selection')||'null');"
-         "if(s&&s.district&&!s.place&&M[s.district]){s.place=M[s.district];localStorage.setItem('selection',JSON.stringify(s))}}catch(e){}})()") % json.dumps(OLD_TO_LGD)
+         "if(s&&s.district&&!s.place&&M[s.district]){s.place=M[s.district]}"
+         # the advice now waits for "how much" and "when do you need the money": a returning farmer has answered both
+         "if(s&&s.qty==null&&!s.qtyBy){s.qty=20}if(s&&s.moneyWeeks==null){s.moneyWeeks=12}"
+         "if(s)localStorage.setItem('selection',JSON.stringify(s))}catch(e){}})()") % json.dumps(OLD_TO_LGD)
 
 _ctx_add, _page_add = BrowserContext.add_init_script, Page.add_init_script
 async def _ctx_add_init(self, script=None, path=None):

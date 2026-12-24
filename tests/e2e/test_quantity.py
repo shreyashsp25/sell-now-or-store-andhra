@@ -60,21 +60,23 @@ async def main():
         # 5. back to kg keeps the weight
         await pg.locator(".qty-pick > .qty-unit select").select_option("kg"); await pg.wait_for_timeout(300)
         ok(await pg.locator(".qty-stepper input").input_value() == "1250", "switching to kg keeps 1,250 kg")
-        # 6. sacks: no known size -> no number is invented, amount waits for the weight
-        await pg.locator(".qty-pick > .qty-unit select").select_option("sack"); await pg.wait_for_timeout(300)
+        # 6. crates (sacks are bags now): no known size -> no number is invented, amount waits for the weight
+        await pg.locator(".qty-pick > .qty-unit select").select_option("crate"); await pg.wait_for_timeout(300)
         t6 = await total(pg)
-        ok(await pg.locator(".qty-stepper input").input_value() == "" and ("Choose the weight" in t6) and "₹" not in t6, f"unknown sack weight: no amount, no money: {t6!r}")
+        ok(await pg.locator(".qty-stepper input").input_value() == "" and ("Choose the weight" in t6) and "₹" not in t6, f"unknown crate weight: no amount, no money: {t6!r}")
         await pg.locator(".qty-kg select").select_option("50"); await pg.wait_for_timeout(300)
-        ok(await pg.locator(".qty-stepper input").input_value() == "25" and kg_of(await total(pg)) == 1250, "after choosing 50 kg sacks: 25 sacks, still 1,250 kg")
+        ok(await pg.locator(".qty-stepper input").input_value() == "25" and kg_of(await total(pg)) == 1250, "after choosing 50 kg crates: 25 crates, still 1,250 kg")
+        opts = await pg.locator(".qty-pick > .qty-unit select option").all_inner_texts()
+        ok(opts[:4] == ["bags", "quintals", "kg", "tonnes"] and "sacks" not in opts and "gunny bags" not in opts, f"four everyday units first; sacks are bags: {opts[:6]}")
         await pg.evaluate("document.querySelectorAll('details.more-sec').forEach(d => d.open = true)")
         # 7. verdict header and best-mandi card use the farmer's words
         if await pg.locator(".verdict-patti .s").count():
-            ok("25 sacks of 50 kg" in await pg.locator(".verdict-patti .s").inner_text(), "advice header says '25 sacks of 50 kg'")
+            ok("25 crates of 50 kg" in await pg.locator(".verdict-patti .s").inner_text(), "advice header says '25 crates of 50 kg'")
         bm = pg.locator(".card", has_text="Best mandi")
-        if await bm.count(): ok("25 sacks of 50 kg" in await bm.first.inner_text(), "best-mandi card is for '25 sacks of 50 kg'")
+        if await bm.count(): ok("25 crates of 50 kg" in await bm.first.inner_text(), "best-mandi card is for '25 crates of 50 kg'")
         # 8. per crop: Maize has its own quantity; Paddy's is kept
         sel = json.loads(await pg.evaluate("localStorage.getItem('selection')"))
-        ok(sel["qtyBy"]["Paddy"] == {"n": 25, "u": "sack", "kg": 50} and sel["packKg"]["Paddy"].get("sack") == 50, f"remembered per crop: {sel['qtyBy']['Paddy']}")
+        ok(sel["qtyBy"]["Paddy"] == {"n": 25, "u": "crate", "kg": 50} and sel["packKg"]["Paddy"].get("crate") == 50, f"remembered per crop: {sel['qtyBy']['Paddy']}")
         # 9. weather and the price heading
         wx = await pg.locator(".wx b").first.inner_text()
         ok(wx == "Weather in Eluru", f"weather for the farmer's district: {wx!r}")

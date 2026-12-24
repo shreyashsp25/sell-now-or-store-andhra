@@ -67,7 +67,7 @@ async def guest(b):
         ok(await sh.locator(".unit-kg input").input_value() == okv, f"typed weight {v} -> {okv or 'empty (asks again)'}")
     await sh.locator(".unit-kg input").fill("80"); await sh.get_by_role("button", name="Done").click(); await pg.wait_for_timeout(300)
     # working panel opens and closes
-    await pg.locator("details.equiv > summary").click(); await pg.wait_for_timeout(200)   # the working sits under "How was this worked out?"
+    # the working is one folded "How is this worked out?" (it used to be folded twice)
     d = pg.locator(".up-work")
     await d.locator("summary").click(); ok(await d.get_attribute("open") is not None, "working panel opens")
     await d.locator("summary").click(); ok(await d.get_attribute("open") is None, "working panel closes")
@@ -94,8 +94,7 @@ async def widths(b):
             ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=mob, has_touch=mob)
             pg = await ctx.new_page(); await pg.add_init_script("if(!localStorage.getItem('roles'))localStorage.setItem('roles',JSON.stringify({active:'farmer',list:['farmer'],chosen:true}));sessionStorage.setItem('roleSession','1');"); bag = []; watch(pg, bag)
             await pg.add_init_script(paddy(lang, "Paddy", "West Godavari") + ";localStorage.setItem('selection', JSON.stringify({crop:'Paddy', district:'West Godavari', place:'748', units:{Paddy:{u:'bag',kg:80}}}))")
-            await pg.goto(URL); await pg.wait_for_selector("details.equiv", timeout=60000); await pg.wait_for_timeout(1500)
-            await pg.locator("details.equiv > summary").click(); await pg.wait_for_timeout(200)
+            await pg.goto(URL); await pg.wait_for_selector(".equiv .up-work", timeout=60000); await pg.wait_for_timeout(1500)
             await pg.locator(".up-work summary").click(); await pg.wait_for_timeout(200)
             iw = await pg.evaluate("innerWidth"); ok(iw == w, f"{lang} {w}px: page never grew wider than the screen while loading ({iw}px)")
             i1 = await pg.evaluate(AUDIT)

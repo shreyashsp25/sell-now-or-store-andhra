@@ -61,15 +61,16 @@ export function OutlookCard({ outlook, district, distName, cropName, P, qtyQ, st
           <ul className="list ol-list">{hs.map(([h, v]) => (
             <li key={h} className={`item ol-${v.kind ?? "ml"}`} data-h={h} data-kind={v.kind ?? "ml"}>
               <div><b>{t(H_KEY[h])}</b>
-                <div className="muted tiny">{v.kind === "baseline" ? t("olBaseRange", { lo: pct(v.lo), hi: pct(v.hi) }) : t("olRange", { lo: pct(v.lo), hi: pct(v.hi) })}</div>
+                <div className="muted tiny">{ref ? t("olRangeRs", { lo: fmt(ref * v.lo), hi: fmt(ref * v.hi) })   /* rupees when the price is known, not "+0.0% to +0.0%" */
+                  : v.kind === "baseline" ? t("olBaseRange", { lo: pct(v.lo), hi: pct(v.hi) }) : t("olRange", { lo: pct(v.lo), hi: pct(v.hi) })}</div>
                 {v.kind === "stat" && <div className="muted tiny">{t(v.method === "seasonal" ? "olMSeasonal" : v.method === "smoothing" ? "olMSmooth" : "olMAvg")}</div>}</div>
-              <div className="right">{v.kind === "baseline" ? <b>{t("olBaseMid")}</b> : <b className={v.mid >= 1 ? "pos" : "neg"}>{pct(v.mid)}</b>}
-                {ref && v.kind !== "baseline" ? <div className="muted tiny">{fmt(ref * v.mid)}</div> : null}</div>
+              <div className="right">{v.kind === "baseline" ? <b>{t("olBaseMid")}</b> : ref ? <b className={v.mid >= 1.01 ? "pos" : v.mid <= 0.99 ? "neg" : ""}>{fmt(ref * v.mid)}</b>
+                : <b className={v.mid >= 1 ? "pos" : "neg"}>{pct(v.mid)}</b>}</div>
             </li>))}</ul>
           {hs.some(([, v]) => v.kind === "baseline") && <p className="muted tiny">{t("olBaseNote")}</p>}
           <p className="muted tiny">{t("olNote")}</p>
         </>
-      ) : <p className="small ol-none">{t("olNone", { crop: cropName })}</p>}
+      ) : null /* nothing known: say nothing here (one line at most, never "No forecast" as a result) */}
       {refNote && <p className="muted tiny ol-ref">{refNote}</p>}
       {showBreak && st && ref && (
         <div className="ol-break">
@@ -79,8 +80,8 @@ export function OutlookCard({ outlook, district, distName, cropName, P, qtyQ, st
             const o = g?.fc[String(Math.round((h / 4) * 30))];
             return (
               <li key={h} className="item" data-weeks={h}>
-                <div><b>{t("beStore", { m: h / 4 })}</b><div className="muted tiny">{t("beNeed", { p: pct(need), price: fmt(ref * need) })}</div></div>
-                <div className="right tiny">{o?.ok && o.kind !== "baseline" ? (o.mid >= need ? t("beAbove", { p: pct(o.mid) }) : t("beBelow", { p: pct(o.mid) })) : t("beNoOutlook")}</div>
+                <div><b>{t("beStore", { m: h / 4 })}</b><div className="muted tiny">{t("beNeedRs", { price: fmt(ref * need) })}</div></div>
+                <div className="right tiny">{o?.ok && o.kind !== "baseline" ? (o.mid >= need ? t("beAboveRs", { price: fmt(ref * o.mid) }) : t("beBelowRs", { price: fmt(ref * o.mid) })) : t("beNoOutlook")}</div>
               </li>);
           })}</ul>
           {qtyQ != null && (
@@ -88,7 +89,7 @@ export function OutlookCard({ outlook, district, distName, cropName, P, qtyQ, st
               <div className="small"><b>{t("whatIfTitle", { w: wk / 4 })}</b></div>
               <table className="whatif"><tbody>{scen.map((x) => {
                 const gain = netGain(ref, Math.log(1 + x), wk, st) * qtyQ;
-                return <tr key={x}><td>{t(x < 0 ? "whatIfDown" : x > 0 ? "whatIfUp" : "whatIfSame", { p: Math.abs(x * 100) })}</td>
+                return <tr key={x}><td>{t(x < 0 ? "whatIfDown" : x > 0 ? "whatIfUp" : "whatIfSame", { p: Math.abs(x * 100), price: fmt(ref * (1 + x)) })}</td>
                   <td className={gain >= 0 ? "pos" : "neg"}>{inr(gain, true)}</td></tr>;
               })}</tbody></table>
               <p className="muted tiny">{t("whatIfNote")}</p>

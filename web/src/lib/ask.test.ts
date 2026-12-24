@@ -60,4 +60,13 @@ describe("ask", () => {
     expect(parse("groundnut price today", sx)).toMatchObject({ district: null });      // no district invented
     expect(parse("groundnut rate in guntur", sx)).toMatchObject({ district: "Guntur" });
   });
+  it("mandi names, unknown places, and what it cannot do", () => {
+    const mx = { ...idx, crops: [...idx.crops, { name: "Cotton", te: "పత్తి" }], market_district: { adoni: "Kurnool", guntur: "Guntur", bnkandriga: "Chittor" } } as unknown as Index;
+    expect(parse("Cotton price in Adoni", mx)).toMatchObject({ kind: "price", crop: "Cotton", market: "adoni", district: "Kurnool" });
+    expect(parse("paddy price in Guntur", mx)).toEqual({ kind: "price", crop: "Paddy", district: "Guntur" });   // the district, not one mandi
+    expect(parse("paddy price in Narnia", mx)).toMatchObject({ kind: "price", unknownPlace: "narnia" });
+    expect(parse("1 acre paddy how much money", mx)).toMatchObject({ kind: "cannot", what: "yield" });
+    expect(parse("is there cold storage near me", mx)).toMatchObject({ kind: "cannot", what: "facility" });
+    expect(parse("cold storage cost for paddy", mx)).toMatchObject({ kind: "storage", crop: "Paddy" });
+  });
 });

@@ -1,8 +1,11 @@
 // Ask a question (type or speak, Telugu or English). Answers come only from the app's own data and arithmetic.
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { useT, type Key } from "../lib/i18n";
-import { loadCrop, loadIndex, mspOn, type Index } from "../lib/data";
+import { useT, storageLabel, type Key } from "../lib/i18n";
+import { loadCrop, loadIndex, mspOn, normKey, type Index } from "../lib/data";
+import { decide, farmerForecast, breakEven } from "../lib/forecast";
+import { loadMaster, type Master } from "../lib/geo";
+import { storageFor } from "../lib/storage";
 import { livePrices } from "../lib/live";
 import { median } from "../lib/forecast";
 import { inr, dayLabel, num, todayIso } from "../lib/format";
@@ -16,7 +19,7 @@ import { useRole, type Role } from "../lib/roles";
 import { valueAt } from "../lib/commerce";
 
 const trim = (v: number) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 3 }).format(v);
-type Answer = { text: string; link?: { to: string; label: Key; role?: Role } } | null;
+type Answer = { text: string; link?: { to: string; label: Key; role?: Role; crop?: string } } | null;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const SR: any = typeof window !== "undefined" ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null;
 
@@ -40,6 +43,11 @@ export default function Ask() {
   const { profile } = useAuth();
   const cropName = (c: string) => (lang === "te" ? idx?.crops.find((x) => x.name === c)?.te ?? c : c);
   const distName = (d: string) => (lang === "te" ? idx?.district_te[d] ?? d : d);
+  const [master, setMaster] = useState<Master | null>(null);
+  useEffect(() => { loadMaster().then(setMaster).catch(() => undefined); }, []);
+  // a mandi named by its feed key ("adoni"): its name in the user's language
+  const mandiOf = (key: string) => { const m = master?.markets.find((x) => normKey(x.name.split(",")[0]) === key || normKey(x.name) === key);
+    return m ? (lang === "te" && m.te ? m.te : m.name.split(",")[0]) : key.charAt(0).toUpperCase() + key.slice(1); };
   const uName = (u: string, kg?: number | null) => (u === "bag" ? t("askBagOf", { kg: kg ?? "" }) : t(`unit_${u}` as Key));
 
   /** Latest Andhra mandi price for a crop (median of the newest day), with its date and number of mandis. */
@@ -56,7 +64,8 @@ export default function Ask() {
   function summary(i: Intent): string {
     const c = "crop" in i && i.crop ? cropName(i.crop) : "";
     switch (i.kind) {
-      case "price": return t("undPrice", { crop: c, place: i.district ? distName(i.district) : t("rcAll") });
+      case "price": return t("undPrice", { crop: c, place: i.market ? mandiOf(i.market) : i.district ? distName(i.district) : t("rcAll") });
+      case "cannot": return t(i.what === "yield" ? "undYield" : "undFacility");
       case "bags": return t(i.money ? "undBagsMoney" : "undBags", { n: num(i.count), kg: num(i.bagKg), crop: c || (sel.crop ? cropName(sel.crop) : "") });
       case "convert": return t("undConvert", { v: trim(i.value), from: uName(i.from, i.bagKg), to: uName(i.to, i.bagKg) });
       case "msp": return t("undMsp", { crop: c });
@@ -112,23 +121,58 @@ export default function Ask() {
       }
       case "storage":
         if (!i.crop) return { text: t("askNoCrop") };
-        setSel({ crop: i.crop });
-        return { text: t("askStorage", { crop: cropName(i.crop) }), link: { to: "/", label: "askOpenAdvice" } };
+        return { text: t("askStorage", { crop: cropName(i.crop) }), link: { to: "/", label: "askOpenAdvice", crop: i.crop } };
+      case "cannot":
+        // what this box cannot work out, then the closest help it can give
+        return i.what === "yield" ? { text: t("askCantYield", { crop: i.crop ? cropName(i.crop) : t("yourCropWord") }), link: { to: "/calc", label: "calcOpen" } }
+          : { text: t("askCantFacility"), link: { to: "/", label: "askOpenAdvice" } };
       case "msp": {
         const m = mspOn(idx, i.crop, todayIso());
         return { text: m ? t("askMsp", { crop: cropName(i.crop), msp: inr(m.msp), season: m.season }) : t("askNoMsp", { crop: cropName(i.crop) }) };
       }
-      case "sell":
-        if (i.crop) setSel({ crop: i.crop });
-        return { text: t("askSell", { crop: i.crop ? cropName(i.crop) : "" }), link: { to: "/", label: "askOpenAdvice" } };
+      case "sell": {
+        // the advice itself, worked out here the same way as Home (the user's crop on Home is not changed)
+        if (!i.crop) return { text: t("askSell", { crop: "" }), link: { to: "/", label: "askOpenAdvice" } };
+        const meta = idx.crops.find((c) => c.name === i.crop)!;
+        if (meta.perishable) return { text: t("askSellPerish", { crop: cropName(i.crop) }), link: { to: "/", label: "askOpenAdvice", crop: i.crop } };
+        const doc = await loadCrop(meta.slug).catch(() => null);
+        const dist = sel.district && meta.districts.includes(sel.district) ? sel.district : null;
+        const l = await latest(i.crop, dist);
+        if (!doc || !l || doc.tier === "prices" || !dist) return { text: t("askSellNoAdvice", { crop: cropName(i.crop) }), link: { to: "/", label: "askOpenAdvice", crop: i.crop } };
+        let f; try { f = farmerForecast(doc, dist, todayIso(), l.p); } catch { f = null; }
+        if (!f) return { text: t("askSellNoAdvice", { crop: cropName(i.crop) }), link: { to: "/", label: "askOpenAdvice", crop: i.crop } };
+        // the crop's first storage choice (as Home starts with), from its own research numbers or the shared table
+        const opts: Record<string, [number, number, number]> = doc.storage ? Object.fromEntries(Object.entries(doc.storage).map(([o, v]) => [o, [v.loss, v.rent, v.rate] as [number, number, number]]))
+          : idx.storage_sets[meta.storage_type ?? "Durable"] ?? idx.storage_sets.Durable;
+        const first = Object.keys(opts)[0];
+        const st = storageFor(idx, doc, meta.storage_type, dist, first, opts[first], undefined).st;   // the same units and season as Home
+        const wait = sel.moneyWeeks ?? 12;
+        const dcs = decide(l.p, f, st, wait);
+        const sell = dcs.best.label === "sell";
+        const be = l.p * Math.exp(breakEven(l.p, 12, st));
+        const head = t("askSellHead", { crop: cropName(i.crop), place: distName(dist), p: inr(l.p), date: dayLabel(l.day, lang, false) });
+        const verdict = sell ? t("askSellNow", { be: inr(Math.round(be / 10) * 10) }) : t("askStoreWeeks", { h: dcs.best.label, gain: inr(Math.round(dcs.best.gainPerQ)) });
+        const assume = t(sel.moneyWeeks == null ? "askSellAssume" : "askSellAssumed", { storage: storageLabel(t, first) });
+        return { text: `${head} ${verdict} ${assume}`, link: { to: "/", label: "askOpenAdvice", crop: i.crop } };
+      }
       case "best":
-        if (i.crop) setSel({ crop: i.crop });
         return { text: t("askBest"), link: { to: "/", label: "askOpenAdvice" } };
       case "price": {
         const meta = idx.crops.find((c) => c.name === i.crop)!;
         const doc = await loadCrop(meta.slug).catch(() => null);
         const live = await livePrices(i.crop, idx, doc, 10);
+        // a named mandi: that mandi's own reports; a place the app does not know: said, then all of Andhra
+        if (i.market) {
+          const mrows = live.filter((r) => normKey(r.market) === i.market);
+          if (!mrows.length) return { text: t("askNoPriceMandi", { crop: cropName(i.crop), m: mandiOf(i.market) }), link: { to: "/prices", label: "askOpenPrices" } };
+          const md = mrows.reduce((a, r) => (r.date > a ? r.date : a), mrows[0].date);
+          const mo = mrows.filter((r) => r.date === md);
+          const mp = median(mo.map((r) => r.modal));
+          return { text: t("askPrice", { crop: cropName(i.crop), place: mandiOf(i.market), date: dayLabel(md, lang, false), p: inr(mp), kg: inr(Math.round(mp) / 100), n: mo.length,
+            lo: inr(Math.min(...mo.map((r) => r.modal))), hi: inr(Math.max(...mo.map((r) => r.modal))) }), link: { to: "/prices", label: "askOpenPrices" } };
+        }
         const rows = i.district ? live.filter((r) => r.oldDistrict === i.district) : live;
+        const unknown = i.unknownPlace ? `${t("askPlaceUnknown", { place: i.unknownPlace })} ` : "";
         if (!rows.length) {
           const none = t(i.district ? "askNoPriceHere" : "askNoPrice", { crop: cropName(i.crop), place: i.district ? distName(i.district) : "" });
           if (!i.district || !live.length) return { text: none };
@@ -141,9 +185,8 @@ export default function Ask() {
         const day = rows.reduce((a, r) => (r.date > a ? r.date : a), rows[0].date);
         const d = rows.filter((r) => r.date === day);
         const p = median(d.map((r) => r.modal));
-        setSel({ crop: i.crop, ...(i.district ? { district: i.district } : {}) });
         return {
-          text: t("askPrice", { crop: cropName(i.crop), place: i.district ? distName(i.district) : t("rcAll"), date: dayLabel(day, lang, false), p: inr(p), kg: inr(Math.round(p) / 100), n: d.length,
+          text: unknown + t("askPrice", { crop: cropName(i.crop), place: i.district ? distName(i.district) : t("rcAll"), date: dayLabel(day, lang, false), p: inr(p), kg: inr(Math.round(p) / 100), n: d.length,
             lo: inr(Math.min(...d.map((r) => r.modal))), hi: inr(Math.max(...d.map((r) => r.modal))) }),
           link: { to: "/prices", label: "askOpenPrices" },
         };
@@ -212,7 +255,7 @@ export default function Ask() {
             {[...new Set([sel.crop, ...(profile?.main_crops ?? []), "Paddy", "Cotton", "Groundnut", "Maize", "Dry Chillies"].filter(Boolean) as string[])].slice(0, 6)
               .map((c) => <button type="button" key={c} className="chip" onClick={() => { const nq = `${clarify} ${cropName(c)}`; setQ(nq); go(nq); }}>{cropName(c)}</button>)}</div></div>}
           <p className="ask-text">{ans.text}</p>
-          {ans.link && !ans.link.role && <Link className="btn btn-primary" to={ans.link.to}>{t(ans.link.label)}</Link>}
+          {ans.link && !ans.link.role && <Link className="btn btn-primary" to={ans.link.to} onClick={() => { if (ans.link?.crop) setSel({ crop: ans.link.crop }); }}>{t(ans.link.label)}</Link>}
           {ans.link?.role && <button type="button" className="btn btn-primary" onClick={() => { choose(ans.link!.role!); nav(ans.link!.to); }}>{t(ans.link.label)}</button>}
           <Listen text={ans.text} />
         </Card>

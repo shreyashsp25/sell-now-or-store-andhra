@@ -14,7 +14,7 @@ const TXT = {
         body: "Mandi median of the latest report day. Open the app for details.", test: "Test message: background alerts work on this phone." },
   te: { above: (c: string, p: number) => `${c}: ధర క్వింటాల్‌కు ₹${p} చేరింది`, below: (c: string, p: number) => `${c}: ధర క్వింటాల్‌కు ₹${p}కి తగ్గింది`,
         jump: (c: string, p: number, x: number) => `${c}: సుమారు వారంలో ధర ${x > 0 ? "+" : ""}${x}% మారింది (ఇప్పుడు ₹${p})`,
-        body: "తాజా రిపోర్ట్ రోజు మండీ మధ్య ధర. వివరాలకు యాప్ తెరవండి.", test: "పరీక్ష సందేశం: ఈ ఫోన్‌లో బ్యాక్‌గ్రౌండ్ అలర్ట్‌లు పనిచేస్తున్నాయి." },
+        body: "తాజా రిపోర్ట్ రోజు మండీ మధ్య ధర. వివరాలకు యాప్ తెరవండి.", test: "పరీక్ష సందేశం: ఈ ఫోన్‌లో బ్యాక్‌గ్రౌండ్ హెచ్చరికలు పనిచేస్తున్నాయి." },
 };
 
 async function send(subs: any[], payload: object) {
@@ -59,7 +59,9 @@ Deno.serve(async (req) => {
     const subs = (all ?? []).filter((s: { categories?: string[] }) => (s.categories ?? ["target", "sudden"]).includes(kind));
     if (!subs.length) continue;
     const L = TXT[(subs[0].lang as "en" | "te") ?? "en"];
-    const title = a.direction === "jump" ? L.jump(a.crop, a.now, a.pct) : a.direction === "above" ? L.above(a.crop, a.now) : L.below(a.crop, a.now);
+    // the alert names its place: "Paddy · Tenali" when it watches one mandi, the crop alone for all of Andhra
+    const what = a.market ? `${a.crop} · ${a.market}` : a.crop;
+    const title = a.direction === "jump" ? L.jump(what, a.now, a.pct) : a.direction === "above" ? L.above(what, a.now) : L.below(what, a.now);
     const r = await send(subs, { title, body: L.body, tag: `alert-${a.alert_id}`, url: "./" });
     sent += r.ok; failed += r.bad;
     await admin.rpc("push_record", { p_alert: a.alert_id, p_user: a.user_id, p_price: a.now, p_sent: r.ok, p_failed: r.bad, p_detail: title });

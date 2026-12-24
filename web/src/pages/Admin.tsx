@@ -130,15 +130,17 @@ function Farmers({ rows, me, onChange }: { rows: Row[]; me: string; onChange: ()
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [pinFor, setPinFor] = useState<string | null>(null);
   const [pin, setPin] = useState("");
+  const [calledBack, setCalledBack] = useState(false);   // a new PIN only after calling back the registered number
   const setRole = async (id: string, role: string) => {
     const { error } = await supabase.from("profiles").update({ role }).eq("id", id);
     if (error) setMsg({ kind: "err", text: t(errKey(error)) }); else onChange();
   };
   const savePin = async (p: Row) => {
     if (!validPin(pin)) return setMsg({ kind: "err", text: t("errPin") });
+    if (!calledBack) return setMsg({ kind: "err", text: t("pinCallBackFirst") });
     const { error } = await supabase.rpc("admin_set_pin", { target: p.id, new_pin: pin });
     if (error) return setMsg({ kind: "err", text: t(errKey(error)) });
-    setMsg({ kind: "ok", text: t("pinSetFor", { who: p.full_name ?? mobileOf(p.email) ?? "" }) }); setPinFor(null); setPin("");
+    setMsg({ kind: "ok", text: t("pinSetFor", { who: p.full_name ?? mobileOf(p.email) ?? "" }) }); setPinFor(null); setPin(""); setCalledBack(false);
   };
   const out = rows.map((p) => ({ name: p.full_name, mobile: mobileOf(p.email) ?? p.phone, district: p.district, village: p.village,
     crops: (p.main_crops ?? []).join(" "), acres: p.farm_acres, role: p.role, joined: String(p.created_at).slice(0, 10) }));
@@ -150,9 +152,10 @@ function Farmers({ rows, me, onChange }: { rows: Row[]; me: string; onChange: ()
           <div className="grow"><b>{p.full_name ?? "—"}</b> <span className="muted small">📱 {mobileOf(p.email) ?? p.email}</span>
             <div className="muted small">{[p.district, p.village, (p.main_crops ?? []).join(", ")].filter(Boolean).join(" · ")}</div>
             <div className="muted tiny">{dayLabel(String(p.created_at).slice(0, 10), lang)}</div>
-            {pinFor === p.id && <div className="row-btns"><Input value={pin} inputMode="numeric" maxLength={6} placeholder="123456" className="pin"
+            {pinFor === p.id && <><label className="small pin-check"><input type="checkbox" checked={calledBack} onChange={(e) => setCalledBack(e.target.checked)} /> {t("pinCalledBack", { mobile: mobileOf(p.email) ?? "" })}</label>
+              <div className="row-btns"><Input value={pin} inputMode="numeric" maxLength={6} placeholder="123456" className="pin"
               onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label={t("newPin")} />
-              <Button onClick={() => savePin(p)}>{t("setPin")}</Button></div>}
+              <Button disabled={!calledBack} onClick={() => savePin(p)}>{t("setPin")}</Button></div></>}
           </div>
           <div className="right"><span className="pill">{p.role === "admin" ? t("admin") : t("farmers")}</span>
             <div><button className="link small" onClick={() => { setPinFor(pinFor === p.id ? null : p.id); setPin(""); }}>🔑 {t("setPin")}</button></div>

@@ -16,7 +16,7 @@ export function RolePicker({ mode = "first" }: { mode?: "first" | "profile" }) {
       <div className="role-grid" role="radiogroup" aria-label={t("roleWho")}>
         {ROLES.map((r) => (
           <button type="button" key={r} role="radio" aria-checked={role === r} className={`role-btn ${role === r ? "on" : ""}`} onClick={() => pick(r)}>
-            <span className="role-ic" aria-hidden>{ROLE_ICON[r]}</span><span>{t(`ur_${r}` as Key)}</span>
+            <span className="role-ic" aria-hidden>{ROLE_ICON[r]}</span><span><b>{t(`ur_${r}` as Key)}</b><small className="role-desc">{t(`urDesc_${r}` as Key)}</small></span>
           </button>))}
       </div>
       {mode === "profile" && (

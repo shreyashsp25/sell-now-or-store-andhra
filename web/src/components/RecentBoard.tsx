@@ -35,6 +35,10 @@ export function RecentChart({ live, district, place }: { live: LivePrice[]; dist
   const ticks = [lo, (lo + hi) / 2, hi];
   return (
     <Card title={t("rcTitle")} sub={t("rcSub")}>
+      {(() => { const s = here.length > 1 ? here : all; const a = s[0][1], b = s[s.length - 1][1], d = b - a;   // the move in one sentence first
+        return <p className={`mv-lead ${d > 0 ? "pos" : d < 0 ? "neg" : ""}`}><b>{Math.abs(d) < 1 ? t("mvLeadSame", { when: t("rcInDays", { n: days }) })
+          : t(d > 0 ? "mvLeadUp" : "mvLeadDown", { d: inr(Math.abs(d)), when: t("rcInDays", { n: days }) })}</b></p>; })()}
+      <details className="more-sec chart-sec"><summary>{t("seeChart")}</summary>
       <div className="seg wide">{[7, 30, 45].map((d) => <button key={d} className={days === d ? "on" : ""} onClick={() => setDays(d)}>{t("rcDays", { n: d })}</button>)}</div>
       <svg viewBox={`0 0 ${W} ${H}`} className="rc-svg" role="img" aria-label={t("rcTitle")}>
         {ticks.map((v, i) => <g key={i}><line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} className="rc-grid" /><text x={PAD.l - 4} y={y(v) + 4} className="rc-ax" textAnchor="end">{Math.round(v)}</text></g>)}
@@ -54,6 +58,7 @@ export function RecentChart({ live, district, place }: { live: LivePrice[]; dist
           onClick={() => setPicked(on ? picked.filter((x) => x !== m) : [...picked, m])}>{m}</button>;
       })}</div>
       <p className="muted tiny">{t("rcNote")}</p>
+      </details>
     </Card>
   );
 }

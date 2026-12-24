@@ -77,7 +77,7 @@ async def main():
         for c in ["Maize", "Groundnut", "Wheat", "Paddy"]:
             await pg.evaluate(f"(() => {{ const s = JSON.parse(localStorage.getItem('selection')); s.crop = '{c}'; localStorage.setItem('selection', JSON.stringify(s)); dispatchEvent(new Event('selection')); }})()")
             await pg.wait_for_timeout(2500)
-            places.append((await pg.locator(".place-row").inner_text()).split("\n")[1] if await pg.locator(".place-row").count() else "")
+            places.append((await pg.locator(".place-row .pp-current b").first.inner_text()).strip() if await pg.locator(".place-row").count() else "")   # the district chip (folded or open)
         ok(all(x == "Eluru" for x in places), f"crop switching keeps the farmer's district: {places}")
         ok("₹" not in (await pg.locator(".qty-total").inner_text()), "no quantity entered -> no money total")
         h0 = await pg.evaluate("document.documentElement.scrollHeight")
@@ -207,13 +207,16 @@ async def main():
         ctx, pg, errs = await page(b, roles={"active": "fpo", "list": ["fpo"], "chosen": True}, path="#/biz")
         await pg.wait_for_selector(".biz", timeout=60000); await pg.wait_for_timeout(1500)
         tabs = await pg.locator(".tabbar .tab").all_inner_texts()
-        ok([x.strip() for x in tabs] == ["Home", "Members", "Sales", "Me"], f"FPO tabs {tabs}")
+        ok([x.strip() for x in tabs] == ["Home", "Members", "Sales", "Markets", "Me"], f"FPO tabs (Markets added for the person who sells for everyone) {tabs}")
         ok(await pg.locator(".qty-pick").count() == 0 and "0 kg" in await pg.locator("main").inner_text(), "FPO: no separate quantity; total comes from members (0 kg before any)")
         await pg.locator(".tabbar .tab", has_text="Members").click(); await pg.wait_for_timeout(800)
-        for nm, n, u in [("Ravi", "12", "quintal"), ("Lakshmi", "800", "kg"), ("Suresh", "1", "kg")]:
-            await pg.get_by_label("Member", exact=True).fill(nm); await pg.get_by_label("Quantity", exact=True).fill(n)
-            await pg.get_by_label("Quantity unit").last.select_option(u)
-            await pg.get_by_role("button", name="Add member quantity").click()
+        # records belong to the FPO account: a guest is asked to sign in before the first entry (no entry form)
+        ok(await pg.get_by_label("Member", exact=True).count() == 0 and "Sign in before the first entry" in await pg.locator("main").inner_text(), "FPO guest: sign in before the first entry")
+        ok("Paddy" in await pg.locator(".card", has_text="Member contributions").inner_text(), "FPO Members: says which crop it shows")
+        # older phone-only records (made before this rule) still work: 12 q + 800 kg + 1 kg
+        await pg.evaluate("""localStorage.setItem('biz:fpo:local', JSON.stringify([{member_name:'Ravi',qty_kg:1200,qty_label:'12 quintal',crop:'Paddy'},
+            {member_name:'Lakshmi',qty_kg:800,qty_label:'800 kg',crop:'Paddy'},{member_name:'Suresh',qty_kg:1,qty_label:'1 kg',crop:'Paddy'}]))""")
+        await pg.reload(); await pg.wait_for_selector(".biz", timeout=60000); await pg.wait_for_timeout(1200)
         ok("2,001 kg" in await pg.locator("main").inner_text(), "FPO: 12 q + 800 kg + 1 kg = 2,001 kg")
         await pg.locator(".tabbar .tab", has_text="Sales").click(); await pg.wait_for_timeout(800)
         await pg.get_by_label("Selling price", exact=True).select_option("__own")

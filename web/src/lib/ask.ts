@@ -15,7 +15,8 @@ export type Intent =
   | { kind: "msp"; crop: string }
   | { kind: "sell"; crop: string | null }
   | { kind: "best"; crop: string | null }
-  | { kind: "price"; crop: string; district: string | null }
+  | { kind: "price"; crop: string; district: string | null; market?: string | null; unknownPlace?: string | null }
+  | { kind: "cannot"; what: "yield" | "facility"; crop: string | null }
   | { kind: "weather"; district: string | null }
   | { kind: "storage"; crop: string | null }
   | { kind: "unknown"; why: "noCrop" | "notUnderstood" };
@@ -34,6 +35,8 @@ const W = {
   money: ["receive", "get", "earn", "value", "worth", "how much money", "vastundi", "vastaayi", "dabbu", "వస్తుంది", "వస్తాయి", "డబ్బు", "విలువ"],
   best: ["which mandi", "best mandi", "where to sell", "which market", "after expenses", "e mandi", "ye mandi", "ekkada ammali", "ఏ మండీ", "మంచి మండీ", "ఎక్కడ అమ్మ", "ఖర్చుల తర్వాత"],
   convertHint: ["per", "convert", "in kg", "in quintal", "కు", "లో ఎంత", "మార్చు"],
+  acre: ["acre", "acres", "ekaram", "ekaralu", "ekara", "ఎకరం", "ఎకరా", "ఎకరాల", "ఎకరాకు"],
+  near: ["near me", "nearby", "nearest", "near my", "where is", "where can i", "dagarlo", "daggara", "దగ్గర", "దగ్గరలో", "ఎక్కడ ఉంది"],
 };
 const has = (q: string, list: string[]) => list.some((w) => (/^[a-z ]+$/.test(w) ? new RegExp(`(^|[^a-z])${w}([^a-z]|$)`).test(q) : q.includes(w)));
 const UNITS: U[] = ["kg", "quintal", "tonne", "bag"];
@@ -101,9 +104,22 @@ function fuzzyDistrict(q: string, pairs: [string, string][]): string | null {
   return best ? best[1] : null;
 }
 
+/** A mandi named in the question ("cotton price in Adoni"): the feed's market names, matched as whole words. */
+export function findMarket(q: string, idx: Index): string | null {
+  const w = ` ${q.replace(/[^a-z0-9]+/g, " ").trim()} `;
+  const keys = Object.keys(idx.market_district ?? {}).filter((k) => k.length >= 4).sort((a, b) => b.length - a.length);
+  for (const k of keys) if (w.includes(` ${k} `)) return k;                          // "adoni", "tenali"
+  const squashed = w.replace(/ /g, "");
+  for (const k of keys) if (k.length >= 7 && squashed.includes(k)) return k;       // "b n kandriga" → bnkandriga
+  return null;
+}
+
 export function parse(text: string, idx: Index): Intent {
   const q = " " + text.toLowerCase().replace(/[?？!।]/g, " ").replace(/\s+/g, " ") + " ";
   const crop = findCrop(q, idx), district = findDistrict(q, idx);
+  // what the box cannot do, said plainly with the closest help: yield per acre; a list of storages / places near you
+  if (has(q, W.acre)) return { kind: "cannot", what: "yield", crop };
+  if (has(q, W.near) && (has(q, W.storagecost) || /storage|godown|గోదాం|స్టోరేజ్/.test(q))) return { kind: "cannot", what: "facility", crop };
   const nums = numbersIn(q), units = unitsIn(q);
   // "25 bags of 80 kg"
   const bagWord = units.find((u) => u.u === "bag");
@@ -131,7 +147,15 @@ export function parse(text: string, idx: Index): Intent {
   if (has(q, W.buy)) return { kind: "buy", crop };
   if (has(q, W.best)) return { kind: "best", crop };
   if (has(q, W.sell)) return { kind: "sell", crop };
-  if (crop) return { kind: "price", crop, district };
+  if (crop) {
+    const m0 = findMarket(q, idx);
+    // "in Guntur" names the district when a district has that name (the Guntur mandi is one of its mandis)
+    const market = m0 && district && (m0 === district.toLowerCase().replace(/[^a-z0-9]/g, "") || q.includes(district.toLowerCase())) && idx.market_district[m0] === district && !/mandi|market|yard|మండీ/.test(q) ? null : m0;
+    // "in <place>" that is neither a known district nor a mandi: say so instead of answering for all of Andhra quietly
+    const m = !district && !market ? / in ([a-z]{4,})(?: |$)/.exec(q) : null;
+    const unknownPlace = m && !findCrop(` ${m[1]} `, idx) ? m[1] : null;
+    return { kind: "price", crop, district: district ?? (market ? idx.market_district[market] ?? null : null), ...(market ? { market } : {}), ...(unknownPlace ? { unknownPlace } : {}) };
+  }
   return { kind: "unknown", why: "notUnderstood" };
 }
 

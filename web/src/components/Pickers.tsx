@@ -4,6 +4,7 @@ import { useT, storageLabel, groupLabel } from "../lib/i18n";
 import { cropIcon, STORAGE_ICON } from "../lib/crops";
 import { canSpeak, isNative, openVoiceInstall, platform, speak } from "../lib/speak";
 import type { CropMeta } from "../lib/data";
+import { inr } from "../lib/format";
 
 /** Crop chooser with pictures: shows the chosen crop; tap "Change" to see all crops as big tiles, in groups
  *  (the farmer's own crops first), with a search box for the long list. */
@@ -39,8 +40,8 @@ export function CropPicker({ crops, value, onChange, favourites = [], local }: {
   const byName = (n: string) => crops.find((c) => c.name === n);
   const needle = q.trim();
   const tile = (c: CropMeta) => (
-    <button type="button" key={c.slug} role="option" aria-selected={c.name === value} className={`tile ${c.name === value ? "on" : ""}`} onClick={() => pick(c)}>
-      <span className="crop-ic" aria-hidden>{cropIcon(c.name)}</span><span>{name(c)}</span>
+    <button type="button" key={c.slug} role="option" aria-selected={c.name === value} className={`tile ${c.name === value ? "on" : ""} ${isOld(c) ? "old" : ""}`} onClick={() => pick(c)}>
+      <span className="crop-ic" aria-hidden>{cropIcon(c.name)}</span><span>{name(c)}{TWIN[c.name] && <small className="twin">{t("twinNote", { other: name(byName(TWIN[c.name]) ?? c) })}</small>}</span>
     </button>);
   const section = (title: string, list: (CropMeta | undefined)[], max: number) => {
     const l = [...new Map(list.filter((c): c is CropMeta => !!c).map((c) => [c.name, c])).values()].slice(0, max);
@@ -77,7 +78,10 @@ export function CropPicker({ crops, value, onChange, favourites = [], local }: {
               <button type="button" className={`chip ${grp === "" ? "on" : ""}`} onClick={() => setGrp("")}>{t("allWord")}</button>
               {groups.map((g) => <button type="button" key={g} className={`chip ${grp === g ? "on" : ""}`} onClick={() => setGrp(g)}>{groupLabel(t, g)}</button>)}
             </div>}
-            <div className="tiles">{shown.map(tile)}</div>
+            {/* crops with a mandi price in the last year first; the rest (no report for a year or more) folded away */}
+            <div className="tiles">{shown.filter((c) => !isOld(c)).map(tile)}</div>
+            {shown.some(isOld) && (needle ? <><div className="tile-h">{t("oldPricesHead", { n: shown.filter(isOld).length })}</div><div className="tiles">{shown.filter(isOld).map(tile)}</div></>
+              : <details className="more-sec old-crops"><summary>{t("oldPricesHead", { n: shown.filter(isOld).length })}</summary><div className="tiles">{shown.filter(isOld).map(tile)}</div></details>)}
             {!shown.length && <p className="muted">{t("noCropMatch")}</p>}
           </>}
         </div>
@@ -85,6 +89,11 @@ export function CropPicker({ crops, value, onChange, favourites = [], local }: {
     </div>
   );
 }
+
+/** A crop has "old prices" when its newest mandi report is more than a year old. */
+const isOld = (c: CropMeta) => !c.data_through || Date.now() - Date.parse(c.data_through) > 365 * 86_400_000;
+/** Crops mandis report under two names (both kept: the feed reports them separately). */
+const TWIN: Record<string, string> = { "Dry Chillies": "Red Chilli", "Red Chilli": "Dry Chillies", Lemon: "Lime", Lime: "Lemon", Sunflower: "Sunflower Seed", "Sunflower Seed": "Sunflower" };
 
 /** Big − / + buttons for quantity. */
 export function Stepper({ value, onChange, step = 5, min = 1, max = 100000, unit }: { value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; unit: string }) {
@@ -100,15 +109,20 @@ export function Stepper({ value, onChange, step = 5, min = 1, max = 100000, unit
 
 /** Storage choice as a short list with pictures. */
 const fmtLoss = (x: number) => (x < 0.1 ? x.toFixed(3) : x < 1 ? x.toFixed(2) : x.toFixed(1)).replace(/\.?0+$/, "") || "0";
+void fmtLoss;
+/** Kilos lost in a month, said plainly ("less than 1 kg" for tiny amounts). */
+const kgLoss = (kg: number) => (kg < 1 ? "<1" : Math.round(kg).toLocaleString("en-IN"));
 
-export function StoragePicker({ options, value, onChange, rentOnly = false }: { options: Record<string, [number, number, number]>; value: string; onChange: (s: string) => void; rentOnly?: boolean }) {
+export function StoragePicker({ options, value, onChange, rentOnly = false, qtyQ = null }: { options: Record<string, [number, number, number]>; value: string; onChange: (s: string) => void; rentOnly?: boolean; qtyQ?: number | null }) {
   const { t } = useT();
   return (
     <div className="choices" role="radiogroup">
       {Object.entries(options).filter(([n]) => !n.startsWith("No costs")).map(([n, [loss, rent]]) => (
         <button type="button" key={n} role="radio" aria-checked={n === value} className={`choice ${n === value ? "on" : ""}`} onClick={() => onChange(n)}>
           <span className="choice-ic" aria-hidden>{STORAGE_ICON[n] ?? "📦"}</span>
-          <span><b>{storageLabel(t, n)}</b><small>{rentOnly ? t("stRentOnly", { rent }) : t("stLoss", { loss: fmtLoss(loss), rent })}</small></span>
+          <span><b>{storageLabel(t, n)}</b><small>{rentOnly ? t("stRentOnly", { rent }) : qtyQ != null
+            ? t("stLossYours", { kg: kgLoss(loss * qtyQ), rent: inr(rent * qtyQ) })      /* loss is % a month: qtyQ x 100 kg x loss / 100 */
+            : t("stLoss100", { kg: kgLoss(loss * 100), rent })}</small></span>
         </button>))}
     </div>
   );

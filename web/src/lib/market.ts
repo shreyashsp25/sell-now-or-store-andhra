@@ -61,15 +61,21 @@ export const DISTRICT_XY: Record<string, [number, number]> = {
   Kurnool: [15.829, 78.036], Anantapur: [14.678, 77.608], Cuddapah: [14.48, 78.823], Chittor: [13.211, 79.096],
 };
 export const ROAD_FACTOR = 1.3;     // road km ≈ 1.3 x straight-line km (a common rule of thumb; shown to the farmer)
-export function roadKm(a: string, b: string): number | null {
-  const p = DISTRICT_XY[a], q = DISTRICT_XY[b];
-  if (!p || !q) return null;
+/** Road km estimate between two map points (straight line x ROAD_FACTOR). */
+export function kmBetween(p: [number, number], q: [number, number]): number {
   const r = Math.PI / 180, dLat = (q[0] - p[0]) * r, dLon = (q[1] - p[1]) * r;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin(dLon / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h)) * ROAD_FACTOR;
 }
+/** Older fallback: between the 13 older district centres (used only when a mandi has no map point; labelled). */
+export function roadKm(a: string, b: string): number | null {
+  const p = DISTRICT_XY[a], q = DISTRICT_XY[b];
+  return p && q ? kmBetween(p, q) : null;
+}
+/** Map points for ranking: the farmer's start and each quote's mandi (from master.json). */
+export interface TripGeo { origin: [number, number] | null; xy: (r: LivePrice) => [number, number] | null }
 export interface MandiOption { market: string; oldDistrict: string; date: string; priceQ: number; km: number; travelQ: number; netQ: number; gainTotal: number;
-  trips: number; costsQ: number; netTotal: number; distKind: "same_district" | "estimated_road" }
+  trips: number; costsQ: number; netTotal: number; distKind: "same_district" | "estimated_road" | "mandi_points"; variety: string; home: boolean; marketId: string | null }
 /** Selling costs the farmer can change (all optional; none are invented: 0 = not counted). */
 export interface TripCosts { vehicleQ?: number; returnTrip?: boolean; commissionPct?: number; feePct?: number; handlingPerQ?: number; packingPerQ?: number; wastagePct?: number }
 /** Net sale proceeds at one market: saleable quantity x price, minus commission and market fee (share of the sale),
@@ -87,7 +93,7 @@ export function netProceeds(priceQ: number, qtyQ: number, km: number, rsPerKm: n
 /** Mandis ranked by estimated net proceeds (not by the highest price). Distance: same district = 0 km (the distance
  *  inside a district is not known); otherwise straight-line km between district centres x ROAD_FACTOR, labelled as an
  *  estimate (never a verified road distance). Only quotes from the last `freshDays` days of the newest report. */
-export function bestMandis(rows: LivePrice[], home: string, rsPerKm: number, qty: number, freshDays = 7, costs: TripCosts = {}): MandiOption[] {
+export function bestMandis(rows: LivePrice[], home: string, rsPerKm: number, qty: number, freshDays = 7, costs: TripCosts = {}, geo?: TripGeo): MandiOption[] {
   if (!(qty > 0) || !(rsPerKm >= 0)) return [];
   if (!rows.length) return [];
   const last = rows.reduce((a, r) => (r.date > a ? r.date : a), rows[0].date);
@@ -95,19 +101,23 @@ export function bestMandis(rows: LivePrice[], home: string, rsPerKm: number, qty
   rows.filter((r) => r.oldDistrict && daysBetween(r.date, last) <= freshDays)
     .forEach((r) => { const o = latest.get(r.market); if (!o || r.date > o.date) latest.set(r.market, r); });
   const opts = [...latest.values()].map((r) => {
-    const km = r.oldDistrict === home ? 0 : roadKm(home, r.oldDistrict!) ?? Infinity;
+    // each mandi's own map point when both ends are known (Tiruvuru from Guntur ~120 road km, not the ~40 km between
+    // older district centres); otherwise the older district centres, labelled as an estimate
+    const p = geo?.origin && geo.xy(r);
+    const kind: MandiOption["distKind"] = p ? "mandi_points" : r.oldDistrict === home ? "same_district" : "estimated_road";
+    const km = p ? kmBetween(geo!.origin!, p) : r.oldDistrict === home ? 0 : roadKm(home, r.oldDistrict!) ?? Infinity;
     const n = netProceeds(r.modal, qty, Number.isFinite(km) ? km : 0, rsPerKm, costs);
     return { market: r.market, oldDistrict: r.oldDistrict!, date: r.date, priceQ: r.modal, km, travelQ: n.travel / qty,
       costsQ: (n.shares + n.handling + (n.gross === 0 ? 0 : qty * r.modal - n.gross)) / qty, netQ: n.net / qty, netTotal: n.net, gainTotal: 0,
-      trips: n.trips, distKind: (km === 0 ? "same_district" : "estimated_road") as MandiOption["distKind"] };
+      trips: n.trips, distKind: kind, variety: r.variety, home: p ? km < 15 : r.oldDistrict === home, marketId: r.marketId ?? null };
   }).filter((o) => Number.isFinite(o.km)).sort((a, b) => b.netQ - a.netQ);
-  const local = opts.filter((o) => o.km === 0).sort((a, b) => b.netQ - a.netQ)[0];
+  const local = opts.filter((o) => o.home).sort((a, b) => a.km - b.km || b.netQ - a.netQ)[0];
   for (const o of opts) o.gainTotal = local ? o.netTotal - local.netTotal : 0;
   return opts;
 }
 
 // ------------------------------------------------------------------ price alerts (checked when the app opens)
-export interface Alert { id?: number; crop: string; variety: string | null; district: string | null; direction: "above" | "below" | "jump"; target_rs_q: number; unit: string; unit_kg: number | null; last_hit_at?: string | null }
+export interface Alert { id?: number; crop: string; variety: string | null; district: string | null; market?: string | null; direction: "above" | "below" | "jump"; target_rs_q: number; unit: string; unit_kg: number | null; last_hit_at?: string | null }
 /** Latest report day's median price, and the % change from the report days 6-10 days before it. */
 export function latestAndJump(rows: { day: string; p: number }[]): { now: number; pct: number | null } | null {
   if (!rows.length) return null;

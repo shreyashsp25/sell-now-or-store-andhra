@@ -22,13 +22,13 @@ export function ShortCard({ short, district, place, uc, unitOk, varietyChosen }:
   const show = (q: number) => (target ? inr(rupees(convertPrice(q, mkUnit("quintal"), target)!)) : inr(Math.round(q)));
   const unitTxt = target ? unitLabel(uc, lang) : t("quintalWord");
   const hidden = H.filter((h) => !passed.includes(h));
-  if (!passed.length)
-    return (
-      <Card title={t("shTitle")}>
-        <p className="muted small">{t(Object.values(short.check).some((c) => c.ok) ? "shNoneHere" : "shNone", { place })}</p>
-      </Card>
-    );
+  if (!passed.length) return null;                     // nothing tested here: no card (the main advice already says what is known)
   const first = here!.h[passed[0]];
+  // one sentence per period in rupees ("may stay near ₹22,000"); ranges and test numbers are for experts
+  const sentence = (h: string) => {
+    const it = here!.h[h], p = here!.price * it.mid, pct = (it.mid - 1) * 100;
+    return Math.abs(pct) < 1 ? t("fcStayNear", { p: show(p) }) : t(pct > 0 ? "fcMayRise" : "fcMayFall", { p: show(p) });
+  };
   const say = passed.map((h) => t("shSay", { w: t(`shW${h}` as Key), p: show(here!.price * here!.h[h].mid), unit: unitTxt })).join(". ");
   return (
     <Card title={t("shTitle")} sub={t("shSub", { place, date: dayLabel(here!.week, lang, false), p: show(here!.price), unit: unitTxt })}>
@@ -38,16 +38,18 @@ export function ShortCard({ short, district, place, uc, unitOk, varietyChosen }:
           const pct = (it.mid - 1) * 100;
           return (
             <li key={h}>
-              <div className="sh-top"><span>{t(`shW${h}` as Key)}</span><b className={pct > 0.5 ? "pos" : pct < -0.5 ? "neg" : ""}>{show(here!.price * it.mid)}</b></div>
-              <div className="muted tiny">{t("shRange", { lo: show(here!.price * it.lo), hi: show(here!.price * it.hi) })}</div>
-              <div className="muted tiny">{t("shTested", { dir: Math.round((c.direction ?? 0) * 100), cover: Math.round((c.cover80 ?? 0) * 100), gain: Math.round((c.gain_vs_nochange ?? 0) * 100) })}</div>
+              <div className="sh-top"><span>{t(`shW${h}` as Key)}</span><b className={pct > 1 ? "pos" : pct < -1 ? "neg" : ""}>{sentence(h)}</b></div>
+              <details className="more-sec expert"><summary>{t("forExpertsShort")}</summary>
+                <div className="muted tiny">{t("shRange", { lo: show(here!.price * it.lo), hi: show(here!.price * it.hi) })}</div>
+                <div className="muted tiny">{t("shTested", { dir: Math.round((c.direction ?? 0) * 100), cover: Math.round((c.cover80 ?? 0) * 100), gain: Math.round((c.gain_vs_nochange ?? 0) * 100) })}</div>
+              </details>
             </li>);
         })}
       </ul>
       {hidden.length > 0 && <p className="muted tiny">{t("shHidden", { w: hidden.map((h) => t(`shW${h}` as Key)).join(", ") })}</p>}
       {varietyChosen && <p className="muted tiny">{t("shAllVarieties")}</p>}
       {first.why && Object.keys(first.why).length > 0 && (
-        <>
+        <details className="more-sec expert"><summary>{t("forExpertsShort")}</summary>
           <button type="button" className="link why-btn" aria-expanded={open} onClick={() => setOpen((x) => !x)}>📊 {t("shWhyBtn", { w: t(`shW${passed[0]}` as Key) })} {open ? "▲" : "▼"}</button>
           {open && (
             <ul className="why">
@@ -55,7 +57,7 @@ export function ShortCard({ short, district, place, uc, unitOk, varietyChosen }:
                 <li key={f} className={v > 0 ? "up" : "down"}>{t(FACTOR_KEY[f] ?? "shDistrict")}: <b>{v > 0 ? "+" : "−"}{Math.abs((Math.exp(v) - 1) * 100).toFixed(1)}%</b></li>))}
               <li className="muted tiny">{t("shWhyNote")}</li>
             </ul>)}
-        </>
+        </details>
       )}
       <Listen text={say} />
     </Card>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { loadCrop, loadIndex, mspOn, type Index } from "../lib/data";
 import { activeDistricts, districtSeries, type CropDoc } from "../lib/forecast";
 import { livePrices, type LivePrice } from "../lib/live";
-import { loadMaster, districtByName, currentForOld, modelArea, parentsOf, type Master } from "../lib/geo";
+import { loadMaster, districtByName, currentForOld, modelArea, parentsOf, marketLabel, OLD_DISTRICT_EN, type Master } from "../lib/geo";
 import { DistrictPicker } from "../components/PlacePicker";
 import { useSelection } from "../lib/selection";
 import { useT } from "../lib/i18n";
@@ -35,6 +35,7 @@ export default function Prices() {
   const [doc, setDoc] = useState<CropDoc | null>(null);
   const [live, setLive] = useState<LivePrice[] | null>(null);
   const [range, setRange] = useState(156);
+  const [chartOpen, setChartOpen] = useState(false);      // the chart opens on "See chart" or when a period is chosen
   const [cmpYear, setCmpYear] = useState(false);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -66,7 +67,11 @@ export default function Prices() {
   const vSel = vKey ? vps.find((v) => v.key === vKey) ?? null : null;
   if (err) return <Notice kind="err">{t("errLoadCrop")}</Notice>;
   if (!idx || !crop) return <Spinner label={t("loading")} />;
-  const distName = (x: string) => (lang === "te" && idx.district_te[x] ? idx.district_te[x] : x);
+  const distName = (x: string) => (lang === "te" && idx.district_te[x] ? idx.district_te[x] : OLD_DISTRICT_EN[x] ?? x);
+  const mName = (m: string) => marketLabel(master, m, lang);
+  // the mandi's own (current) district, in the farmer's language; the feed's district name only when it is not known
+  const mDist = (x: LivePrice) => { const id = master?.aliases[x.raw ?? x.market]; const d = id ? master!.districts.find((k) => k.lgd === master!.markets.find((m) => m.id === id)?.district) : undefined;
+    return d ? (lang === "te" ? d.te : d.name) : x.district; };
   const latestDay = live && live.length ? live[0].date : null;
   const weekAgo = latestDay ? new Date(Date.parse(latestDay) - 7 * 86400000).toISOString().slice(0, 10) : "";
   const defs = catalogFor(crop.name);
@@ -108,7 +113,7 @@ export default function Prices() {
         {live === null ? <Spinner /> : latest.length === 0 ? <p className="muted">{t("noPricesRecent")}</p> : (
           <ul className="list">{newestPerMandi(latest).slice(0, showAllMandis ? 200 : 8).map((x, i) => (
             <li key={i} className={`item price-row ${x.oldDistrict === district ? "mine" : ""}`}>
-              <div><b>{x.market}</b><div className="muted tiny">{x.district} · {dayLabel(x.date, lang, false)}{vLabel(x.variety) && ` · ${vLabel(x.variety)}`}{x.grade && x.grade !== "FAQ" && x.grade !== "Local" && ` · ${t("gradeWord")}: ${x.grade}`}{ageDays(x.date) > 3 && <span className="stale"> · {t("daysOld", { n: ageDays(x.date) })}</span>}</div></div>
+              <div><b>{mName(x.market)}</b><div className="muted tiny">{mDist(x)} · {dayLabel(x.date, lang, false)}{vLabel(x.variety) && ` · ${vLabel(x.variety)}`}{x.grade && x.grade !== "FAQ" && x.grade !== "Local" && lang !== "te" && ` · ${t("gradeWord")}: ${x.grade}`}{ageDays(x.date) > 3 && <span className="stale"> · {t("daysOld", { n: ageDays(x.date) })}</span>}</div></div>
               <div className="right"><b className="pr">{inr(x.modal)}</b><div className="muted tiny">{t("perQuintal")}</div></div>
             </li>))}</ul>
         )}
@@ -120,7 +125,7 @@ export default function Prices() {
       })()}
       {doc && district && (
         <Card title={t("priceHistory")} sub={`${lang === "te" ? crop.te : crop.name} · ${distName(district)}`}>
-          <div className="seg ranges">{[...ranges, [t("customRange"), -1] as [string, number]].map(([l, w]) => <button key={w} className={range === w ? "on" : ""} onClick={() => setRange(w)}>{l}</button>)}</div>
+          <div className="seg ranges">{[...ranges, [t("customRange"), -1] as [string, number]].map(([l, w]) => <button key={w} className={range === w ? "on" : ""} onClick={() => { setRange(w); setChartOpen(true); }}>{l}</button>)}</div>
           {custom && (() => {
             const first = series.length ? new Date(series[0][0]).toISOString().slice(0, 7) : "";
             const last = series.length ? new Date(series[series.length - 1][0]).toISOString().slice(0, 7) : "";
@@ -134,14 +139,26 @@ export default function Prices() {
             <label><input type="checkbox" checked={cmpYear} onChange={(e) => setCmpYear(e.target.checked)} /> {t("cmpYear")}</label>
             {mspOn(idx, crop.name, todayIso()) && <label><input type="checkbox" checked={showMsp} onChange={(e) => setShowMsp(e.target.checked)} /> {t("cmpMsp")}</label>}
           </div>
+          {hist.length > 1 && (() => { const a = hist[0][1], b = hist[hist.length - 1][1], d = b - a;   // one sentence before the chart
+            return <p className={`mv-lead ${d > 0 ? "pos" : d < 0 ? "neg" : ""}`}><b>{Math.abs(d) < 1 ? t("histSame") : t(d > 0 ? "histUp" : "histDown", { d: inr(Math.abs(d)), from: dayLabel(new Date(hist[0][0]).toISOString(), lang) })}</b></p>; })()}
+          <details className="more-sec chart-sec" open={chartOpen} onToggle={(e) => setChartOpen((e.target as HTMLDetailsElement).open)}><summary>{t("seeChart")}</summary>
           <Chart lang={lang} labels={{ past: t("chartPast"), live: t("chartLive"), range: t("chartRange"), be: t("chartBreakEven"), empty: t("noChart") }}
                  history={hist} compare={yearAgo} refLine={msp ? msp.msp * fx : null} extraLabels={{ compare: t("cmpYearKey"), ref: t("cmpMspKey") }}
                  live={(live ?? []).filter((x) => x.oldDistrict === district).map((x) => [Date.parse(x.date), x.modal * fx] as [number, number])} />
           <p className="muted tiny">{t("chartUnit", { unit: unitTxt })}</p>
+          </details>
         </Card>
       )}
       {cal && (
         <Card title={t("calendar")} sub={t("calendarHelp")}>
+          {(() => {   // the best months in words first (green bars = good months to sell), with rough rupees from the last year's average
+            const mon = (i: number) => new Date(Date.UTC(2020, i, 1)).toLocaleDateString(lang === "te" ? "te-IN" : "en-IN", { month: "short", timeZone: "UTC" });
+            const idxs = cal.map((v, i) => [v, i] as [number | null, number]).filter(([v]) => v != null) as [number, number][];
+            const best = [...idxs].sort((a, b) => b[0] - a[0]).slice(0, 3), worst = [...idxs].sort((a, b) => a[0] - b[0])[0];
+            const yr = series.slice(-52), base = yr.length ? yr.reduce((a, [, v]) => a + v, 0) / yr.length : null;
+            return <p className="cal-best"><b>{t("calBest", { m: best.map(([, i]) => mon(i)).join(", ") })}</b>{base ? ` ${t("calAbout", { p: inr(Math.round(base * fx * best[0][0] / 100 / 10) * 10), m: mon(best[0][1]) })}` : ""}
+              {worst ? <><br /><span className="small">{t("calWorst", { m: mon(worst[1]) })}{base ? ` ${t("calAbout", { p: inr(Math.round(base * fx * worst[0] / 100 / 10) * 10), m: mon(worst[1]) })}` : ""}</span></> : null}</p>;
+          })()}
           <div className="cal">{cal.map((v, i) => (
             <div key={i} className="cal-m"><div className="cal-bar"><i className={v != null && v < 100 ? "lo" : "hi"} style={{ height: `${v == null ? 0 : Math.max(6, Math.min(100, (v - 70) * 2))}%` }} /></div>
               <span>{new Date(Date.UTC(2020, i, 1)).toLocaleDateString(lang === "te" ? "te-IN" : "en-IN", { month: "short", timeZone: "UTC" })}</span></div>))}</div>

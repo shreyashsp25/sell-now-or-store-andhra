@@ -97,7 +97,7 @@ describe("quantity: counts, volume, gross/tare, exact money", () => {
   it("remembered per crop, old single quintal setting still read", () => {
     expect(entryFor({ qty: 60 }, "Paddy")).toEqual({ n: 60, u: "quintal" });
     expect(entryFor({ qty: 60, qtyBy: { Paddy: bags(25, 80) } }, "Paddy")).toEqual(bags(25, 80));
-    expect(entryFor({ qtyBy: { Paddy: bags(25, 80) } }, "Maize")).toEqual({ n: 0, u: "quintal" });
+    expect(entryFor({ qtyBy: { Paddy: bags(25, 80) } }, "Maize")).toEqual({ n: 0, u: "bag" });   // nothing typed yet: bags (as farmers count), no amount assumed
     expect(entryLabel(bags(25, 80), "en")).toBe("25 bags of 80 kg");
     expect(entryLabel({ n: 1.5, u: "tonne" }, "en")).toBe("1.5 tonnes");
   });

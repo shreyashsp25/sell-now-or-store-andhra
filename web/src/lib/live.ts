@@ -57,7 +57,8 @@ export function latestIn(prices: LivePrice[], oldDistrict: string) {
   const counts = new Map<string, number>();
   onDay.forEach((x) => counts.set(x.market, (counts.get(x.market) ?? 0) + 1));
   const market = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
-  return { price: median(onDay.map((x) => x.modal)), date: day, market, markets: counts.size };
+  const raw = onDay.find((x) => x.market === market)?.raw ?? market;   // the feed's own spelling ("Adoni APMC"), used by price alerts
+  return { price: median(onDay.map((x) => x.modal)), date: day, market, raw, markets: counts.size };
 }
 
 /** Attach the market id and current district (LGD) from the master directory to each live record. */
@@ -79,5 +80,6 @@ export function latestInPlace(prices: LivePrice[], lgd: string, marketId?: strin
   const counts = new Map<string, number>();
   onDay.forEach((x) => counts.set(x.market, (counts.get(x.market) ?? 0) + 1));
   const market = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
-  return { price: median(onDay.map((x) => x.modal)), date: day, market, markets: counts.size };
+  const raw = onDay.find((x) => x.market === market)?.raw ?? market;   // the feed's own spelling ("Adoni APMC"), used by price alerts
+  return { price: median(onDay.map((x) => x.modal)), date: day, market, raw, markets: counts.size };
 }

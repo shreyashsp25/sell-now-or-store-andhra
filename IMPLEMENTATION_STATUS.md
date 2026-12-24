@@ -1,6 +1,6 @@
 # Implementation status
 
-Status words as in `CLAUDE.md` §4. Updated **18 Dec 2026**. Evidence: `TESTING_REPORT.md` (tests), `ML_VALIDATION_REPORT.md` (models).
+Status words as in `CLAUDE.md` §4. Updated **24 Dec 2026** (five-user review: 79 issues, see `USER_REVIEW_FIXES.md`). Evidence: `TESTING_REPORT.md` (tests), `ML_VALIDATION_REPORT.md` (models).
 
 ## Data and backend
 | Item | Status | Evidence / note |
@@ -176,3 +176,15 @@ Status words as in `CLAUDE.md` §4. Updated **18 Dec 2026**. Evidence: `TESTING_
 | Method selection, baseline outlook, shadow forecasts, daily coverage report | PASS (pipeline run, CSV/JSON written) |
 | Market coordinates | PARTIAL (9 candidates, 0 confirmed) |
 | Telegram / WhatsApp / YouTube connectors, OCR | BLOCKED |
+
+
+## Five-user review (24 Dec 2026)
+| Item | Status | Evidence / note |
+|---|---|---|
+| 79 issues from five users | 70 PASS · 6 PARTIAL · 2 BLOCKED (+ the paid half of 76) | `USER_REVIEW_FIXES.md`, `TESTING_REPORT.md` (run of 24 Dec 2026) |
+| Advice waits for amount and money timing; low offers flagged; break-even price shown | PASS | e2e2, test_guest, test_storage, test_ask |
+| Prices older than a year hidden; every date with its year | PASS | test_catalogue |
+| Mandi map points (214 of 272) and Telugu mandi names (257 of 272) | PARTIAL | `data/master/market_places.csv`; Known issues 25, 26 |
+| Alerts per mandi (app and phone notifications) | PASS | migrations p7_alert_market, p7_alert_market_names; edge function push-alerts v3 |
+| FPO member phone and village, edit, CSV import | PASS | migration p7_fpo_member_details; test_roles |
+| Buyer marketplace; WhatsApp/SMS; SMS number check | BLOCKED | Known issues 27, 28 |

@@ -458,5 +458,13 @@ Checklist for this phase:
 ### Prompt 2 checklist (19 Dec 2026)
 - [x] commodity review queue, crop forms, BPT key · [x] variety label classification · [x] price source selection
 - [x] contributors / buyer offers / receipts / admin network tab · [x] method selection, baseline, shadow, daily coverage
-- [ ] market coordinates (admin confirmation) · [ ] Telegram / WhatsApp / YouTube (BLOCKED) · [ ] OCR
+- [~] market coordinates: 214 of 272 from open sources (24 Dec 2026), admin confirmation open · [ ] Telegram / WhatsApp / YouTube (BLOCKED) · [ ] OCR
 Next phase (Prompt 3) can proceed when asked.
+
+### Five-user review checklist (24 Dec 2026)
+- [x] money-critical 1-7 · [~] 8 distances (58 mandis on district centres)
+- [x] farmer screens 9-31 (25: no variety photos)
+- [~] Telugu 32-33 (107 manual names to check, 13 English; 595 variety names) · [x] 34-39
+- [x] mill 40-50 · [x] trader 51-58 · [x] buyer 60-64 · [ ] 59 marketplace (BLOCKED, owner decision)
+- [x] FPO 65-71 · [x] questions 72-75 · [x] 77-78 · [~] 76 (web push only; WhatsApp/SMS paid) · [ ] 79 SMS codes (BLOCKED, paid)
+Detail: `USER_REVIEW_FIXES.md`.

@@ -31,6 +31,9 @@ async def main():
             await pg.locator("select").first.select_option("West Godavari")   # a district with a recent paddy price
             await pg.locator(".check input").check()
             await pg.get_by_role("button", name="Create my account").click()
+            await pg.wait_for_selector(".qty-stepper input", timeout=60000); await pg.wait_for_timeout(1500)
+            await pg.locator(".qty-pick > .qty-unit select").select_option("quintal"); await pg.locator(".qty-stepper input").fill("20")   # the farmer's two answers
+            await pg.get_by_role("radio", name="Can wait 3 months").click()
             await pg.wait_for_selector(".verdict-patti", timeout=60000); await pg.wait_for_timeout(1500)
             if await pg.locator(".guide .btn").count(): await pg.locator(".guide .btn").click()
             wx = pg.locator(".wx")

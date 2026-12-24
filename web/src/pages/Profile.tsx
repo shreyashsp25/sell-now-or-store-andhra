@@ -18,8 +18,8 @@ type Msg = { kind: "ok" | "err"; key: Key } | null;
 
 export default function Profile() {
   const { t, lang, setLang } = useT();
-  const [big, setBigState] = useState(() => localStorage.getItem("textSize") === "big");
-  const setBig = (b: boolean) => { localStorage.setItem("textSize", b ? "big" : "normal"); document.documentElement.classList.toggle("big-text", b); setBigState(b); };
+  const [size, setSizeState] = useState(() => localStorage.getItem("textSize") ?? "normal");
+  const setSize = (v: string) => { localStorage.setItem("textSize", v); document.documentElement.classList.toggle("big-text", v === "big"); document.documentElement.classList.toggle("huge-text", v === "huge"); setSizeState(v); };
   const { profile, session, reloadProfile, signOut, guest } = useAuth();
   const [idx, setIdx] = useState<Index | null>(null);
   const [f, setF] = useState({ full_name: "", phone: "", district: "", village: "", farm_acres: "", main_crops: [] as string[] });
@@ -66,8 +66,9 @@ export default function Profile() {
       </Card>
       <Card title={t("textSize")}>
         <div className="seg wide">
-          <button className={!big ? "on" : ""} onClick={() => setBig(false)}>{t("normalText")}</button>
-          <button className={big ? "on" : ""} onClick={() => setBig(true)}><b>అ A</b> {t("bigText")}</button>
+          <button className={size === "normal" ? "on" : ""} onClick={() => setSize("normal")}>{t("normalText")}</button>
+          <button className={size === "big" ? "on" : ""} onClick={() => setSize("big")}><b>అ A</b> {t("bigText")}</button>
+          <button className={size === "huge" ? "on" : ""} onClick={() => setSize("huge")}><b style={{ fontSize: "1.25em" }}>అ A</b> {t("hugeText")}</button>
         </div>
       </Card>
       {guest ? <>
@@ -92,7 +93,8 @@ export default function Profile() {
         {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}
       </Card>
       <PasswordCard />
-      {session && idx && <BusinessCard userId={session.user.id} crops={idx.crops} />}
+      <div id="business" />{session && idx && <BusinessCard userId={session.user.id} crops={idx.crops} />}
+      {!session && <p className="small muted">{t("offersSignIn")}</p>}
       <FeedbackCard />
       <Card>
         <div className="row-btns">

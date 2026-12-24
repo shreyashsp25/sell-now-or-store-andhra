@@ -547,6 +547,9 @@ html[lang="te"] .board-title { margin-top: .45em; }
 /* the stamp's entry animation starts at 2.2x and briefly overflowed the phone width; phones then keep the page wider
    (373 px on a 360 px screen) and taps miss. Clip sideways only, inside the verdict card. */
 .verdict-patti { overflow-x: clip; }
+/* nothing may make the page wider than the phone, not even for a moment: the stamp's scale-in animation ("Sell this week")
+   stuck out by 46 px, the phone browser widened the page and the bottom tabs moved off screen. Inner tables still scroll. */
+.content { overflow-x: clip; }
 .vp-labels { margin-top: 6px; border-top: 1px dashed #d8ccb4; padding-top: 4px; }
 .vp-labels summary { cursor: pointer; font-weight: 700; line-height: 1.8; min-height: 44px; display: flex; align-items: center; }
 .pp-row { width: 100%; }
@@ -719,3 +722,62 @@ html[lang="te"] .biz .patti .rows .row, html[lang="te"] .mill-big { font-family:
 .saved-top { display: flex; gap: 8px; align-items: center; } .saved-top .role-ic { font-size: 1.4rem; }
 .saved-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .saved-acts .btn { width: auto; min-height: 44px; padding: 0 12px; }
 .ask-clarify { margin-top: 8px; } .ask-clarify .chips { margin-top: 4px; }
+
+/* ---- 24 Dec fixes from the five-user review ---- */
+/* 21: the recommended action is green (red means stop); "bargain first" is amber */
+.stamp.sell, .stamp.go { color: var(--pos); }
+.stamp.warn { color: #9A5B00; }
+.store-note { margin: 4px 0 8px; line-height: 1.6; }
+.msp-line { margin-top: 6px; font-size: .95rem; font-weight: 600; color: var(--text); }
+.msp-line.below { color: var(--brick); }
+.mv-lead { margin: 0 0 8px; font-size: 1.05rem; line-height: 1.6; }
+.blk { display: block; } .msp-help { margin-top: 4px; font-weight: 600; } .mv-lead .blk + .blk { margin-top: 4px; }
+.mv-lead.pos b { color: var(--pos); } .mv-lead.neg b { color: var(--brick); }
+.ask-first ul { margin: 6px 0 0; padding-left: 20px; line-height: 1.7; }
+.nearest { margin: 6px 0 10px; display: grid; gap: 6px; }
+.al-where { margin: 0 0 6px; }
+.qty-neg { margin: 4px 0 0; }
+/* 9: a returning farmer sees place, mandi, crop and variety as one row of small chips */
+.inputs.compact { padding: 10px 12px; }
+.inputs.chalk.compact { display: flex !important; flex-direction: row !important; flex-wrap: wrap; gap: 6px; align-items: center; }
+.inputs.compact .place-row { display: contents !important; }
+.inputs.compact .vp { width: auto; flex: 0 1 auto; min-width: 0; margin: 0; }
+.inputs.compact .pp-current, .inputs.compact .crop-current, .inputs.compact .vp-current {
+  min-height: 0; padding: 5px 10px; font-size: .92rem; width: auto; max-width: 100%; border-radius: 999px; gap: 4px; margin: 0; }
+.inputs.compact .pp-current > :first-child:not(:only-child), .inputs.compact .vp-current > .muted { display: none; }
+.inputs.compact .crop-ic.big { font-size: 1.1rem; }
+.inputs.compact .crop-nm b { font-size: .95rem; }
+.inputs.compact .chg, .inputs.compact .lbl, .inputs.compact .pick-place, .inputs.compact small, .inputs.compact .vp-sub { display: none; }
+.inputs.compact .pick-more { flex-basis: 100%; margin: 0; }
+.pick-more { font-size: .9rem; margin-top: 2px; }
+/* 36: Telugu letters need more room: bottom bar labels clear of the icons, button text centred */
+html[lang="te"] .tab { line-height: 1.55; gap: 4px; padding-top: 6px; }
+html[lang="te"] .btn, html[lang="te"] button.chip, html[lang="te"] .seg button { line-height: 1.6; padding-top: 9px; padding-bottom: 7px; }
+/* 37: the header wraps instead of running under the buttons; a third, larger letter size */
+.appbar { flex-wrap: wrap; row-gap: 6px; }
+html[lang="te"] .appbar .brand b, html.big-text .appbar .brand b, html.huge-text .appbar .brand b { white-space: normal; line-height: 1.3; }
+html.big-text { font-size: 125%; } html.big-text body { font-size: 20px; }
+html.huge-text { font-size: 145%; } html.huge-text body { font-size: 22px; }
+html.huge-text .place-row, html.huge-text .grid2 { grid-template-columns: 1fr; }
+/* 38: notes readable outdoors: darker and at least 14 px */
+:root { --muted: #5E5140; }
+.small { font-size: max(.9rem, 14.5px); } .tiny { font-size: max(.82rem, 14px); }
+.muted.tiny, .muted.small, .qty-at { color: #54483A; }
+/* 17: green = good month to sell; cheap months a pale brown */
+.cal-bar i.hi { background: var(--leaf); } .cal-bar i.lo { background: #CDB892; }
+.cal-best { margin: 0 0 8px; }
+.tile.old { opacity: .75; } .tile .twin { display: block; font-size: .72rem; color: #54483A; }
+.lbl-short { display: none; } .inputs.compact .lbl-short { display: inline; } .inputs.compact .lbl-long { display: none; }
+/* on the dark chalkboards notes stay light (the darker note colour is for light cards only) */
+.chalk { --muted: #E3D8BE; }
+.chalk .muted.tiny, .chalk .muted.small, .chalk .qty-at, .chalk .qty-adv summary, .chalk details > summary .muted { color: #E3D8BE; }
+html[lang="te"] .tab { min-height: 66px; gap: 7px; line-height: 1.75; padding-top: 7px; padding-bottom: 6px; }
+html[lang="te"] .tab svg { flex: none; margin-bottom: 1px; }
+.role-btn b { display: block; line-height: 1.5; }
+.role-btn .role-desc { display: block; font-size: .8rem; font-weight: 500; line-height: 1.5; margin-top: 4px; opacity: .9; }
+[lang="te"] .role-btn .role-desc, .te .role-btn .role-desc { line-height: 1.7; }
+.row.route { width: 100%; text-align: left; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; padding: 8px 0; }
+.row.route:hover { background: rgba(0,0,0,.03); }
+/* compact chips stay at least 40 px tall (touch target) */
+.inputs.compact .pp-current, .inputs.compact .crop-current, .inputs.compact .vp-current { min-height: 42px; }
+.sh-top { flex-wrap: wrap; gap: 2px 8px; } .sh-top b { text-align: right; margin-left: auto; }

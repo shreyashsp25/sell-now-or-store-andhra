@@ -20,18 +20,25 @@ export function Signboard({ slim = false }: { slim?: boolean }) {
 }
 
 /** Scrolling LED board with the latest mandi price of each crop. */
-export function LedTicker() {
+/** The price strip: only the farmer's own crops (not 45 crops scrolling by), labelled as the last mandi report
+ *  (not "LIVE"), changes in rupees, and "no change" instead of "▲ 0.0%". */
+export function LedTicker({ crops, mandiName }: { crops?: string[]; mandiName?: (m: string) => string }) {
   const { lang } = useT();
   const [items, setItems] = useState<TickerItem[] | null>(null);
   useEffect(() => { tickerPrices().then(setItems).catch(() => setItems([])); }, []);
-  if (!items || !items.length) return null;
-  const run = items.map((x, i) => (
-    <span key={i}>{cropIcon(x.crop)} {(lang === "te" ? x.te : x.crop).toUpperCase()} · {x.market.toUpperCase()} {inr(x.price)}
-      {x.change != null && <b className={x.change >= 0 ? "up" : "dn"}> {x.change >= 0 ? "▲" : "▼"} {Math.abs(x.change).toFixed(1)}%</b>}</span>));
+  const mine = items && crops?.length ? items.filter((x) => crops.includes(x.crop)) : items;
+  if (!mine || !mine.length) return null;
+  const run = mine.map((x, i) => {
+    const d = x.change != null ? (x.price * x.change) / (100 + x.change) : null;   // rupees moved since the week before
+    return (
+      <span key={i}>{cropIcon(x.crop)} {lang === "te" ? x.te : x.crop.toUpperCase()} · {mandiName ? mandiName(x.market) : x.market.toUpperCase()} {inr(x.price)}
+        {d != null && (Math.abs(d) < 1 ? <b className="flat"> {lang === "te" ? "మార్పు లేదు" : "no change"}</b>
+          : <b className={d >= 0 ? "up" : "dn"}> {d >= 0 ? "▲" : "▼"} {inr(Math.abs(d))}</b>)}</span>);
+  });
   return (
     <div className="led" aria-label="Mandi prices">
-      <div className="led-tag">{lang === "te" ? "మండి ధర · LIVE" : "MANDI DHARA · LIVE"}</div>
-      <div className="led-run" style={{ animationDuration: `${Math.max(30, items.length * 5)}s` }}>{run}{run}</div>
+      <div className="led-tag">{lang === "te" ? "చివరి మండీ రిపోర్ట్" : "LAST MANDI REPORT"}</div>
+      <div className="led-run" style={{ animationDuration: `${Math.max(20, mine.length * 6)}s` }}>{run}{run}</div>
     </div>
   );
 }

@@ -16,15 +16,15 @@ const P = {
 export interface NavItem { to: string; key: string; icon: string }
 const I = { ...P, bell: "M6 16V11a6 6 0 0112 0v5l2 2H4zM10 20a2 2 0 004 0", box: "M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8",
   people: "M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M17 11a3 3 0 100-6M21 20a6 6 0 00-4-5.6", sale: "M4 7h16l-2 10H6zM9 7V5h6v2" };
-/** Four destinations per role; Ask is the floating microphone on every screen. */
+/** Four or five destinations per role (traders and FPOs also get Alerts / Markets); Ask is the 🎤 on every screen. */
 export function navFor(role: Role): NavItem[] {
   const me = { to: "/profile", key: "profile", icon: I.me }, markets = { to: "/prices", key: "navMarkets", icon: I.prices };
   switch (role) {
     case "farmer": return [{ to: "/", key: "navHome", icon: I.home }, { to: "/prices", key: "prices", icon: I.prices }, { to: "/alerts", key: "navAlerts", icon: I.bell }, me];
     case "mill": return [{ to: "/biz", key: "navMill", icon: I.calc }, markets, { to: "/stock", key: "navStock", icon: I.box }, me];
-    case "trader": return [{ to: "/biz", key: "navTrade", icon: I.calc }, markets, { to: "/stock", key: "navStock", icon: I.box }, me];
+    case "trader": return [{ to: "/biz", key: "navTrade", icon: I.calc }, markets, { to: "/alerts", key: "navAlerts", icon: I.bell }, { to: "/stock", key: "navStock", icon: I.box }, me];
     case "buyer": return [{ to: "/biz", key: "navBuy", icon: I.calc }, markets, { to: "/alerts", key: "navAlerts", icon: I.bell }, me];
-    case "fpo": return [{ to: "/biz", key: "navHome", icon: I.home }, { to: "/biz/members", key: "navMembers", icon: I.people }, { to: "/biz/sales", key: "navSales", icon: I.sale }, me];
+    case "fpo": return [{ to: "/biz", key: "navHome", icon: I.home }, { to: "/biz/members", key: "navMembers", icon: I.people }, { to: "/biz/sales", key: "navSales", icon: I.sale }, markets, me];
   }
 }
 

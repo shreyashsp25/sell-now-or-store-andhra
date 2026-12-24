@@ -29,7 +29,10 @@ async def main():
             await pg.wait_for_selector(".role-picker", timeout=30000); await pg.locator(".role-btn", has_text="రైతు").first.click()
             await pg.wait_for_selector(".pp-current", timeout=60000); await pg.locator(".pp-current").first.click()
             await pg.locator(".var-search").fill("Eluru"); await pg.locator(".pp-row").first.click()
-            await pg.wait_for_selector(".verdict-patti", timeout=60000); ok(await pg.locator(".auth-card").count() == 0, "app opens straight to the advice (no login first)")
+            await pg.wait_for_selector(".ask-first", timeout=60000); ok(await pg.locator(".auth-card").count() == 0 and await pg.locator(".verdict-patti").count() == 0, "no login first; advice waits for the farmer's two answers")
+            await pg.locator(".qty-stepper input").fill("20"); await pg.locator(".qty-kg select").select_option("75")
+            await pg.get_by_role("radio", name="3 నెలలు ఆగగలను").click()
+            await pg.wait_for_selector(".verdict-patti", timeout=60000); ok(True, "how much + when the money is needed -> the advice")
             await pg.locator(".login-top").click()
             await pg.wait_for_selector("text=కొత్త ఖాతా"); ok(True, "top-right login -> Telugu sign-in screen")
             await pg.get_by_role("tab", name="కొత్త ఖాతా").click()
@@ -51,8 +54,9 @@ async def main():
             stamp = await pg.locator(".stamp").inner_text(); ok(bool(stamp.strip()), f"Telugu verdict stamp: {stamp}")
             # first-time guide, MSP, money choice, useful buttons
             ok(await pg.locator(".guide").count() == 0, "no automatic first-use tutorial interrupts the farmer")
-            ok(await pg.locator(".msp-card").count() == 1 and "2,441" in await pg.locator(".msp-card").inner_text(), "paddy MSP card (₹2,441, kharif 2026-27)")
-            ok("1967" in await pg.locator(".msp-card").inner_text(), "paddy procurement helpline shown")
+            msp = pg.locator(".msp-line, .msp-card")   # MSP is one line right under the price (issue 12)
+            ok(await msp.count() >= 1 and "2,441" in await msp.first.inner_text(), "paddy MSP under the price (₹2,441, kharif 2026-27)")
+            ok("1967" in await msp.first.inner_text(), "paddy procurement helpline shown")
             await pg.locator(".money button").nth(0).click(); await pg.wait_for_timeout(600)
             ok("అమ్మండి" in await pg.locator(".stamp").inner_text(), "money needed this week -> sell now")
             await pg.locator(".money button").nth(3).click(); await pg.wait_for_timeout(300)
@@ -157,7 +161,7 @@ async def main():
             await pg.get_by_role("button", name="Sign in").last.click(); await pg.wait_for_selector("text=Wrong mobile number or PIN"); ok(True, "deleted account cannot log in")
             await pg.goto(URL + "#/delete-account"); await pg.wait_for_selector("text=Deleted immediately"); ok(True, "public delete-account page")
         except Exception as e:
-            ok(False, "STOPPED: " + str(e).splitlines()[0]); await pg.screenshot(path=OUT + "zz_fail.png", full_page=True)
+            ok(False, "STOPPED: " + str(e).splitlines()[0]); print(str(e)[:1500], flush=True); await pg.screenshot(path=OUT + "zz_fail.png", full_page=True)
         real = [e for e in errors if not ("localhost" in URL and ("github.io" in e or "ERR_FAILED" in e)) and "status of 400" not in e and "status of 429" not in e]
         ok(not real, f"no browser errors {real[:3]}")
         await b.close()

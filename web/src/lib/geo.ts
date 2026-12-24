@@ -3,8 +3,8 @@
 // (public/data/master.json, also in Supabase). Price availability never removes a district or a market from here.
 import { normKey } from "./data";
 
-export interface GeoDistrict { lgd: string; name: string; te: string; short: string; hq: string; valid_from: string; mandals: number; old: Record<string, number> }
-export interface GeoMarket { id: string; name: string; kind: "yard" | "sub_yard" | "rythu_bazar" | "procurement_centre" | "other"; district: string | null; old: string[]; committee: string | null; confidence: string | null; last: string }
+export interface GeoDistrict { lgd: string; name: string; te: string; short: string; hq: string; valid_from: string; mandals: number; old: Record<string, number>; lat?: number; lon?: number }
+export interface GeoMarket { id: string; name: string; kind: "yard" | "sub_yard" | "rythu_bazar" | "procurement_centre" | "other"; district: string | null; old: string[]; committee: string | null; confidence: string | null; last: string; lat?: number; lon?: number; te?: string; te_src?: "wikidata" | "translit" }
 export interface GeoCommittee { id: string; name: string; district: string | null; old: string; yard: string | null }
 export interface Master {
   generated_at: string; source: string; districts: GeoDistrict[]; markets: GeoMarket[]; committees: GeoCommittee[];
@@ -75,3 +75,35 @@ export function districtCrops(m: Master, lgd: string, n = 6): string[] {
   return [...tot.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([c]) => c);
 }
 export const marketsTrading = (m: Master, crop: string) => m.markets.filter((x) => m.market_crops[x.id]?.[crop]);
+
+/** A mandi's own map point (GeoNames / Wikidata, matched within 60 km of its district HQ); null when not known. */
+export function marketXY(m: Master | null, id: string | null | undefined): [number, number] | null {
+  const x = id && m ? m.markets.find((k) => k.id === id) : undefined;
+  return x && x.lat != null && x.lon != null ? [x.lat, x.lon] : null;
+}
+/** A mandi's place for rough distances: its own point, else its (current) district's HQ town (approx = true). */
+export function marketXYApprox(m: Master | null, id: string | null | undefined): { p: [number, number]; approx: boolean } | null {
+  const own = marketXY(m, id);
+  if (own) return { p: own, approx: false };
+  const lgd = id && m ? m.markets.find((k) => k.id === id)?.district : null;
+  const d = lgd && m ? m.districts.find((k) => k.lgd === lgd) : undefined;
+  return d && d.lat != null && d.lon != null ? { p: [d.lat, d.lon], approx: true } : null;
+}
+/** Where the farmer starts: their chosen mandi when it has a map point, else their district's HQ town. */
+export function originXY(m: Master | null, lgd: string | null | undefined, marketId?: string | null): [number, number] | null {
+  const own = marketXY(m, marketId);
+  if (own) return own;
+  const d = lgd && m ? m.districts.find((k) => k.lgd === lgd) : undefined;
+  return d && d.lat != null && d.lon != null ? [d.lat, d.lon] : null;
+}
+
+/** A mandi's name in the farmer's language: the Telugu name from master.json (Wikidata or, failing that, Telugu
+ *  letters for the same name) when the app is in Telugu; the feed's own name otherwise. */
+export function marketLabel(m: Master | null, raw: string, lang: "en" | "te", district?: string | null): string {
+  if (lang !== "te" || !m) return raw;
+  const id = m.aliases[raw] ?? (district ? m.aliases[`${raw}|${district}`] : undefined);
+  const x = id ? m.markets.find((k) => k.id === id) : undefined;
+  return x?.te || raw;
+}
+/** Older district names as people write them today (the feed keeps the old spellings). */
+export const OLD_DISTRICT_EN: Record<string, string> = { Cuddapah: "Kadapa", Chittor: "Chittoor", Vijayanagaram: "Vizianagaram" };

@@ -130,7 +130,7 @@ async def main():
             await pg.evaluate("document.querySelectorAll('details.more-sec').forEach(d => d.open = true)")
             card = await pg.locator(".mandi-fc").inner_text() if await pg.locator(".mandi-fc").count() else ""
             market_now = await pg.locator(".price-big").first.inner_text()
-            if "Adoni" in market_now:
+            if "Adoni" in market_now or "ఆదోని" in market_now:   # the mandi name is in Telugu on the Telugu screen
                 ok(word in card and "8,911" in card and "9,805" in card, f"M {lang}: mandi forecast card for Adoni ({card[:80]!r})")
             else:
                 ok(card == "", f"M {lang}: no mandi card when today's quote is from another market")

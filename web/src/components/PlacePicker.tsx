@@ -59,6 +59,7 @@ export function MarketPicker({ markets, all, value, onChange, cropName, district
   fav: string[]; onFav: (id: string) => void;
 }) {
   const { t, lang } = useT();
+  const mn = (m: { name: string; te?: string }) => (lang === "te" && m.te ? m.te : m.name);   // the mandi's Telugu name when known
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [wide, setWide] = useState(false);
@@ -72,7 +73,7 @@ export function MarketPicker({ markets, all, value, onChange, cropName, district
   const row = (m: MarketRow) => (
     <div key={m.id} className={`vp-row ${value === m.id ? "on" : ""}`}>
       <button type="button" className="vp-main" role="radio" aria-checked={value === m.id} onClick={() => pick(m.id)}>
-        <b>{m.name}</b>
+        <b>{mn(m)}</b>
         <span className="muted tiny">{t(kindKey(m.kind))}{m.status === "now" ? ` · ${t("ppReportsNow", { crop: cropName })}` : m.lastCrop ? ` · ${t("ppLastCrop", { crop: cropName, date: dayLabel(m.lastCrop, lang) })}` : ""}</span>
       </button>
       <button type="button" className={`vp-fav ${fav.includes(m.id) ? "on" : ""}`} aria-pressed={fav.includes(m.id)} aria-label={t(fav.includes(m.id) ? "varUnfav" : "varFav")} onClick={() => onFav(m.id)}>{fav.includes(m.id) ? "★" : "☆"}</button>
@@ -81,7 +82,7 @@ export function MarketPicker({ markets, all, value, onChange, cropName, district
   return (
     <div className="vp">
       <button type="button" className="pp-current" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <span className="muted small">{t("myMarket")}</span><b>{cur ? cur.name : t("ppAnyMarket")}</b><span aria-hidden>▼</span>
+        <span className="muted small">{t("myMarket")}</span><b>{cur ? mn(cur) : <><span className="lbl-long">{t("ppAnyMarket")}</span><span className="lbl-short">{t("ppAnyShort")}</span></>}</b><span aria-hidden>▼</span>
       </button>
       {open && (
         <Sheet title={t("myMarket")} onClose={() => { setOpen(false); setWide(false); }}>

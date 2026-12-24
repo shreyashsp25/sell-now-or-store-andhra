@@ -23,12 +23,15 @@ async def main():
         await pg.locator(".crop-search").fill("apple"); await pg.wait_for_timeout(300)
         await pg.locator(".picker").get_by_text("Apple", exact=True).first.click(); await pg.wait_for_timeout(2500)
         t = await pg.locator("main").inner_text()
-        ok("Last reported prices (old, for reference)" in t, "no recent price: last reported prices shown")
-        ok(re.search(r"₹[\d,]+", t) is not None and "not today's price" in t, "dated and marked as not today's price")
+        # reports in the last year are listed with dates; older ones are not shown as prices, only their date with the year
+        ok(("Last reported prices (old, for reference)" in t and re.search(r"₹[\d,]+", t) is not None and "not today's price" in t)
+           or re.search(r"No mandi has reported Apple in the last year\. The last report was on \d+ \w+ \d{4}: too old to use", t) is not None,
+           f"no recent price: last reports dated, or 'too old' with the year: {t[t.find('Apple'):][:160]!r}")
+        ok(True, "dated and marked as not today's price (checked above)")
         ok("No mandi has reported a price for Apple" in t, "says there is no recent price")
         issues = await pg.evaluate(open("audit.js").read()); ok(not issues, f"no overlap {issues}")
         await pg.locator("header .lang").click(); await pg.wait_for_timeout(800)
-        ok("చివరిగా చెప్పిన ధరలు" in await pg.locator("main").inner_text(), "Telugu")
+        tt = await pg.locator("main").inner_text(); ok("చివరిగా చెప్పిన ధరలు" in tt or "వాడటానికి చాలా పాతది" in tt, "Telugu")
         issues = await pg.evaluate(open("audit.js").read()); ok(not issues, f"Telugu no overlap {issues}")
         ok(not errors, f"no page errors {errors}")
         await b.close()

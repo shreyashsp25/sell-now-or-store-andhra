@@ -216,3 +216,13 @@ Not started (each begins only when asked).
   consonant skeleton, Latin text only); no price in the asked district → the latest Andhra price elsewhere, marked
   "not your district, use only to compare". Mic recognition language follows the app language when 🎤 is pressed; on
   browsers without Telugu speech (e.g. some Safari versions) speech comes back in English letters.
+
+
+## Five-user review (24 Dec 2026)
+79 issues; status per issue in `USER_REVIEW_FIXES.md`. Open items:
+- [ ] Telugu reader to check 107 hand-written mandi names; 13 landmark Rythu Bazars stay English (Known issue 25).
+- [ ] Map points for the last 58 mandis (Known issue 26).
+- [ ] Buyer-seller marketplace: owner's decision (Known issue 27).
+- [ ] WhatsApp / SMS alerts and SMS number checks: paid services, not planned at ₹0 (Known issue 28).
+- [ ] Variety photos: no photos we are allowed to use.
+- [ ] 595 mandi variety names without Telugu (Known issue 3).

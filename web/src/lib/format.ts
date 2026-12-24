@@ -9,9 +9,15 @@ export const inr = (v: number | null | undefined, sign = false) => {
 };
 export const pct = (v: number, sign = true) => `${sign && v >= 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v * 100).toFixed(0)}%`;
 export const num = (v: number, d = 0) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: d, minimumFractionDigits: d }).format(v);
-export const dayLabel = (iso: string, lang: "en" | "te" = "en", year = true) =>
-  new Date(iso.slice(0, 10) + "T00:00:00Z").toLocaleDateString(lang === "te" ? "te-IN" : "en-IN",
-    { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "UTC" });
+/** "23 Dec". The year is left out only when asked AND the date is within the last ~10 months: a 2017 price must
+ *  never read like this year's (an old "22 Sept" always shows "22 Sept 2017"). */
+export const dayLabel = (iso: string, lang: "en" | "te" = "en", year = true) => {
+  const d = new Date(iso.slice(0, 10) + "T00:00:00Z");
+  const recent = Math.abs(Date.now() - d.getTime()) < 300 * 86_400_000;
+  return d.toLocaleDateString(lang === "te" ? "te-IN" : "en-IN", { day: "numeric", month: "short", ...(year || !recent ? { year: "numeric" } : {}), timeZone: "UTC" });
+};
+/** A price report older than a year is too old to act on: lists hide it (it may be shown once, with its year, as history). */
+export const tooOld = (iso: string, now = Date.now()) => now - Date.parse(iso.slice(0, 10) + "T00:00:00Z") > 365 * 86_400_000;
 export const todayIso = () => {
   const d = new Date();
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);

@@ -22,7 +22,7 @@ export { PACK_SIZES };
  *  unit is a package or a count unit. Advanced (optional): `tareKg` empty-package weight taken off each package when
  *  `kg` was weighed with the package (gross); `lots` more packages of other weights; `looseKg` loose crop on top. */
 export interface QtyEntry { n: number; u: string; kg?: number; tareKg?: number; lots?: { n: number; kg: number }[]; looseKg?: number }
-export const DEFAULT_QTY: QtyEntry = { n: 0, u: "quintal" };   // nothing assumed: the farmer types the quantity
+export const DEFAULT_QTY: QtyEntry = { n: 0, u: "bag" };   // bags, as farmers count; the amount and the bag weight are typed, never assumed
 
 export type QtyKind = "weight" | "count" | "volume" | "package";
 export const qtyKind = (u: string): QtyKind | null =>
@@ -126,10 +126,11 @@ export function entryValue(perQuintal: number, q: QtyEntry): number | null {
  *  count units only for crops traded by count. Volume units are not offered for any crop in the app yet. */
 const COUNT_CROPS = new Set(["Coconut", "Tender Coconut", "Mango", "Banana", "Lemon", "Lime", "Sweet Lime", "Jack Fruit", "Pineapple", "Egg"]);
 export function qtyUnits(crop: string): { main: string[]; more: string[] } {
-  const own = cropUnits(crop).offer.filter((u) => isPackage(u));
-  const packs = own.length ? own : ["bag", "sack"];
+  // four everyday units first (bags, quintals, kg, tonnes); sacks and gunny bags are bags. The crop's own packages
+  // (crates for tomato, ...) and counts (coconuts) follow; grams, cartons and packets sit under "Other units".
+  const own = cropUnits(crop).offer.filter((u) => isPackage(u) && !["bag", "sack", "gunny"].includes(u));
   const counts = COUNT_CROPS.has(crop) ? [...COUNTS] : [];
-  return { main: ["kg", "quintal", "tonne", ...packs, ...counts], more: ["g", ...PACKAGES.filter((u) => !packs.includes(u))] };
+  return { main: ["bag", "quintal", "kg", "tonne", ...own, ...counts], more: ["g", ...PACKAGES.filter((u) => !own.includes(u) && !["bag", "sack", "gunny"].includes(u))] };
 }
 
 /** "25 bags of 80 kg", "60 quintals", "1.5 tonnes". */

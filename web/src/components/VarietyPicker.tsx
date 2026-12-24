@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useT, type Key } from "../lib/i18n";
-import { inr, dayLabel } from "../lib/format";
+import { inr, dayLabel, tooOld } from "../lib/format";
 import { cropMatches } from "../lib/translit";
 import {
   UNNAMED_KEY, favVarieties, priceTier, recentVarieties, rememberVariety, toggleFavVariety, varietyStatus,
@@ -80,10 +80,12 @@ export function VarietyPicker({ crop, vps, selected, onSelect, status, distName,
   const isLabel = (v: VarietyPrice) => !!v.kind && LABEL_KINDS.includes(v.kind) && v.price == null;
   // without a search: only varieties with some verified price (today, recent, last ever, other state); those with
   // none fold away (still found by search), so nobody scrolls past a hundred empty rows
-  const list = sorted.filter((v) => match(v) && (ql ? true : !isLabel(v) && tierOf(v) !== "none"));
+  // a variety whose only price is more than a year old (some chilli "last prices" are from 2005) folds away too
+  const stale = (v: VarietyPrice) => tierOf(v) === "last" && !!status[v.key]?.last_date && tooOld(status[v.key]!.last_date!);
+  const list = sorted.filter((v) => match(v) && (ql ? true : !isLabel(v) && tierOf(v) !== "none" && !stale(v)));
   const labels = ql ? [] : sorted.filter(isLabel);
-  const unpriced = ql ? [] : sorted.filter((v) => !isLabel(v) && tierOf(v) === "none");
-  const label = sel ? name(sel) : t("varDontKnow");
+  const unpriced = ql ? [] : sorted.filter((v) => !isLabel(v) && (tierOf(v) === "none" || stale(v)));
+  const label = sel ? name(sel) : <><span className="lbl-long">{t("varDontKnow")}</span><span className="lbl-short">{t("varAnyShort")}</span></>;
   const selTier = sel ? tierOf(sel) : null;
 
   return (

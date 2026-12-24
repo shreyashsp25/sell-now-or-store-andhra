@@ -11,11 +11,13 @@ export function snapshot(role: string): Record<string, string> {
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i)!;
     if (k.startsWith(`biz:${role}:`) || k === `exp:${role}` || k === `stock:${role}`) out[k] = localStorage.getItem(k) ?? "";
+    if (role === "farmer" && (k === "selection" || k.startsWith("sellExp"))) out[k] = localStorage.getItem(k) ?? "";   // the farmer's own calculator
   }
   return out;
 }
 export function restore(s: SavedCalc) {
-  for (const [k, v] of Object.entries(s.data.snapshot ?? {})) if (/^(biz:|exp:|stock:)/.test(k)) localStorage.setItem(k, v);
+  for (const [k, v] of Object.entries(s.data.snapshot ?? {})) if (/^(biz:|exp:|stock:|selection$|sellExp)/.test(k)) localStorage.setItem(k, v);
+  if (s.data.snapshot?.selection) dispatchEvent(new Event("selection"));   // Home reads the restored crop, place and quantity
 }
 
 export function loadLocal(): SavedCalc[] { try { return JSON.parse(localStorage.getItem(LOCAL) || "[]"); } catch { return []; } }

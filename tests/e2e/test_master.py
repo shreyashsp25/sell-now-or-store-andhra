@@ -81,7 +81,8 @@ async def guest(b):
     await sh.locator(".vp-row .vp-main", has_text="Guntur").first.click(); await pg.wait_for_timeout(1500)
     ok("Guntur" in await pg.locator(".pp-current", has_text="My mandi").inner_text(), "mandi chosen")
     line = await pg.locator(".price-big").inner_text()
-    ok(re.search(r"Mandi price .* at Guntur", line) is not None or ("No Paddy price from Guntur mandi" in line and "Guntur district" in line) or ("No price from Guntur mandis in the last 7 days" in line and "not your district" in line and "only to compare" in line),
+    ok(re.search(r"Mandi price .* at Guntur", line) is not None or ("No Paddy price from Guntur mandi" in line and "Guntur district" in line) or ("No price from Guntur mandis in the last 7 days" in line and "not your district" in line and "only to compare" in line)
+       or ("No price from Guntur mandis in the last 7 days" in line and "Nearest mandi with a price this week" in line and "price for advice" in line),   # one nearest-mandi line, with a tap to use it
        f"price labelled by the chosen mandi, or says the mandi has none and which district price is shown: {line[:200]!r}")
     ok("1 mandis" not in line, "no '1 mandis'")
     # Prices tab
@@ -90,6 +91,7 @@ async def guest(b):
     # Telugu
     await pg.goto(URL); await pg.wait_for_selector(".pp-current", timeout=60000)
     await pg.locator("header .lang").click(); await pg.wait_for_timeout(1000)
+    if await pg.locator(".pick-more").count(): await pg.locator(".pick-more").first.click(); await pg.wait_for_timeout(300)   # a returning farmer's pickers are folded into one line
     ok("నా జిల్లా" in await pg.locator(".inputs").inner_text() and "నా మండి" in await pg.locator(".inputs").inner_text(), "Telugu labels")
     sh = await open_district(pg); ok(await sh.locator(".pp-row", has_text="పోలవరం").count() == 1, "Telugu district names")
     issues = await pg.evaluate(AUDIT); ok(not issues, f"Telugu sheet no overlap {issues}"); await pg.keyboard.press("Escape")

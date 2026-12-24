@@ -233,3 +233,11 @@ export function settlementCsv(rows: ReturnType<typeof settlement>, perQ: number)
   return ["Member,Quantity (kg),Gross (Rs),Shared costs (Rs),Net (Rs),Price per quintal (Rs)",
     ...rows.map((r) => [esc(r.name), r.kg, r.gross.toFixed(2), r.cost.toFixed(2), r.net.toFixed(2), perQ].join(","))].join("\n");
 }
+
+/** A built-in product or cost name ("Rice", "Labour") said in the user's current language, whichever language it was
+ *  saved in; names the user typed themselves stay as typed. */
+export function localName(name: string, lang: "en" | "te"): string {
+  const all = [...COMMON_COSTS, ...Object.values(TEMPLATES).flatMap((x) => [...x.outputs, ...x.costs])];
+  const hit = all.find((c) => c.en === name || c.te === name);
+  return hit ? (lang === "te" ? hit.te : hit.en) : name;
+}

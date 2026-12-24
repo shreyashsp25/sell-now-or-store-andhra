@@ -15,12 +15,15 @@ async def main():
         await pg.goto(URL); await pg.wait_for_selector(".price-big", timeout=60000); await pg.wait_for_timeout(3000)
         card = pg.locator(".card", has_text="Next few weeks")
         ok(await card.count() == 1, "short forecast card on Today")
+        await card.evaluate("c => c.querySelectorAll('details.expert').forEach(d => d.open = false)"); await pg.wait_for_timeout(200)   # seed.py opens every "More" section
         txt = await card.inner_text()
         ok("In 1 week" in txt and "In 4 weeks" in txt, "tested horizons shown")
-        ok("Tested on past weeks it never saw" in txt, "test results shown with each forecast")
+        ok(re.search(r"Price may (stay near|rise to about|fall to about) ₹", txt) is not None and "Tested on past weeks" not in txt, "farmers read one sentence in rupees; test numbers are not on the card face")
+        await card.evaluate("c => c.querySelectorAll('details').forEach(d => d.open = true)"); await pg.wait_for_timeout(300)
+        ok("Tested on past weeks it never saw" in await card.inner_text(), "test results kept for experts (under 'For experts')")
         await card.get_by_role("button", name=re.compile("What moved")).click(); await pg.wait_for_timeout(300)
         w = await card.locator(".why").inner_text()
-        ok("SHAP" in w and "not proof" in w, f"SHAP factors, not causes: {w[:160]!r}")
+        ok("SHAP" not in w and "not proof" in w, f"factors, not causes, without jargon: {w[:160]!r}")
         # unit change must not change the forecast's % (only the unit)
         before = await card.locator(".sh-top b").first.inner_text()
         await choose_unit(pg, "kg")
@@ -34,8 +37,7 @@ async def main():
         # a crop where nothing passed: honest message
         await pg.evaluate("localStorage.setItem('lang','en');localStorage.setItem('selection', JSON.stringify({crop:'Paddy', district:'Guntur'}))")
         await pg.reload(); await pg.wait_for_selector(".price-big", timeout=60000); await pg.wait_for_timeout(2500)
-        t2 = await pg.locator(".card", has_text="Next few weeks").inner_text()
-        ok("not better than assuming the price stays the same" in t2, f"paddy: no forecast, says why: {t2[:120]!r}")
+        ok(await pg.locator(".card", has_text="Next few weeks").count() == 0, "paddy: nothing passed -> no empty 'no forecast' card")
         # prices chart
         await pg.goto(URL + "#/prices"); await pg.wait_for_selector(".chart-opts", timeout=60000)
         await pg.get_by_role("button", name="5 years").click(); await pg.locator(".chart-opts input").first.check(); await pg.wait_for_timeout(400)
