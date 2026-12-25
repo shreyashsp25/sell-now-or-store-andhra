@@ -280,6 +280,8 @@ html[lang="te"] h1, html[lang="te"] h2, html[lang="te"] .chalk-h { line-height: 
 .card-h .sub, .sub { line-height: 1.55; margin-top: 4px; }
 .stamp { margin: 10px 0 18px; } html[lang="te"] .stamp { line-height: 1.5; padding: 4px 16px; }
 .verdict-p { line-height: 1.6; }
+/* the advice and its reasons in the normal font (the patti look is for the bill lines only) */
+.verdict-patti p, .verdict-patti .store-note, .verdict-patti .small { font-family: var(--font); } html[lang="te"] .verdict-patti p, html[lang="te"] .verdict-patti .store-note { font-family: var(--font-te); }
 .pb-v { line-height: 1.35; margin: 4px 0; } .price-big .muted { line-height: 1.6; } .live-line { line-height: 1.6; }
 html[lang="te"] .crop-nm b, html[lang="te"] .choice b, html[lang="te"] .list b, html[lang="te"] .price-row b { line-height: 1.6; }
 html[lang="te"] .crop-nm small, html[lang="te"] .choice small { line-height: 1.6; }
@@ -472,7 +474,9 @@ html[lang="te"] .login-top { font-family: var(--font-te); }
 .db { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 6px; }
 .db li { display: grid; grid-template-columns: 7.5em 1fr auto; align-items: center; gap: 8px; line-height: 1.7; padding: 2px 4px; border-radius: 8px; }
 .db li.mine { background: #c79a2b22; font-weight: 600; }
-.db-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* current district names are longer ("శ్రీ పొట్టి శ్రీరాములు నెల్లూరు"): they wrap instead of being cut */
+.db-n { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.db li { grid-template-columns: minmax(7.5em, 9.5em) 1fr auto; }
 .db-bar { height: 10px; background: #0000000d; border-radius: 6px; overflow: hidden; }
 .db-bar i { display: block; height: 100%; border-radius: 6px; } .db-bar i.hi { background: #1b7a3a; } .db-bar i.lo { background: #c79a2b; }
 .db-v { text-align: right; white-space: nowrap; } .db-v small { display: block; font-size: 11px; line-height: 1.5; }
@@ -645,6 +649,7 @@ html[lang=te] .sig-src li { line-height: 1.9; }
 .exp-row, .out-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(70px, .8fr) minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
 .out-row { grid-template-columns: minmax(0, 1.4fr) minmax(56px, .6fr) minmax(70px, .8fr) auto 44px; }
 .exp-row .inp, .out-row .inp { min-height: 44px; padding: 6px 8px; min-width: 0; }
+.exp-n { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; font-size: .95rem; } .exp-n .inp { max-width: 110px; }
 .exp-cost { grid-column: 1 / -1; margin-top: -4px; color: var(--muted); } .exp-cost.warn, .warn-text { color: #8A4B00; }
 .btn.x { min-width: 44px; min-height: 44px; padding: 0; }
 .src-tag { display: inline-block; font-size: .8rem; color: #5B4A30; background: #F1E6CC; border-radius: 6px; padding: 1px 6px; margin-top: 4px; }
@@ -731,6 +736,9 @@ html[lang="te"] .biz .patti .rows .row, html[lang="te"] .mill-big { font-family:
 /* 21: the recommended action is green (red means stop); "bargain first" is amber */
 .stamp.sell, .stamp.go { color: var(--pos); }
 .stamp.warn { color: #9A5B00; }
+/* a long stamp ("Ask about MSP first") wraps inside its card instead of sticking out */
+.stamp { max-width: calc(100% - 24px); white-space: normal; text-align: center; }
+.stamp.warn { font-size: clamp(1rem, 5.2vw, 1.35rem); }
 .store-note { margin: 4px 0 8px; line-height: 1.6; }
 .msp-line { margin-top: 6px; font-size: .95rem; font-weight: 600; color: var(--text); }
 .msp-line.below { color: var(--brick); }
@@ -756,7 +764,9 @@ html[lang="te"] .biz .patti .rows .row, html[lang="te"] .mill-big { font-family:
 .pick-more { font-size: .9rem; margin-top: 2px; }
 /* 36: Telugu letters need more room: bottom bar labels clear of the icons, button text centred */
 html[lang="te"] .tab { line-height: 1.55; gap: 4px; padding-top: 6px; }
-html[lang="te"] .btn, html[lang="te"] button.chip, html[lang="te"] .seg button { line-height: 1.6; padding-top: 9px; padding-bottom: 7px; }
+/* Telugu glyphs sit high in their line box (the font keeps room below for vowel signs): measured ink 8 px above and
+   22 px below the text in a 45 px button, so the text is moved down */
+html[lang="te"] .btn, html[lang="te"] button.chip, html[lang="te"] .seg button { line-height: 1.5; padding-top: 15px; padding-bottom: 3px; }
 /* 37: the header wraps instead of running under the buttons; a third, larger letter size */
 .appbar { flex-wrap: wrap; row-gap: 6px; }
 html[lang="te"] .appbar .brand b, html.big-text .appbar .brand b, html.huge-text .appbar .brand b { white-space: normal; line-height: 1.3; }

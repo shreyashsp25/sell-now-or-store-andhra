@@ -70,3 +70,28 @@ describe("ask", () => {
     expect(parse("cold storage cost for paddy", mx)).toMatchObject({ kind: "storage", crop: "Paddy" });
   });
 });
+
+describe("money for a quantity, will the price go up, varieties, weather place (re-test 25 Dec 2026: 99)", () => {
+  it("'2 tonnes paddy how much' asks for the money, not a unit conversion", () => {
+    const i = parse("2 tonnes paddy how much", idx);
+    expect(i.kind).toBe("value");
+    if (i.kind === "value") { expect(i.qty).toBe(2); expect(i.unit).toBe("tonne"); expect(i.crop).toBe("Paddy"); }
+    expect(parse("2 tonnes in kg", idx).kind).toBe("convert");
+  });
+  it("'will price go up next week' is a forecast question, and a follow-up keeps the crop", () => {
+    expect(parse("will price go up next week", idx).kind).toBe("outlook");
+    const f = parseFollowUp("will price go up next week", idx, { crop: "Paddy", district: "Guntur" });
+    expect(f.kind === "outlook" && f.crop).toBe("Paddy");
+  });
+  it("weather follows the user's own district, not the place of the last question", () => {
+    const f = parseFollowUp("weather tomorrow", idx, { crop: "Tomato", district: "Chittor" });
+    expect(f.kind === "weather" && f.district).toBe(null);
+  });
+});
+describe("a variety named in the question (99: 'Teja' was ignored)", () => {
+  it("finds the variety, and names the crop when only the variety is said", () => {
+    expect(parse("teja mirchi price", idx)).toMatchObject({ kind: "price", crop: "Dry Chillies", variety: "teja" });
+    expect(parse("teja price", idx)).toMatchObject({ kind: "price", crop: "Dry Chillies", variety: "teja" });
+    expect(parse("paddy price", idx)).not.toHaveProperty("variety");
+  });
+});

@@ -28,8 +28,8 @@ Open items only; move fixed ones to the bottom with the date. Updated **25 Dec 2
 | 23 | 105 variety labels still unresolved (was 323; 218 classified by rules in 3.5B, all marked for review) | Shown in the main list with no class | Open | Admin → Varieties: set the kind; check the 218 rule-classified labels |
 | 24 | Forecast models still on the 13 older districts; a current district formed from two older districts uses its larger part (labelled) | Bapatla's Prakasam half sees the Guntur-area forecast | By design for now | District-level models need enough history per current district |
 | 19 | 11 older unused exports (knip) | None at run time | Open | Clean up in a refactor phase |
-| 25 | Telugu mandi names: 107 of 272 are standard town spellings written by the app team (`te_src = manual`), 2 letter-by-letter (`translit`), 13 Rythu Bazars named after English landmarks or initials stay English | A spelling may differ from local use | Open | Telugu reader checks `data/master/telugu_names_manual.csv`; more Wikidata look-ups (rate-limited from the cloud workspace; the same query from the owner's Mac was stopped by a safety check) |
-| 26 | 49 of 272 mandis have no map point (was 58); their distances use the district centre (labelled "distance between district centres") | Distances for those mandis are rough | Open | Add points to `data/master/market_places.csv` with a source (department yard list, OpenStreetMap) |
+| 25 | Telugu mandi names: 120 of 272 written by the app team (`te_src = manual`: 107 towns + 13 Rythu Bazars named after landmarks), 2 letter-by-letter (`translit`) | A spelling may differ from local use | Open | Telugu reader checks `data/master/telugu_names_manual.csv`; more Wikidata look-ups (rate-limited from the cloud workspace; the same query from the owner's Mac was stopped by a safety check) |
+| 26 | 19 of 272 mandis have no map point (was 58, then 49); their distances use the district centre (labelled "distance between district centres") | Distances for those mandis are rough | Open | Add points to `data/master/market_places.csv` with a source (department yard list, OpenStreetMap) |
 | 27 | No buyer-seller marketplace (review issue 59): the Buyer role compares mandi prices and links verified offers only | Buyers cannot contact sellers in the app | BLOCKED | Owner's decision; needs moderation, contact rules and a privacy review |
 | 28 | Alerts by WhatsApp or SMS, and SMS one-time codes for phone numbers (review issues 76, 79), need paid services | Guests get in-app checks only; numbers are not verified | BLOCKED (paid; ₹0 budget) | Phone notifications (web push) work for signed-in users; PIN resets need an admin call back |
 | 29 | Mill "Fill an example" exists for rice only (FCI 67% outturn); other crops have no official outturn figure we can cite | Other mills start from empty boxes | Open | Add an example when a sourced figure is found |
@@ -88,3 +88,9 @@ Open items only; move fixed ones to the bottom with the date. Updated **25 Dec 2
 - Below MSP the advice said only "Sell now": now "Ask about MSP first" with the gap, where to ask, and the advice if no centre buys (Home and the assistant).
 - Mandi points: Parvathipuram (~500 km off), Madanapalle (~80 km), Allagadda, Rapur, Rajam, Koduru, Polavaram, Tekkali and others corrected; two district centres were wrong and two missing; the build now stops if a point is over 130 km from its district.
 - FPO member form hidden for guests although the page said it works without an account: the form works on the phone, with sign-in offered first.
+
+## Fixed 25 Dec 2026 (second re-test)
+FPO cost split and trips (104, 105), MSP whatever the advice and exact comparison (103, 86), high and per-kg offers (84, 93),
+odd prices never best (88), nearest mandi within ~100 km (90), newest report per mandi (89), quick fixes 92/94/96/102,
+district alerts (100), own-area forecast (98), real storing outcomes (97), Ask (99), current district names (31), one
+forecast on Home (13, 20), Telugu leftovers and button text (32, 36), mill example (41). See `USER_REVIEW_FIXES.md`.

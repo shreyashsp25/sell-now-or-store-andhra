@@ -112,3 +112,17 @@ describe("break-even price (Prompt 4 formula)", () => {
     expect(breakEvenPrice(p, 20, h, { loss: 1, rent: 0, rate: 0 })).toBe(Infinity);
   });
 });
+
+describe("a buyer's offer above the mandi (re-test 25 Dec 2026: 84)", () => {
+  const st = { loss: 0.015, rent: 10, rate: 0.07 };
+  it("storing is valued from the mandi price, selling now at the offer", () => {
+    // chilli: mandi ₹22,000, offer ₹27,000, flat forecast: storing would have to beat ₹27,000 from a ₹22,000 market
+    const fromMandi = netGain(22000, 0, 4, st, 27000), fromOffer = netGain(27000, 0, 4, st);
+    expect(fromMandi).toBeLessThan(fromOffer);
+    expect(fromMandi).toBeLessThan(-5000);   // about ₹5,000 worse than taking the offer, before costs
+  });
+  it("without an offer nothing changes (same numbers as the pipeline's backtest)", () => {
+    expect(netGain(2441, 0.02, 8, st, 2441)).toBe(netGain(2441, 0.02, 8, st));
+    expect(breakEven(2441, 8, st, 2441)).toBe(breakEven(2441, 8, st));
+  });
+});

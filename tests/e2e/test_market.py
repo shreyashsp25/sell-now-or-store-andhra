@@ -35,7 +35,7 @@ async def main():
         ok(len(items) >= 1, f"mandis ranked: {len(items)}")
         nets = [num((await li.locator(".right b").inner_text())) for li in items]
         ok(nets == sorted(nets, reverse=True), f"ranked by price after trip cost: {nets[:5]}")
-        ok("straight line × 1.3" in await bm.inner_text(), "distance assumption shown to the farmer")
+        ok("straight line between mandis × 1.3" in await bm.inner_text(), "distance assumption shown to the farmer (between mandis, × 1.3)")
         await bm.get_by_label("Vehicle hire per km (₹)").fill("0"); await pg.wait_for_timeout(400)
         nets0 = [num((await li.locator(".right b").inner_text())) for li in await bm.locator(".bm li").all()]
         ok(nets0 and nets0[0] >= nets[0], "free transport: top net price is at least as high")

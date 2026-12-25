@@ -4,7 +4,16 @@
   const modal = document.querySelector(".sheet");
   const inScope = (el) => !modal || modal.contains(el);
   // content of a closed <details> is not shown (Chrome still lays it out): skip it, but keep its <summary>
-  const folded = (el) => { const d = el.closest("details:not([open])"); return !!d && !(el.closest("summary") && d.contains(el.closest("summary"))); };
+  // any closed <details> above it hides it, unless it is that details' own <summary> (a summary inside a folded fold is
+  // hidden too); the browser's own visibility check when it has one
+  const folded = (el) => {
+    if (el.checkVisibility && !el.checkVisibility()) return true;
+    for (let d = el.closest("details:not([open])"); d; d = d.parentElement && d.parentElement.closest("details:not([open])")) {
+      const own = d.querySelector(":scope > summary");
+      if (!(own && own.contains(el))) return true;
+    }
+    return false;
+  };
   const vis = (el) => { if (folded(el)) return false; const r = el.getBoundingClientRect(); const s = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none" && parseFloat(s.opacity || "1") > 0.05; };
   const name = (el) => (el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : el.tagName.toLowerCase()) + ` "${(el.innerText || el.textContent || "").trim().slice(0, 30)}"`;

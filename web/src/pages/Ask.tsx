@@ -4,9 +4,10 @@ import { Link } from "react-router-dom";
 import { useT, storageLabel, type Key } from "../lib/i18n";
 import { loadCrop, loadIndex, mspOn, normKey, type Index } from "../lib/data";
 import { decide, farmerForecast, breakEven } from "../lib/forecast";
-import { loadMaster, type Master } from "../lib/geo";
+import { loadMaster, OLD_DISTRICT_EN, type Master } from "../lib/geo";
 import { storageFor } from "../lib/storage";
 import { livePrices } from "../lib/live";
+import { catalogFor, loadVarietyCatalog, varietyKey } from "../lib/varieties";
 import { median } from "../lib/forecast";
 import { inr, dayLabel, num, todayIso } from "../lib/format";
 import { convertQty, convertRate, parseFollowUp, type Intent } from "../lib/ask";
@@ -39,10 +40,12 @@ export default function Ask() {
   const [asked, setAsked] = useState("");
   const [listening, setListening] = useState(false);
   const rec = useRef<{ stop: () => void } | null>(null);
-  useEffect(() => { loadIndex().then(setIdx).catch(() => undefined); }, []);
+  useEffect(() => { loadIndex().then(setIdx).catch(() => undefined); loadVarietyCatalog().catch(() => undefined); }, []);
   const { profile } = useAuth();
   const cropName = (c: string) => (lang === "te" ? idx?.crops.find((x) => x.name === c)?.te ?? c : c);
-  const distName = (d: string) => (lang === "te" ? idx?.district_te[d] ?? d : d);
+  const distName = (d: string) => (lang === "te" ? idx?.district_te[d] ?? d : OLD_DISTRICT_EN[d] ?? d);   // "Chittor" is shown as Chittoor
+  // the user's own district by its current name (Home's place), e.g. Annamayya, not the older "Chittor"
+  const ownPlace = () => { const p = sel.place && master ? master.districts.find((x) => x.lgd === sel.place) : null; return p ? (lang === "te" ? p.te || p.name : p.name) : null; };
   const [master, setMaster] = useState<Master | null>(null);
   useEffect(() => { loadMaster().then(setMaster).catch(() => undefined); }, []);
   // a mandi named by its feed key ("adoni"): its name in the user's language
@@ -73,7 +76,9 @@ export default function Ask() {
       case "best": return t("undBest", { crop: c || "–" });
       case "buy": return t("undBuy", { crop: c || "–" });
       case "breakeven": return t("undBreakeven");
-      case "weather": return t("undWeather", { place: i.district ? distName(i.district) : "–" });
+      case "weather": return t("undWeather", { place: i.district ? distName(i.district) : ownPlace() ?? (sel.district ? distName(sel.district) : "–") });
+      case "value": return t("undValue", { v: trim(i.qty), u: uName(i.unit), crop: c });
+      case "outlook": return t("undOutlook", { crop: c || (sel.crop ? cropName(sel.crop) : "–") });
       case "storage": return t("undStorage", { crop: c || "–" });
       case "unknown": return "";
     }
@@ -114,10 +119,37 @@ export default function Ask() {
         const d = i.district ?? sel.district ?? null;
         const w = d ? idx.weather?.districts?.[d] : null;
         if (!d) return { text: t("askWeatherWhere") };
-        if (!w || !w.week) return { text: t("askWeatherNone", { place: distName(d) }) };
+        const wPlace = !i.district && ownPlace() ? ownPlace()! : distName(d);
+        if (!w || !w.week) return { text: t("askWeatherNone", { place: wPlace }) };
         const alerts = (w.alerts ?? []) as unknown[];
-        return { text: t("askWeather", { place: distName(d), t: Math.round(w.week.t), tmax: Math.round(w.week.tmax ?? w.week.t), rh: Math.round(w.week.rh), rain: Math.round(w.week.rain_mm), date: dayLabel(String(idx.weather!.updated).slice(0, 10), lang, false) })
+        return { text: t("askWeather", { place: wPlace, t: Math.round(w.week.t), tmax: Math.round(w.week.tmax ?? w.week.t), rh: Math.round(w.week.rh), rain: Math.round(w.week.rain_mm), date: dayLabel(String(idx.weather!.updated).slice(0, 10), lang, false) })
           + (alerts.length ? ` ${t("askWeatherAlert", { n: alerts.length })}` : ""), link: { to: "/", label: "askOpenAdvice" } };
+      }
+      case "value": {
+        // the money for a quantity: the latest mandi price there (else all Andhra) times the amount
+        const kg = convertQty(i.qty, i.unit, "kg", i.bagKg);
+        if (kg == null) return { text: t("askNeedBagKg") };
+        const where = i.district ?? sel.district ?? null;
+        const l = (where ? await latest(i.crop, where) : null) ?? await latest(i.crop, null);
+        if (!l) return { text: t("askNoPrice", { crop: cropName(i.crop), place: "" }) };
+        const placeTxt = where && l.d.every((r) => r.oldDistrict === where) ? distName(where) : t("rcAll");
+        return { text: t("askValue", { v: trim(i.qty), u: uName(i.unit), q: trim(kg / 100), crop: cropName(i.crop), p: inr(Math.round(l.p)), place: placeTxt,
+          date: dayLabel(l.day, lang, false), total: inr(Math.round(valueAt(l.p, kg))) }), link: { to: "/", label: "askOpenAdvice" } };
+      }
+      case "outlook": {
+        // the same tested short forecast Home shows; nothing tested: said plainly
+        const crop = i.crop ?? sel.crop ?? null;
+        if (!crop) return { text: t("askNoCrop") };
+        const meta = idx.crops.find((c) => c.name === crop);
+        const doc = meta ? await loadCrop(meta.slug).catch(() => null) : null;
+        const d = i.district ?? sel.district ?? null;
+        const here = d ? doc?.short?.district[d] : undefined;
+        const ok = here ? (["1", "2", "4"] as const).filter((h) => doc!.short!.check[h]?.ok && here.h[h]) : [];
+        const place = !i.district && ownPlace() ? ownPlace()! : d ? distName(d) : t("rcAll");
+        if (!here || !ok.length) return { text: t("askOutlookNone", { crop: cropName(crop), place }), link: { to: "/", label: "askOpenAdvice", crop } };
+        const h = ok[0], it = here.h[h], p = here.price * it.mid, pct = (it.mid - 1) * 100;
+        const say = Math.abs(pct) < 1 ? t("fcStayNear", { p: inr(Math.round(p)) }) : t(pct > 0 ? "fcMayRise" : "fcMayFall", { p: inr(Math.round(p)) });
+        return { text: t("askOutlook", { crop: cropName(crop), place, w: t(`shW${h}` as Key), say, now: inr(Math.round(here.price)) }), link: { to: "/", label: "askOpenAdvice", crop } };
       }
       case "storage":
         if (!i.crop) return { text: t("askNoCrop") };
@@ -154,7 +186,7 @@ export default function Ask() {
         const head = t("askSellHead", { crop: cropName(i.crop), place: distName(dist), p: inr(l.p), date: dayLabel(l.day, lang, false) });
         let verdict = sell ? t("askSellNow", { be: inr(Math.round(be / 10) * 10) }) : t("askStoreWeeks", { h: dcs.best.label, gain: inr(Math.round(dcs.best.gainPerQ)) });
         const mspNow = mspOn(idx, i.crop, todayIso());   // below the support price: say so first, as Home does
-        if (sell && mspNow && mspNow.msp > l.p) verdict = `${t("mspFirstWhy", { diff: inr(mspNow.msp - l.p), msp: inr(mspNow.msp), crop: cropName(i.crop) })} ${t("mspIfNot")} ${verdict}`;
+        if (mspNow && Math.round(mspNow.msp - l.p) >= 1) verdict = `${t("mspFirstWhy", { diff: inr(Math.round(mspNow.msp - l.p)), msp: inr(mspNow.msp), crop: cropName(i.crop) })} ${t("mspIfNot")} ${verdict}`;
         const assume = t(sel.moneyWeeks == null ? "askSellAssume" : "askSellAssumed", { storage: storageLabel(t, first) });
         return { text: `${head} ${verdict} ${assume}`, link: { to: "/", label: "askOpenAdvice", crop: i.crop } };
       }
@@ -163,7 +195,12 @@ export default function Ask() {
       case "price": {
         const meta = idx.crops.find((c) => c.name === i.crop)!;
         const doc = await loadCrop(meta.slug).catch(() => null);
-        const live = await livePrices(i.crop, idx, doc, 10);
+        const all = await livePrices(i.crop, idx, doc, 10);
+        // a variety named in the question: its own reports; none found: said (it was ignored silently), then all varieties
+        const vRows = i.variety ? all.filter((r) => varietyKey(i.crop, r.variety ?? "", catalogFor(i.crop)) === i.variety) : all;
+        const vNote = i.variety && !vRows.length ? `${t("askNoVariety", { v: i.varietyName ?? i.variety, crop: cropName(i.crop) })} ` : "";
+        const live = vRows.length ? vRows : all;
+        const cropLbl = i.variety && vRows.length ? `${cropName(i.crop)} (${i.varietyName})` : cropName(i.crop);
         // a named mandi: that mandi's own reports; a place the app does not know: said, then all of Andhra
         if (i.market) {
           const mrows = live.filter((r) => normKey(r.market) === i.market);
@@ -171,13 +208,13 @@ export default function Ask() {
           const md = mrows.reduce((a, r) => (r.date > a ? r.date : a), mrows[0].date);
           const mo = mrows.filter((r) => r.date === md);
           const mp = median(mo.map((r) => r.modal));
-          return { text: t("askPrice", { crop: cropName(i.crop), place: mandiOf(i.market), date: dayLabel(md, lang, false), p: inr(mp), kg: inr(Math.round(mp) / 100), n: mo.length,
+          return { text: vNote + t("askPrice", { crop: cropLbl, place: mandiOf(i.market), date: dayLabel(md, lang, false), p: inr(mp), kg: inr(Math.round(mp) / 100), n: mo.length,
             lo: inr(Math.min(...mo.map((r) => r.modal))), hi: inr(Math.max(...mo.map((r) => r.modal))) }), link: { to: "/prices", label: "askOpenPrices" } };
         }
         const rows = i.district ? live.filter((r) => r.oldDistrict === i.district) : live;
         const unknown = i.unknownPlace ? `${t("askPlaceUnknown", { place: i.unknownPlace })} ` : "";
         if (!rows.length) {
-          const none = t(i.district ? "askNoPriceHere" : "askNoPrice", { crop: cropName(i.crop), place: i.district ? distName(i.district) : "" });
+          const none = vNote + t(i.district ? "askNoPriceHere" : "askNoPrice", { crop: cropLbl, place: i.district ? distName(i.district) : "" });
           if (!i.district || !live.length) return { text: none };
           // none in the asked district: the latest Andhra price elsewhere, clearly marked as not theirs
           const day2 = live.reduce((a, r) => (r.date > a ? r.date : a), live[0].date);
@@ -189,7 +226,7 @@ export default function Ask() {
         const d = rows.filter((r) => r.date === day);
         const p = median(d.map((r) => r.modal));
         return {
-          text: unknown + t("askPrice", { crop: cropName(i.crop), place: i.district ? distName(i.district) : t("rcAll"), date: dayLabel(day, lang, false), p: inr(p), kg: inr(Math.round(p) / 100), n: d.length,
+          text: unknown + vNote + t("askPrice", { crop: cropLbl, place: i.district ? distName(i.district) : t("rcAll"), date: dayLabel(day, lang, false), p: inr(p), kg: inr(Math.round(p) / 100), n: d.length,
             lo: inr(Math.min(...d.map((r) => r.modal))), hi: inr(Math.max(...d.map((r) => r.modal))) }),
           link: { to: "/prices", label: "askOpenPrices" },
         };

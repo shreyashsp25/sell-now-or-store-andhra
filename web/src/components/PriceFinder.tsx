@@ -14,12 +14,20 @@ export interface Quote {
 }
 export interface Discovery { best: Level; quotes: Quote[] }
 
-const cache = new Map<string, Promise<Discovery | null>>();
-export function discover(crop: string, variety: string | null, lgd: string | null, market: string | null): Promise<Discovery | null> {
+/** "failed": the check did not go through (network or server). It is never shown as "no price anywhere", and it is not
+ *  kept, so the next look tries again (a busy moment once showed "not found" for the rest of the visit). */
+export const FAILED = "failed" as const;
+const cache = new Map<string, Promise<Discovery | null | typeof FAILED>>();
+export function discover(crop: string, variety: string | null, lgd: string | null, market: string | null): Promise<Discovery | null | typeof FAILED> {
   if (!configured) return Promise.resolve(null);
   const k = [crop, variety, lgd, market].join("|");
-  if (!cache.has(k)) cache.set(k, Promise.resolve(supabase.rpc("price_discovery", { p_crop: crop, p_variety_key: variety, p_lgd: lgd, p_market_id: market || null }))
-    .then(({ data, error }) => (error || !data ? null : (data as Discovery))).catch(() => null));
+  const once = () => Promise.resolve(supabase.rpc("price_discovery", { p_crop: crop, p_variety_key: variety, p_lgd: lgd, p_market_id: market || null }))
+    .then(({ data, error }) => (error ? FAILED : !data ? null : (data as Discovery))).catch(() => FAILED);
+  if (!cache.has(k)) {
+    const p = once().then((x) => (x === FAILED ? new Promise<Discovery | null | typeof FAILED>((r) => setTimeout(() => once().then(r), 1500)) : x));   // one retry
+    cache.set(k, p);
+    p.then((x) => { if (x === FAILED) cache.delete(k); });
+  }
   return cache.get(k)!;
 }
 
@@ -60,7 +68,7 @@ export function PriceFinder({ crop, variety, varietyName, lgd, placeName, market
   fmt?: (perQuintal: number) => [string, string];    // price and unit text in the farmer's chosen price unit
 }) {
   const { t, lang } = useT();
-  const [d, setD] = useState<Discovery | null | undefined>(undefined);
+  const [d, setD] = useState<Discovery | null | undefined | typeof FAILED>(undefined);
   const [more, setMore] = useState(false);
   const [watching, setWatching] = useState(false);
   useEffect(() => {
@@ -70,6 +78,7 @@ export function PriceFinder({ crop, variety, varietyName, lgd, placeName, market
     return () => { on = false; };
   }, [crop, variety, lgd, market]);
   if (d === undefined) return <p className="muted small">{t("lvSearching")}</p>;
+  if (d === FAILED) return <p className="small finder-fail">{t("lvFailed")}</p>;
   const show = fmt ?? ((x: number) => [inr(x), t("perQuintal")] as [string, string]);
   const best = bestQuote(d);
   const stale = isStale(best);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allocate, deliveredRank, expenseCost, netRank, processCalc, sale, sensitivity, settlement, settlementCsv, totalExpenses, tradeMargin, transportCost } from "./commerce";
+import { allocate, COMMON_COSTS, deliveredRank, expenseCost, netRank, processCalc, sale, sensitivity, settlement, settlementCsv, shareByWeight, totalExpenses, tradeMargin, transportCost } from "./commerce";
 import { baseOf, entryValue } from "./quantity";
 
 describe("expenses", () => {
@@ -88,5 +88,32 @@ describe("trader / buyer / FPO", () => {
     expect(st[0].cost + st[1].cost).toBeCloseTo(5000, 10);
     expect(st[0].gross).toBe(27600); expect(st[1].net).toBe(18400 - 2000);
     expect(settlementCsv(st, 2300).split("\n")).toHaveLength(3);
+  });
+});
+
+describe("FPO shared costs and counted costs (re-test 25 Dec 2026: 104, 105)", () => {
+  it("a cost entered once is split over the lots by weight, not charged to each lot", () => {
+    const all = totalExpenses([{ id: "t", label: "Transport", amount: 3000, basis: "fixed" }], { kg: 2400 });
+    expect(shareByWeight(all.total, 400, 2400)).toBe(500);
+    expect(shareByWeight(all.total, 2000, 2400)).toBe(2500);
+    expect(shareByWeight(all.total, 400, 2400) + shareByWeight(all.total, 2000, 2400)).toBe(3000);
+  });
+  it("a per-trip cost uses the trips the user typed when the screen does not know them", () => {
+    expect(expenseCost({ id: "t", label: "Transport", amount: 3000, basis: "trip" }, { kg: 2400 })).toBeNull();
+    expect(expenseCost({ id: "t", label: "Transport", amount: 3000, basis: "trip", n: 2 }, { kg: 2400 })).toBe(6000);
+    expect(expenseCost({ id: "t", label: "Transport", amount: 3000, basis: "trip", n: 2 }, { kg: 2400, trips: 3 })).toBe(9000);   // the screen's own count wins
+  });
+  it("Transport starts as a total", () => {
+    expect(COMMON_COSTS.find((c) => c.en === "Transport")?.basis).toBe("fixed");
+  });
+});
+
+describe("mill example: by-products without a price (re-test 25 Dec 2026: 41)", () => {
+  it("gives a floor from the priced products and names the unpriced ones, never a made-up price", () => {
+    const r = processCalc({ rawKg: 10000, rawPerQ: 2445, qualityDeductPct: 0, lossPct: 3, expenses: [], ctx: {},
+      outputs: [{ name: "Rice", pct: 67, perQ: 3800, main: true }, { name: "Broken rice", pct: 0, perQ: null }, { name: "Bran", pct: 10, perQ: null }, { name: "Husk", pct: 20, perQ: null }] });
+    expect(r.profit).toBeNull();                         // the full profit needs every price
+    expect(r.profitAtLeast).toBe(6700 * 38 - 100 * 2445); // 67 q rice x ₹3,800 - 100 q paddy x ₹2,445
+    expect(r.unpriced).toEqual(["Bran", "Husk"]);        // broken rice at 0% is not asked for
   });
 });

@@ -11,16 +11,16 @@ import { loadIndex, loadCrop, type Index } from "../lib/data";
 import type { CropDoc } from "../lib/forecast";
 import { livePrices, withGeo, type LivePrice } from "../lib/live";
 import { loadMaster, marketLabel, marketXY, originXY, type Master } from "../lib/geo";
-import { kmBetween } from "../lib/market";
+import { kmBetween, mandiPrices, oddPrices } from "../lib/market";
 import { median } from "../lib/forecast";
 import { loadMandiForecasts } from "../lib/data";
 import { pickMandiForecast, type MandiForecasts } from "../lib/mandiForecast";
 import { useSelection } from "../lib/selection";
 import { DistrictPicker } from "../components/PlacePicker";
 import { qtyKg, baseOf, type QtyEntry } from "../lib/quantity";
-import { inr, dayLabel } from "../lib/format";
+import { inr, dayLabel, todayIso } from "../lib/format";
 import { supabase } from "../lib/supabase";
-import { TEMPLATES, localName, processCalc, sensitivity, tradeMargin, deliveredRank, netRank, settlement, settlementCsv, totalExpenses, r2,
+import { TEMPLATES, localName, processCalc, sensitivity, tradeMargin, deliveredRank, netRank, settlement, settlementCsv, shareByWeight, totalExpenses, r2,
   type Expense, type Output, type Leg, type PriceSource } from "../lib/commerce";
 import { Card, Button, Field, Input, Notice, Spinner } from "../components/ui";
 import { CropPicker, Listen } from "../components/Pickers";
@@ -82,6 +82,19 @@ export default function Business() {
     loadCrop(meta.slug).catch(() => null).then((d) => { if (!on) return; setDoc(d); livePrices(crop, idx, d, 30).then((l) => on && setLiveAll({ crop, rows: l })).catch(() => on && setLiveAll({ crop, rows: [] })); });
     return () => { on = false; };
   }, [idx, crop]);  // eslint-disable-line react-hooks/exhaustive-deps
+  // a paddy mill's example needs this week's rice price (real Rice mandi reports, the middle one in the area, else Andhra)
+  const [riceMid, setRiceMid] = useState<number | null>(null);
+  useEffect(() => {
+    if (role !== "mill" || crop !== "Paddy" || !idx) { setRiceMid(null); return; }
+    const rm = idx.crops.find((c) => c.name === "Rice"); if (!rm) return;
+    let on = true;
+    loadCrop(rm.slug).catch(() => null).then((d) => livePrices("Rice", idx, d, 10)).then((l) => {
+      if (!on) return;
+      const wk = l.filter((x) => dayAge(x.date) <= 7);
+      setRiceMid(wk.length ? median(wk.map((x) => x.modal)) : null);
+    }).catch(() => undefined);
+    return () => { on = false; };
+  }, [role, crop, idx]);
   // prices belong to one crop: right after a crop change the old crop's are still in memory and are not used
   const live = liveAll && liveAll.crop === crop ? liveAll.rows : null;
   if (role === "farmer") return <Navigate to="/" replace />;
@@ -99,7 +112,16 @@ export default function Business() {
   const fresh7 = markets.filter((m) => dayAge(m.date) <= 7);
   const area = placeD ? fresh7.filter((m) => m.lgd === placeD.lgd) : [];
   const areaMid = area.length ? median(area.map((m) => m.modal)) : fresh7.length ? median(fresh7.map((m) => m.modal)) : null;
-  const hasFc = !!pickMandiForecast(mfc, crop, markets[0]?.market);
+  // the mandi forecast shown is for the user's own area: a mandi of their district, else the nearest one within ~100 km
+  // with a tested forecast (a buyer in Annamayya was shown Singanamala's, the first mandi in the list)
+  const fcMarket = (() => {
+    const withFc = mandiPrices(markets).filter((m) => pickMandiForecast(mfc, crop, m.market));
+    if (!withFc.length || !bizPlace) return null;
+    const own = withFc.filter((m) => m.lgd === bizPlace);
+    const near = withFc.map((m) => ({ m, km: geo.km(m) })).filter((x) => x.km != null && x.km <= 100).sort((a, b) => a.km! - b.km!);
+    return (own.length ? own.sort((a, b) => (geo.km(a) ?? 999) - (geo.km(b) ?? 999))[0] : near[0]?.m) ?? null;
+  })();
+  const hasFc = !!fcMarket;
   const kg = qty.n > 0 ? qtyKg(qty) : null;
   const fpoPage = role === "fpo" ? (section === "members" ? "members" : section === "sales" ? "sales" : "home") : null;
   return (
@@ -121,7 +143,7 @@ export default function Business() {
       </Card>
       {role === "buyer" && <MarketTable rows={markets} loading={live == null} cropName={cropName} cheapFirst={role === "buyer"} varietyFilter />}
       {/* key={crop}: a calculator never keeps another crop's prices or result (the mill showed a profit from milling cotton into rice) */}
-      {role === "mill" && <MillCalc key={crop} crop={crop} group={meta?.group ?? ""} cn={(c) => (lang === "te" ? idx.crops.find((x) => x.name === c)?.te ?? c : c)} kg={kg} markets={markets} areaMid={areaMid} />}
+      {role === "mill" && <MillCalc key={crop} crop={crop} group={meta?.group ?? ""} cn={(c) => (lang === "te" ? idx.crops.find((x) => x.name === c)?.te ?? c : c)} kg={kg} markets={markets} areaMid={areaMid} riceMid={riceMid} />}
       {role === "trader" && <TradeCalc key={crop} crop={crop} kg={kg} markets={markets} />}
       {role === "buyer" && <BuyCalc key={crop} kg={kg} markets={markets} />}
       {role === "fpo" && <FpoCalc key={crop} crop={crop} cropTe={meta?.te ?? crop} markets={markets} page={fpoPage!} />}
@@ -129,12 +151,13 @@ export default function Business() {
       {/* "Buy now or wait?" only when a tested forecast exists (no heading over nothing) */}
       {fpoPage !== "members" && hasFc && <details className="more-sec">
         <summary>{t(role === "trader" || role === "fpo" ? "bizSellOrHold" : "bizBuyOrWait")}</summary>
-        <MandiForecastCard crop={crop} market={markets[0]?.market} marketLabel={markets[0] ? geo.mName(markets[0].market) : undefined} />
+        <MandiForecastCard crop={crop} market={fcMarket?.market} marketLabel={fcMarket ? geo.mName(fcMarket.market) : undefined} />
         <p className="muted small">{t("bizForecastNote")}</p>
       </details>}
       {(role === "buyer" || role === "trader") && <OffersSection crop={crop} role={role} />}
       {fpoPage !== "members" && <details className="more-sec" id="biz-alerts"><summary>{t("bizAlerts")}</summary>
-        <AlertCard crop={crop} cropName={cropName} variety={null} varietyName="" uc={{ u: "quintal" }} unitOk nowQ={areaMid} /></details>}
+        <AlertCard crop={crop} cropName={cropName} variety={null} varietyName="" uc={{ u: "quintal" }} unitOk nowQ={areaMid}
+          district={bizPlace || null} districtName={placeD ? (lang === "te" ? placeD.te || placeD.name : placeD.name) : ""} /></details>}
       {doc == null && live != null && <p className="muted tiny">{t("bizNoDoc")}</p>}
     </div>
     </GeoCtx.Provider>
@@ -147,7 +170,7 @@ function OffersSection({ crop, role }: { crop: string; role: Role }) {
   const [n, setN] = useState<number | null>(null);
   useEffect(() => {
     let on = true;
-    supabase.from("buyer_offers").select("id", { count: "exact", head: true }).eq("crop", crop).eq("status", "verified").gte("valid_until", new Date().toISOString().slice(0, 10))
+    supabase.from("buyer_offers").select("id", { count: "exact", head: true }).eq("crop", crop).eq("status", "verified").gte("valid_until", todayIso())
       .then(({ count }) => on && setN(count ?? 0), () => on && setN(0));
     return () => { on = false; };
   }, [crop]);
@@ -237,7 +260,8 @@ export function tplFits(tpl: string, crop: string, group: string): boolean {
   if (tpl === "oil") return /oil/i.test(group);
   return false;
 }
-function MillCalc({ crop, group, cn, kg, markets, areaMid }: { crop: string; group: string; cn: (crop: string) => string; kg: number | null; markets: LivePrice[]; areaMid: number | null }) {
+function MillCalc({ crop, group, cn, kg, markets, areaMid, riceMid = null }: { crop: string; group: string; cn: (crop: string) => string; kg: number | null; markets: LivePrice[]; areaMid: number | null;
+  riceMid?: number | null }) {   // this week's middle Rice mandi price (for the rice-mill example)
   const { t, lang } = useT();
   // everything is kept per crop. A mill that used the app before 25 Dec has one shared setup: it stays with the crop it was made for.
   const legacy = <T,>(k: string): T | null => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : null; } catch { return null; } };
@@ -292,9 +316,15 @@ function MillCalc({ crop, group, cn, kg, markets, areaMid }: { crop: string; gro
   );
   // a filled example to edit: today's usual paddy price here and FCI's standard raw-rice outturn (67%); the mill's own
   // numbers replace them. Only for rice, where a published standard exists; nothing else is filled in.
+  // a filled rice-mill example that keeps every product: rice 67% (FCI outturn), husk 20% and bran 10% (FAO, typical
+  // Indica paddy), 3% loss; paddy and rice prices from this week's mandis. Broken rice is inside FCI's 67%; bran and husk
+  // have no mandi price, so the result is "at least" until the mill types theirs (it removed them and showed nothing).
   const example = () => {
     setTpl("rice");
-    setOuts([{ name: lang === "te" ? "బియ్యం" : "Rice", pct: 67, perQ: null, main: true }]);
+    const share: Record<string, number> = { Rice: 67, "Broken rice": 0, Bran: 10, Husk: 20 };
+    setOuts(TEMPLATES.rice.outputs.map((o) => ({ name: lang === "te" ? o.te : o.en, pct: share[o.en] ?? 0, main: o.main,
+      perQ: o.main && riceMid != null ? Math.round(riceMid / 10) * 10 : null })));
+    setM({ ...m, loss: "3" });
     if (areaMid != null) setBuy({ perQ: Math.round(areaMid / 10) * 10, source: "manual", name: t("millExampleSrc") });
   };
   const noCosts = exp.length === 0 && !num(m.bags) && !num(m.trips) && !num(m.days);
@@ -318,6 +348,9 @@ function MillCalc({ crop, group, cn, kg, markets, areaMid }: { crop: string; gro
       {r.errors.filter((e) => (e !== "missingPct" || setupDone) && e !== "rawKg").map((e) => <Notice key={e} kind="err">{t(`mErr_${e}` as Key)}</Notice>)}
       {setupDone && r.warnings.map((w) => <Notice key={w} kind="warn">{t(`mWarn_${w}` as Key)}</Notice>)}
       {!fits && <Notice kind="warn">⚠️ {t("millTplWrong", { raw: cn(TEMPLATES[tpl].raw), crop: cn(crop) })}</Notice>}
+      {!ready && fits && r.profitAtLeast != null && <div className="mill-big">
+        <div><small>{t("millProfitAtLeast")}</small><b className={r.profitAtLeast >= 0 ? "pos" : "neg"}>{inr(r.profitAtLeast)}</b>
+          <small className="warn-text">{t("millUnpriced", { list: r.unpriced.map((x) => localName(x, lang)).join(", ") })}</small></div></div>}
       {ready && <div className="mill-big">
         <div><small>{t("millProfit")}</small><b className={r.profit! >= 0 ? "pos" : "neg"}>{inr(r.profit)}</b>{noCosts ? <small className="warn-text">{t("millCostsMissing")}</small> : r.margin != null && <small>{(r.margin * 100).toFixed(1)}%</small>}</div>
         <div><small>{t("millBreakEven")}</small><b>{inr(r.breakEvenRawPerQ)}</b><small>{t("perQuintal")}</small></div>
@@ -410,12 +443,22 @@ function ToStock({ item, kg, perQ }: { item: string; kg: number; perQ: number | 
   const { role } = useRole();
   const [done, setDone] = useState(false);
   return <div className="row-btns wrap"><Button variant="ghost" disabled={done} onClick={() => {
-    const e: StockEntry = { id: `s${Date.now()}`, date: new Date().toISOString().slice(0, 10), item, kind: "in", kg, perQ, group: role === "mill" ? "raw" : undefined, note: "calc" };
+    const e: StockEntry = { id: `s${Date.now()}`, date: todayIso(), item, kind: "in", kg, perQ, group: role === "mill" ? "raw" : undefined, note: "calc" };
     saveStock(role, [e, ...loadStock(role)]); setDone(true);
   }}>📦 {t("toStock")}</Button>{done && <Link className="btn btn-plain" to="/stock">{t("toStockDone")} →</Link>}</div>;
 }
 
 // ───────────── trader ─────────────
+/** A mandi price more than 35% from the middle of the fresh mandi prices: probably another quality, never the 🏆
+ *  (groundnut at ₹3,800 won for buyers while the others were ₹6,600 and more). Prices the user typed are not judged. */
+function useOdd(markets: LivePrice[]) {
+  return useMemo(() => {
+    const mp = mandiPrices(markets);
+    const odd = oddPrices(mp, (r) => r.modal);
+    const names = new Set([...odd].map((r) => r.market));
+    return (name: string) => names.has(name);
+  }, [markets]);
+}
 function TradeCalc({ crop, kg, markets }: { crop: string; kg: number | null; markets: LivePrice[] }) {
   const { t, lang } = useT();
   const g = useGeo();
@@ -453,6 +496,8 @@ function TradeCalc({ crop, kg, markets }: { crop: string; kg: number | null; mar
   const allTransport = legs.length > 0 && legs.every((l) => l.transport != null);
   const res = kg ? legs.map((l) => ({ l, m: tradeMargin(kg, { name: buy.name, perQ: buy.perQ, source: buy.source, transport: null, other: num(buyCost) }, l, { days: num(hold.days), perDay: num(hold.perDay) }) }))
     .sort((a, b) => (b.m.net ?? -Infinity) - (a.m.net ?? -Infinity)) : [];
+  const isOdd = useOdd(markets);
+  const trWin = res.findIndex(({ l, m }) => m.net != null && !isOdd(l.name));
   return (<>
     <Card title={t("trAuto")} sub={t("trAutoSub", { n: freshM.length })}>
       {!pairs.length ? <p className="small">{t("trAutoNone")}</p> : <div className="rows">{pairs.map((p) => {
@@ -477,7 +522,7 @@ function TradeCalc({ crop, kg, markets }: { crop: string; kg: number | null; mar
     {res.length > 0 && <section className="patti" aria-live="polite">
       <div className="hd"><div className="kn">{t("trResult")}</div></div>
       <div className="rows">{res.map(({ l, m }, i) => (
-        <div className="row" key={l.name}><span>{i === 0 && m.net != null && allTransport ? "🏆 " : ""}<b>{g.mName(l.name)}</b>{l.transport == null ? <small className="warn-text"> · {t("legNoTransport")}</small> : null}</span>
+        <div className="row" key={l.name}><span>{i === trWin && allTransport ? "🏆 " : ""}<b>{g.mName(l.name)}</b>{l.transport == null ? <small className="warn-text"> · {t("legNoTransport")}</small> : null}{isOdd(l.name) && <small className="warn-text"> · ⚠️ {t("oddTag")}</small>}</span>
           <b className={m.net == null ? "" : m.net >= 0 ? "pos" : "neg"}>{m.net == null ? t("trNeedBuy") : `${inr(m.net)} · ${inr(m.perQ)}/${t("quintalWord")}`}</b></div>))}</div>
       {!allTransport && <Notice kind="warn">{t("noWinnerYet")}</Notice>}
       {res[0]?.m.missing.includes("holding") && <Notice kind="warn">{t("trHoldMissing")}</Notice>}
@@ -496,6 +541,8 @@ function BuyCalc({ kg, markets }: { kg: number | null; markets: LivePrice[] }) {
   const all = own.name && num(own.price) != null ? [...legs, { name: own.name, perQ: num(own.price), source: "offer" as PriceSource, transport: num(own.transport), other: null }] : legs;
   const res = kg ? deliveredRank(kg, all) : [];
   const allTransport = res.length > 0 && res.every((r) => !r.transportUnknown);
+  const isOdd = useOdd(markets);
+  const byWin = res.findIndex((r) => r.total != null && (r.source === "offer" || !isOdd(r.name)));
   return (<>
     <Card title={t("byCompare")} sub={t("byCompareSub")}><LegPicker markets={markets} extra={extra} setExtra={setExtra} cheapFirst kg={kg} />
       <div className="lbl">{t("byOwnOffer")}</div>
@@ -508,8 +555,8 @@ function BuyCalc({ kg, markets }: { kg: number | null; markets: LivePrice[] }) {
     {res.length > 0 && <section className="patti" aria-live="polite">
       <div className="hd"><div className="kn">{t("byResult")}</div></div>
       <div className="rows">{res.map((r, i) => (
-        <div className="row" key={r.name}><span>{i === 0 && r.total != null && allTransport ? "🏆 " : ""}<b>{g.mName(r.name)}</b> <small className="src-tag">{t(r.source === "offer" ? "srcOfferTyped" : "srcIndicative")}</small>
-          {r.transportUnknown && <small className="warn-text"> · {t("legNoTransport")}</small>}</span>
+        <div className="row" key={r.name}><span>{i === byWin && allTransport ? "🏆 " : ""}<b>{g.mName(r.name)}</b> <small className="src-tag">{t(r.source === "offer" ? "srcOfferTyped" : "srcIndicative")}</small>
+          {r.transportUnknown && <small className="warn-text"> · {t("legNoTransport")}</small>}{r.source !== "offer" && isOdd(r.name) && <small className="warn-text"> · ⚠️ {t("oddTag")}</small>}</span>
           <b>{r.total == null ? "–" : `${inr(r.total)} · ${inr(r.perQDelivered)}/${t("quintalWord")}`}</b></div>))}</div>
       {!allTransport && <Notice kind="warn">{t("noWinnerYet")}</Notice>}
       <p className="muted tiny">{t("byIndicativeNote")}</p>
@@ -573,11 +620,15 @@ function FpoCalc({ crop, cropTe, markets, page }: { crop: string; cropTe: string
   const list = all.filter((r) => lotKey(r) === curLot);
   const totalKg = list.reduce((s, r) => s + r.qty_kg, 0);
   const allKg = all.reduce((s, r) => s + r.qty_kg, 0);
-  const ex = totalExpenses(exp, { kg: totalKg });
+  // shared costs are entered once for the whole crop and split over its lots by weight (₹3,000 transport was charged
+  // in full to every lot: members of two lots paid ₹6,000 for a ₹3,000 cost)
+  const exAll = totalExpenses(exp, { kg: allKg });
+  const ex = { ...exAll, total: shareByWeight(exAll.total, totalKg, allKg) };
   const rows = useMemo(() => (price.perQ != null && list.length ? settlement(list.map((r) => ({ name: r.member_name, kg: r.qty_kg })), price.perQ, ex.total) : []), [list, price.perQ, ex.total]);
   const { legs, extra, setExtra } = useLegs(markets, "fpo", null);
   const g = useGeo();
   const ranked = totalKg ? netRank(totalKg, legs) : [];
+  const isOdd = useOdd(markets);
   const lotName = (k: string) => k.replace(/^ · | · $/g, "") || t("fpoLotAll");
   // the one missing thing is named: a bag without its weight, a phone that is not 10 digits, no name, no amount
   const recFrom = (f: typeof form): Rec | Key => {
@@ -709,8 +760,9 @@ function FpoCalc({ crop, cropTe, markets, page }: { crop: string; cropTe: string
       {lotPicker}
       <PriceIn label={t("fpoPrice")} markets={markets} value={price} onChange={setPrice} />
       <div className="lbl">{t("fpoShared")}</div>
-      <ExpenseEditor list={exp} onChange={setExp} total={ex} />
-      {ex.unknown.length > 0 && <Notice kind="warn">{t("fpoUnknownCosts")}</Notice>}
+      <ExpenseEditor list={exp} onChange={setExp} total={exAll} />
+      {exAll.unknown.length > 0 && <Notice kind="warn">{t("fpoUnknownCosts")}</Notice>}
+      {lots.length > 1 && exAll.total > 0 && <p className="small">{t("fpoCostSplit", { lot: lotName(curLot), kg: totalKg.toLocaleString("en-IN"), all: allKg.toLocaleString("en-IN"), share: inr(Math.round(ex.total)), total: inr(Math.round(exAll.total)) })}</p>}
       {rows.length > 0 && <>
         <div className="settle">{rows.map((r, i) => (
           <div className={`settle-row ${list[i]?.paid ? "paid-on" : ""}`} key={i}>
@@ -730,7 +782,7 @@ function FpoCalc({ crop, cropTe, markets, page }: { crop: string; cropTe: string
     <Card title={t("fpoSellWhere")} sub={t("trSellSub")}>
       {lotPicker}
       <LegPicker markets={markets} extra={extra} setExtra={setExtra} kg={totalKg || null} />
-      {ranked.length > 0 && <div className="rows">{ranked.map((r, i) => <div className="row" key={r.name}><span>{i === 0 && r.net != null && ranked.every((x) => !x.transportUnknown) ? "🏆 " : ""}{g.mName(r.name)}{r.transportUnknown && <small className="warn-text"> · {t("legNoTransport")}</small>}</span><b>{inr(r.net)}</b></div>)}</div>}
+      {ranked.length > 0 && <div className="rows">{ranked.map((r, i) => <div className="row" key={r.name}><span>{i === ranked.findIndex((x) => x.net != null && !isOdd(x.name)) && ranked.every((x) => !x.transportUnknown) ? "🏆 " : ""}{g.mName(r.name)}{r.transportUnknown && <small className="warn-text"> · {t("legNoTransport")}</small>}{isOdd(r.name) && <small className="warn-text"> · ⚠️ {t("oddTag")}</small>}</span><b>{inr(r.net)}</b></div>)}</div>}
     </Card>
   </>);
   void lang;

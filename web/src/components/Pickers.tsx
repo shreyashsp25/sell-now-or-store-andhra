@@ -93,7 +93,7 @@ export function CropPicker({ crops, value, onChange, favourites = [], local }: {
 /** A crop has "old prices" when its newest mandi report is more than a year old. */
 const isOld = (c: CropMeta) => !c.data_through || Date.now() - Date.parse(c.data_through) > 365 * 86_400_000;
 /** Crops mandis report under two names (both kept: the feed reports them separately). */
-const TWIN: Record<string, string> = { "Dry Chillies": "Red Chilli", "Red Chilli": "Dry Chillies", Lemon: "Lime", Lime: "Lemon", Sunflower: "Sunflower Seed", "Sunflower Seed": "Sunflower" };
+export const TWIN: Record<string, string> = { "Dry Chillies": "Red Chilli", "Red Chilli": "Dry Chillies", Lemon: "Lime", Lime: "Lemon", Sunflower: "Sunflower Seed", "Sunflower Seed": "Sunflower" };
 
 /** Big − / + buttons for quantity. */
 export function Stepper({ value, onChange, step = 5, min = 1, max = 100000, unit }: { value: number; onChange: (v: number) => void; step?: number; min?: number; max?: number; unit: string }) {

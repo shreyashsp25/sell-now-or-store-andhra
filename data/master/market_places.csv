@@ -1,5 +1,5 @@
 id,name,lat,lon,loc_src,loc_ref,te,te_src
-anagar-511-rythu_bazar,"A.A.Nagar Rythu Bazar, Kurnool",15.82887,78.03602,geonames,1265491,,
+anagar-511-rythu_bazar,"A.A.Nagar Rythu Bazar, Kurnool",15.82887,78.03602,geonames,1265491,"ఎ.ఎ. నగర్ రైతు బజార్, కర్నూలు",manual
 acant-523-yard,Achanta,16.59836,81.81162,wikidata,Q3422572,ఆచంట,wikidata
 adank-517-yard,Addanki,15.811,79.9738,wikidata,Q65665421,అద్దంకి,wikidata
 adon-511-yard,Adoni,15.62788,77.27495,geonames,1279335,ఆదోని,manual
@@ -13,7 +13,7 @@ amadalavalas-519-yard,Amadalavalasa,18.4167,83.9,wikidata,Q582993,ఆమదా�
 amalapur-747-rythu_bazar,"Amalapuram Rythu Bazar, Mpl. Gate",16.5833,82.0167,wikidata,Q588625,అమలాపురం,wikidata
 amalapur-747-yard,Amalapuram,16.5833,82.0167,wikidata,Q588625,అమలాపురం,wikidata
 ambajipet-747-yard,Ambajipeta,16.59457,81.90642,geonames,11184123,అంబాజీపేట,manual
-anakapal-744-yard,Anakapally,,,,,అనకాపల్లి,manual
+anakapal-744-yard,Anakapally,17.69134,83.00395,geonames_checked,1278688,అనకాపల్లి,manual
 anantapur-502-yard,Anantapur,14.68,77.6,wikidata,Q3630239,అనంతపురం లోకసభ నియోజకవర్గం,wikidata
 anapart-505-yard,Anaparthy,16.93384,81.95621,wikidata,Q3420724,అనపర్తి,wikidata
 arakuvale-745-yard,Araku Valley,18.3333,82.8667,wikidata,Q3536505,అరకు లోయ,wikidata
@@ -31,16 +31,16 @@ bimadol-748-yard,Bhimadole,16.81146,81.26685,wikidata,Q4901756,భీమడో�
 bimavaram-523-yard,Bhimavaram,16.5424,81.522,wikidata,Q757853,భీమవరం,wikidata
 bimunipatnam-520-yard,Bhimunipatnam,17.89017,83.45203,geonames,1275930,భీమునిపట్నం,manual
 bobil-521-yard,Bobbili,18.5751,83.3583,wikidata,Q861841,బొబ్బిలి,wikidata
-camp-old:Kurnool-rythu_bazar,C.Camp Rythu Bazar,,,,,,
+camp-old:Kurnool-rythu_bazar,C.Camp Rythu Bazar,,,,,సి. క్యాంప్ రైతు బజార్,manual
 citur-503-yard,Chittoor,13.2,79.11667,wikidata,Q11198998,చిత్తూరు,wikidata
-csmlspoint-506-rythu_bazar,"CSMLS Point Rythu Bazar, Guntur",16.29974,80.45729,geonames,1270668,,
+csmlspoint-506-rythu_bazar,"CSMLS Point Rythu Bazar, Guntur",16.29974,80.45729,geonames,1270668,"సి.ఎస్.ఎం.ఎల్.ఎస్. పాయింట్ రైతు బజార్, గుంటూరు",manual
 candragir-752-yard,Chandragiri,13.5833,79.3167,wikidata,Q3430006,చంద్రగిరి,wikidata
-cilakaluripet-751-yard,Chilakaluripet,,,,,చిలకలూరిపేట,manual
+cilakaluripet-751-yard,Chilakaluripet,16.08987,80.16705,geonames_checked,1274213,చిలకలూరిపేట,manual
 cintalapud-748-yard,Chintalapudi,17.06859,80.98356,geonames,1274133,చింతలపూడి,wikidata
-cintapal-745-yard,Chintapally,,,,,చింతపల్లి,manual
+cintapal-745-yard,Chintapally,17.87117,82.35108,geonames_checked,1274127,చింతపల్లి,manual
 cipurupal-521-yard,Chipurupalli,18.31142,83.56846,geonames,1274116,చీపురుపల్లి,manual
 ciral-750-yard,Chirala,15.82,80.35,wikidata,Q1193800,చీరాల,wikidata
-citur-503-rythu_bazar,Chittor Rythu Bazar,,,,,చిత్తూరు,manual
+citur-503-rythu_bazar,Chittor Rythu Bazar,13.21055,79.0956,geonames_checked,1274033,చిత్తూరు,manual
 codavaram-744-yard,Chodavaram,17.82884,82.93526,geonames,1274020,చోడవరం,manual
 kadap-504-yard,Cuddapah,14.46667,78.81667,wikidata,Q30651,కడప,wikidata
 cumbum-790-yard,Cumbum,15.58171,79.11059,geonames,1273795,కంభం,manual
@@ -48,7 +48,7 @@ dars-517-yard,Darsi,15.7667,79.6833,wikidata,Q3298990,దర్శి,wikidata
 dendulur-748-yard,Denduluru,16.7606,81.1642,wikidata,Q3422542,దెందులూరు,wikidata
 darmavaram-754-yard,Dharmavaram,14.4142,77.715,wikidata,Q1948238,ధర్మవరం,wikidata
 don-755-yard,Dhone,15.3952,77.8715,geonames,1272722,డోన్,manual
-dibalabajar-old:Prakasam-rythu_bazar,Dibbala Bazar Rythu Bazar,,,,,,
+dibalabajar-old:Prakasam-rythu_bazar,Dibbala Bazar Rythu Bazar,,,,,దిబ్బల బజార్ రైతు బజార్,manual
 avanigad-510-yard,Avanigadda,16.01934,80.91508,wikidata,Q3430115,అవనిగడ్డ,wikidata
 dugiral-506-yard,Duggirala,16.32805,80.62429,wikidata,Q3430136,దుగ్గిరాల,wikidata
 durg-751-yard,Durgi,16.42593,79.54041,geonames,1272169,దుర్గి,manual
@@ -58,26 +58,26 @@ etcerl-519-yard,Etcherla,18.28,83.82005,wikidata,Q5402488,ఎచ్చెర్�
 fatehkanpet-old:Nellore-rythu_bazar,Fatehkhanpet Rythu Bazar,,,,,ఫతేఖాన్‌పేట,manual
 gajapatinagaram-521-yard,Gajapathinagaram,18.28039,83.34476,wikidata,Q1525215,గజపతినగరం,wikidata
 gajuvak-520-rythu_bazar,"Gajuwaka Rythu Bazar, Visakhapatnam",17.7,83.2167,wikidata,Q1657003,గాజువాక,wikidata
-gandirvinpark-506-rythu_bazar,"Gandhi Irvin Park Rythu Bazar, Tenali",16.24253,80.63982,geonames,1254757,,
+gandirvinpark-506-rythu_bazar,"Gandhi Irvin Park Rythu Bazar, Tenali",16.24253,80.63982,geonames,1254757,"గాంధీ ఇర్విన్ పార్క్ రైతు బజార్, తెనాలి",manual
 ganescuk-505-rythu_bazar,"Ganesh Chouk Rythu Bazar, Rajahmundry",17.00517,81.77784,geonames,1258932,గణేష్ చౌక్,manual
 ganavaram-510-yard,Gannavaram,16.50434,81.14796,wikidata,Q15697714,గన్నవరం,wikidata
 kodal-510-yard,Kodali,16.18183,80.90349,wikidata,Q12420924,కొడాలి,wikidata
 gidalur-790-yard,Giddalur,15.37439,78.92609,geonames,1271213,గిద్దలూరు,manual
-gut-502-yard,Gooti,,,,,గుత్తి,manual
+gut-502-yard,Gooti,15.11836,77.63776,geonames_checked,1270974,గుత్తి,manual
 gopalapatnamcent-520-rythu_bazar,"Gopala Patnam Cent. Rythu Bazar, Visakhapatnam",17.68009,83.20161,geonames,1253102,గోపాలపట్నం,manual
 gopalapur-505-yard,Gopalapuram,17.10068,81.54061,wikidata,Q5584220,గోపాలపురం,wikidata
 gopalavaram-old:West Godavari-yard,Gopalavaram,,,,,గోపాలవరం,manual
 gorantl-754-yard,Gorantla,13.9892,77.7703,wikidata,Q3415057,గోరంట్ల,wikidata
-gudivad-510-yard,Gudiwada,,,,,గుడివాడ,manual
+gudivad-510-yard,Gudiwada,16.43547,80.99555,geonames_checked,1270801,గుడివాడ,manual
 gudlavaler-510-yard,Gudlavalleru,16.35084,81.0486,wikidata,Q3418920,గుడ్లవల్లేరు,wikidata
 gudur-515-yard,Gudur,14.14733,79.84771,wikidata,Q1708134,గూడూరు,wikidata
 guntakal-502-yard,Guntakal,15.17,77.38,wikidata,Q586397,గుంతకల్లు,wikidata
 guntur-506-yard,Guntur,16.3,80.45,wikidata,Q3120966,గుంటూరు,wikidata
-guramkond-753-sub_yard,Guramkonda,,,,,గుర్రంకొండ,manual
+guramkond-753-sub_yard,Guramkonda,13.7813,78.5892,geonames_checked,1270620,గుర్రంకొండ,manual
 gurajal-751-yard,Gurazala,,,,,గురజాల,manual
 hindupur-754-yard,Hindupur,13.83,77.49,wikidata,Q760056,హిందూపురం,wikidata
 hiramandalam-519-yard,Hiramandalam,18.6667,83.95,wikidata,Q58871075,హిరమండలం,wikidata
-icapur-519-yard,Ichapuram,,,,,ఇచ్ఛాపురం,manual
+icapur-519-yard,Ichapuram,19.1139,84.6872,geonames_checked,1269827,ఇచ్ఛాపురం,manual
 ipur-751-yard,Ipur,16.23038,79.7751,geonames,1269705,ఈపూరు,manual
 jagampet-746-yard,Jaggampet,17.17,82.06115,geonames,1269571,జగ్గంపేట,manual
 jagaiahpet-749-yard,Jaggayyapeta,16.8938,80.09807,geonames,1269570,జగ్గయ్యపేట,manual
@@ -91,7 +91,7 @@ kalikir-753-yard,Kalikiri,13.6333,78.8,wikidata,Q6352700,కలికిరి,w
 kalianadurg-502-yard,Kalyandurg,14.56,77.11,wikidata,Q15692147,కళ్యాణదుర్గం శాసనసభ నియోజకవర్గం,wikidata
 kamalapur-504-yard,Kamalapuram,14.59833,78.66944,wikidata,Q2673715,కమలాపురం,wikidata
 kancarlapalem-old:Visakhapatnam-rythu_bazar,Kancharlapalem Rythu Bazar,,,,,కంచర్లపాలెం,translit
-kancikacerl-749-yard,Kanchekacherla,,,,,కంచికచర్ల,manual
+kancikacerl-749-yard,Kanchekacherla,16.683,80.3917,geonames_checked,12519607,కంచికచర్ల,manual
 kancil-519-yard,Kanchili,18.98041,84.58232,geonames,12518861,కంచిలి,manual
 kandukur-517-yard,Kandukur,15.42029,79.99468,wikidata,Q15691542,కందుకూరు,wikidata
 kanigir-790-yard,Kanigiri,15.40637,79.50702,geonames,13156774,కనిగిరి,manual
@@ -100,10 +100,10 @@ kaval-515-yard,Kavali,14.91228,79.99437,wikidata,Q2138686,కావలి,wikida
 kedaresvaripet-749-rythu_bazar,"Kedareshwari peta Rythu Bazar, Vijayawada",16.50745,80.6466,geonames,1253184,కేదారేశ్వరపేట,manual
 kodumur-511-yard,Kodumur,15.68264,77.77129,wikidata,Q3422544,కోడుమూరు,wikidata
 kodur-752-yard,Koduru,13.958,79.351,geonames_checked,1266383,కోడూరు,manual
-koilakuntl-755-yard,Koilkunta,,,,,కోయిలకుంట్ల,manual
+koilakuntl-755-yard,Koilkunta,15.23068,78.31665,geonames_checked,1266353,కోయిలకుంట్ల,manual
 kondap-517-yard,Kondapi,15.412,79.857,wikidata,Q11108030,కొండపి,wikidata
-kotabomal-519-yard,Kothabommali,,,,,కోటబొమ్మాళి,manual
-kotapatnambstand-old:Prakasam-rythu_bazar,Kothapatnam B.Stand Rythu Bazar,,,,,,
+kotabomal-519-yard,Kothabommali,18.5202,84.1625,geonames_checked,1266046,కోటబొమ్మాళి,manual
+kotapatnambstand-old:Prakasam-rythu_bazar,Kothapatnam B.Stand Rythu Bazar,,,,,కొత్తపట్నం బస్టాండ్ రైతు బజార్,manual
 kotapet-747-yard,Kothapeta,16.7167,81.9,wikidata,Q6434016,కొత్తపేట,wikidata
 kotavalas-521-yard,Kothavalasa,17.88132,83.39291,wikidata,Q15693534,కొత్తవలస,wikidata
 kotpet-old:Kurnool-rythu_bazar,Kothpet Rythu Bazar,,,,,కొత్తపేట,manual
@@ -118,7 +118,7 @@ kurupam-743-yard,Kurupam,18.86626,83.55195,geonames,1265461,కురుపా�
 lakiredipal-753-yard,Lakkireddipally,14.18318,78.69846,geonames,1265215,లక్కిరెడ్డిపల్లి,manual
 lavierpet-old:Prakasam-rythu_bazar,Lawyer pet Rythu Bazar,,,,,లాయర్ పేట,manual
 mvpcolon-520-rythu_bazar,"M.V.P.Colony Rythu Bazar, Visakhapatnam",17.68009,83.20161,geonames,1253102,ఎంవీపీ కాలనీ,manual
-macarl-751-yard,Macharla,,,,,మాచర్ల,manual
+macarl-751-yard,Macharla,16.47635,79.43533,geonames_checked,1264647,మాచర్ల,manual
 macilipatnam-510-yard,Machilipatnam,16.16667,81.13333,wikidata,Q845662,మచిలీపట్నం,wikidata
 madakasir-754-yard,Madakasira,13.94095,77.27063,geonames,1264625,మడకశిర,manual
 madanapal-753-yard,Madanapalli,13.5503,78.50288,geonames,1264621,మదనపల్లె,manual
@@ -142,27 +142,27 @@ milavaram-749-yard,Mylavaram,16.75672,80.64146,wikidata,Q12939237,మైలవ�
 nagalapur-752-yard,Nagalapuram,13.3889,79.7967,wikidata,Q3411663,నాగలాపురం,wikidata
 nagaram-747-yard,Nagaram,16.50053,81.90713,wikidata,Q15704995,నగరం,wikidata
 nagar-503-yard,Nagari,13.33,79.58,wikidata,Q3869911,నగరి,wikidata
-naidupet-752-yard,Naidupet,,,,,నాయుడుపేట,manual
+naidupet-752-yard,Naidupet,13.90742,79.89465,geonames_checked,1261567,నాయుడుపేట,manual
 nandigam-749-yard,Nandigama,16.7717,80.28596,geonames,1261960,నందిగామ,wikidata
 nandikotkur-755-yard,Nandikotkur,15.85668,78.26569,geonames,1261957,నందికొట్కూరు,manual
 nandial-755-yard,Nandyal,15.48,78.48,wikidata,Q1772751,నంద్యాల,wikidata
 narasanapet-519-yard,Narasannapet,18.41428,84.04463,geonames,1261853,నరసన్నపేట,manual
 narasaraopet-751-yard,Narasaraopet,16.23488,80.04927,geonames,1261848,నరసరావుపేట,manual
-narasapur-523-yard,Narsapuram,,,,,నరసాపురం,manual
+narasapur-523-yard,Narsapuram,16.4342,81.6984,geonames_checked,1261852,నరసాపురం,manual
 narsipatnam-744-yard,Narsipatnam,17.66709,82.61245,geonames,1261748,నర్సీపట్నం,manual
 nelor-515-yard,Nellore,14.43333,79.96667,wikidata,Q61434,నెల్లూరు,wikidata
 nelor-515-rythu_bazar,Nellore Rythu Bazar,14.43333,79.96667,wikidata,Q61434,నెల్లూరు,wikidata
-nidadavol-505-yard,Nidadavolu,,,,,నిడదవోలు,manual
-nrcupcentralbank-old:Guntur-rythu_bazar,"Nr. Co-op Central Bank Rythu Bazar, Ten",,,,,,
+nidadavol-505-yard,Nidadavolu,16.90572,81.67222,geonames_checked,1261446,నిడదవోలు,manual
+nrcupcentralbank-old:Guntur-rythu_bazar,"Nr. Co-op Central Bank Rythu Bazar, Ten",,,,,"సహకార సెంట్రల్ బ్యాంక్ దగ్గర రైతు బజార్, తెనాలి",manual
 nujivid-748-yard,Nuzvid,16.78,80.85,wikidata,Q2734090,నూజివీడు,wikidata
-oldmaharajhospital-521-rythu_bazar,"Old Maharaj Hospital Rythu Bazar, Vizianagaram",18.11692,83.41148,geonames,1253084,,
+oldmaharajhospital-521-rythu_bazar,"Old Maharaj Hospital Rythu Bazar, Vizianagaram",18.11692,83.41148,geonames,1253084,"పాత మహారాజ ఆసుపత్రి రైతు బజార్, విజయనగరం",manual
 ongol-517-yard,Ongole,15.5,80.05,wikidata,Q1920249,ఒంగోలు,wikidata
 ongol-517-rythu_bazar,Ongole Rythu Bazar,15.5,80.05,wikidata,Q1920249,ఒంగోలు,wikidata
-opsvamiteatr-506-rythu_bazar,"Opp:Swami Theatre Rythu Bazar, Guntur",16.29974,80.45729,geonames,1270668,,
-pramacariulupark-old:Anantapur-rythu_bazar,P. Ramacharyulu Park Rythu Bazar,,,,,,
+opsvamiteatr-506-rythu_bazar,"Opp:Swami Theatre Rythu Bazar, Guntur",16.29974,80.45729,geonames,1270668,"స్వామి థియేటర్ ఎదురుగా రైతు బజార్, గుంటూరు",manual
+pramacariulupark-old:Anantapur-rythu_bazar,P. Ramacharyulu Park Rythu Bazar,,,,,పి. రామాచార్యులు పార్క్ రైతు బజార్,manual
 pader-745-yard,Paderu,18.0833,82.6667,wikidata,Q59902686,పాడేరు,wikidata
 pakal-752-yard,Pakala,13.45,79.1167,wikidata,Q3430034,పాకాల,wikidata
-palacol-523-yard,Palakole,,,,,పాలకొల్లు,manual
+palacol-523-yard,Palakole,16.5167,81.73,geonames_checked,1260792,పాలకొల్లు,manual
 palakond-743-yard,Palakonda,18.60374,83.75568,geonames,1260702,పాలకొండ,manual
 palamaner-503-yard,Palamaner,13.2,78.75,wikidata,Q3429934,పలమనేరు,wikidata
 palas-519-yard,Palasa,18.77257,84.41012,geonames,1260771,పలాస,manual
@@ -184,7 +184,7 @@ penugond-523-yard,Penugonda,16.65692,81.74612,wikidata,Q7165343,వాసవి 
 penukond-754-yard,Penukonda,14.08468,77.59665,wikidata,Q2572975,పెనుకొండ,wikidata
 penumur-503-yard,Penumuru,13.3667,79.1833,wikidata,Q7165354,పెనుమూరు,wikidata
 pirangipur-506-yard,Phirangipuram,16.29189,80.26311,wikidata,Q3430158,ఫిరంగిపురం,wikidata
-pidugural-751-yard,Pidugurala,,,,,పిడుగురాళ్ల,manual
+pidugural-751-yard,Pidugurala,16.47926,79.88632,geonames_checked,1259704,పిడుగురాళ్ల,manual
 piler-753-yard,Piler,13.65584,78.93854,geonames,1259689,పీలేరు,manual
 pitapur-746-yard,Pithapuram,17.1167,82.2667,wikidata,Q2563530,పిఠాపురం,wikidata
 podil-790-yard,Podili,15.60639,79.61489,geonames,1259478,పొదిలి,manual
@@ -195,12 +195,12 @@ pratipad-506-yard,Prathipadu,16.1878,80.3392,wikidata,Q7238669,ప్రత్�
 pratipad-746-yard,Prattipadu,17.22982,82.19378,geonames,1259329,ప్రత్తిపాడు,manual
 produtur-504-yard,Proddatur,14.73,78.55,wikidata,Q2349966,ప్రొద్దుటూరు,wikidata
 produtur-504-rythu_bazar,Proddatur Rythu Bazar,14.73,78.55,wikidata,Q2349966,ప్రొద్దుటూరు,wikidata
-pulivendul-504-yard,Pulivendala,,,,,పులివెందుల,manual
+pulivendul-504-yard,Pulivendala,14.42139,78.22502,geonames_checked,1259264,పులివెందుల,manual
 punganur-753-yard,Punganur,13.36488,78.57141,wikidata,Q2566460,పుంగనూరు,wikidata
 pusapatireg-521-yard,Pusapatirega,18.09199,83.55227,wikidata,Q3420742,పూసపాటిరేగ,wikidata
 putapart-754-yard,Puttaparthi,14.16517,77.81167,wikidata,Q1068595,పుట్టపర్తి,wikidata
 putur-752-yard,Puttur,13.45,79.55,wikidata,Q1945739,పుత్తూరు,wikidata
-randbguestus-521-rythu_bazar,"R and B Guest House Rythu Bazar, Vizianagaram",18.11692,83.41148,geonames,1253084,,
+randbguestus-521-rythu_bazar,"R and B Guest House Rythu Bazar, Vizianagaram",18.11692,83.41148,geonames,1253084,"ఆర్ అండ్ బి అతిథి గృహం రైతు బజార్, విజయనగరం",manual
 raiadurg-502-yard,RAYADURG,14.69971,76.85241,geonames,1258290,రాయదుర్గం,manual
 rajamahendravaram-505-yard,Rajahmundry,16.98333,81.78333,wikidata,Q1639492,రాజమహేంద్రవరం,wikidata
 rajamahendravaram-505-rythu_bazar,Rajahmundry Rythu Bazar,16.98333,81.78333,wikidata,Q1639492,రాజమహేంద్రవరం,wikidata
@@ -209,28 +209,28 @@ rajampet-504-yard,Rajampet,14.1833,79.1666,wikidata,Q11102384,రాజంపే
 rajanagaram-505-yard,Rajanagaram,17.0833,81.9,wikidata,Q3416919,రాజానగరం,wikidata
 rajupalem-751-yard,Rajupalem,16.4611,80.01635,geonames,10769960,రాజుపాలెం,manual
 ramacandrapur-747-yard,Ramachandrapuram,16.84,82.03,wikidata,Q13007929,రామచంద్రాపురం శాసనసభ నియోజకవర్గం,wikidata
-rampacodavaram-791-yard,Rampachodvaram,,,,,రంపచోడవరం,manual
-raptad-502-yard,Rapthadu,,,,,రాప్తాడు,manual
+rampacodavaram-791-yard,Rampachodvaram,17.44088,81.77558,geonames_checked,1274021,రంపచోడవరం,manual
+raptad-502-yard,Rapthadu,14.61845,77.60465,geonames_checked,10849518,రాప్తాడు,manual
 rapur-515-yard,Rapur,14.2015,79.5351,wikidata,Q7294405,రాపూరు,wikidata
 ravulapalemkotapet-747-yard,Ravulapalem (Kothapeta,16.762,81.842,geonames_checked,12519388,రావులపాలెం,manual
 ravulapalem-747-rythu_bazar,"Ravulapalem Rythu Bazar, MY",16.753,81.832,wikidata,Q11104403,రావులపాలెం,wikidata
-ravulapalem-747-yard,Ravulapelem,,,,,రావులపాలెం,manual
+ravulapalem-747-yard,Ravulapelem,16.76227,81.84206,geonames_checked,12519388,రావులపాలెం,manual
 raiacot-753-yard,Rayachoti,14.05723,78.75056,geonames,1258291,రాయచోటి,manual
 rajol-747-yard,Razole,16.47399,81.84136,wikidata,Q3425896,రాజోలు,wikidata
 repal-750-yard,Repalli,16.0184,80.82958,geonames,1258201,రేపల్లె,manual
-ringroadjn-521-rythu_bazar,"Ring Road Jn. Rythu Bazar, Vizianagaram",18.11692,83.41148,geonames,1253084,,
+ringroadjn-521-rythu_bazar,"Ring Road Jn. Rythu Bazar, Vizianagaram",18.11692,83.41148,geonames,1253084,"రింగ్ రోడ్ జంక్షన్ రైతు బజార్, విజయనగరం",manual
 rompicerl-503-yard,Rompicherla,13.67084,79.04552,wikidata,Q7363306,రొంపిచెర్ల,wikidata
 rompicerl-751-yard,Rompicherla,16.20985,79.90899,geonames,10842432,రొంపిచెర్ల,manual
-srirangarajapur-503-yard,S.R.Puram,,,,,ఎస్.ఆర్.పురం,manual
+srirangarajapur-503-yard,S.R.Puram,13.3048,79.3557,geonames_checked,11205254,ఎస్.ఆర్.పురం,manual
 salur-743-yard,Saluru,18.51716,83.20548,geonames,1257587,సాలూరు,manual
 samalkot-746-yard,Samalkot,17.05675,82.17639,geonames,1257565,సామర్లకోట,manual
-samparakakinad-746-yard,Sampara Kakinada Rural,,,,,,
-santamagulur-517-yard,Santhamaguluru,,,,,సంతమాగులూరు,manual
+samparakakinad-746-yard,Sampara Kakinada Rural,,,,,"సంపర, కాకినాడ రూరల్",manual
+santamagulur-517-yard,Santhamaguluru,16.1294,79.965,geonames_checked,10842412,సంతమాగులూరు,manual
 sarvepal-515-yard,Sarvepalli,14.29221,79.97288,wikidata,Q16317679,సర్వేపల్లె బిట్-I @ టీ.కే.పాడు,wikidata
 satenapal-751-yard,Sattenapalli,16.39381,80.15221,geonames,1257001,సత్తెనపల్లి,manual
 sitamadar-520-rythu_bazar,"Seethammadhara Rythu Bazar, Visakhapatnam",17.7425,83.3169,wikidata,Q18356631,సీతమ్మధార,wikidata
 sidut-504-yard,Siddavatam,,,,,సిద్ధవటం,manual
-simhadripur-504-yard,Simhadhripuram,,,,,సింహాద్రిపురం,manual
+simhadripur-504-yard,Simhadhripuram,14.62991,78.12797,geonames_checked,1256242,సింహాద్రిపురం,manual
 singanamal-502-yard,Singanamala,14.8,77.7167,wikidata,Q3422530,శింగనమల,wikidata
 somal-753-yard,Somala,13.4667,78.8167,wikidata,Q7559130,సోమల,wikidata
 sompet-519-yard,Sompeta,18.94419,84.58449,geonames,1255816,సోంపేట,manual
@@ -251,16 +251,16 @@ tiruvur-749-yard,Tiruvuru,17.11315,80.6107,geonames,8438653,తిరువూ�
 tun-746-yard,Tuni,17.35,82.55,wikidata,Q2576041,తుని,wikidata
 udaiagir-515-yard,Udayagiri,14.87538,79.30861,geonames,1253967,ఉదయగిరి,manual
 und-523-yard,Undi,16.58493,81.46288,wikidata,Q3417000,ఉండి,wikidata
-ungutur-748-yard,Ungatur,,,,,ఉంగుటూరు,manual
-uravakond-502-yard,Urvakonda,,,,,ఉరవకొండ,manual
-vkot-503-sub_yard,V. Kota,,,,,వి.కోట,manual
-vkotamktiard-old:Chittor-yard,V.Kota Mkt.Yard,,,,,వి.కోట,manual
+ungutur-748-yard,Ungatur,16.822,81.424,geonames_checked,10768114,ఉంగుటూరు,manual
+uravakond-502-yard,Urvakonda,14.9435,77.2549,geonames_checked,1253698,ఉరవకొండ,manual
+vkot-503-sub_yard,V. Kota,13.0018,78.4848,geonames_checked,1253250,వి.కోట,manual
+vkotamktiard-old:Chittor-yard,V.Kota Mkt.Yard,13.0018,78.4848,geonames_checked,1253250,వి.కోట,manual
 vakad-752-yard,Vakadu,14.00152,80.07001,geonames,12519239,వాకాడు,manual
 valmikipur-753-yard,Valmikipuram,13.65,78.6333,wikidata,Q3411640,వాయల్పాడు,wikidata
-vaialapad-old:Chittor-yard,Vayalapadu,,,,,వాయల్పాడు,manual
+vaialapad-old:Chittor-yard,Vayalapadu,13.6373,78.6299,geonames_checked,1253339,వాయల్పాడు,manual
 vemur-750-yard,Vemuru,16.1775,80.7425,wikidata,Q3430108,వేమూరు,wikidata
 venkatagir-752-yard,Venkatagiri,13.9667,79.5833,wikidata,Q719838,వెంకటగిరి,wikidata
-vepanjar-old:Chittor-yard,Vepanjari,,,,,వేపంజేరి,manual
+vepanjar-old:Chittor-yard,Vepanjari,13.2239,79.2325,geonames_checked,11420879,వేపంజేరి,manual
 vijianagaram-521-yard,Vijayanagaram,18.11,83.39,wikidata,Q7938016,విజయనగరం శాసనసభా నియోజకవర్గం,wikidata
 vijaiavad-749-yard,Vijayawada,16.51667,80.61667,wikidata,Q200017,విజయవాడ,wikidata
 vijaiavad-749-rythu_bazar,"Vijayawada Rythu Bazar, S.Maidan",16.51667,80.61667,wikidata,Q200017,విజయవాడ,wikidata

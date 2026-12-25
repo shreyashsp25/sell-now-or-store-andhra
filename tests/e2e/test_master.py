@@ -49,11 +49,13 @@ async def guest(b):
     box = pg.locator(".nolocal")
     if await box.count():
         txt = await box.inner_text()
-        ok("Find nearby prices" in txt and "Last price here" in txt and "Tell me when a price comes" in txt, "no-local-price box offers nearby / last / notify")
+        # with no mandi within ~100 km the last local price is shown at once (no "Last price here" button needed)
+        far = "No mandi within about 100 km" in txt
+        ok("Find nearby prices" in txt and ("Last price here" in txt or far) and "Tell me when a price comes" in txt, "no-local-price box offers nearby / last / notify")
         await box.get_by_role("button", name=re.compile("Find nearby")).click(); await pg.wait_for_timeout(300)
         ok(await box.locator(".near-list li").count() > 0 or "No other mandi" in await box.inner_text(), "nearby prices listed (or said none)")
-        await box.get_by_role("button", name=re.compile("Last price here")).click(); await pg.wait_for_timeout(300)
-        ok(re.search(r"Last .* (price|report) in|has ever been recorded", await box.inner_text()) is not None, "last price here answered")
+        if not far: await box.get_by_role("button", name=re.compile("Last price here")).click(); await pg.wait_for_timeout(300)
+        ok(re.search(r"Last .* (price|report) in|has ever been recorded|last reported", await box.inner_text()) is not None, "last price here answered")
         await box.get_by_role("button", name=re.compile("Tell me")).click(); await pg.wait_for_timeout(300)
         w = await pg.evaluate("JSON.parse(localStorage.getItem('placeWatch')||'[]')")
         ok(any(x["place"] == "791" for x in w), f"watch saved on the phone: {w}")

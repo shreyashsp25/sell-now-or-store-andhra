@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { useT, type Key } from "../lib/i18n";
 import { UNIT_NAMES, PACKAGES, PACK_SIZES, cropUnits, isPackage, pickRule, convertPrice, steps, unit as mkUnit, rupees, type UnitRule } from "../lib/units";
 import { supabase, configured } from "../lib/supabase";
-import { inr } from "../lib/format";
+import { inr, todayIso } from "../lib/format";
 
 export interface ReportedSize { district: string; market: string; unit: string; net_kg: number; n: number }
 const sizeCache = new Map<string, Promise<ReportedSize[]>>();
@@ -33,7 +33,7 @@ export const unitLabel = (c: UnitChoice, lang: "en" | "te") => {
   const n = UNIT_NAMES[c.u]?.[lang === "te" ? 1 : 0] ?? c.u;
   return c.kg ? (lang === "te" ? `${c.kg} కిలోల ${n}` : `${c.kg} kg ${n}`) : n;
 };
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayIso();   // India date
 
 export function UnitPicker({ crop, value, onChange, district, market, priceQ, priceNote }: {
   crop: string; value: UnitChoice; onChange: (c: UnitChoice) => void; district?: string; market?: string; priceQ?: number;

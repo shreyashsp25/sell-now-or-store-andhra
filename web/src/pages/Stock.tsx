@@ -4,7 +4,7 @@ import { useT } from "../lib/i18n";
 import { useRole } from "../lib/roles";
 import { balances, loadStock, saveStock, type StockEntry } from "../lib/stock";
 import { baseOf, type QtyEntry } from "../lib/quantity";
-import { inr } from "../lib/format";
+import { inr, todayIso } from "../lib/format";
 import { Button, Card, Field, Input, Notice } from "../components/ui";
 
 const UNITS = ["kg", "quintal", "tonne", "bag"] as const;
@@ -26,9 +26,11 @@ export default function Stock() {
     if (!f.item.trim() || !(Number(f.n) > 0) || b.kind !== "weight") return setMsg(t("stockBad"));
     const kg = b.grams / 1000;
     // going out: warn before saving when it is more than the stock (not afterwards)
-    const have = lines.find((l) => l.item === f.item.trim())?.kg ?? 0;
+    const same = (a: string) => a.trim().toLowerCase();   // "paddy" is the same stock as "Paddy"
+    const have = lines.find((l) => same(l.item) === same(f.item))?.kg ?? 0;
+    const known = lines.find((l) => same(l.item) === same(f.item))?.item;
     if (f.kind === "out" && kg > have + 1e-6 && !force) { setShort({ have, out: kg }); return; }
-    const e: StockEntry = { id: `s${Date.now()}`, date: new Date().toISOString().slice(0, 10), item: f.item.trim(), kind: f.kind, kg,
+    const e: StockEntry = { id: `s${Date.now()}`, date: todayIso(), item: known ?? f.item.trim(), kind: f.kind, kg,
       perQ: f.perQ.trim() === "" ? null : Number(f.perQ), group: role === "mill" ? f.group : undefined };
     const next = [e, ...list]; setList(next); saveStock(role, next); setMsg(""); setShort(null); setF({ ...f, n: "", perQ: "" });
   };

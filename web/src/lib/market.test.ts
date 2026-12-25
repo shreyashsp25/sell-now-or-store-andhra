@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertHit, bestMandis, latestAndJump, netProceeds, priceMove, roadKm, whyChanged } from "./market";
+import { alertHit, bestMandis, latestAndJump, mandiPrices, netProceeds, newestPerMarket, oddPrices, priceMove, roadKm, whyChanged } from "./market";
 import type { LivePrice } from "./live";
 const R = (market: string, d: string | null, date: string, modal: number, variety = "Local", grade = "FAQ"): LivePrice =>
   ({ market, district: d ?? "", oldDistrict: d, date, modal, min: null, max: null, variety, grade });
@@ -56,5 +56,28 @@ describe("net proceeds (Prompt 4)", () => {
     const b = bestMandis([R("Local", "Guntur", "2026-12-15", 2400), R("Far", "Kurnool", "2026-12-15", 2500)], "Guntur", 40, 30, 7, { vehicleQ: 10, returnTrip: true });
     expect(b[0].market).toBe("Local"); expect(b[1].distKind).toBe("estimated_road"); expect(b[0].distKind).toBe("same_district");
     expect(b[1].gainTotal).toBeLessThan(0); expect(b[1].trips).toBe(3);
+  });
+});
+
+describe("one price per mandi, odd prices (re-test 25 Dec 2026: 4, 88, 89)", () => {
+  it("a mandi shows only its newest report day, as the median of that day", () => {
+    const r = [R("Machilipatnam", "Krishna", "2026-12-22", 3376), R("Machilipatnam", "Krishna", "2026-12-24", 3213),
+               R("Guntur", "Guntur", "2026-12-24", 22000), R("Guntur", "Guntur", "2026-12-24", 27000, "Teja"), R("Guntur", "Guntur", "2026-12-24", 21000, "Byadgi")];
+    expect(newestPerMarket(r).filter((x) => x.market === "Machilipatnam").map((x) => x.modal)).toEqual([3213]);
+    const m = Object.fromEntries(mandiPrices(r).map((x) => [x.market, x.modal]));
+    expect(m.Machilipatnam).toBe(3213);
+    expect(m.Guntur).toBe(22000);   // the day's median, not the ₹27,000 top lot
+  });
+  it("a price more than 35% from the middle of the others is odd; with fewer than 3 prices nothing is", () => {
+    const ps = [2445, 2440, 2450, 2460, 3400];
+    expect([...oddPrices(ps, (x) => x)]).toEqual([3400]);
+    expect([...oddPrices([3800, 6600, 6700, 6900], (x) => x)]).toEqual([3800]);
+    expect(oddPrices([2445, 3400], (x) => x).size).toBe(0);
+  });
+  it("best mandi never picks an odd price", () => {
+    const r = ["A", "B", "C", "D"].map((m) => R(m, "Guntur", "2026-12-24", 2445)).concat([R("Kakinada (Urban)", "East Godavari", "2026-12-24", 3400)]);
+    const list = bestMandis(r, "Guntur", 0, 10);
+    expect(list[0].market).not.toBe("Kakinada (Urban)");
+    expect(list.find((o) => o.market === "Kakinada (Urban)")?.odd).toBe(true);
   });
 });

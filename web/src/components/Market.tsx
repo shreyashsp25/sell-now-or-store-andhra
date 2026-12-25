@@ -13,7 +13,7 @@ import { unitLabel, type UnitChoice } from "./UnitPicker";
 
 const pctTxt = (p: number) => `${p > 0 ? "▲" : p < 0 ? "▼" : "•"} ${Math.abs(p).toFixed(1)}%`;
 /** A change in rupees with an arrow ("▼ ₹4,500"); "no change" instead of "▲ 0.0%". */
-const rsTxt = (d: number, show: (q: number) => string, same: string) => (Math.abs(d) < 0.5 ? same : `${d > 0 ? "▲" : "▼"} ${show(Math.abs(d))}`);
+const rsTxt = (d: number, show: (q: number) => string, same: string) => (show(Math.abs(d)) === "₹0" ? same : `${d > 0 ? "▲" : "▼"} ${show(Math.abs(d))}`);
 const cls = (p: number) => (p > 0.5 ? "up" : p < -0.5 ? "down" : "flat");
 
 export function MoveCard({ rows, all, place, seasonalPct, mspRsQ, rainAlert, uc, unitOk }: {
@@ -25,7 +25,7 @@ export function MoveCard({ rows, all, place, seasonalPct, mspRsQ, rainAlert, uc,
   const why = useMemo(() => (open ? whyChanged(rows, all, { seasonalPct, mspRsQ, rainAlert }) : []), [open, rows, all, seasonalPct, mspRsQ, rainAlert]);
   if (!m) return null;
   const target = unitOk ? mkUnit(uc.u, uc.kg) : null;
-  const show = (q: number) => (target ? inr(rupees(convertPrice(q, mkUnit("quintal"), target)!)) : inr(Math.round(q)));
+  const show = (q: number) => (target ? inr(Math.round(rupees(convertPrice(q, mkUnit("quintal"), target)!))) : inr(Math.round(q)));   // whole rupees ("rose ₹2.50" looked odd)
   const unitTxt = target ? unitLabel(uc, lang) : t("quintalWord");
   // rupees, not percent: "▼ ₹4,500" (the old price beside it); the lead sentence says the main move in words
   const rowOf = (label: Key, p: Exclude<typeof m.prev, null>) => (
@@ -79,10 +79,12 @@ export function BestMandiCard({ rows, home, distName, qtyQ, qtyLabel, uc, unitOk
   const list = useMemo(() => (rate !== "" && r >= 0 ? bestMandis(rows, home, r, qtyQ ?? 0, 7, costs, geo) : []), [rows, home, r, qtyQ, rate, costs, geo]);
   const mName = mandiName ?? ((x: string) => x);
   const target = unitOk ? mkUnit(uc.u, uc.kg) : null;
-  const show = (q: number) => (target ? inr(rupees(convertPrice(q, mkUnit("quintal"), target)!)) : inr(Math.round(q)));
+  const show = (q: number) => (target ? inr(Math.round(rupees(convertPrice(q, mkUnit("quintal"), target)!))) : inr(Math.round(q)));   // whole rupees
+  const tiny = (q: number) => Math.round(target ? rupees(convertPrice(q, mkUnit("quintal"), target)!) : q) < 1;   // under ₹1: not worth a "− ₹0"
   const unitTxt = target ? unitLabel(uc, lang) : t("quintalWord");
   if (!rows.length) return null;
-  const best = list[0];
+  const best = list.find((o) => !o.odd);   // an odd price (another quality?) is never "best"
+  const oddList = list.filter((o) => o.odd);
   return (
     <Card title={t("bmTitle")} sub={qtyQ != null ? t("bmSub", { qty: qtyLabel }) : undefined}>
       <Field label={t("bmRate")} hint={t("bmRateHint", { f: ROAD_FACTOR })}>
@@ -101,12 +103,13 @@ export function BestMandiCard({ rows, home, distName, qtyQ, qtyLabel, uc, unitOk
           {best && best.gainTotal > 0 && <Notice kind="ok">{t("bmBest", { market: mName(best.market), gain: inr(Math.round(best.gainTotal)) })}</Notice>}
           <ol className="bm">
             {list.slice(0, 8).map((o) => (
-              <li key={o.market} className={o.home ? "home" : ""}>
+              <li key={o.market} className={`${o.home ? "home" : ""} ${o.odd ? "odd" : ""}`}>
                 <div><b>{mName(o.market)}</b><div className="muted tiny">{placeOf ? placeOf(o.marketId, o.oldDistrict) : distName(o.oldDistrict)} · {o.distKind === "mandi_points" ? t("kmAbout", { km: Math.round(o.km) })
                   : o.distKind === "same_district" ? t("bmSameDistrict") : t("kmCentres", { km: Math.round(o.km) })}{o.trips > 1 && ` · ${t("bmTrips", { n: o.trips })}`} · {dayLabel(o.date, lang, false)}</div></div>
-                <div className="right"><b>{show(o.netQ)}</b><div className="muted tiny">{t("bmPrice", { p: show(o.priceQ) })}{o.travelQ > 0 && ` − ${show(o.travelQ)}`}{o.costsQ > 0.5 && ` − ${t("bmCostsLine", { c: show(o.costsQ) })}`} / {unitTxt}</div></div>
+                <div className="right"><b>{show(o.netQ)}</b><div className="muted tiny">{t("bmPrice", { p: show(o.priceQ) })}{o.travelQ > 0 && !tiny(o.travelQ) && ` − ${show(o.travelQ)}`}{o.costsQ > 0.5 && !tiny(o.costsQ) && ` − ${t("bmCostsLine", { c: show(o.costsQ) })}`} / {unitTxt}</div></div>
               </li>))}
           </ol>
+          {oddList.length > 0 && <p className="small warn-text">⚠️ {t("bmOdd", { list: oddList.map((o) => `${mName(o.market)} ${show(o.priceQ)}`).join(", ") })}</p>}
           <p className="muted tiny">{t("bmNote")}</p>
         </>
       )}
@@ -130,7 +133,18 @@ async function latestFor(a: Alert): Promise<{ now: number; pct: number | null } 
   const defs = catalogFor(a.crop);
   // the alert's own mandi when it names one (otherwise any mandi in Andhra), and its variety when it has one
   const same = (x: string) => x.replace(/\s+APMC$/i, "").trim().toLowerCase();   // "Adoni APMC" = "Adoni" (alerts saved before 24 Dec used the short name)
-  const rows = data.filter((r) => (!a.variety || varietyKey(a.crop, r.variety ?? "", defs) === a.variety) && (!a.market || same(String(r.market)) === same(a.market)));
+  // a district alert (no mandi named) watches the mandis of that current district (LGD code)
+  let inDistrict: ((r: { market: string; district: string | null }) => boolean) | null = null;
+  if (a.district && !a.market) {
+    const { loadMaster } = await import("../lib/geo");
+    const m = await loadMaster().catch(() => null);
+    if (m) {
+      const dist = new Map(m.markets.map((x) => [x.id, x.district]));
+      inDistrict = (r) => { const id = m.aliases[r.market] ?? m.aliases[`${r.market}|${r.district}`]; return !!id && dist.get(id) === a.district; };
+    }
+  }
+  const rows = data.filter((r) => (!a.variety || varietyKey(a.crop, r.variety ?? "", defs) === a.variety) && (!a.market || same(String(r.market)) === same(a.market))
+    && (!inDistrict || inDistrict(r)));
   return latestAndJump(rows.map((r) => ({ day: r.arrival_date, p: Number(r.modal_price) })));
 }
 
@@ -168,8 +182,10 @@ export function AlertHits({ cropName }: { cropName: (c: string) => string }) {
   );
 }
 
-export function AlertCard({ crop, cropName, variety, varietyName, uc, unitOk, nowQ, market = null, marketName = "" }: {
+export function AlertCard({ crop, cropName, variety, varietyName, uc, unitOk, nowQ, market = null, marketName = "", district = null, districtName = "" }: {
   crop: string; cropName: string; variety: string | null; varietyName: string; uc: UnitChoice; unitOk: boolean; nowQ: number | null;
+  district?: string | null;            // the user's current district (LGD): watched by default when no mandi is named
+  districtName?: string;
   market?: string | null;              // the farmer's own mandi (feed name): the alert watches that mandi, not the whole state
   marketName?: string;                 // the same mandi in the farmer's language
 }) {
@@ -182,14 +198,16 @@ export function AlertCard({ crop, cropName, variety, varietyName, uc, unitOk, no
   const u = unitOk ? mkUnit(uc.u, uc.kg) : mkUnit("quintal");
   const unitTxt = unitOk && u ? unitLabel(uc, lang) : t("quintalWord");
   const reload = () => loadAlerts(!!session).then((l) => setList(l.filter((a) => a.crop === crop)));
+  const [dNames, setDNames] = useState<Record<string, string>>({});   // district names for alerts of other districts
+  useEffect(() => { import("../lib/geo").then(({ loadMaster }) => loadMaster()).then((m) => setDNames(Object.fromEntries(m.districts.map((d) => [d.lgd, lang === "te" ? d.te || d.name : d.name])))).catch(() => undefined); }, [lang]);
   useEffect(() => { reload(); }, [crop, session]); // eslint-disable-line react-hooks/exhaustive-deps
   async function add() {
     setMsg(null);
     const v = Number(val);
     if (dir === "jump" ? !(v >= 3 && v <= 100) : !(v > 0) || !u) return setMsg(dir === "jump" ? "alJumpBad" : "alBad");
     const a: Alert = dir === "jump"
-      ? { crop, variety, district: null, market, direction: "jump", target_rs_q: v, unit: "percent", unit_kg: null }
-      : { crop, variety, district: null, market, direction: dir, target_rs_q: convertPrice(v, u!, mkUnit("quintal"))!, unit: u!.id, unit_kg: u!.netKg ?? null };
+      ? { crop, variety, district: market ? null : district, market, direction: "jump", target_rs_q: v, unit: "percent", unit_kg: null }
+      : { crop, variety, district: market ? null : district, market, direction: dir, target_rs_q: convertPrice(v, u!, mkUnit("quintal"))!, unit: u!.id, unit_kg: u!.netKg ?? null };
     if (session && configured) { const { error } = await supabase.from("price_alerts").insert(a); if (error) return setMsg("alSaveErr"); }
     else { try { localStorage.setItem(LOCAL, JSON.stringify([...readLocal(), { ...a, id: Date.now() }])); } catch { return setMsg("alSaveErr"); } }
     if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => undefined);
@@ -203,7 +221,7 @@ export function AlertCard({ crop, cropName, variety, varietyName, uc, unitOk, no
   const show = (a: Alert) => { if (a.direction === "jump") return t("alJumpShow", { pct: a.target_rs_q }); const au = mkUnit(a.unit, a.unit_kg); return `${inr(rupees(au ? convertPrice(a.target_rs_q, mkUnit("quintal"), au)! : a.target_rs_q))} / ${au ? unitLabel({ u: a.unit, kg: a.unit_kg ?? undefined }, lang) : t("quintalWord")}`; };
   return (
     <Card title={t("alTitle")} sub={t("alSub", { crop: variety ? `${cropName} · ${varietyName}` : cropName })}>
-      <p className="small al-where">📍 {market ? t("alAtMandi", { m: marketName || market }) : t("alAnyMandi")}</p>
+      <p className="small al-where">📍 {market ? t("alAtMandi", { m: marketName || market }) : district ? t("alInDistrict", { d: districtName || district }) : t("alAnyMandi")}</p>
       <div className="row-btns">
         {(["above", "below", "jump"] as const).map((d) => <button key={d} type="button" className={`chip ${dir === d ? "on" : ""}`} onClick={() => setDir(d)}>{t(d === "above" ? "alAbove" : d === "below" ? "alBelow" : "alJump")}</button>)}
       </div>
@@ -219,7 +237,7 @@ export function AlertCard({ crop, cropName, variety, varietyName, uc, unitOk, no
       <Button onClick={add}>🔔 {t("alAdd")}</Button>
       {msg && <p className={msg === "alSaved" ? "small" : "small err"}>{t(msg)}</p>}
       {list.length > 0 && <ul className="al-list">{list.map((a) => (
-        <li key={a.id}><span><b>{cropName}</b> · {a.variety ? (a.variety === variety ? varietyName : a.variety) : t("alAllVarieties")} · {a.market ? (a.market === market && marketName ? marketName : a.market.replace(/\s+APMC$/i, "")) : t("alAnyMandiShort")}<br />
+        <li key={a.id}><span><b>{cropName}</b> · {a.variety ? (a.variety === variety ? varietyName : a.variety) : t("alAllVarieties")} · {a.market ? (a.market === market && marketName ? marketName : a.market.replace(/\s+APMC$/i, "")) : a.district ? t("alInDistrictShort", { d: a.district === district && districtName ? districtName : dNames[a.district] ?? a.district }) : t("alAnyMandiShort")}<br />
           {a.direction === "jump" ? "" : `${t(a.direction === "above" ? "alAbove" : "alBelow")} `}{show(a)}</span><button type="button" className="link" onClick={() => remove(a)}>{t("calcRemove")}</button></li>))}</ul>}
       <p className="small al-how">{t(session ? "alHowSigned" : "alHowGuest")}</p>
       {session && <PushToggle userId={session.user.id} />}

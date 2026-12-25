@@ -121,17 +121,19 @@ export interface Storage { loss: number; rent: number; rate: number; lossByH?: P
 export const lossAt = (st: Storage, h: number) => st.lossByH?.[h] ?? st.loss;
 
 /** Net gain per quintal of storing h weeks instead of selling now, for a log price change. */
-export function netGain(price: number, logChange: number, h: number, st: Storage): number {
+/** now: what selling today pays, when it is not the mandi price the forecast starts from (a buyer's offer above the
+ *  mandi: storing is still valued from the mandi price, selling now at the offer). Default: the same price. */
+export function netGain(price: number, logChange: number, h: number, st: Storage, now = price): number {
   const m = MONTHS(h);
   const keep = (1 - lossAt(st, h)) ** m;
-  return price * Math.exp(logChange) * keep - st.rent * m - (price * st.rate * h) / 52 - price;
+  return price * Math.exp(logChange) * keep - st.rent * m - (now * st.rate * h) / 52 - now;
 }
 
 /** Price change (log) at which storing h weeks just pays for itself. */
-export function breakEven(price: number, h: number, st: Storage): number {
+export function breakEven(price: number, h: number, st: Storage, now = price): number {
   const m = MONTHS(h);
   const keep = (1 - lossAt(st, h)) ** m;
-  return Math.log((price + st.rent * m + (price * st.rate * h) / 52) / (price * keep));
+  return Math.log((now + st.rent * m + (now * st.rate * h) / 52) / (price * keep));
 }
 
 /** Chance that the change beats a threshold, from the 10/50/90% forecast (piecewise-linear quantiles
@@ -160,11 +162,11 @@ export interface Decision { options: Option[]; best: Option; bestStore: Option; 
 export const MIN_GAIN_SHARE = 0.01;
 export const MIN_CHANCE = 0.6;
 
-export function decide(price: number, f: Forecast, st: Storage, maxWeeks = 12): Decision {
+export function decide(price: number, f: Forecast, st: Storage, maxWeeks = 12, now = price): Decision {
   const options: Option[] = [{ label: "sell", gainPerQ: 0, chance: null, mid: 0, low: 0, high: 0 }];
   for (const h of HORIZONS) {
     const b = f.fc[h];
-    options.push({ label: h, gainPerQ: netGain(price, b.mid, h, st), chance: chanceAbove(b, breakEven(price, h, st)),
+    options.push({ label: h, gainPerQ: netGain(price, b.mid, h, st, now), chance: chanceAbove(b, breakEven(price, h, st, now)),
                    mid: Math.expm1(b.mid), low: Math.expm1(b.q10), high: Math.expm1(b.q90) });
   }
   const stores = options.slice(1);
@@ -172,8 +174,8 @@ export function decide(price: number, f: Forecast, st: Storage, maxWeeks = 12): 
   const allowed = stores.filter((o) => (o.label as number) <= maxWeeks);
   const pick = allowed.length ? allowed.reduce((a, o) => (o.gainPerQ > a.gainPerQ ? o : a)) : null;
   let why: Why;
-  if (!pick) why = bestStore.gainPerQ >= MIN_GAIN_SHARE * price && (bestStore.chance ?? 0) >= MIN_CHANCE ? "needMoney" : "noGain";
-  else if (pick.gainPerQ < MIN_GAIN_SHARE * price) why = bestStore !== pick && bestStore.gainPerQ >= MIN_GAIN_SHARE * price && (bestStore.chance ?? 0) >= MIN_CHANCE ? "needMoney" : "noGain";
+  if (!pick) why = bestStore.gainPerQ >= MIN_GAIN_SHARE * now && (bestStore.chance ?? 0) >= MIN_CHANCE ? "needMoney" : "noGain";
+  else if (pick.gainPerQ < MIN_GAIN_SHARE * now) why = bestStore !== pick && bestStore.gainPerQ >= MIN_GAIN_SHARE * now && (bestStore.chance ?? 0) >= MIN_CHANCE ? "needMoney" : "noGain";
   else if ((pick.chance ?? 0) < MIN_CHANCE) why = "risky";
   else why = "store";
   const best = why === "store" ? pick! : options[0];
@@ -181,13 +183,13 @@ export function decide(price: number, f: Forecast, st: Storage, maxWeeks = 12): 
 }
 
 /** Receipt numbers for storing h weeks. */
-export function receipt(price: number, qty: number, b: Band, h: number, st: Storage) {
+export function receipt(price: number, qty: number, b: Band, h: number, st: Storage, now = price) {
   const m = MONTHS(h);
   const rate = price * Math.exp(b.mid);
   const left = qty * (1 - lossAt(st, h)) ** m;
-  const costs = st.rent * m * qty + ((price * st.rate * h) / 52) * qty;
+  const costs = st.rent * m * qty + ((now * st.rate * h) / 52) * qty;
   const net = rate * left - costs;
-  return { rate, left, costs, net, sellNow: price * qty, diff: net - price * qty };
+  return { rate, left, costs, net, sellNow: now * qty, diff: net - now * qty };
 }
 
 /** Required future selling price (Rs per quintal) for storing to pay off, in money terms:

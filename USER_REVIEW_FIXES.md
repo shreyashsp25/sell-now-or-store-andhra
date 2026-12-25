@@ -134,3 +134,34 @@ PASS (fixed and tested), PARTIAL (fixed in part; the rest is written down), BLOC
 ## Totals
 
 PASS 70 · PARTIAL 6 (8, 25, 32, 33, 76 and 41's rice-only example counted as PASS) · BLOCKED 2 (59, 79) plus the paid half of 76.
+
+## Second re-test (25 Dec 2026, afternoon): 80 to 105 and what was still open
+
+| # | Issue | What changed | Status |
+|---|---|---|---|
+| 104 | FPO charged a shared cost to every lot (₹3,000 paid twice) | Shared costs are entered once per crop and split over its lots by weight; the screen says each lot's share ("pays ₹500 of ₹3,000") | PASS (test_retest3, commerce.test.ts) |
+| 103 | MSP message disappeared when the advice was "Store" | "Ask about MSP first" whenever the price is below MSP, whatever the advice; the advice follows "If no centre is buying:" | PASS (test_retest3) |
+| 86 | Rounded price gave "₹1 below MSP" | MSP is compared with the exact mandi price; under ₹1 apart reads "the same as MSP" (Srikakulam paddy ₹2,441) | PASS (test_retest3) |
+| 84 | High offer not recognised; storing valued from the offer | "₹5,000 above the mandi price: a good offer"; storing is valued from the mandi price, selling now at the offer (no change when there is no offer) | PASS (test_retest3, forecast.test.ts) |
+| 105 | FPO transport "per trip" with no trips box | Transport starts as a total; any cost counted per trip / bag / day / km asks "How many?" when the screen does not know | PASS (test_retest3, commerce.test.ts) |
+| 88 | One odd price won (Kakinada (Urban) ₹3,400; groundnut ₹3,800 🏆) | A price more than 35% from the middle of the fresh mandi prices is never "best" or 🏆, on Home and on the Trader, Buyer and FPO screens; it is listed with a warning | PASS (test_retest3, market.test.ts) |
+| 90 | "Nearest mandi" 484 km away | Stops at about 100 km; beyond that the last local price with its date is shown first (Guntur turmeric: ₹17,575 on 17 Dec at Duggirala) | PASS (test_retest3) |
+| 89 | One mandi, two prices | Every per-mandi list uses each mandi's newest report day | PASS (market.test.ts) |
+| 92 | Stock "paddy" vs "Paddy" | Same item, any capital letters | PASS (test_retest3) |
+| 94 | "₹₹65,888" | One ₹ | PASS |
+| 96 | Stock dated in UTC | India date (UTC+5:30) everywhere a "today" is stored | PASS |
+| 93 | ₹220 taken as ₹220 per quintal | "Did you mean ₹220 per kg?" with a one-tap fix; no advice on ₹220 per quintal | PASS (test_retest3) |
+| 102 | Old "district centres" line, "− ₹0.35", typewriter font | Line rewritten; whole rupees; advice in the normal font | PASS |
+| 100 | Alerts watched all Andhra | Alerts watch the chosen district by default, in the app and in phone notifications (`push_due`, migration p8_alert_district) | PASS (test_retest3; database dry run) |
+| 98 | Buyer in Annamayya saw Singanamala's forecast | The forecast shown is for a mandi of the user's district, else the nearest within ~100 km, else none | PASS |
+| 97 | "Storing has rarely paid" based on the app's choices | Uses what happened to prices: e.g. paddy kept 4 weeks in poor home storage got less than selling at once in 93 of 100 past cases | PASS |
+| 99 | Ask gaps | "2 tonnes paddy how much" gives money; "will price go up" answers from the tested forecast or says there is none; a named variety (Teja) is used or said not found; weather uses the user's own district | PASS (ask.test.ts, test_retest3) |
+| 101 | 33 active mandis without a location | 30 more points (spelling patterns and prefix search, each checked by hand): 253 of 272 | PARTIAL (Sullurpet, Gurazala, Yerragondapalem and a few others still without) |
+| 4 | Best mandi ₹27,000 vs top ₹22,000 | Best mandi uses each mandi's day median, the number the price card shows | PASS (market.test.ts) |
+| 13, 20 | Long Home, two forecasts | One forecast on the page; the mandi forecast and the longer outlook are folded under "Further ahead" | PASS |
+| 18, 19 | "past years the model never saw", "8 in 10 times" | Plain words | PASS |
+| 24, 25 | Twin crops not explained; "Red Top" | One line on Home naming the other name, with a button to see it; variety names stay as mandis report them | PARTIAL (variety names) |
+| 31 | Old districts in Ask and Prices | Current names (Chittoor, not Chittor; "old Krishna district area" where the model is older); the district board groups by current districts, in rupees | PASS |
+| 32, 36 | Telugu leftovers; text high in buttons | All 272 mandi names have Telugu (13 more written by hand); chart buttons in Telugu; month list in Telugu instead of the browser's month box; Telugu button text moved down (measured) | PASS (120 hand-written names to be checked) |
+| 41 | Mill example removed by-products, showed nothing | Keeps rice, broken rice, bran and husk (rice 67% FCI; husk 20%, bran 10% FAO; 3% loss), rice price from this week's Rice mandi reports, "Profit, at least" until bran and husk prices are typed | PASS (commerce.test.ts, test_retest3) |
+| 76, 79 | Phone alerts need login; numbers not checked | Unchanged: SMS and WhatsApp are paid services | BLOCKED |

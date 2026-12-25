@@ -3,7 +3,7 @@ import { AdminNetwork } from "../components/AdminNetwork";
 import { supabase, errKey } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { useT, storageLabel, type Key } from "../lib/i18n";
-import { inr, dayLabel, csv, download, mobileOf, validPin } from "../lib/format";
+import { inr, dayLabel, csv, download, mobileOf, todayIso, validPin } from "../lib/format";
 import { Button, Card, Field, Input, Notice, Select, Spinner, Stat } from "../components/ui";
 import { loadSupport, saveSupport, digits10 } from "../lib/support";
 import { PACKAGES } from "../lib/units";
@@ -350,7 +350,7 @@ function Units() {
     if (String(edit.source ?? "").trim().length < 3) return setMsg({ kind: "err", key: "urNeedSource" });
     const row = { commodity: String(edit.commodity).trim(), unit: edit.unit ?? "bag", net_kg: kg, market: String(edit.market ?? "").trim() || null,
       district: String(edit.district ?? "").trim() || null, basis: edit.basis ?? "admin", source: String(edit.source).trim(),
-      source_url: String(edit.source_url ?? "").trim() || null, valid_from: edit.valid_from || new Date().toISOString().slice(0, 10), verified: !!edit.verified };
+      source_url: String(edit.source_url ?? "").trim() || null, valid_from: edit.valid_from || todayIso(), verified: !!edit.verified };
     const { error } = await supabase.from("unit_rules").insert(row);
     if (error) return setMsg({ kind: "err", key: errKey(error) });
     setMsg({ kind: "ok", key: "saved" }); setEdit(null); loadRules();
@@ -359,7 +359,7 @@ function Units() {
     const { error } = await supabase.from("unit_rules").update(patch).eq("id", r.id);
     setMsg(error ? { kind: "err", key: errKey(error) } : { kind: "ok", key: "saved" }); loadRules();
   }
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   return (<>
     <Card title={t("uaTitle")} sub={t("uaSub")}>
       {msg && <Notice kind={msg.kind}>{t(msg.key)}</Notice>}

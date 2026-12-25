@@ -29,3 +29,11 @@
   Kodur (committee "Kodur, Cuddapah"; GeoNames 1266383), Rajam (GeoNames spells it Razam; 1258270), Ravulapalem
   (Kothapeta) yard = Ravulapalem town (12519388). pipeline/master_data.py now stops the build if any point is more
   than 130 km from its district's centre (the farthest real one, Sompeta, is ~105 km).
+- Fourth pass (25 Dec 2026, re-test 101): spelling patterns (i/y, w/v, ai/ayu, two changes at once) and prefix search,
+  candidates only in the mandi's own district and close in spelling; every hit checked by hand (loc_src =
+  geonames_checked, GeoNames id in loc_ref). 30 more mandis, e.g. Gooti = Gooty (1270974), Naidupet = Naidupeta
+  (1261567), Gudiwada = Gudivada (1270801), Chilakaluripet (1274213), Palakole = Palakollu (1260792), Ichapuram =
+  Ichchapuram (1269827). 253 of 272 mandis have a point. Still without: Sullurpet, Gurazala, Yerragondapalem,
+  Siddavatam, Tellarevu, Gopalavaram, B.N.Kandriga and some Rythu Bazars named after landmarks.
+- Telugu names for the last 13 (12 Rythu Bazars named after landmarks, Sampara Kakinada Rural) written by the app team
+  (te_src = manual), to be checked by a Telugu reader.

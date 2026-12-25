@@ -3,6 +3,27 @@
 Latest verified results. Commands and status words as in `CLAUDE.md`. Replace this file's tables after every phase;
 keep older runs only as one line in "History".
 
+## Run of 25 Dec 2026, afternoon (second re-test: 104, 103, 86, 84, 105, 88, 90, 89, quick fixes, still-open items)
+
+| Check | Command / place | Result | Status |
+|---|---|---|---|
+| Unit tests | `npx vitest run` | **158 / 158** (new: FPO cost split and trips, offer above the mandi, one price per mandi and odd prices, Ask value/outlook/variety/weather, mill floor) | PASS |
+| Type check / build | `npx tsc --noEmit -p .`, `npm run build` | no errors; built | PASS |
+| New: this re-test | `test_retest3.py` | **39 / 39** (MSP whatever the advice and exact, high and per-kg offers, nearest ≤ 100 km, odd price never best, FPO split and trips, district alerts, stock case, Ask, mill example) | PASS |
+| Layout + contrast | `layout.py` (`audit.js` + `contrast.js`) | **0 issues**, every screen, 360/390 px, EN/TE | PASS |
+| Every other suite | test_switch 20/20 · test_advice_agree 79/79 · e2e2 42/42 · roles 69/69 · market 21/21 · master 46/46 · guest 22/22 · storage 16/16 · ask 17/17 · journeys 64/64 · units_verify 132/132 · board 16/16 · catalogue 12/12 · finder 19/19 · help 4/4 · jump 5/5 · loggedin 18/18 · names 8/8 · outlook 22/22 · outlook_kinds 18/18 · picker 10/10 · providers 17/17 · quantity 30/30 · short 14/14 · signals 13/13 · translit 1/1 · units 38/38 · unitsize 8/8 · variety 18/18 · varpicker 18/18 · wxlive 19/19 | all pass | PASS |
+| Database | migration `p8_alert_district` | dry run: district medians match the app (Kurnool groundnut ₹7,409, 24 Dec); `push_due()` anon execute **false**, service_role **true**, returns `[]` | PASS |
+| Data check | `check_places()` | 253 points, all within 130 km of their district | PASS |
+
+**Bugs found by the tests and fixed:** a failed price check showed "no price found anywhere" and was kept for the visit
+(test_finder under load; now retried once, never cached, said plainly); the longer "Ask about MSP first" stamp stuck out
+of its card (test_wxlive); long current district names did not fit the district board in Telugu (test_variety).
+**Checker fixed:** `audit.js` looked only at the nearest closed fold, so a card inside a closed fold inside another was
+reported as overlapping; it now uses the browser's visibility check (a planted real overlap is still reported).
+**Test expectations changed on purpose:** the distance hint wording (102); no "Last price here" button when no mandi is
+within 100 km, the last price is shown at once (90); the custom range uses month lists instead of the browser's month
+box (32).
+
 ## Run of 25 Dec 2026 (owner's follow-up: 7 problems)
 
 | Check | Command / place | Result | Status |

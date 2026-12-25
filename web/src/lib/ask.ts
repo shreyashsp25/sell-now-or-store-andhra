@@ -7,6 +7,7 @@ import type { Index } from "./data";
 import { ROMAN } from "./translit";
 
 type U = "kg" | "quintal" | "tonne" | "bag";
+import { catalogFor } from "./varieties";
 export type Intent =
   | { kind: "convert"; value: number; from: U; to: U; bagKg: number | null; crop: string | null; price: boolean }
   | { kind: "bags"; count: number; bagKg: number; crop: string | null; district: string | null; money: boolean }
@@ -15,9 +16,11 @@ export type Intent =
   | { kind: "msp"; crop: string }
   | { kind: "sell"; crop: string | null }
   | { kind: "best"; crop: string | null }
-  | { kind: "price"; crop: string; district: string | null; market?: string | null; unknownPlace?: string | null }
+  | { kind: "price"; crop: string; district: string | null; market?: string | null; unknownPlace?: string | null; variety?: string; varietyName?: string }
   | { kind: "cannot"; what: "yield" | "facility"; crop: string | null }
   | { kind: "weather"; district: string | null }
+  | { kind: "value"; qty: number; unit: U; bagKg: number | null; crop: string; district: string | null }   // "2 tonnes paddy how much": money
+  | { kind: "outlook"; crop: string | null; district: string | null }                                    // "will the price go up next week"
   | { kind: "storage"; crop: string | null }
   | { kind: "unknown"; why: "noCrop" | "notUnderstood" };
 
@@ -33,6 +36,9 @@ const W = {
   storagecost: ["storage cost", "store cost", "godown", "warehouse", "cold storage", "storage rent", "godown rent", "nilva kharchu", "గోదాం", "నిల్వ ఖర్చు", "కోల్డ్ స్టోరేజ్", "అద్దె"],
   breakeven: ["break-even", "break even", "breakeven", "no loss price", "mill", "nastam leni", "నష్టం లేని", "బ్రేక్ ఈవెన్", "మిల్లు"],
   money: ["receive", "get", "earn", "value", "worth", "how much money", "vastundi", "vastaayi", "dabbu", "వస్తుంది", "వస్తాయి", "డబ్బు", "విలువ"],
+  howmuch: ["how much", "entha", "enta", "ఎంత", "worth", "value", "money", "dabbu", "డబ్బు", "vastundi", "వస్తుంది"],
+  up: ["go up", "goes up", "going up", "increase", "rise", "come down", "go down", "fall", "next week", "next month", "will the price", "will price",
+       "perugutunda", "taggutunda", "పెరుగుతుందా", "తగ్గుతుందా", "పెరుగు", "తగ్గు", "వచ్చే వారం", "వచ్చే నెల"],
   best: ["which mandi", "best mandi", "where to sell", "which market", "after expenses", "e mandi", "ye mandi", "ekkada ammali", "ఏ మండీ", "మంచి మండీ", "ఎక్కడ అమ్మ", "ఖర్చుల తర్వాత"],
   convertHint: ["per", "convert", "in kg", "in quintal", "కు", "లో ఎంత", "మార్చు"],
   acre: ["acre", "acres", "ekaram", "ekaralu", "ekara", "ఎకరం", "ఎకరా", "ఎకరాల", "ఎకరాకు"],
@@ -114,9 +120,27 @@ export function findMarket(q: string, idx: Index): string | null {
   return null;
 }
 
+/** A variety named in the question ("Teja", "BPT 5204"): distinctive names only (not "red", "local" or bare numbers).
+ *  With no crop named, a variety that belongs to one crop names the crop too. */
+const VSTOP = new Set(["local", "red", "white", "hybrid", "other", "others", "common", "new", "old", "fine", "medium", "bold", "super", "best", "good",
+  "desi", "guntur", "grade", "quality", "sort", "ginned", "unginned"]);
+export function findVariety(q: string, crops: string[]): { crop: string; key: string; name: string } | null {
+  const w = ` ${q.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+  let best: { crop: string; key: string; name: string; len: number } | null = null, tie = false;
+  for (const crop of crops) for (const d of catalogFor(crop)) for (const a of [d.name_en, ...d.aliases]) {
+    const k = a.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (k.length < 4 || /^[\d ]+$/.test(k) || VSTOP.has(k) || !w.includes(` ${k} `)) continue;
+    if (!best || k.length > best.len) { best = { crop, key: d.key, name: d.name_en, len: k.length }; tie = false; }
+    else if (k.length === best.len && best.crop !== crop) tie = true;
+  }
+  return best && !tie ? { crop: best.crop, key: best.key, name: best.name } : null;
+}
+
 export function parse(text: string, idx: Index): Intent {
   const q = " " + text.toLowerCase().replace(/[?？!।]/g, " ").replace(/\s+/g, " ") + " ";
-  const crop = findCrop(q, idx), district = findDistrict(q, idx);
+  const named = findCrop(q, idx), district = findDistrict(q, idx);
+  const v = named ? findVariety(q, [named]) : findVariety(q, idx.crops.map((c) => c.name));
+  const crop = named ?? v?.crop ?? null;
   // what the box cannot do, said plainly with the closest help: yield per acre; a list of storages / places near you
   if (has(q, W.acre)) return { kind: "cannot", what: "yield", crop };
   if (has(q, W.near) && (has(q, W.storagecost) || /storage|godown|గోదాం|స్టోరేజ్/.test(q))) return { kind: "cannot", what: "facility", crop };
@@ -129,6 +153,10 @@ export function parse(text: string, idx: Index): Intent {
     const count = [...nums].reverse().find((n) => n !== kg && n.at < bagWord.at) ?? nums.find((n) => n !== kg) ?? nums[0];
     if (kg && kg.v > 0 && kg.v <= 500 && count.v > 0 && !has(q, ["₹", "rs", "rupees", "రూపాయ", "ధర", "price"]))
       return { kind: "bags", count: count.v, bagKg: kg.v, crop, district, money: has(q, W.money) };
+  }
+  // "2 tonnes paddy how much": a quantity of a named crop and a money word, with no second unit to convert to
+  if (crop && nums.length && units.length === 1 && units[0].u !== "bag" && has(q, W.howmuch) && !has(q, ["per ", " in kg", " to kg", " in quintal"])) {
+    return { kind: "value", qty: nums[0].v, unit: units[0].u, bagKg: null, crop, district };
   }
   if (nums.length && units.length) {
     const n = nums[0];
@@ -146,6 +174,7 @@ export function parse(text: string, idx: Index): Intent {
   if (has(q, W.breakeven)) return { kind: "breakeven", crop };
   if (has(q, W.buy)) return { kind: "buy", crop };
   if (has(q, W.best)) return { kind: "best", crop };
+  if (has(q, W.up)) return { kind: "outlook", crop, district };
   if (has(q, W.sell)) return { kind: "sell", crop };
   if (crop) {
     const m0 = findMarket(q, idx);
@@ -154,7 +183,8 @@ export function parse(text: string, idx: Index): Intent {
     // "in <place>" that is neither a known district nor a mandi: say so instead of answering for all of Andhra quietly
     const m = !district && !market ? / in ([a-z]{4,})(?: |$)/.exec(q) : null;
     const unknownPlace = m && !findCrop(` ${m[1]} `, idx) ? m[1] : null;
-    return { kind: "price", crop, district: district ?? (market ? idx.market_district[market] ?? null : null), ...(market ? { market } : {}), ...(unknownPlace ? { unknownPlace } : {}) };
+    return { kind: "price", crop, district: district ?? (market ? idx.market_district[market] ?? null : null), ...(market ? { market } : {}), ...(unknownPlace ? { unknownPlace } : {}),
+      ...(v ? { variety: v.key, varietyName: v.name } : {}) };
   }
   return { kind: "unknown", why: "notUnderstood" };
 }
@@ -168,9 +198,11 @@ export function parseFollowUp(text: string, idx: Index, last: { crop: string | n
     const d = findDistrict(q, idx);
     if (d || /\b(there|again|now|today|ippudu|akkada|ఇప్పుడు|అక్కడ)\b/.test(q)) return { kind: "price", crop: last.crop, district: d ?? last.district };
   }
-  if ((i.kind === "sell" || i.kind === "best" || i.kind === "buy" || i.kind === "storage" || i.kind === "breakeven") && !i.crop && last.crop) return { ...i, crop: last.crop };
+  if ((i.kind === "sell" || i.kind === "best" || i.kind === "buy" || i.kind === "storage" || i.kind === "breakeven" || i.kind === "outlook") && !i.crop && last.crop) return { ...i, crop: last.crop };
   if (i.kind === "msp" || (i.kind === "unknown" && i.why === "noCrop")) return i;
-  if (i.kind === "weather" && !i.district && last.district) return { ...i, district: last.district };
+  // weather follows the user's own district, not the place of the last question ("weather tomorrow" after a Madanapalle
+  // question answered for Chittor); only "there" carries the last place over
+  if (i.kind === "weather" && !i.district && last.district && /\b(there|akkada|అక్కడ)\b/.test(q)) return { ...i, district: last.district };
   return i;
 }
 

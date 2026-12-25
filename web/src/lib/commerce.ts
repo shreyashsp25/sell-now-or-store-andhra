@@ -11,7 +11,10 @@ export interface SourcedPrice { perQ: number; source: PriceSource; label?: strin
 
 export type Basis = "kg" | "quintal" | "bag" | "tonne" | "piece" | "trip" | "km" | "day" | "month" | "pct" | "fixed";
 export const BASES: Basis[] = ["fixed", "quintal", "kg", "bag", "tonne", "piece", "trip", "km", "day", "month", "pct"];
-export interface Expense { id: string; label: string; amount: number | null; basis: Basis }
+/** n: how many trips / bags / days... the user typed, for a screen that cannot know it (the FPO screen has no trips). */
+export interface Expense { id: string; label: string; amount: number | null; basis: Basis; n?: number | null }
+/** Bases that need a count the screen may not know. */
+export const COUNTED: Basis[] = ["bag", "piece", "trip", "km", "day", "month"];
 /** What an expense can be multiplied by. Missing values make the dependent expense uncomputable (reported, not zeroed). */
 export interface ExpenseCtx { kg?: number | null; bags?: number | null; pieces?: number | null; trips?: number | null; km?: number | null;
   days?: number | null; months?: number | null; value?: number | null }
@@ -23,17 +26,18 @@ const pos = (x: unknown): x is number => typeof x === "number" && Number.isFinit
 export function expenseCost(e: Expense, c: ExpenseCtx): number | null {
   if (!pos(e.amount)) return null;
   const a = e.amount;
+  const n = pos(e.n) ? e.n : null;   // the user's own count, used when the screen does not know it
   switch (e.basis) {
     case "fixed": return a;
     case "kg": return pos(c.kg) ? a * c.kg : null;
     case "quintal": return pos(c.kg) ? a * c.kg / 100 : null;
     case "tonne": return pos(c.kg) ? a * c.kg / 1000 : null;
-    case "bag": return pos(c.bags) ? a * c.bags : null;
-    case "piece": return pos(c.pieces) ? a * c.pieces : null;
-    case "trip": return pos(c.trips) ? a * c.trips : null;
-    case "km": return pos(c.km) ? a * c.km * (pos(c.trips) && c.trips > 0 ? c.trips : 1) : null;
-    case "day": return pos(c.days) ? a * c.days : null;
-    case "month": return pos(c.months) ? a * c.months : pos(c.days) ? a * c.days / 30 : null;
+    case "bag": return pos(c.bags) ? a * c.bags : n != null ? a * n : null;
+    case "piece": return pos(c.pieces) ? a * c.pieces : n != null ? a * n : null;
+    case "trip": return pos(c.trips) ? a * c.trips : n != null ? a * n : null;
+    case "km": return pos(c.km) ? a * c.km * (pos(c.trips) && c.trips > 0 ? c.trips : 1) : n != null ? a * n : null;
+    case "day": return pos(c.days) ? a * c.days : n != null ? a * n : null;
+    case "month": return pos(c.months) ? a * c.months : pos(c.days) ? a * c.days / 30 : n != null ? a * n : null;
     case "pct": return a <= 100 && pos(c.value) ? a / 100 * c.value : null;
   }
 }
@@ -93,6 +97,8 @@ export interface ProcessResult {
   dryKg: number; outputs: { name: string; kg: number; revenue: number | null; main: boolean }[];
   rawCost: number | null; otherCost: ExpenseTotal; revenue: number | null; totalCost: number | null;
   profit: number | null; margin: number | null; breakEvenRawPerQ: number | null; costPerMainQ: number | null;
+  /** Some outputs have no price (bran, husk): the profit from the priced ones alone, a floor (prices cannot be below 0). */
+  profitAtLeast: number | null; unpriced: string[];
 }
 const MB_TOL = 0.5;  // percentage points allowed for rounding in the user's recovery figures
 
@@ -147,6 +153,9 @@ export function processCalc(p: ProcessInput): ProcessResult {
     totalCost: totalCost == null ? null : r2(totalCost), profit: profit == null ? null : r2(profit),
     margin: profit != null && revenue ? profit / revenue : null, breakEvenRawPerQ,
     costPerMainQ: totalCost != null && mainKg > 0 ? r2((totalCost - byRevenue) / (mainKg / 100)) : null,
+    profitAtLeast: !errors.length && revenue == null && totalCost != null && outputs.some((o) => o.revenue != null)
+      ? r2(outputs.reduce((s, o) => s + (o.revenue ?? 0), 0) - totalCost) : null,
+    unpriced: outputs.filter((o) => o.revenue == null && o.kg > 0).map((o) => o.name),
   };
 }
 
@@ -171,7 +180,7 @@ export const TEMPLATES: Record<string, { raw: string; outputs: { en: string; te:
   custom: { raw: "", outputs: [{ en: "Main product", te: "ప్రధాన ఉత్పత్తి", main: true }], costs: [] },
 };
 export const COMMON_COSTS: { en: string; te: string; basis: Basis }[] = [
-  { en: "Transport", te: "రవాణా", basis: "trip" }, { en: "Loading / unloading", te: "ఎక్కించడం / దింపడం", basis: "bag" },
+  { en: "Transport", te: "రవాణా", basis: "fixed" },   // "total": per trip needs a number of trips (it was dropped on the FPO screen) { en: "Loading / unloading", te: "ఎక్కించడం / దింపడం", basis: "bag" },
   { en: "Labour", te: "కూలీ", basis: "quintal" }, { en: "Electricity / fuel", te: "కరెంటు / ఇంధనం", basis: "quintal" },
   { en: "Packaging", te: "ప్యాకింగ్", basis: "bag" }, { en: "Warehouse rent", te: "గోదాం అద్దె", basis: "month" },
   { en: "Interest / finance", te: "వడ్డీ", basis: "pct" }, { en: "Commission", te: "కమీషన్", basis: "pct" },
@@ -222,6 +231,10 @@ export function allocate(total: number, weights: number[]): number[] {
   return base.map((p) => p / 100);
 }
 export interface Member { name: string; kg: number }
+/** A lot's part of a cost shared by all lots of a crop, by weight (₹3,000 over 400 kg + 2,000 kg = ₹500 + ₹2,500). */
+export function shareByWeight(total: number, lotKg: number, allKg: number): number {
+  return allKg > 0 && lotKg > 0 ? r2(total * lotKg / allKg) : 0;
+}
 export function settlement(members: Member[], perQ: number, sharedCost: number) {
   const kgs = members.map((m) => m.kg);
   const share = allocate(sharedCost, kgs);

@@ -18,10 +18,9 @@ export const dayLabel = (iso: string, lang: "en" | "te" = "en", year = true) => 
 };
 /** A price report older than a year is too old to act on: lists hide it (it may be shown once, with its year, as history). */
 export const tooOld = (iso: string, now = Date.now()) => now - Date.parse(iso.slice(0, 10) + "T00:00:00Z") > 365 * 86_400_000;
-export const todayIso = () => {
-  const d = new Date();
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-};
+/** Today's date in India (Asia/Kolkata, UTC+5:30), whatever the phone's clock zone: a stock entry made at 1 am on
+ *  25 Dec was dated 24 Dec when UTC was used. */
+export const todayIso = (now = Date.now()) => new Date(now + 330 * 60_000).toISOString().slice(0, 10);
 export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 export const PHONE_RE = /^(\+91[ -]?)?[6-9]\d{9}$/;
 export const validPassword = (p: string) => p.length >= 8 && /[a-zA-Z]/.test(p) && /\d/.test(p);

@@ -9,7 +9,8 @@ import { Card } from "./ui";
 
 const W = 330, H = 170, PAD = { l: 44, r: 8, t: 10, b: 24 };
 
-export function RecentChart({ live, district, place }: { live: LivePrice[]; district: string; place: string }) {
+export function RecentChart({ live, district, place, mName = (m: string) => m }: { live: LivePrice[]; district: string; place: string;
+  mName?: (market: string) => string }) {   // mandi names in the user's language (the chart buttons stayed English in Telugu)
   const { t, lang } = useT();
   const [days, setDays] = useState(30);
   const [picked, setPicked] = useState<string[]>([]);
@@ -50,12 +51,12 @@ export function RecentChart({ live, district, place }: { live: LivePrice[]; dist
         {lines.map((l, i) => l.s.length > 1 ? <path key={l.m} d={path(l.s)} className={`rc-m m${i}`} /> : l.s.map((p) => <circle key={l.m} cx={x(p[0])} cy={y(p[1])} r={4} className={`rc-mdot m${i}`} />))}
       </svg>
       <div className="rc-key"><span><i className="k-here" />{place}{here.length ? `: ${inr(here[here.length - 1][1])}` : ` (${t("rcNoHere")})`}</span><span><i className="k-all" />{t("rcAll")}: {inr(all[all.length - 1][1])}</span>
-        {lines.map((l, i) => <span key={l.m}><i className={`k-m m${i}`} />{l.m}{l.s.length ? `: ${inr(l.s[l.s.length - 1][1])}` : ` (${t("rcNoHere")})`}</span>)}</div>
+        {lines.map((l, i) => <span key={l.m}><i className={`k-m m${i}`} />{mName(l.m)}{l.s.length ? `: ${inr(l.s[l.s.length - 1][1])}` : ` (${t("rcNoHere")})`}</span>)}</div>
       <p className="muted tiny">{t("rcPick")}</p>
       <div className="rc-chips">{mandis.map((m) => {
         const on = picked.includes(m);
         return <button key={m} type="button" className={`chip small ${on ? "on" : ""}`} disabled={!on && picked.length >= 3}
-          onClick={() => setPicked(on ? picked.filter((x) => x !== m) : [...picked, m])}>{m}</button>;
+          onClick={() => setPicked(on ? picked.filter((x) => x !== m) : [...picked, m])}>{mName(m)}</button>;
       })}</div>
       <p className="muted tiny">{t("rcNote")}</p>
       </details>
@@ -63,12 +64,17 @@ export function RecentChart({ live, district, place }: { live: LivePrice[]; dist
   );
 }
 
-export function DistrictBoard({ live, district, distName }: { live: LivePrice[]; district: string; distName: (d: string) => string }) {
+export function DistrictBoard({ live, district, distName, lgdName, mineLgd = null }: { live: LivePrice[]; district: string; distName: (d: string) => string;
+  lgdName?: (lgd: string) => string | null;   // current district names: the board grouped by the 13 old districts before
+  mineLgd?: string | null }) {
   const { t } = useT();
   const last = live.reduce((a, r) => (r.date > a ? r.date : a), "");
   const from = last ? new Date(Date.parse(last) - 6 * 86400000).toISOString().slice(0, 10) : "";
   const by = new Map<string, number[]>();
-  live.filter((r) => r.oldDistrict && r.date >= from).forEach((r) => (by.get(r.oldDistrict!) ?? by.set(r.oldDistrict!, []).get(r.oldDistrict!)!).push(r.modal));
+  const keyOf = (r: LivePrice) => (lgdName && r.lgd && lgdName(r.lgd) ? `L:${r.lgd}` : r.oldDistrict ? `O:${r.oldDistrict}` : null);
+  live.filter((r) => keyOf(r) && r.date >= from).forEach((r) => { const k = keyOf(r)!; (by.get(k) ?? by.set(k, []).get(k)!).push(r.modal); });
+  const label = (k: string) => (k.startsWith("L:") ? lgdName!(k.slice(2))! : distName(k.slice(2)));
+  const mine = (k: string) => (k.startsWith("L:") ? k.slice(2) === mineLgd : k.slice(2) === district);
   const list = [...by.entries()].map(([d, v]) => ({ d, p: median(v), n: v.length })).sort((a, b) => b.p - a.p);
   if (list.length < 2) return null;
   const state = median(live.filter((r) => r.date >= from).map((r) => r.modal));
@@ -78,10 +84,10 @@ export function DistrictBoard({ live, district, distName }: { live: LivePrice[];
       <ul className="db">{list.map((x) => {
         const diff = ((x.p - state) / state) * 100;
         return (
-          <li key={x.d} className={x.d === district ? "mine" : ""}>
-            <span className="db-n">{distName(x.d)}</span>
+          <li key={x.d} className={mine(x.d) ? "mine" : ""}>
+            <span className="db-n">{label(x.d)}</span>
             <span className="db-bar"><i className={diff >= 0 ? "hi" : "lo"} style={{ width: `${Math.max(8, (x.p / max) * 100)}%` }} /></span>
-            <span className="db-v"><b>{inr(x.p)}</b><small className={diff >= 0 ? "pos" : "neg"}>{diff >= 0 ? "+" : "−"}{Math.abs(diff).toFixed(0)}%</small></span>
+            <span className="db-v"><b>{inr(x.p)}</b><small className={diff >= 0 ? "pos" : "neg"}>{inr(Math.round(x.p - state), true)}</small></span>
           </li>);
       })}</ul>
       <p className="muted tiny">{t("dbNote")}</p>

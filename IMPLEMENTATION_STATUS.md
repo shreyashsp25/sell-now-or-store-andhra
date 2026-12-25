@@ -198,3 +198,14 @@ Status words as in `CLAUDE.md` §4. Updated **25 Dec 2026** (owner's follow-up f
 | Below MSP: "Ask about MSP first" (Home and the assistant) | PASS | `test_advice_agree.py`, `test_ask.py` |
 | Mandi points (223 of 272), district centres (28 of 28), build-time distance check | PASS | `geo.test.ts`, `check_places()` |
 | FPO member form without an account | PASS | `test_roles.py` 69/69 |
+
+## Second re-test (25 Dec 2026, afternoon)
+| Item | Status | Evidence / note |
+|---|---|---|
+| FPO shared costs split by weight; counted costs ask "how many" | PASS | `test_retest3.py`, `commerce.test.ts` |
+| MSP whatever the advice; exact comparison; high and per-kg offers | PASS | `test_retest3.py`, `forecast.test.ts` |
+| Odd prices never best or 🏆; nearest mandi ≤ 100 km; newest report per mandi | PASS | `test_retest3.py`, `market.test.ts` |
+| District alerts (app and phone notifications) | PASS | migration p8_alert_district; `test_retest3.py` |
+| Ask: value, outlook, variety, own-district weather; current district names | PASS | `ask.test.ts`, `test_retest3.py` |
+| Mandi points 253 of 272; all mandi names in Telugu | PARTIAL | 19 mandis without a point; 120 hand-written Telugu names to be checked |
+| SMS/WhatsApp alerts, SMS number checks | BLOCKED | paid services |

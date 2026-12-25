@@ -75,7 +75,8 @@ export function roadKm(a: string, b: string): number | null {
 /** Map points for ranking: the farmer's start and each quote's mandi (from master.json). */
 export interface TripGeo { origin: [number, number] | null; xy: (r: LivePrice) => [number, number] | null }
 export interface MandiOption { market: string; oldDistrict: string; date: string; priceQ: number; km: number; travelQ: number; netQ: number; gainTotal: number;
-  trips: number; costsQ: number; netTotal: number; distKind: "same_district" | "estimated_road" | "mandi_points"; variety: string; home: boolean; marketId: string | null }
+  trips: number; costsQ: number; netTotal: number; distKind: "same_district" | "estimated_road" | "mandi_points"; variety: string; home: boolean; marketId: string | null;
+  odd?: boolean }   // price far from the others (another quality?): listed last, never "best"
 /** Selling costs the farmer can change (all optional; none are invented: 0 = not counted). */
 export interface TripCosts { vehicleQ?: number; returnTrip?: boolean; commissionPct?: number; feePct?: number; handlingPerQ?: number; packingPerQ?: number; wastagePct?: number }
 /** Net sale proceeds at one market: saleable quantity x price, minus commission and market fee (share of the sale),
@@ -93,14 +94,37 @@ export function netProceeds(priceQ: number, qtyQ: number, km: number, rsPerKm: n
 /** Mandis ranked by estimated net proceeds (not by the highest price). Distance: same district = 0 km (the distance
  *  inside a district is not known); otherwise straight-line km between district centres x ROAD_FACTOR, labelled as an
  *  estimate (never a verified road distance). Only quotes from the last `freshDays` days of the newest report. */
+/** Rows of each mandi's newest report day only: a mandi never shows an older price beside a newer one
+ *  (Machilipatnam paddy was ₹3,376 of 22 Dec for one farmer and ₹3,213 of 24 Dec for another). */
+export function newestPerMarket(rows: LivePrice[]): LivePrice[] {
+  const newest = new Map<string, string>();
+  rows.forEach((r) => { const d = newest.get(r.market); if (!d || r.date > d) newest.set(r.market, r.date); });
+  return rows.filter((r) => r.date === newest.get(r.market));
+}
+/** One price per mandi: the median of its newest report day, the number the price card shows for it
+ *  (Best mandi showed Guntur chilli at ₹27,000, one top-quality lot, while the card said ₹22,000). */
+export function mandiPrices(rows: LivePrice[]): LivePrice[] {
+  const by = new Map<string, LivePrice[]>();
+  newestPerMarket(rows).forEach((r) => by.set(r.market, [...(by.get(r.market) ?? []), r]));
+  return [...by.values()].map((l) => ({ ...l[0], modal: median(l.map((r) => r.modal)) }));
+}
+/** Prices more than 35% from the middle of the others usually belong to another quality (Kakinada (Urban) paddy
+ *  ₹3,400 among ₹2,445s; groundnut ₹3,800 among ₹6,600s): left out of "best" and the 🏆, as on the Trader screen. */
+export const ODD_GAP = 0.35;
+export function oddPrices<T>(items: T[], price: (x: T) => number, gap = ODD_GAP): Set<T> {
+  const ps = items.map(price).filter((p) => p > 0);
+  if (ps.length < 3) return new Set();
+  const mid = median(ps);
+  return new Set(items.filter((x) => Math.abs(price(x) - mid) > gap * mid));
+}
+
 export function bestMandis(rows: LivePrice[], home: string, rsPerKm: number, qty: number, freshDays = 7, costs: TripCosts = {}, geo?: TripGeo): MandiOption[] {
   if (!(qty > 0) || !(rsPerKm >= 0)) return [];
   if (!rows.length) return [];
   const last = rows.reduce((a, r) => (r.date > a ? r.date : a), rows[0].date);
-  const latest = new Map<string, LivePrice>();
-  rows.filter((r) => r.oldDistrict && daysBetween(r.date, last) <= freshDays)
-    .forEach((r) => { const o = latest.get(r.market); if (!o || r.date > o.date) latest.set(r.market, r); });
-  const opts = [...latest.values()].map((r) => {
+  const latest = mandiPrices(rows.filter((r) => r.oldDistrict && daysBetween(r.date, last) <= freshDays));
+  const odd = oddPrices(latest, (r) => r.modal);
+  const opts = latest.map((r) => {
     // each mandi's own map point when both ends are known (Tiruvuru from Guntur ~120 road km, not the ~40 km between
     // older district centres); otherwise the older district centres, labelled as an estimate
     const p = geo?.origin && geo.xy(r);
@@ -109,8 +133,8 @@ export function bestMandis(rows: LivePrice[], home: string, rsPerKm: number, qty
     const n = netProceeds(r.modal, qty, Number.isFinite(km) ? km : 0, rsPerKm, costs);
     return { market: r.market, oldDistrict: r.oldDistrict!, date: r.date, priceQ: r.modal, km, travelQ: n.travel / qty,
       costsQ: (n.shares + n.handling + (n.gross === 0 ? 0 : qty * r.modal - n.gross)) / qty, netQ: n.net / qty, netTotal: n.net, gainTotal: 0,
-      trips: n.trips, distKind: kind, variety: r.variety, home: p ? km < 15 : r.oldDistrict === home, marketId: r.marketId ?? null };
-  }).filter((o) => Number.isFinite(o.km)).sort((a, b) => b.netQ - a.netQ);
+      trips: n.trips, distKind: kind, variety: r.variety, home: p ? km < 15 : r.oldDistrict === home, marketId: r.marketId ?? null, odd: odd.has(r) };
+  }).filter((o) => Number.isFinite(o.km)).sort((a, b) => Number(a.odd) - Number(b.odd) || b.netQ - a.netQ);   // odd prices last, never "best"
   const local = opts.filter((o) => o.home).sort((a, b) => a.km - b.km || b.netQ - a.netQ)[0];
   for (const o of opts) o.gainTotal = local ? o.netTotal - local.netTotal : 0;
   return opts;

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadCrop, loadIndex, mspOn, type Index } from "../lib/data";
 import { activeDistricts, districtSeries, type CropDoc } from "../lib/forecast";
-import { livePrices, type LivePrice } from "../lib/live";
+import { withGeo, livePrices, type LivePrice } from "../lib/live";
 import { loadMaster, districtByName, currentForOld, modelArea, parentsOf, marketLabel, OLD_DISTRICT_EN, type Master } from "../lib/geo";
 import { DistrictPicker } from "../components/PlacePicker";
 import { useSelection } from "../lib/selection";
@@ -10,7 +10,7 @@ import { useAuth } from "../lib/auth";
 import { inr, dayLabel, todayIso } from "../lib/format";
 import { convertPrice, cropUnits, unit as mkUnit } from "../lib/units";
 import { unitLabel } from "../components/UnitPicker";
-import { Card, Field, Input, Spinner, Notice } from "../components/ui";
+import { Card, Field, Spinner, Notice } from "../components/ui";
 import { CropPicker } from "../components/Pickers";
 import Chart from "../components/Chart";
 import { VarietyCard } from "../components/VarietyCard";
@@ -68,6 +68,9 @@ export default function Prices() {
   if (err) return <Notice kind="err">{t("errLoadCrop")}</Notice>;
   if (!idx || !crop) return <Spinner label={t("loading")} />;
   const distName = (x: string) => (lang === "te" && idx.district_te[x] ? idx.district_te[x] : OLD_DISTRICT_EN[x] ?? x);
+  // the area of the model in the farmer's words: their own (current) district when it matches, else "old X district area"
+  // (Prices showed "Krishna" to an NTR farmer and "Chittor" to an Annamayya farmer)
+  const areaLabel = (x: string) => (place && area.exact && x === district ? (lang === "te" ? place.te || place.name : place.name) : t("oldAreaOf", { old: distName(x) }));
   const mName = (m: string) => marketLabel(master, m, lang);
   // the mandi's own (current) district, in the farmer's language; the feed's district name only when it is not known
   const mDist = (x: LivePrice) => { const id = master?.aliases[x.raw ?? x.market]; const d = id ? master!.districts.find((k) => k.lgd === master!.markets.find((m) => m.id === id)?.district) : undefined;
@@ -106,7 +109,7 @@ export default function Prices() {
           onChange={(lgd) => { const d = master.districts.find((x) => x.lgd === lgd)!; setSel({ place: lgd, district: parentsOf(d)[0], recentPlaces: [lgd, ...(sel.recentPlaces ?? []).filter((x) => x !== lgd)].slice(0, 5) }); }} />}
       </Card>
       {live && district && (vps.filter((v) => v.price != null).length >= 2 || vps.length >= 3) && (
-        <VarietyCard vps={vps} selected={vKey} cropName={lang === "te" ? crop.te : crop.name} district={district} distName={distName}
+        <VarietyCard vps={vps} selected={vKey} cropName={lang === "te" ? crop.te : crop.name} district={district} distName={(x: string) => (x === district ? areaLabel(x) : distName(x))}
           allPrice={null} onSelect={(k) => setSel({ varieties: { ...(sel.varieties ?? {}), [crop.name]: k ?? "" } })} />
       )}
       <Card title={t("mandiPrices")} sub={vSel ? `${lang === "te" ? vSel.name_te : vSel.name_en} · ${t("updatedTwice")}` : t("updatedTwice")}>
@@ -120,19 +123,28 @@ export default function Prices() {
         {newestPerMandi(latest).length > 8 && <button type="button" className="btn btn-plain" onClick={() => setShowAllMandis(!showAllMandis)}>{showAllMandis ? t("bizShowFewer") : t("bizShowAll", { n: newestPerMandi(latest).length })}</button>}
       </Card>
       {live && district && live.length > 0 && (() => {
-        const lv = vSel && vSel.price != null ? onlyVariety(live, crop.name, vKey, defs) : live;
-        return <><RecentChart live={lv} district={district} place={distName(district)} /><DistrictBoard live={lv} district={district} distName={distName} /></>;
+        const lv0 = vSel && vSel.price != null ? onlyVariety(live, crop.name, vKey, defs) : live;
+        const lv = withGeo(lv0, master);   // current district of each mandi (for the district board)
+        return <><RecentChart live={lv} district={district} place={areaLabel(district)} mName={mName} /><DistrictBoard live={lv} district={district} distName={(x: string) => (x === district ? areaLabel(x) : distName(x))}
+          lgdName={(l) => { const d = master?.districts.find((k) => k.lgd === l); return d ? (lang === "te" ? d.te || d.name : d.name) : null; }} mineLgd={place?.lgd ?? null} /></>;
       })()}
       {doc && district && (
-        <Card title={t("priceHistory")} sub={`${lang === "te" ? crop.te : crop.name} · ${distName(district)}`}>
+        <Card title={t("priceHistory")} sub={`${lang === "te" ? crop.te : crop.name} · ${areaLabel(district)}`}>
           <div className="seg ranges">{[...ranges, [t("customRange"), -1] as [string, number]].map(([l, w]) => <button key={w} className={range === w ? "on" : ""} onClick={() => { setRange(w); setChartOpen(true); }}>{l}</button>)}</div>
           {custom && (() => {
             const first = series.length ? new Date(series[0][0]).toISOString().slice(0, 7) : "";
             const last = series.length ? new Date(series[series.length - 1][0]).toISOString().slice(0, 7) : "";
+            // months as a list in the user's language (the browser's month box showed "Nov 2026" in English on a Telugu screen)
+            const months: string[] = [];
+            if (first && last) for (let y = +first.slice(0, 4), m = +first.slice(5, 7); `${y}-${String(m).padStart(2, "0")}` <= last; m === 12 ? (y++, m = 1) : m++) months.push(`${y}-${String(m).padStart(2, "0")}`);
+            const mLabel = (ym: string) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString(lang === "te" ? "te-IN" : "en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
+            const pick = (v: string, set: (x: string) => void, label: string) => (
+              <select className="inp" aria-label={label} value={v} onChange={(e) => set(e.target.value)}>
+                <option value="">–</option>{[...months].reverse().map((ym) => <option key={ym} value={ym}>{mLabel(ym)}</option>)}</select>);
             return (
               <div className="grid2 range-in">
-                <Field label={t("rangeFrom")}><Input type="month" min={first} max={last} value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
-                <Field label={t("rangeTo")}><Input type="month" min={first} max={last} value={to} onChange={(e) => setTo(e.target.value)} /></Field>
+                <Field label={t("rangeFrom")}>{pick(from, setFrom, t("rangeFrom"))}</Field>
+                <Field label={t("rangeTo")}>{pick(to, setTo, t("rangeTo"))}</Field>
               </div>);
           })()}
           <div className="chart-opts">

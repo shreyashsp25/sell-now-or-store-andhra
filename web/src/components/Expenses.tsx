@@ -1,5 +1,5 @@
 // "My expenses": one editor for every role. Blank amount = unknown (never treated as zero).
-import { BASES, COMMON_COSTS, localName, type Basis, type Expense, type ExpenseTotal } from "../lib/commerce";
+import { BASES, COMMON_COSTS, COUNTED, localName, type Basis, type Expense, type ExpenseTotal } from "../lib/commerce";
 import { useT, type Key } from "../lib/i18n";
 import { inr } from "../lib/format";
 
@@ -23,6 +23,10 @@ export function ExpenseEditor({ list, onChange, total }: { list: Expense[]; onCh
               {BASES.map((b) => <option key={b} value={b}>{t(`basis_${b}` as Key)}</option>)}
             </select>
             <button type="button" className="btn btn-plain x" aria-label={t("remove")} onClick={() => onChange(list.filter((_, j) => j !== i))}>✕</button>
+            {COUNTED.includes(e.basis) && (e.n != null || (line && line.cost == null && e.amount != null)) && (
+              <label className="exp-n">{t(`expN_${e.basis}` as Key)}
+                <input className="inp num" type="number" inputMode="numeric" min={0} value={e.n ?? ""} aria-label={t(`expN_${e.basis}` as Key)}
+                       onChange={(x) => set(i, { n: x.target.value === "" ? null : Math.max(0, Number(x.target.value)) })} /></label>)}
             {line && <small className={`exp-cost ${line.cost == null ? "warn" : ""}`}>{line.cost == null ? t("expUnknown") : `= ${inr(line.cost)}`}</small>}
           </div>);
       })}
